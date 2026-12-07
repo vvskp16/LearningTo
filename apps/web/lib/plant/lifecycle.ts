@@ -44,9 +44,23 @@ export type GrowthStage = (typeof GROWTH_STAGES)[number];
 export const HEALTH_BANDS = ["lush", "thirsty", "wilting", "withering", "dormant"] as const;
 export type HealthBand = (typeof HEALTH_BANDS)[number];
 
+export interface SchedulerMemory {
+  /** FSRS stability in days, from the server's scheduler. */
+  stabilityDays: number;
+  /** Epoch ms of the last unaided recall (the first solve counts). */
+  lastRecallAt: number;
+  /** Epoch ms when the scheduler says a check is due. */
+  dueAt: number;
+}
+
 export interface LifecycleOptions {
   /** Recall level at which a check falls due. FSRS commonly uses 0.9. */
   targetRecall?: number;
+  /**
+   * The scheduler's memory for this concept. When given it replaces the local
+   * stand-in estimate, so the plant and the check schedule agree.
+   */
+  memory?: SchedulerMemory | null;
 }
 
 export interface PlantState {
@@ -77,7 +91,7 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 export function derivePlant(
   evidence: ConceptEvidence,
   now: number,
-  { targetRecall = 0.9 }: LifecycleOptions = {},
+  { targetRecall = 0.9, memory = null }: LifecycleOptions = {},
 ): PlantState {
   const attempts = [...evidence.attempts].filter((a) => a.at <= now).sort((a, b) => a.at - b.at);
 
@@ -124,12 +138,13 @@ export function derivePlant(
     .filter((a) => a.at >= firstSolveAt && (a.outcome === "alone" || qualifyingCheck(a)))
     .map((a) => ({ at: a.at, recalled: a.outcome === "alone" }));
 
-  const stabilityDays = recallEvents.some((e) => e.recalled)
-    ? estimateStability(recallEvents, firstSolveAt)
-    : 0.5;
+  const stabilityDays =
+    memory?.stabilityDays ??
+    (recallEvents.some((e) => e.recalled) ? estimateStability(recallEvents, firstSolveAt) : 0.5);
 
   // A failed check is not a recall: health keeps falling from the last success.
-  const lastRecallAt = recallEvents.filter((e) => e.recalled).at(-1)?.at ?? firstSolveAt;
+  const lastRecallAt =
+    memory?.lastRecallAt ?? recallEvents.filter((e) => e.recalled).at(-1)?.at ?? firstSolveAt;
   const recall = retrievability((now - lastRecallAt) / DAY_MS, stabilityDays);
 
   return {
@@ -140,7 +155,7 @@ export function derivePlant(
     recall,
     stabilityDays,
     checksPassed: passedChecks.length,
-    dueAt: lastRecallAt + daysUntilRecall(targetRecall, stabilityDays) * DAY_MS,
+    dueAt: memory?.dueAt ?? lastRecallAt + daysUntilRecall(targetRecall, stabilityDays) * DAY_MS,
     lastRecallAt,
   };
 }

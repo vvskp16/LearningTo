@@ -114,3 +114,22 @@ describe("health", () => {
     expect(healthFor(0.3)).toBe("dormant");
   });
 });
+
+describe("scheduler memory", () => {
+  it("replaces the stand-in estimate when the server supplies it", () => {
+    const t0 = Date.UTC(2026, 0, 5);
+    const evidence = {
+      plantedAt: t0,
+      attempts: [
+        { at: t0, kind: "practice" as const, outcome: "alone" as const },
+        { at: t0 + 3 * DAY_MS, kind: "check" as const, outcome: "alone" as const },
+      ],
+    };
+    const memory = { stabilityDays: 20, lastRecallAt: t0 + 3 * DAY_MS, dueAt: t0 + 23 * DAY_MS };
+    const state = derivePlant(evidence, t0 + 23 * DAY_MS, { memory });
+    expect(state.stabilityDays).toBe(20);
+    expect(state.recall).toBeCloseTo(0.9, 5);
+    expect(state.dueAt).toBe(memory.dueAt);
+    expect(state.stage).toBe("blossom");
+  });
+});

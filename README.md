@@ -4,7 +4,25 @@ A calm place to learn any skill, where an idea counts as learned only when you c
 your own, a day or more later. Each idea is a plant in your field; it grows from unaided recall,
 never from time spent.
 
-Nothing is built yet. Start here:
+## Run it
+
+```bash
+./scripts/dev.sh        # API on :8000, web on :3000, SQLite, demo clock on
+```
+
+Needs Python 3.12+ with [uv](https://docs.astral.sh/uv/) and Node 20+. Open http://localhost:3000,
+plant "Read sheet music", solve a few problems, then use the demo clock to skip ahead and take checks.
+
+| Part | Where | What it is |
+| --- | --- | --- |
+| API | [`apps/api`](apps/api/README.md) | FastAPI + SQLAlchemy (SQLite or Postgres). Verified problem generators, help ladder, FSRS-5 checks |
+| Web | [`apps/web`](apps/web/README.md) | Next.js + Tailwind. Orchard, skill beds, practice workbench, checks, plants drawn from shapes |
+
+The pilot skill is **Read sheet music**: 12 concepts, every answer key computed twice by
+independent code before it is shown. There are no accounts yet, and no AI-written problems yet:
+the generator interface is where they will plug in, behind the same two-way verification.
+
+## Background
 
 - [Principles (draft to confirm)](docs/PRINCIPLES.md)
 - [Science behind it](docs/science/README.md), starting with the

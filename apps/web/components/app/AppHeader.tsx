@@ -1,0 +1,29 @@
+import Link from "next/link";
+
+export function AppHeader({ current }: { current?: "orchard" | "garden" }) {
+  const link = (href: string, label: string, key: "orchard" | "garden") => (
+    <Link
+      href={href}
+      aria-current={current === key ? "page" : undefined}
+      className="rounded px-2 py-1 text-on-deck-2 hover:text-on-deck aria-[current=page]:text-on-deck aria-[current=page]:underline aria-[current=page]:decoration-action aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+    >
+      {label}
+    </Link>
+  );
+  return (
+    <header className="bg-deck text-on-deck">
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-6 py-3">
+        <Link href="/" className="flex items-center gap-3">
+          <span className="grid size-7 place-items-center rounded bg-action font-display text-[13px] font-bold text-on-action">
+            Lt
+          </span>
+          <span className="font-display text-lg font-bold">LearningTo</span>
+        </Link>
+        <nav aria-label="Main" className="ml-auto flex gap-1 text-sm">
+          {link("/", "Orchard", "orchard")}
+          {link("/garden", "How plants grow", "garden")}
+        </nav>
+      </div>
+    </header>
+  );
+}

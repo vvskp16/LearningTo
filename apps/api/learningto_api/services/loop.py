@@ -177,6 +177,7 @@ def skill_plot(session: Session, learner: Learner, skill: SkillSpec, now: dateti
     )
     concepts = [s.as_dict(now, ready[s.spec.id], s.spec.id == suggestion) for s in states]
     return {
+        "now": now,
         "skill": {"id": skill.id, "title": skill.title, "summary": skill.summary},
         "planted": bed is not None,
         "planted_at": bed.planted_at if bed else None,
@@ -220,6 +221,7 @@ def garden(session: Session, learner: Learner, now: datetime) -> dict[str, Any]:
             if s.available
         ],
         "desired_retention": get_settings().desired_retention,
+        "time_travel": get_settings().allow_time_travel,
     }
 
 
@@ -299,9 +301,12 @@ def _rebuild(served: ServedItem) -> Item:
 
 def item_view(served: ServedItem, item: Item) -> dict[str, Any]:
     view = item.public()
+    found = find_concept(served.concept_id)
     view.update(
         {
             "id": served.id,
+            "skill_id": found[0].id if found else None,
+            "concept_title": found[1].title if found else served.concept_id,
             "purpose": served.purpose,
             "help_rung": served.help_rung,
             "help_total": len(item.help),
