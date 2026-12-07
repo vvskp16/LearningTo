@@ -1,0 +1,116 @@
+import { describe, expect, it } from "vitest";
+import { derivePlant, healthFor, nextGrowthStep, type Attempt } from "./lifecycle";
+import { DAY_MS, daysUntilRecall, estimateStability, retrievability } from "./recall";
+
+const T0 = Date.UTC(2026, 11, 1);
+const day = (n: number) => T0 + n * DAY_MS;
+const plant = (attempts: Attempt[], now: number) => derivePlant({ plantedAt: T0, attempts }, now);
+
+describe("recall curve", () => {
+  it("is 90% when elapsed time equals stability", () => {
+    expect(retrievability(10, 10)).toBeCloseTo(0.9, 6);
+  });
+  it("inverts cleanly", () => {
+    expect(daysUntilRecall(0.9, 7)).toBeCloseTo(7, 6);
+    expect(retrievability(daysUntilRecall(0.7, 4), 4)).toBeCloseTo(0.7, 6);
+  });
+  it("rewards a success after a longer gap more", () => {
+    const short = estimateStability([{ at: day(1), recalled: true }], T0);
+    const long = estimateStability([{ at: day(6), recalled: true }], T0);
+    expect(long).toBeGreaterThan(short);
+  });
+});
+
+describe("growth", () => {
+  it("starts as a seed", () => {
+    expect(plant([], T0).stage).toBe("seed");
+  });
+
+  it("walks the whole lifecycle from evidence", () => {
+    const steps: [Attempt, string][] = [
+      [{ at: day(0), kind: "practice", outcome: "not-yet" }, "sprout"],
+      [{ at: day(0) + 60_000, kind: "practice", outcome: "with-help" }, "seedling"],
+      [{ at: day(0) + 120_000, kind: "practice", outcome: "alone" }, "sapling"],
+      [{ at: day(1.5), kind: "check", outcome: "alone" }, "blossom"],
+      [{ at: day(8), kind: "check", outcome: "alone" }, "green-fruit"],
+      [{ at: day(31), kind: "check", outcome: "alone" }, "ripe-fruit"],
+    ];
+    const done: Attempt[] = [];
+    for (const [attempt, stage] of steps) {
+      done.push(attempt);
+      expect(plant(done, attempt.at).stage).toBe(stage);
+    }
+    expect(plant(done, day(31)).checksPassed).toBe(3);
+  });
+
+  it("ignores a check taken less than a day after first solving", () => {
+    const s = plant(
+      [
+        { at: day(0), kind: "practice", outcome: "alone" },
+        { at: day(0.5), kind: "check", outcome: "alone" },
+      ],
+      day(0.5),
+    );
+    expect(s.stage).toBe("sapling");
+    expect(s.checksPassed).toBe(0);
+  });
+
+  it("never loses growth after a failed check", () => {
+    const s = plant(
+      [
+        { at: day(0), kind: "practice", outcome: "alone" },
+        { at: day(1), kind: "check", outcome: "alone" },
+        { at: day(9), kind: "check", outcome: "not-yet" },
+      ],
+      day(9),
+    );
+    expect(s.stage).toBe("blossom");
+  });
+
+  it("names the next step", () => {
+    expect(nextGrowthStep(plant([], T0))).toBe("You tried it");
+  });
+});
+
+describe("health", () => {
+  const learned: Attempt[] = [
+    { at: day(0), kind: "practice", outcome: "alone" },
+    { at: day(1), kind: "check", outcome: "alone" },
+  ];
+
+  it("declines slowly and continuously with time", () => {
+    const bands = [1, 4, 10, 25, 60, 200].map((d) => plant(learned, day(1 + d)).health);
+    expect(bands).toEqual(["lush", "lush", "thirsty", "wilting", "withering", "dormant"]);
+    const vitality = [10, 25, 60, 200].map((d) => plant(learned, day(1 + d)).vitality);
+    for (let i = 1; i < vitality.length; i++) expect(vitality[i]).toBeLessThan(vitality[i - 1]);
+    expect(plant(learned, day(400)).health).toBe("dormant");
+  });
+
+  it("is due exactly when recall reaches the target", () => {
+    const s = plant(learned, day(1));
+    expect(s.dueAt).not.toBeNull();
+    const atDue = plant(learned, s.dueAt as number);
+    expect(atDue.recall).toBeCloseTo(0.9, 6);
+  });
+
+  it("keeps falling after a failed check instead of resetting", () => {
+    const failed = [...learned, { at: day(20), kind: "check", outcome: "not-yet" } as Attempt];
+    expect(plant(failed, day(20)).vitality).toBeLessThan(plant(learned, day(20)).vitality + 1e-9);
+  });
+
+  it("revives a dormant plant with one successful check", () => {
+    const later = day(300);
+    expect(plant(learned, later).health).toBe("dormant");
+    const revived = plant([...learned, { at: later, kind: "check", outcome: "alone" }], later);
+    expect(revived.health).toBe("lush");
+    expect(revived.stage).toBe("ripe-fruit");
+  });
+
+  it("uses bands relative to the target", () => {
+    expect(healthFor(0.95)).toBe("lush");
+    expect(healthFor(0.85)).toBe("thirsty");
+    expect(healthFor(0.7)).toBe("wilting");
+    expect(healthFor(0.5)).toBe("withering");
+    expect(healthFor(0.3)).toBe("dormant");
+  });
+});
