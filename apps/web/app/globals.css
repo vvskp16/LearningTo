@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+/* Workbench, carried over from TestAutopsy, plus the garden's plant colours. */
+@theme {
+  --color-deck: #0e2f36;
+  --color-deck-2: #12363f;
+  --color-deck-rule: #2f5b66;
+  --color-on-deck: #f4f7f7;
+  --color-on-deck-2: #b7cdd1;
+  --color-sky: #8fd3e3;
+  --color-canvas: #eef2f3;
+  --color-surface: #ffffff;
+  --color-sunk: #f6f8f9;
+  --color-rule: #c5d1d4;
+  --color-rule-strong: #66797e;
+  --color-ink: #132a30;
+  --color-ink-2: #3f565c;
+  --color-ink-3: #5a6f75;
+  --color-link: #0a6577;
+  --color-help: #165d72;
+  --color-help-bg: #e6f4f8;
+  --color-attn: #8a5200;
+  --color-action: #f5a524;
+  --color-action-edge: #8a5200;
+  --color-on-action: #1a1200;
+  --color-grow: #2e6f55;
+
+  --font-display: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plex-sans), "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light;
+
+  /* plant */
+  --leaf-lush: #3d8a5a;
+  --leaf-dull: #a3a78a;
+  --leaf-dead: #8c6a44;
+  --leaf-vein: #f3f7ef;
+  --stem: #3a6b4d;
+  --bark: #6b5a48;
+  --seed: #b98a52;
+  --seed-line: #7d5a33;
+  --root: #b08f66;
+  --soil-wet: #6a5240;
+  --soil-dry: #d8c9aa;
+  --soil-line: #8a7358;
+  --water: #2f9cc4;
+  --petal: #fbf6ee;
+  --petal-edge: #e2d4c0;
+  --petal-heart: #c9973f;
+  --fruit-green: #8fb556;
+  --fruit-ripe: #c1572b;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-deck);
+  outline-offset: 2px;
+}
+
+/* ---------- plant motion: only ever in answer to something the learner did */
+
+.plant .plant-leaf {
+  transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.plant .plant-leaf use,
+.plant .plant-fade,
+.plant .plant-fade path {
+  transition: fill 900ms ease, stroke 900ms ease;
+}
+
+.plant .plant-unfurl {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: plant-unfurl 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes plant-unfurl {
+  from { transform: scale(0.2); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.plant .plant-rain path {
+  animation: plant-rain 900ms cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+@keyframes plant-rain {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(150px); opacity: 0; }
+}
+
+.plant .plant-pulse {
+  stroke-dasharray: 16 200;
+  stroke-dashoffset: 16;
+  opacity: 0.9;
+  animation: plant-pulse 1400ms cubic-bezier(0.4, 0, 0.2, 1) 150ms both;
+}
+@keyframes plant-pulse {
+  0% { stroke-dashoffset: 16; opacity: 0; }
+  10% { opacity: 0.9; }
+  85% { opacity: 0.9; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plant *,
+  .plant .plant-leaf {
+    animation: none !important;
+    transition: none !important;
+  }
+  .plant .plant-rain,
+  .plant .plant-pulse {
+    display: none;
+  }
+}
