@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearningTo field sample</title>
+<meta name="claude:search" content="A sample screen for LearningTo, a calm learning app where each concept of a skill is a plant in a field laid out like a concept map. Plants grow only when the learner recalls the concept unaided a day or more later, turn thirsty instead of dying, and can be named from memory in a recall mode. Dark ink-teal header with one saffron action, a drawn field of plants, a plant detail panel, a three-week season strip and evidence-graded rules. Similar to a garden game or knowledge map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool: calm, exact, nothing decorative inside the task
+   IDEA a market-garden plot plan: beds laid out along the skill's concept map, channels between them where one idea needs another
+   PICTURE the field itself, each plant drawn at its real stage, the selected one ringed in saffron
+   COLOUR Workbench roles (canvas, ink-teal deck, white panes, saffron for the one action and "you are here") plus one proposed workspace green for growth
+   TYPE Space Grotesk headings, IBM Plex Sans reading, JetBrains Mono figures
+   LAYOUT laptop: deck band, then field (2/3) beside plant detail (1/3); seasons strip; rules. Phone: field scrolls sideways, detail below */
+:root{color-scheme:light dark;
+--canvas:light-dark(#eef2f3,#0a1c21);--surface:light-dark(#fff,#10272d);--sunk:light-dark(#f6f8f9,#0d2227);
+--rule:light-dark(#c5d1d4,#2a4a52);--rule-strong:light-dark(#66797e,#7d969c);
+--ink:light-dark(#132a30,#eef4f5);--ink-2:light-dark(#3f565c,#bfd0d4);--ink-3:light-dark(#5a6f75,#9fb5ba);
+--deck:#0e2f36;--deck-2:#12363f;--deck-rule:#2f5b66;--on-deck:#f4f7f7;--on-deck-2:#b7cdd1;--sky:#8fd3e3;
+--action:#f5a524;--action-edge:#8a5200;--on-action:#1a1200;
+--help:light-dark(#165d72,#8fd3e3);--help-bg:light-dark(#e6f4f8,#12343d);
+--attn:light-dark(#8a5200,#f0b764);
+--soil:light-dark(#f3f5f1,#0f2420);--furrow:light-dark(#e3e8e1,#17302b);
+--grow:light-dark(#2e6f55,#7fcca6);--grow-2:light-dark(#4f9a78,#5aa883);--leaf-dry:light-dark(#9a9f86,#7c8571);--stem:light-dark(#36574a,#9fcdb6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.55 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button{font-family:"Space Grotesk","IBM Plex Sans",sans-serif}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1360px;margin:0 auto;padding:0 max(3vw,16px)}
+.deck{background:var(--deck);color:var(--on-deck)}
+.top{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--deck-rule);flex-wrap:wrap}
+.mark{width:28px;height:28px;border-radius:4px;background:var(--action);color:var(--on-action);display:grid;place-items:center;font:700 13px "Space Grotesk",sans-serif}
+.word{font:700 18px "Space Grotesk",sans-serif}.word b{color:var(--sky)}
+nav{display:flex;gap:18px;margin-left:12px;font-size:15px;flex-wrap:wrap}nav span{padding:6px 0}nav .on{box-shadow:inset 0 -3px var(--action)}
+.skill{margin-left:auto;font-size:14px;color:var(--on-deck-2)}
+.now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;padding:28px 0 30px}
+.now .eb{font-size:14px;color:var(--on-deck-2)}
+.now h1{font-size:clamp(28px,3.6vw,40px);line-height:1.08;letter-spacing:-.02em;margin:4px 0 8px;text-wrap:balance}
+.now p{margin:0;color:var(--on-deck-2);max-width:46rem}
+.go{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.btn{min-height:52px;padding:0 22px;border-radius:6px;font-weight:700;font-size:16px;border:1px solid var(--action-edge);background:var(--action);color:var(--on-action);cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--on-deck);outline-offset:2px}
+.go small{color:var(--on-deck-2);font-size:13px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 21rem;gap:20px;padding:22px 0}
+.pane{background:var(--surface);border:1px solid var(--rule);border-radius:8px}
+.ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--rule);background:var(--sunk);border-radius:8px 8px 0 0}
+.ph h2{font-size:17px;margin:0}
+.ph .sp{flex:1}
+.q{all:unset;cursor:pointer;font:600 15px "Space Grotesk",sans-serif;color:var(--ink);border:1px solid var(--rule-strong);border-radius:6px;padding:0 14px;min-height:40px;display:inline-flex;align-items:center;background:var(--surface)}
+.q[aria-pressed=true]{background:var(--deck);color:var(--on-deck);border-color:var(--deck)}
+.q:focus-visible{outline:3px solid var(--deck);outline-offset:2px}
+.scroll{overflow-x:auto}
+.field{min-width:760px;position:relative;background:var(--soil);border-radius:0 0 8px 8px}
+.field svg{display:block;width:100%;height:auto}
+.field text{font:500 14px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--soil);stroke-width:5px;stroke-linejoin:round}
+.field .region{font:600 13px "IBM Plex Sans",sans-serif;fill:var(--ink-3)}
+.field .st{font-size:12px;fill:var(--ink-3)}
+.field .st.th{fill:var(--attn)}
+.plant{cursor:pointer;outline:none}
+.plant:focus-visible .hit{stroke:var(--deck);stroke-width:3}
+.ring{fill:none;stroke:var(--action);stroke-width:3.5;opacity:0}
+.plant.sel .ring{opacity:1}
+.hit{fill:transparent;stroke:none}
+.ch{fill:none;stroke:var(--furrow);stroke-width:9;stroke-linecap:round}
+.ch.hi{stroke:color-mix(in srgb,var(--sky) 55%,var(--furrow))}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px;border-top:1px solid var(--rule);font-size:14px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:22px;height:22px}
+.prompt{display:none;padding:10px 14px;border-bottom:1px solid var(--rule);background:var(--help-bg);color:var(--help);font-size:15px}
+.recall .prompt{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.detail{padding:16px 18px}
+.detail h3{font-size:22px;line-height:1.15;margin:0 0 4px}
+.stage{display:inline-flex;gap:8px;align-items:center;font-size:15px;color:var(--ink-2)}
+.big{font:700 44px/1 "JetBrains Mono",monospace;color:var(--ink)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:14px 0;font-size:15px;align-items:baseline}
+.kv dt{color:var(--ink-3)}.kv dd{margin:0}
+.hist{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.hist li{display:grid;grid-template-columns:4.6rem 18px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--rule);font-size:14px;align-items:center}
+.sq{width:14px;height:14px;border-radius:2px}
+.sq.ok{background:var(--deck)}.deck .sq.ok{background:var(--sky)}
+.sq.no{border:1.5px solid var(--rule-strong);background:linear-gradient(135deg,transparent 44%,var(--rule-strong) 44% 56%,transparent 56%)}
+.hm{width:14px;height:14px;border-radius:50%;border:2px solid var(--help);display:grid;place-items:center}.hm::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--help)}
+.note{font-size:14px;color:var(--ink-2);margin:12px 0 0}
+.seasons{padding:4px 0 22px}
+.strip{display:grid;grid-template-columns:repeat(21,minmax(0,1fr));gap:4px;padding:14px}
+.day{aspect-ratio:1;border-radius:4px;display:grid;place-items:center;font:500 11px "JetBrains Mono",monospace}
+.day.c{background:var(--grow);color:var(--soil)}
+.day.r{border:1.5px dotted var(--rule-strong);color:var(--ink-3)}
+.day.m{border:1px solid var(--rule);color:var(--ink-3)}
+.day.t{box-shadow:0 0 0 3px var(--action)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;padding:0 14px 14px;font-size:15px;color:var(--ink-2)}
+.facts b{font:700 20px "JetBrains Mono",monospace;color:var(--ink);margin-right:6px}
+.rules{padding:8px 0 40px}
+.rules h2{font-size:21px;margin:0 0 4px}.rules .sub{color:var(--ink-2);margin:0 0 14px}
+.rl{border-top:1px solid var(--rule)}
+.rl details{border-bottom:1px solid var(--rule)}
+.rl summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 7.5rem 16px;gap:14px;align-items:center;padding:12px 4px;font:600 17px/1.3 "Space Grotesk",sans-serif}
+.rl summary::-webkit-details-marker{display:none}
+.rl summary:focus-visible{outline:3px solid var(--deck);outline-offset:-3px}
+.g{display:inline-flex;align-items:center;gap:6px;font:500 14px "IBM Plex Sans",sans-serif;color:var(--ink-2)}
+.g i{font:700 13px "JetBrains Mono",monospace;font-style:normal;width:22px;height:22px;display:grid;place-items:center;border-radius:4px;border:1.5px solid var(--ink-2);color:var(--ink)}
+.g.A i{background:var(--deck);color:var(--on-deck);border-color:var(--deck)}
+.chev{width:9px;height:9px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg)}
+details[open] .chev{transform:rotate(225deg)}
+.rl p{margin:0;padding:0 4px 14px;color:var(--ink-2);max-width:52rem}
+footer{color:var(--ink-3);font-size:14px;padding:0 0 40px}
+@media(max-width:1000px){.work{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.now{grid-template-columns:minmax(0,1fr)}.skill{margin-left:0;width:100%}.strip{grid-template-columns:repeat(7,minmax(0,1fr))}.rl summary{grid-template-columns:minmax(0,1fr) 16px}.rl summary .g{grid-column:1;grid-row:2}}
+@media(prefers-reduced-motion:no-preference){.plant .sway{transform-box:fill-box;transform-origin:50% 100%;transition:transform .4s ease}.plant:hover .sway{transform:rotate(-3deg)}}
+</style>
+</head>
+<body>
+<div class="deck">
+  <div class="wrap">
+    <header class="top"><span class="mark" aria-hidden="true">lt</span><span class="word">learning<b>to</b></span>
+      <nav aria-label="Places"><span class="on">Field</span><span>Practice</span><span>Record</span></nav>
+      <span class="skill">Learning to <b style="color:var(--on-deck)">read sheet music</b> · day <span class="num">19</span></span></header>
+    <div class="now">
+      <div><div class="eb">Today's tending</div>
+        <h1>Two plants are thirsty. Recall bass clef notes and key signatures without help.</h1>
+        <p>Their predicted recall has dropped below <span class="num">85%</span>. A short unaided recall revives them; help is there if you get stuck.</p></div>
+      <div class="go"><button class="btn" type="button">Start tending</button><small>About <span class="num">6</span> minutes · <span class="num">5</span> fresh problems</small></div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="work">
+    <section class="pane" id="fieldPane" aria-labelledby="fh">
+      <div class="ph"><h2 id="fh">Your field</h2><span style="font-size:14px;color:var(--ink-3)">Beds follow your skill map. Channels show what each idea needs.</span><span class="sp"></span>
+        <button class="q" id="recall" type="button" aria-pressed="false">Name them from memory</button></div>
+      <div class="prompt" id="prompt"><span>Say each plant's name, then reveal to check. This counts as recall practice.</span><button class="q" id="reveal" type="button">Reveal names</button></div>
+      <div class="scroll"><div class="field"><svg id="fs" viewBox="0 0 1000 540" role="group" aria-label="Field of concepts"></svg></div></div>
+      <div class="legend" id="legend"></div>
+    </section>
+    <aside class="pane detail" id="detail" aria-live="polite"></aside>
+  </div>
+
+  <section class="pane seasons" aria-labelledby="sh" style="margin-bottom:28px">
+    <div class="ph"><h2 id="sh">The last three weeks</h2><span style="font-size:14px;color:var(--ink-3)">Rest days are planned. A missed day never kills a plant.</span></div>
+    <div class="strip" id="strip"></div>
+    <div class="facts" id="facts"></div>
+  </section>
+
+  <section class="rules" aria-labelledby="rh">
+    <h2 id="rh">Why the field behaves this way</h2>
+    <p class="sub">Each rule, with how strong the evidence is. Open one for the reason.</p>
+    <div class="rl" id="rl"></div>
+  </section>
+</main>
+<footer class="wrap">Sample data for one learner; nothing here is built. Grades come from the LearningTo founding science review (December 2026).</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="p-seed" viewBox="-30 -60 60 64"><ellipse cx="0" cy="0" rx="22" ry="6" fill="var(--furrow)"/><path d="M-14 0 Q0 -12 14 0Z" fill="var(--leaf-dry)"/><circle cx="0" cy="-7" r="3.2" fill="var(--stem)"/></symbol>
+    <symbol id="p-sprout" viewBox="-30 -60 60 64"><ellipse cx="0" cy="0" rx="22" ry="6" fill="var(--furrow)"/><path d="M0 0 V-22" stroke="var(--stem)" stroke-width="3" fill="none"/><path d="M0 -18 Q-14 -28 -16 -16 Q-8 -12 0 -18Z" fill="var(--grow-2)"/><path d="M0 -22 Q14 -34 17 -22 Q9 -16 0 -22Z" fill="var(--grow)"/></symbol>
+    <symbol id="p-young" viewBox="-30 -60 60 64"><ellipse cx="0" cy="0" rx="22" ry="6" fill="var(--furrow)"/><path d="M0 0 V-38" stroke="var(--stem)" stroke-width="3.5" fill="none"/><path d="M0 -14 Q-18 -22 -20 -8 Q-9 -6 0 -14Z" fill="var(--grow-2)"/><path d="M0 -24 Q18 -34 21 -20 Q10 -16 0 -24Z" fill="var(--grow)"/><path d="M0 -34 Q-15 -46 -17 -33 Q-8 -28 0 -34Z" fill="var(--grow)"/><path d="M0 -38 Q8 -50 12 -42 Q6 -36 0 -38Z" fill="var(--grow-2)"/></symbol>
+    <symbol id="p-rooted" viewBox="-30 -60 60 64"><ellipse cx="0" cy="0" rx="24" ry="6" fill="var(--furrow)"/><path d="M0 0 V-42" stroke="var(--stem)" stroke-width="4" fill="none"/><path d="M0 -10 Q-22 -18 -24 -3 Q-11 -1 0 -10Z" fill="var(--grow-2)"/><path d="M0 -18 Q22 -28 25 -12 Q12 -9 0 -18Z" fill="var(--grow)"/><path d="M0 -28 Q-20 -40 -22 -25 Q-10 -21 0 -28Z" fill="var(--grow)"/><path d="M0 -34 Q18 -46 21 -33 Q10 -29 0 -34Z" fill="var(--grow-2)"/><circle cx="0" cy="-48" r="8" fill="var(--sky)" stroke="var(--grow)" stroke-width="2"/><circle cx="0" cy="-48" r="3" fill="var(--grow)"/></symbol>
+    <symbol id="p-thirsty" viewBox="-30 -60 60 64"><ellipse cx="0" cy="0" rx="22" ry="6" fill="var(--furrow)"/><path d="M0 0 Q2 -20 8 -30" stroke="var(--stem)" stroke-width="3.5" fill="none"/><path d="M1 -12 Q-14 -6 -18 6 Q-6 0 1 -12Z" fill="var(--leaf-dry)"/><path d="M4 -20 Q18 -16 20 -2 Q10 -8 4 -20Z" fill="var(--leaf-dry)"/><path d="M8 -30 Q-4 -30 -6 -18 Q2 -22 8 -30Z" fill="var(--grow-2)"/><path d="M-20 -44 Q-24 -36 -20 -33 Q-16 -36 -20 -44Z" fill="none" stroke="var(--attn)" stroke-width="2"/></symbol>
+    <symbol id="p-fog" viewBox="-30 -60 60 64"><ellipse cx="0" cy="-10" rx="24" ry="14" fill="none" stroke="var(--rule-strong)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="0" y="-4" text-anchor="middle" style="font:600 16px 'JetBrains Mono',monospace;fill:var(--ink-3);stroke:none">?</text></symbol>
+  </defs>
+</svg>
+
+<script>
+{
+const ST={seed:"Planted",sprout:"Sprouting",young:"Growing",rooted:"Rooted",thirsty:"Thirsty",fog:"Not planted yet"};
+const SN={seed:"Learned; no later check yet",sprout:"1 unaided later check passed",young:"2 checks passed on separate days",rooted:"3 checks passed on 3 separate days",thirsty:"Predicted recall has dropped; a short recall revives it",fog:"Needs earlier ideas first"};
+const N=[
+ {id:"staff",n:"Staff and clefs",x:90,y:270,s:"rooted",r:96,due:"Dec 21",h:[["Nov 20","ok"],["Nov 23","ok"],["Nov 29","ok"],["Dec 6","ok"]]},
+ {id:"treble",n:"Treble clef notes",x:250,y:150,s:"rooted",r:91,due:"Dec 12",h:[["Nov 21","no"],["Nov 21","help"],["Nov 24","ok"],["Nov 28","ok"],["Dec 3","ok"]]},
+ {id:"bass",n:"Bass clef notes",x:250,y:400,s:"thirsty",r:72,due:"Today",h:[["Nov 25","ok"],["Nov 28","help"],["Dec 1","ok"]],sel:1},
+ {id:"ledger",n:"Ledger lines",x:420,y:280,s:"young",r:88,due:"Dec 10",h:[["Nov 30","ok"],["Dec 4","ok"]]},
+ {id:"accid",n:"Sharps and flats",x:420,y:110,s:"sprout",r:87,due:"Dec 9",h:[["Dec 2","help"],["Dec 5","ok"]]},
+ {id:"keys",n:"Key signatures",x:590,y:110,s:"thirsty",r:78,due:"Today",h:[["Nov 27","ok"],["Dec 2","no"]]},
+ {id:"intervals",n:"Intervals",x:590,y:330,s:"fog"},
+ {id:"values",n:"Note values",x:760,y:150,s:"rooted",r:94,due:"Dec 18",h:[["Nov 20","ok"],["Nov 24","ok"],["Dec 1","ok"]]},
+ {id:"rests",n:"Rests",x:905,y:240,s:"young",r:89,due:"Dec 11",h:[["Nov 29","ok"],["Dec 4","ok"]]},
+ {id:"time",n:"Time signatures",x:760,y:340,s:"sprout",r:86,due:"Dec 9",h:[["Dec 3","ok"]]},
+ {id:"dotted",n:"Dotted notes",x:905,y:420,s:"seed",r:null,due:"Dec 8",h:[["Dec 6","help"]]},
+ {id:"ties",n:"Ties and slurs",x:760,y:480,s:"fog"}];
+const L=[["staff","treble"],["staff","bass"],["treble","ledger"],["bass","ledger"],["treble","accid"],["accid","keys"],["treble","intervals"],["keys","intervals"],["values","rests"],["values","time"],["time","dotted"],["dotted","ties"]];
+const by=Object.fromEntries(N.map(n=>[n.id,n]));
+let sel="bass",recall=false,revealed=false;
+const fs=document.getElementById('fs');
+function draw(){
+ const conn=new Set(L.filter(l=>l.includes(sel)).flat());
+ const ch=L.map(([a,b])=>{const A=by[a],B=by[b],mx=(A.x+B.x)/2,my=(A.y+B.y)/2-24;const hi=a===sel||b===sel;return `<path class="ch${hi?' hi':''}" d="M${A.x} ${A.y-6} Q${mx} ${my} ${B.x} ${B.y-6}"/>`}).join('');
+ const rg=`<text class="region" x="24" y="34" style="stroke:none">Pitch: reading notes</text><text class="region" x="700" y="34" style="stroke:none">Rhythm: reading time</text><line x1="680" y1="20" x2="680" y2="520" stroke="var(--rule)" stroke-dasharray="3 6"/>`;
+ const fur=Array.from({length:9},(_,i)=>`<line x1="0" x2="1000" y1="${70+i*55}" y2="${70+i*55}" stroke="var(--furrow)" stroke-width="1.5"/>`).join('');
+ const pl=N.map(n=>{const hide=recall&&!revealed&&n.s!=="fog";const name=hide?"?":n.n;
+  return `<g class="plant${n.id===sel?' sel':''}" data-id="${n.id}" tabindex="0" role="button" aria-label="${hide?'Hidden plant':n.n}, ${ST[n.s]}" aria-pressed="${n.id===sel}">
+  <circle class="ring" cx="${n.x}" cy="${n.y-34}" r="50"/><circle class="hit" cx="${n.x}" cy="${n.y-20}" r="46"/>
+  <g class="sway"><use href="#p-${n.s}" x="${n.x-38}" y="${n.y-76}" width="76" height="81"/></g>
+  <text x="${n.x}" y="${n.y+24}" text-anchor="middle">${name}</text>
+  <text class="st${n.s==='thirsty'?' th':''}" x="${n.x}" y="${n.y+42}" text-anchor="middle">${ST[n.s]}</text></g>`}).join('');
+ fs.innerHTML=fur+rg+ch+pl;
+ detail();
+}
+function detail(){
+ const n=by[sel],d=document.getElementById('detail');
+ if(n.s==="fog"){d.innerHTML=`<h3>${n.n}</h3><div class="stage"><svg width="22" height="22" viewBox="-30 -60 60 64"><use href="#p-fog" x="-30" y="-60" width="60" height="64"/></svg>${ST.fog}</div><p class="note">${SN.fog}: ${L.filter(l=>l[1]===n.id).map(l=>by[l[0]].n).join(' and ')}. It is planted when those have at least one unaided check.</p>`;return}
+ const row=h=>`<li><span class="num">${h[0]}</span>${h[1]==='ok'?'<span class="sq ok" aria-hidden="true"></span><span>Correct, no help, on an unseen problem</span>':h[1]==='no'?'<span class="sq no" aria-hidden="true"></span><span>Not yet; the plant does not shrink</span>':'<span class="hm" aria-hidden="true"></span><span>Help used (walkthrough); practice, not proof</span>'}</li>`;
+ d.innerHTML=`<h3>${n.n}</h3><div class="stage"><svg width="24" height="24" viewBox="-30 -60 60 64"><use href="#p-${n.s}" x="-30" y="-60" width="60" height="64"/></svg>${ST[n.s]} · ${SN[n.s]}</div>
+ <dl class="kv"><dt>Predicted recall</dt><dd>${n.r==null?'<span>Not enough evidence yet</span>':`<span class="big">${n.r}<span style="font-size:22px">%</span></span>`}</dd><dt>Next check</dt><dd class="num">${n.due}</dd><dt>Needs</dt><dd>${L.filter(l=>l[1]===n.id).map(l=>by[l[0]].n).join(', ')||'Nothing first'}</dd></dl>
+ <ul class="hist" aria-label="Record">${n.h.map(row).join('')}</ul>
+ <p class="note">Only the dark squares grow this plant. Opening help never wilts it.</p>`;
+}
+fs.addEventListener('click',e=>{const g=e.target.closest('.plant');if(g){sel=g.dataset.id;draw();fs.querySelector(`[data-id="${sel}"]`).focus()}});
+fs.addEventListener('keydown',e=>{const g=e.target.closest('.plant');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=g.dataset.id;draw();fs.querySelector(`[data-id="${sel}"]`).focus()}});
+const rb=document.getElementById('recall'),pane=document.getElementById('fieldPane');
+rb.addEventListener('click',()=>{recall=!recall;revealed=false;rb.setAttribute('aria-pressed',recall);pane.classList.toggle('recall',recall);draw()});
+document.getElementById('reveal').addEventListener('click',()=>{revealed=true;draw()});
+
+document.getElementById('legend').innerHTML=["seed","sprout","young","rooted","thirsty","fog"].map(s=>`<span><svg viewBox="-30 -60 60 64" aria-hidden="true"><use href="#p-${s}" x="-30" y="-60" width="60" height="64"/></svg>${ST[s]}</span>`).join('');
+
+const days="cccrcmcrccrcccrcmccrt";
+const lab=["Nov 17","","","","","","","Nov 24","","","","","","","Dec 1","","","","","","Today"];
+document.getElementById('strip').innerHTML=[...days].map((k,i)=>{const c=k==='t'?'c t':k;return `<div class="day ${c}" title="${k==='c'||k==='t'?'Tended':k==='r'?'Planned rest':'Missed, no penalty'}">${k==='r'?'rest':''}</div>`}).join('');
+const cnt=c=>[...days].filter(k=>k===c||(c==='c'&&k==='t')).length;
+document.getElementById('facts').innerHTML=`<span><b>${cnt('c')}</b>days tended</span><span><b>${cnt('r')}</b>planned rest days</span><span><b>${cnt('m')}</b>missed, no plant lost</span><span><b>${N.filter(n=>n.s==='rooted').length}</b>of <span class="num">12</span> ideas rooted</span>`;
+
+const R=[
+ ["Plants grow only from an unaided check a day or more later","A","Recall a day later beats rereading (g ≈ 0.5 across meta-analyses). Help-assisted success is real practice but not proof: answer-giving AI raised practice scores 48% and lowered later exam scores 17%."],
+ ["Growth is never paid for time spent or sessions finished","B","Rewards for taking part or completing undermine interest (d ≈ −0.36 to −0.40) and are easy to game. Growth from shown recall works as feedback instead."],
+ ["Thirsty, never dead; rest days built in","B","Planned slack keeps people going after a lapse; punitive decay works like a streak and drives avoidance. No study tests wilting plants directly (D)."],
+ ["Thirst follows predicted recall, not the calendar","B","A spacing model (FSRS-style) predicts forgetting better than a fixed timetable. Whether a better scheduler means more learning is still weak (C)."],
+ ["Name the field from memory","B","Rebuilding a map from memory is retrieval practice and works as well as written recall. Admiring a finished map is not."],
+ ["The field lives here, not inside practice","B","Decorative visuals inside a task hurt learning a little. The practice screen stays plain; the field is the summary."],
+ ["Calm place, effortful practice","A","People rate easy, fluent study as better while learning less from it. The field is calm; the problems stay hard enough to make you think."],
+ ["Every AI problem is solved twice, blind, before you see it","B","Single-pass AI items are flawed about 5–30% of the time; independent agreement checks cut this sharply in algebra."]];
+document.getElementById('rl').innerHTML=R.map(r=>`<details><summary><span>${r[0]}</span><span class="g ${r[1]}"><i>${r[1]}</i>${r[1]==='A'?'Strong':'Moderate'}</span><span class="chev" aria-hidden="true"></span></summary><p>${r[2]}</p></details>`).join('');
+draw();
+}
+</script>
+</body>
+</html>
