@@ -1,0 +1,527 @@
+"""The learning loop.
+
+attempt -> help ladder -> similar problem -> unaided check on an unseen sibling,
+a day or more later -> verified progress.
+
+Rules this module enforces:
+  * A problem's answer key never leaves the server before it is answered.
+  * Help is a ladder: key idea, then walkthrough, then the worked answer. Using
+    any rung makes the solve "with help".
+  * The first solve starts the memory: alone = FSRS Good, with help = Hard.
+  * Only checks move memory strength. A check is help-free, uses a problem the
+    learner has not seen for that concept when one exists, and is allowed only
+    a day or more after the last review.
+  * One answer per check. Re-rolling is blocked: an open check is handed back.
+"""
+
+from __future__ import annotations
+
+import random
+import secrets
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..config import get_settings
+from ..content.catalog import SKILLS, find_concept, get_skill
+from ..content.items import ConceptSpec, Item, SkillSpec, UnverifiedItem, generate_verified
+from ..fsrs import Memory as FsrsMemory
+from ..fsrs import Rating, Scheduler, retrievability
+from ..models import Attempt, Bed, Learner, Memory, ServedItem
+
+DAY = timedelta(days=1)
+MIN_CHECK_GAP = DAY
+DONT_KNOW = "dont-know"
+SEED_TRIES = 80
+PRACTICE_AVOID_RECENT = 3
+
+
+class LoopError(Exception):
+    status = 400
+
+    def __init__(self, message: str, code: str):
+        super().__init__(message)
+        self.code = code
+
+
+class NotFound(LoopError):
+    status = 404
+
+
+class Conflict(LoopError):
+    status = 409
+
+
+def scheduler() -> Scheduler:
+    return Scheduler(desired_retention=get_settings().desired_retention)
+
+
+def learner_now(learner: Learner, real_now: datetime) -> datetime:
+    if get_settings().allow_time_travel and learner.clock_offset_days:
+        return real_now + timedelta(days=learner.clock_offset_days)
+    return real_now
+
+
+def _days(delta: timedelta) -> float:
+    return delta.total_seconds() / 86400
+
+
+# ------------------------------------------------------------------ beds
+
+
+def plant_skill(session: Session, learner: Learner, skill_id: str, now: datetime) -> Bed:
+    skill = get_skill(skill_id)
+    if skill is None or not skill.available:
+        raise NotFound("No such skill.", "skill-not-found")
+    bed = session.scalar(select(Bed).where(Bed.learner_id == learner.id, Bed.skill_id == skill_id))
+    if bed is None:
+        bed = Bed(learner_id=learner.id, skill_id=skill_id, planted_at=now)
+        session.add(bed)
+        session.commit()
+    return bed
+
+
+def _bed_for_concept(session: Session, learner: Learner, skill: SkillSpec, now: datetime) -> Bed:
+    """Practising a concept plants its skill if it was not planted yet."""
+    return plant_skill(session, learner, skill.id, now)
+
+
+# ------------------------------------------------------------------ concept status
+
+
+@dataclass
+class ConceptState:
+    spec: ConceptSpec
+    attempts: list[Attempt]
+    memory: Memory | None
+    planted_at: datetime
+
+    def recall(self, now: datetime) -> float | None:
+        if self.memory is None:
+            return None
+        return retrievability(_days(now - self.memory.last_recall_at), self.memory.stability)
+
+    def can_check(self, now: datetime) -> bool:
+        return self.memory is not None and now - self.memory.last_review_at >= MIN_CHECK_GAP
+
+    def is_due(self, now: datetime) -> bool:
+        return self.memory is not None and self.can_check(now) and now >= self.memory.due_at
+
+    def as_dict(self, now: datetime, ready: bool, suggested: bool) -> dict[str, Any]:
+        m = self.memory
+        return {
+            "id": self.spec.id,
+            "title": self.spec.title,
+            "summary": self.spec.summary,
+            "prerequisites": list(self.spec.prerequisites),
+            "col": self.spec.col,
+            "row": self.spec.row,
+            "planted_at": self.planted_at,
+            "attempts": [{"at": a.at, "kind": a.kind, "outcome": a.outcome} for a in self.attempts],
+            "memory": None
+            if m is None
+            else {
+                "stability_days": m.stability,
+                "difficulty": m.difficulty,
+                "first_solved_at": m.first_solved_at,
+                "last_review_at": m.last_review_at,
+                "last_recall_at": m.last_recall_at,
+                "due_at": m.due_at,
+                "checks": m.checks,
+                "lapses": m.lapses,
+            },
+            "recall": self.recall(now),
+            "can_check": self.can_check(now),
+            "due": self.is_due(now),
+            "ready": ready,
+            "suggested": suggested,
+        }
+
+
+def concept_states(
+    session: Session, learner: Learner, skill: SkillSpec, planted_at: datetime
+) -> list[ConceptState]:
+    ids = [c.id for c in skill.concepts]
+    attempts = session.scalars(
+        select(Attempt)
+        .where(Attempt.learner_id == learner.id, Attempt.concept_id.in_(ids))
+        .order_by(Attempt.at, Attempt.id)
+    ).all()
+    memories = {
+        m.concept_id: m
+        for m in session.scalars(
+            select(Memory).where(Memory.learner_id == learner.id, Memory.concept_id.in_(ids))
+        ).all()
+    }
+    by_concept: dict[str, list[Attempt]] = {i: [] for i in ids}
+    for a in attempts:
+        by_concept[a.concept_id].append(a)
+    return [ConceptState(c, by_concept[c.id], memories.get(c.id), planted_at) for c in skill.concepts]
+
+
+def skill_plot(session: Session, learner: Learner, skill: SkillSpec, now: datetime) -> dict[str, Any]:
+    bed = session.scalar(select(Bed).where(Bed.learner_id == learner.id, Bed.skill_id == skill.id))
+    states = concept_states(session, learner, skill, bed.planted_at if bed else now)
+    solved = {s.spec.id for s in states if s.memory is not None}
+    ready = {s.spec.id: all(p in solved for p in s.spec.prerequisites) for s in states}
+    suggestion = next(
+        (
+            s.spec.id
+            for s in sorted(states, key=lambda s: (s.spec.col, s.spec.row))
+            if s.memory is None and ready[s.spec.id]
+        ),
+        None,
+    )
+    concepts = [s.as_dict(now, ready[s.spec.id], s.spec.id == suggestion) for s in states]
+    return {
+        "skill": {"id": skill.id, "title": skill.title, "summary": skill.summary},
+        "planted": bed is not None,
+        "planted_at": bed.planted_at if bed else None,
+        "concepts": concepts,
+        "edges": [{"from": p, "to": c.id} for c in skill.concepts for p in c.prerequisites],
+        "due_count": sum(1 for c in concepts if c["due"]),
+        "suggested": suggestion,
+    }
+
+
+def garden(session: Session, learner: Learner, now: datetime) -> dict[str, Any]:
+    beds = session.scalars(select(Bed).where(Bed.learner_id == learner.id).order_by(Bed.planted_at)).all()
+    plots = [skill_plot(session, learner, SKILLS[b.skill_id], now) for b in beds if b.skill_id in SKILLS]
+    due = [
+        {
+            "skill_id": p["skill"]["id"],
+            "concept_id": c["id"],
+            "title": c["title"],
+            "recall": c["recall"],
+            "due_at": c["memory"]["due_at"],
+        }
+        for p in plots
+        for c in p["concepts"]
+        if c["due"]
+    ]
+    due.sort(key=lambda d: d["recall"])
+    return {
+        "now": now,
+        "learner": {"id": learner.id, "name": learner.name},
+        "beds": plots,
+        "due": due,
+        "catalog": [
+            {
+                "id": s.id,
+                "title": s.title,
+                "summary": s.summary,
+                "concepts": len(s.concepts),
+                "planted": any(b.skill_id == s.id for b in beds),
+            }
+            for s in SKILLS.values()
+            if s.available
+        ],
+        "desired_retention": get_settings().desired_retention,
+    }
+
+
+# ------------------------------------------------------------------ serving problems
+
+
+def _served(session: Session, learner: Learner, concept_id: str) -> list[ServedItem]:
+    return list(
+        session.scalars(
+            select(ServedItem)
+            .where(ServedItem.learner_id == learner.id, ServedItem.concept_id == concept_id)
+            .order_by(ServedItem.served_at.desc())
+        ).all()
+    )
+
+
+def pick_item(
+    spec: ConceptSpec, avoid: set[str], last_seen: dict[str, datetime], rng: random.Random | None = None
+) -> Item:
+    """A verified item whose surface is not in `avoid`; else the least recently seen one."""
+    rng = rng or random.Random(secrets.randbits(32))
+    now_floor = min(last_seen.values(), default=None) or datetime.min.replace(tzinfo=UTC)
+    best: Item | None = None
+    for _ in range(SEED_TRIES):
+        seed = rng.randrange(2**31)
+        try:
+            item = generate_verified(spec, seed)
+        except UnverifiedItem:
+            continue  # never serve a problem whose key failed its second reading
+        if item.surface not in avoid:
+            return item
+        # Every surface in `avoid` was seen before, so it has a last-seen time.
+        if best is None or last_seen.get(item.surface, now_floor) < last_seen.get(best.surface, now_floor):
+            best = item
+    if best is None:
+        raise LoopError("Could not write a verified problem.", "no-verified-item")
+    return best
+
+
+def _serve(
+    session: Session,
+    learner: Learner,
+    spec: ConceptSpec,
+    purpose: str,
+    now: datetime,
+    rng: random.Random | None = None,
+) -> ServedItem:
+    history = _served(session, learner, spec.id)
+    last_seen: dict[str, datetime] = {}
+    for s in history:
+        last_seen.setdefault(s.surface, s.served_at)
+    if purpose == "check":
+        avoid = set(last_seen)  # an unseen sibling whenever one exists
+    else:
+        avoid = {s.surface for s in history[:PRACTICE_AVOID_RECENT]}
+    item = pick_item(spec, avoid, last_seen, rng)
+    served = ServedItem(
+        learner_id=learner.id,
+        concept_id=spec.id,
+        seed=item.seed,
+        surface=item.surface,
+        purpose=purpose,
+        snapshot=item.snapshot(),
+        served_at=now,
+    )
+    session.add(served)
+    session.commit()
+    return served
+
+
+def _rebuild(served: ServedItem) -> Item:
+    found = find_concept(served.concept_id)
+    if found is None:
+        raise NotFound("That problem's concept no longer exists.", "concept-not-found")
+    return generate_verified(found[1], served.seed)
+
+
+def item_view(served: ServedItem, item: Item) -> dict[str, Any]:
+    view = item.public()
+    view.update(
+        {
+            "id": served.id,
+            "purpose": served.purpose,
+            "help_rung": served.help_rung,
+            "help_total": len(item.help),
+            "help": [_rung(r) for r in item.help[: served.help_rung]] if served.purpose == "practice" else [],
+            "resolved": served.resolved_at is not None,
+            "outcome": served.outcome,
+        }
+    )
+    return view
+
+
+def _rung(rung: Any) -> dict[str, Any]:
+    return {"kind": rung.kind, "title": rung.title, "steps": list(rung.steps)}
+
+
+def start_practice(
+    session: Session, learner: Learner, concept_id: str, now: datetime, rng: random.Random | None = None
+) -> dict[str, Any]:
+    found = find_concept(concept_id)
+    if found is None:
+        raise NotFound("No such concept.", "concept-not-found")
+    skill, spec = found
+    _bed_for_concept(session, learner, skill, now)
+    served = _serve(session, learner, spec, "practice", now, rng)
+    return item_view(served, _rebuild(served))
+
+
+def start_check(
+    session: Session,
+    learner: Learner,
+    concept_id: str | None,
+    now: datetime,
+    rng: random.Random | None = None,
+) -> dict[str, Any]:
+    if concept_id is None:
+        due = garden(session, learner, now)["due"]
+        if not due:
+            raise Conflict("Nothing is due for a check right now.", "nothing-due")
+        concept_id = due[0]["concept_id"]
+    found = find_concept(concept_id)
+    if found is None:
+        raise NotFound("No such concept.", "concept-not-found")
+    spec = found[1]
+    memory = session.scalar(
+        select(Memory).where(Memory.learner_id == learner.id, Memory.concept_id == concept_id)
+    )
+    if memory is None:
+        raise Conflict("Solve this concept once before it can be checked.", "not-started")
+    open_check = session.scalar(
+        select(ServedItem).where(
+            ServedItem.learner_id == learner.id,
+            ServedItem.concept_id == concept_id,
+            ServedItem.purpose == "check",
+            ServedItem.resolved_at.is_(None),
+        )
+    )
+    if open_check is not None:
+        return item_view(open_check, _rebuild(open_check))
+    if now - memory.last_review_at < MIN_CHECK_GAP:
+        raise Conflict("A check counts only a day or more after the last one. Practise instead.", "too-soon")
+    served = _serve(session, learner, spec, "check", now, rng)
+    return item_view(served, _rebuild(served))
+
+
+def _load(session: Session, learner: Learner, item_id: str) -> ServedItem:
+    served = session.get(ServedItem, item_id)
+    if served is None or served.learner_id != learner.id:
+        raise NotFound("No such problem.", "item-not-found")
+    return served
+
+
+def get_item(session: Session, learner: Learner, item_id: str) -> dict[str, Any]:
+    served = _load(session, learner, item_id)
+    return item_view(served, _rebuild(served))
+
+
+def open_help(session: Session, learner: Learner, item_id: str) -> dict[str, Any]:
+    served = _load(session, learner, item_id)
+    if served.purpose == "check":
+        raise Conflict("Checks are unaided. Answer, or choose “I don't know yet”.", "check-no-help")
+    item = _rebuild(served)
+    if served.resolved_at is None and served.help_rung < len(item.help):
+        served.help_rung += 1
+        session.commit()
+    return item_view(served, item)
+
+
+# ------------------------------------------------------------------ answering
+
+
+def submit_answer(
+    session: Session, learner: Learner, item_id: str, choice_id: str, now: datetime
+) -> dict[str, Any]:
+    served = _load(session, learner, item_id)
+    if served.resolved_at is not None:
+        raise Conflict("This problem is already finished.", "already-resolved")
+    item = _rebuild(served)
+    valid = {c.id for c in item.choices}
+    if choice_id not in valid and not (choice_id == DONT_KNOW and served.purpose == "check"):
+        raise LoopError("Pick one of the choices.", "bad-choice")
+    correct = choice_id == item.answer_id
+
+    if served.purpose == "check":
+        return _resolve_check(session, learner, served, item, choice_id, correct, now)
+
+    if not correct:
+        served.wrong_tries += 1
+        _record(session, served, "not-yet", choice_id, False, now)
+        session.commit()
+        chosen = next(c for c in item.choices if c.id == choice_id)
+        return {
+            "correct": False,
+            "resolved": False,
+            "why": chosen.why,
+            "item": item_view(served, item),
+        }
+
+    outcome = "alone" if served.wrong_tries == 0 and served.help_rung == 0 else "with-help"
+    served.resolved_at, served.outcome = now, outcome
+    _record(session, served, outcome, choice_id, True, now)
+    started = _start_memory(session, learner, served.concept_id, outcome, now)
+    session.commit()
+    return {
+        "correct": True,
+        "resolved": True,
+        "outcome": outcome,
+        "memory_started": started,
+        "solution": _rung(item.help[-1]),
+        "next": "similar" if outcome == "with-help" else "another",
+        "item": item_view(served, item),
+    }
+
+
+def _record(
+    session: Session, served: ServedItem, outcome: str, choice_id: str, correct: bool, now: datetime
+) -> None:
+    session.add(
+        Attempt(
+            learner_id=served.learner_id,
+            concept_id=served.concept_id,
+            item_id=served.id,
+            kind=served.purpose,
+            outcome=outcome,
+            choice_id=choice_id,
+            correct=correct,
+            help_rung=served.help_rung,
+            at=now,
+        )
+    )
+
+
+def _start_memory(session: Session, learner: Learner, concept_id: str, outcome: str, now: datetime) -> bool:
+    exists = session.scalar(
+        select(Memory).where(Memory.learner_id == learner.id, Memory.concept_id == concept_id)
+    )
+    if exists is not None:
+        return False
+    sched = scheduler()
+    first = sched.first(Rating.GOOD if outcome == "alone" else Rating.HARD)
+    session.add(
+        Memory(
+            learner_id=learner.id,
+            concept_id=concept_id,
+            stability=first.stability,
+            difficulty=first.difficulty,
+            first_solved_at=now,
+            last_review_at=now,
+            last_recall_at=now,
+            due_at=sched.due_at(first, now),
+            checks=0,
+            lapses=0,
+        )
+    )
+    return True
+
+
+def _resolve_check(
+    session: Session,
+    learner: Learner,
+    served: ServedItem,
+    item: Item,
+    choice_id: str,
+    correct: bool,
+    now: datetime,
+) -> dict[str, Any]:
+    memory = session.scalar(
+        select(Memory).where(Memory.learner_id == learner.id, Memory.concept_id == served.concept_id)
+    )
+    if memory is None:  # cannot happen: checks need a memory to start
+        raise Conflict("Solve this concept once before it can be checked.", "not-started")
+    outcome = "alone" if correct else "not-yet"
+    served.resolved_at, served.outcome = now, outcome
+    _record(session, served, outcome, choice_id, correct, now)
+
+    sched = scheduler()
+    before = memory.stability
+    elapsed = _days(now - memory.last_review_at)
+    after = sched.review(
+        FsrsMemory(memory.stability, memory.difficulty), elapsed, Rating.GOOD if correct else Rating.AGAIN
+    )
+    memory.stability, memory.difficulty = after.stability, after.difficulty
+    memory.last_review_at = now
+    memory.due_at = sched.due_at(after, now)
+    if correct:
+        memory.checks += 1
+        memory.last_recall_at = now
+    else:
+        memory.lapses += 1
+    session.commit()
+    chosen = next((c for c in item.choices if c.id == choice_id), None)
+    return {
+        "correct": correct,
+        "resolved": True,
+        "outcome": outcome,
+        "why": None if correct or chosen is None else chosen.why,
+        "answer_id": item.answer_id,
+        "solution": _rung(item.help[-1]),
+        "stability_before": before,
+        "stability_after": memory.stability,
+        "next_due_at": memory.due_at,
+        "next": "another-check" if correct else "practise",
+        "item": item_view(served, item),
+    }

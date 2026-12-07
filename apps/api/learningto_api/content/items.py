@@ -1,0 +1,154 @@
+"""Shapes shared by every skill's content: items, choices, help rungs, concepts."""
+
+from __future__ import annotations
+
+import random
+from collections.abc import Callable, Sequence
+from dataclasses import asdict, dataclass, field
+from typing import Any, Literal
+
+RungKind = Literal["key-idea", "walkthrough", "solution"]
+RUNG_ORDER: tuple[RungKind, ...] = ("key-idea", "walkthrough", "solution")
+
+
+@dataclass(frozen=True)
+class Choice:
+    id: str
+    label: str
+    # Shown only if this wrong choice is picked: names the likely slip, never the answer.
+    why: str | None = None
+
+
+@dataclass(frozen=True)
+class HelpRung:
+    kind: RungKind
+    title: str
+    steps: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Item:
+    concept_id: str
+    seed: int
+    # Two items with the same surface test the same fact; a check needs a new one.
+    surface: str
+    prompt: str
+    figure: dict[str, Any]
+    choices: tuple[Choice, ...]
+    answer_id: str
+    help: tuple[HelpRung, ...]
+
+    @property
+    def answer(self) -> Choice:
+        return next(c for c in self.choices if c.id == self.answer_id)
+
+    def public(self) -> dict[str, Any]:
+        """What the learner's screen may see before answering: no key, no help, no reasons."""
+        return {
+            "concept_id": self.concept_id,
+            "prompt": self.prompt,
+            "figure": self.figure,
+            "choices": [{"id": c.id, "label": c.label} for c in self.choices],
+        }
+
+    def snapshot(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+Generator = Callable[[random.Random, int], Item]
+Verifier = Callable[[Item], str]
+
+
+@dataclass(frozen=True)
+class ConceptSpec:
+    id: str
+    title: str
+    summary: str
+    prerequisites: tuple[str, ...]
+    # Where the plant sits in the skill's bed: column (0 = roots of the map) and row.
+    col: int
+    row: int
+    generate: Generator
+    # Recomputes the answer label from the figure by a different route.
+    verify: Verifier
+
+
+@dataclass(frozen=True)
+class SkillSpec:
+    id: str
+    title: str
+    summary: str
+    concepts: tuple[ConceptSpec, ...]
+    available: bool = True
+    by_id: dict[str, ConceptSpec] = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "by_id", {c.id: c for c in self.concepts})
+        for c in self.concepts:
+            for p in c.prerequisites:
+                if p not in self.by_id:
+                    raise ValueError(f"{c.id} needs unknown prerequisite {p}")
+
+
+class UnverifiedItem(Exception):
+    """The generator's answer and the verifier's answer disagree."""
+
+
+def build_choices(
+    rng: random.Random,
+    correct: str,
+    distractors: Sequence[tuple[str, str | None]],
+    count: int = 4,
+) -> tuple[tuple[Choice, ...], str]:
+    seen = {correct}
+    picked: list[tuple[str, str | None]] = []
+    # Distractors that name a likely slip come first; plain fillers only top up.
+    diagnostic = [d for d in distractors if d[1]]
+    fillers = [d for d in distractors if not d[1]]
+    rng.shuffle(diagnostic)
+    rng.shuffle(fillers)
+    pool = [*diagnostic, *fillers]
+    for label, why in pool:
+        if label not in seen:
+            seen.add(label)
+            picked.append((label, why))
+        if len(picked) == count - 1:
+            break
+    options = [(correct, None), *picked]
+    rng.shuffle(options)
+    ids = "abcdefgh"
+    choices = tuple(Choice(id=ids[i], label=label, why=why) for i, (label, why) in enumerate(options))
+    answer_id = next(c.id for c in choices if c.label == correct)
+    return choices, answer_id
+
+
+def make_item(
+    spec_id: str,
+    seed: int,
+    surface: str,
+    prompt: str,
+    figure: dict[str, Any],
+    choices: tuple[tuple[Choice, ...], str],
+    help: Sequence[HelpRung],
+) -> Item:
+    options, answer_id = choices
+    return Item(
+        concept_id=spec_id,
+        seed=seed,
+        surface=surface,
+        prompt=prompt,
+        figure=figure,
+        choices=options,
+        answer_id=answer_id,
+        help=tuple(help),
+    )
+
+
+def generate_verified(spec: ConceptSpec, seed: int) -> Item:
+    item = spec.generate(random.Random(seed), seed)
+    expected = spec.verify(item)
+    if expected != item.answer.label:
+        raise UnverifiedItem(
+            f"{spec.id} seed {seed}: key says {item.answer.label!r}, check says {expected!r}"
+        )
+    return item

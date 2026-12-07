@@ -1,0 +1,104 @@
+"""Tables. The skill catalog lives in code; the database holds the learner's record."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import UTC, datetime
+from typing import Any
+
+from sqlalchemy import JSON, Float, ForeignKey, Index, Integer, String, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from .db import Base, UTCDateTime
+
+
+def new_id() -> str:
+    return uuid.uuid4().hex
+
+
+def utcnow() -> datetime:
+    return datetime.now(UTC)
+
+
+class Learner(Base):
+    __tablename__ = "learners"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    name: Mapped[str] = mapped_column(String(80), default="")
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    # Demo only: days added to this learner's clock when time travel is allowed.
+    clock_offset_days: Mapped[float] = mapped_column(Float, default=0.0)
+
+    beds: Mapped[list[Bed]] = relationship(back_populates="learner", cascade="all, delete-orphan")
+
+
+class Bed(Base):
+    """A skill the learner has planted."""
+
+    __tablename__ = "beds"
+    __table_args__ = (UniqueConstraint("learner_id", "skill_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    learner_id: Mapped[str] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"))
+    skill_id: Mapped[str] = mapped_column(String(64))
+    planted_at: Mapped[datetime] = mapped_column(UTCDateTime())
+
+    learner: Mapped[Learner] = relationship(back_populates="beds")
+
+
+class ServedItem(Base):
+    """One problem shown to one learner. Rebuildable from (concept, seed); snapshot kept for audit."""
+
+    __tablename__ = "served_items"
+    __table_args__ = (Index("ix_served_learner_concept", "learner_id", "concept_id"),)
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    learner_id: Mapped[str] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"))
+    concept_id: Mapped[str] = mapped_column(String(64))
+    seed: Mapped[int] = mapped_column(Integer)
+    surface: Mapped[str] = mapped_column(String(64))
+    purpose: Mapped[str] = mapped_column(String(16))  # practice | check
+    snapshot: Mapped[dict[str, Any]] = mapped_column(JSON)
+    served_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    help_rung: Mapped[int] = mapped_column(Integer, default=0)  # highest rung opened, 0 = none
+    wrong_tries: Mapped[int] = mapped_column(Integer, default=0)
+    resolved_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    outcome: Mapped[str | None] = mapped_column(String(16), nullable=True)  # alone | with-help | not-yet
+
+
+class Attempt(Base):
+    """Every answer submitted. Feeds the plant's evidence."""
+
+    __tablename__ = "attempts"
+    __table_args__ = (Index("ix_attempt_learner_concept", "learner_id", "concept_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    learner_id: Mapped[str] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"))
+    concept_id: Mapped[str] = mapped_column(String(64))
+    item_id: Mapped[str] = mapped_column(ForeignKey("served_items.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(16))  # practice | check
+    outcome: Mapped[str] = mapped_column(String(16))  # alone | with-help | not-yet
+    choice_id: Mapped[str] = mapped_column(String(16))
+    correct: Mapped[bool] = mapped_column()
+    help_rung: Mapped[int] = mapped_column(Integer, default=0)
+    at: Mapped[datetime] = mapped_column(UTCDateTime())
+
+
+class Memory(Base):
+    """FSRS state for one learner and one concept. Created at the first solve."""
+
+    __tablename__ = "memories"
+    __table_args__ = (UniqueConstraint("learner_id", "concept_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    learner_id: Mapped[str] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"))
+    concept_id: Mapped[str] = mapped_column(String(64))
+    stability: Mapped[float] = mapped_column(Float)
+    difficulty: Mapped[float] = mapped_column(Float)
+    first_solved_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    last_review_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    # Last time it was recalled unaided (first solve counts). Drives the plant's health.
+    last_recall_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    due_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    checks: Mapped[int] = mapped_column(Integer, default=0)
+    lapses: Mapped[int] = mapped_column(Integer, default=0)

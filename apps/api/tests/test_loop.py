@@ -1,0 +1,223 @@
+"""The learning loop end to end, through HTTP, with a controllable clock."""
+
+from __future__ import annotations
+
+import pytest
+
+from learningto_api import db
+from learningto_api.models import ServedItem
+
+SKILL = "read-sheet-music"
+
+
+def answer_key(item_id: str) -> tuple[str, str]:
+    """(right choice, a wrong choice), read from the server's own record."""
+    session = next(db.get_session())
+    served = session.get(ServedItem, item_id)
+    assert served is not None
+    right = served.snapshot["answer_id"]
+    wrong = next(c["id"] for c in served.snapshot["choices"] if c["id"] != right)
+    session.close()
+    return right, wrong
+
+
+@pytest.fixture
+def learner(client) -> str:
+    r = client.post("/api/learners", json={"name": "Sam"})
+    assert r.status_code == 201
+    return r.json()["id"]
+
+
+def practise(client, learner, concept="treble-notes"):
+    r = client.post(f"/api/learners/{learner}/practice", json={"concept_id": concept})
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def answer(client, learner, item_id, choice):
+    return client.post(f"/api/learners/{learner}/items/{item_id}/answer", json={"choice_id": choice})
+
+
+def concept(client, learner, cid="treble-notes"):
+    plot = client.get(f"/api/learners/{learner}/skills/{SKILL}").json()
+    return next(c for c in plot["concepts"] if c["id"] == cid)
+
+
+def test_new_learner_has_an_empty_garden_and_a_catalog(client, learner):
+    g = client.get(f"/api/learners/{learner}/garden").json()
+    assert g["beds"] == [] and g["due"] == []
+    assert g["catalog"][0]["id"] == SKILL and g["catalog"][0]["planted"] is False
+
+
+def test_planting_shows_every_concept_as_a_seed(client, learner):
+    r = client.post(f"/api/learners/{learner}/beds", json={"skill_id": SKILL})
+    assert r.status_code == 201
+    plot = r.json()
+    assert len(plot["concepts"]) == 12 and plot["suggested"] == "lines-spaces"
+    assert all(c["attempts"] == [] and c["memory"] is None for c in plot["concepts"])
+    ready = {c["id"] for c in plot["concepts"] if c["ready"]}
+    assert ready == {"lines-spaces"}
+
+
+def test_served_problem_hides_the_answer(client, learner):
+    item = practise(client, learner)
+    assert "answer_id" not in item and item["help"] == []
+    assert all(set(c) == {"id", "label"} for c in item["choices"])
+
+
+def test_alone_solve_starts_memory_as_good(client, learner):
+    item = practise(client, learner)
+    right, _ = answer_key(item["id"])
+    r = answer(client, learner, item["id"], right).json()
+    assert r["correct"] and r["outcome"] == "alone" and r["memory_started"]
+    c = concept(client, learner)
+    assert c["memory"]["stability_days"] == pytest.approx(3.173)
+    assert c["recall"] == pytest.approx(1.0)
+
+
+def test_wrong_then_help_then_right_is_with_help(client, learner, clock):
+    item = practise(client, learner)
+    right, wrong = answer_key(item["id"])
+    r = answer(client, learner, item["id"], wrong).json()
+    assert r["correct"] is False and r["resolved"] is False
+    h = client.post(f"/api/learners/{learner}/items/{item['id']}/help").json()
+    assert h["help_rung"] == 1 and h["help"][0]["kind"] == "key-idea"
+    h = client.post(f"/api/learners/{learner}/items/{item['id']}/help").json()
+    assert [x["kind"] for x in h["help"]] == ["key-idea", "walkthrough"]
+    r = answer(client, learner, item["id"], right).json()
+    assert r["outcome"] == "with-help" and r["next"] == "similar"
+    c = concept(client, learner)
+    assert [a["outcome"] for a in c["attempts"]] == ["not-yet", "with-help"]
+    assert c["memory"]["stability_days"] == pytest.approx(1.18385)
+
+
+def test_resolved_problem_cannot_be_answered_again(client, learner):
+    item = practise(client, learner)
+    right, _ = answer_key(item["id"])
+    answer(client, learner, item["id"], right)
+    r = answer(client, learner, item["id"], right)
+    assert r.status_code == 409 and r.json()["code"] == "already-resolved"
+
+
+def test_check_needs_a_first_solve_and_a_day(client, learner, clock):
+    r = client.post(f"/api/learners/{learner}/checks", json={"concept_id": "treble-notes"})
+    assert r.status_code == 409 and r.json()["code"] == "not-started"
+    item = practise(client, learner)
+    answer(client, learner, item["id"], answer_key(item["id"])[0])
+    r = client.post(f"/api/learners/{learner}/checks", json={"concept_id": "treble-notes"})
+    assert r.status_code == 409 and r.json()["code"] == "too-soon"
+    clock.advance(1)
+    r = client.post(f"/api/learners/{learner}/checks", json={"concept_id": "treble-notes"})
+    assert r.status_code == 201
+
+
+def test_check_is_unaided_and_uses_an_unseen_sibling(client, learner, clock):
+    seen = set()
+    for _ in range(3):
+        item = practise(client, learner)
+        session = next(db.get_session())
+        seen.add(session.get(ServedItem, item["id"]).surface)
+        session.close()
+        answer(client, learner, item["id"], answer_key(item["id"])[0])
+    clock.advance(2)
+    chk = client.post(f"/api/learners/{learner}/checks", json={"concept_id": "treble-notes"}).json()
+    session = next(db.get_session())
+    assert session.get(ServedItem, chk["id"]).surface not in seen
+    session.close()
+    r = client.post(f"/api/learners/{learner}/items/{chk['id']}/help")
+    assert r.status_code == 409 and r.json()["code"] == "check-no-help"
+    # Asking again hands back the same open check: no re-rolling for an easier one.
+    again = client.post(f"/api/learners/{learner}/checks", json={"concept_id": "treble-notes"}).json()
+    assert again["id"] == chk["id"]
+
+
+def test_passed_check_grows_memory_and_pushes_due_later(client, learner, clock):
+    item = practise(client, learner)
+    answer(client, learner, item["id"], answer_key(item["id"])[0])
+    clock.advance(3.2)
+    assert client.get(f"/api/learners/{learner}/garden").json()["due"][0]["concept_id"] == "treble-notes"
+    chk = client.post(f"/api/learners/{learner}/checks", json={}).json()  # picks the most overdue
+    r = answer(client, learner, chk["id"], answer_key(chk["id"])[0]).json()
+    assert r["correct"] and r["outcome"] == "alone"
+    assert r["stability_after"] > r["stability_before"] * 2
+    c = concept(client, learner)
+    assert c["memory"]["checks"] == 1 and c["due"] is False and c["recall"] == pytest.approx(1.0)
+    assert client.get(f"/api/learners/{learner}/garden").json()["due"] == []
+
+
+def test_failed_check_lowers_memory_and_keeps_health_from_last_success(client, learner, clock):
+    item = practise(client, learner)
+    answer(client, learner, item["id"], answer_key(item["id"])[0])
+    clock.advance(10)
+    before = concept(client, learner)["recall"]
+    chk = client.post(f"/api/learners/{learner}/checks", json={"concept_id": "treble-notes"}).json()
+    r = answer(client, learner, chk["id"], "dont-know").json()
+    assert r["correct"] is False and r["next"] == "practise" and r["solution"]["kind"] == "solution"
+    assert r["stability_after"] < r["stability_before"]
+    c = concept(client, learner)
+    assert c["memory"]["lapses"] == 1
+    assert c["recall"] < before  # a failure is not a recall: the plant does not perk up
+    # Next check comes sooner than a fresh Good memory would allow.
+    clock.advance(1)
+    assert concept(client, learner)["can_check"] is True
+
+
+def test_practice_does_not_move_memory(client, learner, clock):
+    item = practise(client, learner)
+    answer(client, learner, item["id"], answer_key(item["id"])[0])
+    s0 = concept(client, learner)["memory"]["stability_days"]
+    clock.advance(2)
+    for _ in range(4):
+        item = practise(client, learner)
+        answer(client, learner, item["id"], answer_key(item["id"])[0])
+    assert concept(client, learner)["memory"]["stability_days"] == s0
+
+
+def test_prerequisites_ready_after_first_solve(client, learner):
+    item = practise(client, learner, "lines-spaces")
+    answer(client, learner, item["id"], answer_key(item["id"])[0])
+    plot = client.get(f"/api/learners/{learner}/skills/{SKILL}").json()
+    ready = {c["id"] for c in plot["concepts"] if c["ready"]}
+    assert {"treble-notes", "bass-notes", "note-values"} <= ready
+    assert "ledger-lines" not in ready
+    assert plot["suggested"] == "treble-notes"
+
+
+def test_learners_cannot_touch_each_others_items(client, learner):
+    other = client.post("/api/learners", json={}).json()["id"]
+    item = practise(client, learner)
+    r = answer(client, other, item["id"], "a")
+    assert r.status_code == 404
+
+
+def test_bad_inputs(client, learner):
+    assert client.post(f"/api/learners/{learner}/practice", json={"concept_id": "nope"}).status_code == 404
+    assert client.post(f"/api/learners/{learner}/beds", json={"skill_id": "nope"}).status_code == 404
+    assert client.get("/api/learners/missing/garden").status_code == 404
+    item = practise(client, learner)
+    assert answer(client, learner, item["id"], "z").status_code == 400
+    assert answer(client, learner, item["id"], "dont-know").status_code == 400  # only checks allow it
+
+
+def test_time_travel_is_demo_only(client, learner, monkeypatch):
+    r = client.post(f"/api/learners/{learner}/clock", json={"days": 7})
+    assert r.status_code == 200 and r.json()["offset_days"] == 7
+    from learningto_api.config import get_settings
+
+    monkeypatch.setenv("LEARNINGTO_ALLOW_TIME_TRAVEL", "false")
+    get_settings.cache_clear()
+    assert client.post(f"/api/learners/{learner}/clock", json={"days": 1}).status_code == 403
+
+
+def test_a_season_of_checks_ripens_the_plant(client, learner, clock):
+    item = practise(client, learner)
+    answer(client, learner, item["id"], answer_key(item["id"])[0])
+    stabilities = []
+    for _ in range(4):
+        c = concept(client, learner)
+        due = c["memory"]["due_at"]
+        clock.now = max(clock.now, __import__("datetime").datetime.fromisoformat(due))
+        chk = client.post(f"/api/learners/{learner}/checks", json={"concept_id": "treble-notes"}).json()
+        answer(client, learner, chk["id"], answer_key(chk["id"])[0])
+        stabilities.append(concept(client, learner)["memory"]["stability_days"])
+    assert stabilities == sorted(stabilities) and stabilities[-1] > 30
