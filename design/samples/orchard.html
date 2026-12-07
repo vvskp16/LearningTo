@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearningTo: should the site be an orchard?</title>
+<meta name="claude:search" content="A design opinion for LearningTo on whether to build the whole website around a farm or orchard of fruit trees. Verdict: an orchard on the home screen, a plot for each skill, and a plain workbench with no farm inside practice. Shows where farming and learning science truly agree, the stages a fruit goes through tied to unaided recall checks, and the traps to design out, such as chores, streaks and plants dying.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a design opinion: calm, exact, honest about what the evidence does not show
+   IDEA zoom levels of one farm: orchard (all skills), plot (one skill), workbench (one problem); the farm fades as effort rises
+   COLOUR Workbench roles, plus the proposed workspace greens and one proposed fruit tone
+   TYPE Space Grotesk headings, IBM Plex Sans reading, JetBrains Mono figures */
+:root{color-scheme:light dark;
+--canvas:light-dark(#eef2f3,#0a1c21);--surface:light-dark(#fff,#10272d);--sunk:light-dark(#f6f8f9,#0d2227);
+--rule:light-dark(#c5d1d4,#2a4a52);--rule-strong:light-dark(#66797e,#7d969c);
+--ink:light-dark(#132a30,#eef4f5);--ink-2:light-dark(#3f565c,#bfd0d4);--ink-3:light-dark(#5a6f75,#9fb5ba);
+--deck:#0e2f36;--deck-rule:#2f5b66;--on-deck:#f4f7f7;--on-deck-2:#b7cdd1;--sky:#8fd3e3;
+--link:light-dark(#0a6577,#8fd3e3);--help:light-dark(#165d72,#8fd3e3);--help-bg:light-dark(#e6f4f8,#12343d);
+--attn:light-dark(#8a5200,#f0b764);
+--soil:light-dark(#f3f5f1,#0f2420);--furrow:light-dark(#e3e8e1,#17302b);
+--grow:light-dark(#2e6f55,#7fcca6);--grow-2:light-dark(#4f9a78,#5aa883);--leaf-dry:light-dark(#9a9f86,#7c8571);--stem:light-dark(#36574a,#9fcdb6);
+--fruit:light-dark(#a3542a,#e39a6a);--bark:light-dark(#6b5a48,#a8977f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.55 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk","IBM Plex Sans",sans-serif;text-wrap:balance}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(3vw,16px)}
+.deck{background:var(--deck);color:var(--on-deck)}
+.deck .in{padding:30px 0 28px}
+.eb{font-size:14px;color:var(--on-deck-2)}
+.deck h1{font-size:clamp(26px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;margin:6px 0 8px}
+.deck p{margin:0;color:var(--on-deck-2);max-width:44rem}
+main{padding:24px 0 48px;display:grid;gap:28px}
+.pane{background:var(--surface);border:1px solid var(--rule);border-radius:8px}
+.ph{padding:12px 16px;border-bottom:1px solid var(--rule);background:var(--sunk);border-radius:8px 8px 0 0}
+.ph h2{margin:0;font-size:18px}
+.ph p{margin:2px 0 0;color:var(--ink-3);font-size:14px}
+.scroll{overflow-x:auto}.zoom svg{display:block;min-width:700px;width:100%;height:auto;background:var(--soil)}
+.zoom svg text{font-family:"IBM Plex Sans",sans-serif;fill:var(--ink)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule)}
+.three>details{padding:12px 16px;border-left:1px solid var(--rule)}
+.three>details:first-child{border-left:0}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:8px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font:700 15px "JetBrains Mono",monospace;color:var(--ink-3);width:12px;flex:none}
+details[open]>summary::before{content:"\2212"}
+summary:focus-visible{outline:3px solid var(--deck);outline-offset:2px;border-radius:4px}
+details .body{margin:6px 0 0 20px;color:var(--ink-2);font-size:15px}
+details .body p{margin:0 0 4px}
+.meter{display:grid;grid-template-columns:7.5rem 1fr;gap:4px 10px;align-items:center;margin:8px 0 0 20px;font-size:13px;color:var(--ink-3)}
+.bar{height:8px;border-radius:4px;background:var(--furrow);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.bar.farm i{background:var(--grow-2)}.bar.effort i{background:var(--help)}
+/* stages */
+.stages{padding:20px 16px 16px}
+.track{display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+.track::before{content:"";position:absolute;left:10%;right:10%;top:34px;height:2px;background:var(--rule)}
+.stage{position:relative;text-align:center;padding:0 6px}
+.stage svg{width:68px;height:68px;display:block;margin:0 auto;background:var(--surface)}
+.stage details{text-align:left}
+.stage summary{justify-content:center;font-size:15px;margin-top:6px}
+.stage summary::before{display:none}
+.stage .when{display:block;margin-top:4px;text-align:center;font:500 12px "JetBrains Mono",monospace;color:var(--ink-3)}
+.stage .body{margin:6px 0 0;font-size:14px;text-align:center}
+/* synergy ledger */
+.ledger{list-style:none;margin:0;padding:0}
+.ledger li{border-top:1px solid var(--rule);padding:12px 16px}
+.ledger li:first-child{border-top:0}
+.ledger summary{display:grid;grid-template-columns:12px minmax(0,1fr) 24px minmax(0,1fr) 3.2rem;gap:10px;align-items:center;font-weight:500}
+.ledger .farm-t{color:var(--ink)}
+.ledger .arrow{color:var(--ink-3);text-align:center}
+.ledger .learn-t{font-weight:600}
+.grade{font:700 13px "JetBrains Mono",monospace;border:1px solid var(--rule-strong);border-radius:4px;text-align:center;padding:1px 0}
+.grade.A{background:var(--grow);color:var(--surface);border-color:var(--grow)}
+.grade.B{background:var(--help-bg);color:var(--help);border-color:var(--help)}
+.grade.C{background:var(--sunk);color:var(--ink-2)}
+.grade.D{background:var(--sunk);color:var(--ink-3);border-style:dashed}
+.ledger .body{margin-left:22px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 3.2rem;gap:10px;padding:8px 16px 8px 38px;font-size:13px;color:var(--ink-3);border-bottom:1px solid var(--rule);background:var(--sunk)}
+/* traps */
+.traps{counter-reset:t;padding:6px 16px 14px}
+.traps details{counter-increment:t;border-left:3px solid var(--rule);padding:8px 0 8px 14px;margin:10px 0}
+.traps summary::before{content:counter(t);font:700 14px "JetBrains Mono",monospace;color:var(--attn)}
+.traps details[open]>summary::before{content:counter(t)}
+.traps .guard{color:var(--grow);font-weight:600}
+.term{border-bottom:1.5px dotted var(--link);cursor:help;position:relative}
+.term:focus{outline:2px solid var(--link);outline-offset:2px}
+.term::after{content:attr(data-def);position:absolute;left:0;top:calc(100% + 6px);width:min(18rem,70vw);padding:8px 10px;background:var(--deck);color:var(--on-deck);font-size:13px;line-height:1.4;border-radius:6px;display:none;z-index:2;font-weight:400}
+.term:hover::after,.term:focus::after{display:block}
+.note{font-size:14px;color:var(--ink-3);margin:0;padding:0 16px 14px}
+@media (max-width:760px){.three{grid-template-columns:1fr}.three>details{border-left:0;border-top:1px solid var(--rule)}.three>details:first-child{border-top:0}
+.track{grid-template-columns:1fr;gap:14px}.track::before{display:none}
+.ledger summary,.cols{grid-template-columns:12px 1fr 3rem}.ledger .arrow,.cols .arrow{display:none}.ledger .learn-t{grid-column:2}.ledger .grade{grid-row:1;grid-column:3}.cols{display:none}}
+</style>
+</head>
+<body>
+<header class="deck"><div class="wrap in">
+  <div class="eb">Design question · should the whole site be a farm of fruit trees?</div>
+  <h1>Yes for the map, no for the work: an orchard at home, a workbench in the lesson</h1>
+  <p>Farming and memory share real rules, so the orchard can explain the core idea at a glance. The farm fades as the effort rises.</p>
+</div></header>
+
+<div class="wrap"><main>
+
+<section class="pane zoom" aria-labelledby="z-h">
+  <div class="ph"><h2 id="z-h">Three zoom levels, the farm fading as effort rises</h2><p>Tap a level for what it shows.</p></div>
+  <div class="scroll">
+  <svg viewBox="0 0 1000 330" role="img" aria-label="Orchard of skills, then a plot of one skill's concepts, then a plain workbench with one problem and no farm">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--rule-strong)"/></marker>
+    </defs>
+    <!-- orchard -->
+    <text x="30" y="40" style="font:600 19px 'Space Grotesk',sans-serif">Orchard</text>
+    <text x="30" y="62" style="font-size:15px;fill:var(--ink-3)">all your skills</text>
+    <line x1="30" y1="250" x2="320" y2="250" stroke="var(--furrow)" stroke-width="6" stroke-linecap="round"/>
+    <g>
+      <rect x="76" y="186" width="10" height="64" rx="3" fill="var(--bark)"/>
+      <circle cx="81" cy="160" r="44" fill="var(--grow-2)" opacity=".9"/>
+      <circle cx="64" cy="146" r="7" fill="var(--fruit)"/><circle cx="96" cy="140" r="7" fill="var(--fruit)"/><circle cx="84" cy="170" r="7" fill="var(--fruit)"/><circle cx="104" cy="176" r="7" fill="var(--fruit)"/><circle cx="58" cy="176" r="7" fill="var(--fruit)"/>
+      <text x="81" y="280" text-anchor="middle" style="font-size:15px">Sheet music</text>
+    </g>
+    <g>
+      <rect x="170" y="200" width="9" height="50" rx="3" fill="var(--bark)"/>
+      <ellipse cx="174" cy="176" rx="34" ry="38" fill="var(--grow)" opacity=".9"/>
+      <ellipse cx="162" cy="166" rx="5" ry="8" fill="var(--fruit)"/><ellipse cx="188" cy="178" rx="5" ry="8" fill="var(--fruit)"/>
+      <path d="M150 128 q-6 10 0 14 q6 -4 0 -14z" fill="none" stroke="var(--attn)" stroke-width="2"/>
+      <text x="174" y="280" text-anchor="middle" style="font-size:15px">Spanish</text>
+    </g>
+    <g>
+      <rect x="262" y="218" width="8" height="32" rx="3" fill="var(--bark)"/>
+      <circle cx="266" cy="200" r="24" fill="var(--grow-2)" opacity=".75"/>
+      <text x="266" y="280" text-anchor="middle" style="font-size:15px">SQL</text>
+    </g>
+    <text x="30" y="312" style="font-size:13px;fill:var(--ink-3)">tree size = verified concepts · fruit = recalled alone</text>
+    <!-- arrow -->
+    <path d="M330 160 H368" stroke="var(--rule-strong)" stroke-width="2" marker-end="url(#ar)"/>
+    <!-- plot -->
+    <text x="380" y="40" style="font:600 19px 'Space Grotesk',sans-serif">Plot</text>
+    <text x="380" y="62" style="font-size:15px;fill:var(--ink-3)">one skill's concepts</text>
+    <rect x="380" y="82" width="250" height="190" rx="10" fill="var(--furrow)" opacity=".55"/>
+    <g stroke="var(--rule)" stroke-width="3" fill="none">
+      <path d="M420 230 L470 170 L540 190 L600 130"/><path d="M470 170 L490 110"/><path d="M540 190 L590 240"/>
+    </g>
+    <g>
+      <circle cx="420" cy="230" r="11" fill="var(--grow)"/><circle cx="470" cy="170" r="11" fill="var(--grow)"/><circle cx="490" cy="110" r="9" fill="var(--grow-2)"/>
+      <circle cx="540" cy="190" r="11" fill="var(--leaf-dry)"/><circle cx="600" cy="130" r="8" fill="none" stroke="var(--rule-strong)" stroke-dasharray="3 3" stroke-width="1.5"/><circle cx="590" cy="240" r="9" fill="var(--grow-2)"/>
+    </g>
+    <text x="380" y="312" style="font-size:13px;fill:var(--ink-3)">a web of ideas, not a tree: channels = "needs"</text>
+    <path d="M640 160 H678" stroke="var(--rule-strong)" stroke-width="2" marker-end="url(#ar)"/>
+    <!-- workbench -->
+    <text x="690" y="40" style="font:600 19px 'Space Grotesk',sans-serif">Workbench</text>
+    <text x="690" y="62" style="font-size:15px;fill:var(--ink-3)">one problem, nothing else</text>
+    <rect x="690" y="82" width="280" height="190" rx="8" fill="var(--surface)" stroke="var(--rule)"/>
+    <text x="710" y="118" style="font:600 16px 'Space Grotesk',sans-serif">Name this note</text>
+    <g stroke="var(--ink-2)" stroke-width="1.5"><line x1="710" y1="150" x2="950" y2="150"/><line x1="710" y1="160" x2="950" y2="160"/><line x1="710" y1="170" x2="950" y2="170"/><line x1="710" y1="180" x2="950" y2="180"/><line x1="710" y1="190" x2="950" y2="190"/></g>
+    <ellipse cx="820" cy="175" rx="8" ry="6" fill="var(--ink)" transform="rotate(-20 820 175)"/><line x1="827" y1="173" x2="827" y2="140" stroke="var(--ink)" stroke-width="1.6"/>
+    <rect x="710" y="214" width="150" height="38" rx="6" fill="var(--sunk)" stroke="var(--rule-strong)"/>
+    <text x="722" y="238" style="font-size:14px;fill:var(--ink-3)">Your answer</text>
+    <rect x="872" y="214" width="78" height="38" rx="6" fill="none" stroke="var(--rule-strong)"/>
+    <text x="911" y="238" text-anchor="middle" style="font:600 14px 'Space Grotesk',sans-serif">Check</text>
+    <text x="690" y="312" style="font-size:13px;fill:var(--ink-3)">no plants, coins or progress here</text>
+  </svg>
+  </div>
+  <div class="three">
+    <details><summary>Orchard: your home screen</summary>
+      <div class="body"><p>One fruit tree per skill. Different trees show different skills at a glance.</p><p>A drooping leaf marks a check that's due.</p></div>
+      <div class="meter"><span>Farm shown</span><span class="bar farm"><i style="width:95%"></i></span><span>Effort asked</span><span class="bar effort"><i style="width:5%"></i></span></div>
+    </details>
+    <details><summary>Plot: inside one skill</summary>
+      <div class="body"><p>The field from the earlier sample. A concept map is a web, and a tree's branches can't show that one idea needs two others.</p></div>
+      <div class="meter"><span>Farm shown</span><span class="bar farm"><i style="width:55%"></i></span><span>Effort asked</span><span class="bar effort"><i style="width:35%"></i></span></div>
+    </details>
+    <details><summary>Workbench: the actual practice</summary>
+      <div class="body"><p>Plain Workbench screen. Pictures that don't help the task hurt learning (<span class="term" tabindex="0" data-def="Interesting but irrelevant pictures or stories added to a lesson. They pull attention away and lower learning (grade B).">seductive details</span>).</p></div>
+      <div class="meter"><span>Farm shown</span><span class="bar farm"><i style="width:0%"></i></span><span>Effort asked</span><span class="bar effort"><i style="width:100%"></i></span></div>
+    </details>
+  </div>
+</section>
+
+<section class="pane" aria-labelledby="f-h">
+  <div class="ph"><h2 id="f-h">A fruit is a promise kept: each stage is one check</h2><p>The fruit can't ripen faster than memory does. Tap a stage.</p></div>
+  <div class="stages"><div class="track">
+    <div class="stage">
+      <svg viewBox="-34 -34 68 68" aria-hidden="true"><circle r="6" fill="var(--leaf-dry)"/></svg>
+      <span class="when">day 0</span><details><summary>Bud</summary><div class="body">You met the concept and tried it.</div></details>
+    </div>
+    <div class="stage">
+      <svg viewBox="-34 -34 68 68" aria-hidden="true"><g fill="var(--surface)" stroke="var(--grow-2)" stroke-width="2"><circle cx="0" cy="-10" r="8"/><circle cx="10" cy="2" r="8"/><circle cx="-10" cy="2" r="8"/><circle cx="0" cy="10" r="8"/></g><circle r="5" fill="var(--grow)"/></svg>
+      <span class="when">day 0</span><details><summary>Blossom</summary><div class="body">Solved with help. Help counts, and it's recorded.</div></details>
+    </div>
+    <div class="stage">
+      <svg viewBox="-34 -34 68 68" aria-hidden="true"><circle r="14" fill="var(--grow-2)"/></svg>
+      <span class="when">day 1+</span><details><summary>Green fruit</summary><div class="body">Solved an unseen sibling alone, a day or more later.</div></details>
+    </div>
+    <div class="stage">
+      <svg viewBox="-34 -34 68 68" aria-hidden="true"><circle r="18" fill="var(--fruit)"/><path d="M0 -18 q4 -8 10 -9" stroke="var(--stem)" stroke-width="2.5" fill="none"/></svg>
+      <span class="when">day 7+</span><details><summary>Ripe</summary><div class="body">Solved alone again about a week on.</div></details>
+    </div>
+    <div class="stage">
+      <svg viewBox="-34 -34 68 68" aria-hidden="true"><circle r="18" fill="var(--fruit)"/><path d="M0 -18 q4 -8 10 -9" stroke="var(--stem)" stroke-width="2.5" fill="none"/><circle r="26" fill="none" stroke="var(--grow)" stroke-width="2.5"/></svg>
+      <span class="when">day 30+</span><details><summary>Harvested</summary><div class="body">Held a month unaided. This is the north-star number.</div></details>
+    </div>
+  </div></div>
+  <p class="note">A missed check never rots the fruit. It only waits, and the leaf droops until you come back.</p>
+</section>
+
+<section class="pane" aria-labelledby="s-h">
+  <div class="ph"><h2 id="s-h">Where farming and learning truly agree</h2><p>Use a farm rule only where the learning rule under it has evidence.</p></div>
+  <div class="cols" aria-hidden="true"><span>On a farm</span><span class="arrow"></span><span>In LearningTo</span><span>Grade</span></div>
+  <ul class="ledger">
+    <li><details><summary><span class="farm-t">Fruit takes seasons</span><span class="arrow">⟶</span><span class="learn-t">Spaced checks at 1, 7, 30 days</span><span class="grade A">A</span></summary><div class="body">Spacing beats cramming. The orchard makes slow growth feel normal, not like falling behind.</div></details></li>
+    <li><details><summary><span class="farm-t">Water when the soil is dry</span><span class="arrow">⟶</span><span class="learn-t">Review when recall is predicted to fade</span><span class="grade A">A</span></summary><div class="body">Thirst follows <span class="term" tabindex="0" data-def="Free Spaced Repetition Scheduler: predicts when each memory will fade and times the next check just before.">FSRS</span>, not the calendar.</div></details></li>
+    <li><details><summary><span class="farm-t">Roots before fruit</span><span class="arrow">⟶</span><span class="learn-t">Prerequisites before the ideas that need them</span><span class="grade B">B</span></summary><div class="body">The plot shows which concept feeds which. Nothing fruits before what it depends on holds.</div></details></li>
+    <li><details><summary><span class="farm-t">Many kinds of tree</span><span class="arrow">⟶</span><span class="learn-t">Each skill paces and checks itself differently</span><span class="grade B">B</span></summary><div class="body">Music, a language and SQL ripen at different rates and are checked in different ways. Different trees show that honestly.</div></details></li>
+    <li><details><summary><span class="farm-t">Cross-pollination</span><span class="arrow">⟶</span><span class="learn-t">Mixing problem types within a skill</span><span class="grade B">B</span></summary><div class="body"><span class="term" tabindex="0" data-def="Mixing different kinds of problems in one session instead of one kind at a time. Feels harder, helps you pick the right method later.">Interleaving</span> helps within a skill. Benefits across unrelated skills are not shown (C), so don't promise them.</div></details></li>
+    <li><details><summary><span class="farm-t">Grafting one tree onto another</span><span class="arrow">⟶</span><span class="learn-t">Transfer to new situations</span><span class="grade C">C</span></summary><div class="body">Far transfer is weak in the research. Nice imagery, so keep it out of any claim.</div></details></li>
+    <li><details><summary><span class="farm-t">A farm you enjoy tending</span><span class="arrow">⟶</span><span class="learn-t">Motivation from the picture itself</span><span class="grade D">D</span></summary><div class="body">Untested. We'll test it ourselves: return rates with and without the orchard.</div></details></li>
+  </ul>
+</section>
+
+<section class="pane" aria-labelledby="t-h">
+  <div class="ph"><h2 id="t-h">Traps to design out</h2><p>Each one turns a farm into a chore or a game.</p></div>
+  <div class="traps">
+    <details><summary>The farm becomes the goal</summary><div class="body"><p>Rewards for activity can crowd out interest in the skill (<span class="term" tabindex="0" data-def="When an outside reward for doing something lowers the interest you had in doing it for its own sake (grade B).">overjustification</span>).</p><p class="guard">Guard: fruit comes only from recall alone. No coins, shop or decorating.</p></div></details>
+    <details><summary>Daily chores and streaks</summary><div class="body"><p>Farm games keep people coming back with crops that die if you miss a day.</p><p class="guard">Guard: rest days are built in, there are no streaks, and nothing ever dies.</p></div></details>
+    <details><summary>Cute reads as childish</summary><div class="body"><p>Adults learning SQL or law won't trust a cartoon farm.</p><p class="guard">Guard: flat, quiet drawings in the Workbench palette, like a botanical plan, with no faces.</p></div></details>
+    <details><summary>A tree hides the web of ideas</summary><div class="body"><p>Branches only split; real concepts link across.</p><p class="guard">Guard: the tree is the skill's summary, and the plot inside shows the real map.</p></div></details>
+    <details><summary>Borrowing a famous farm game</summary><div class="body"><p class="guard">Guard: an original look, drawn from orchard plans and seed catalogues.</p></div></details>
+  </div>
+</section>
+
+</main></div>
+</body>
+</html>
