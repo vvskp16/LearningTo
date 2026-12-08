@@ -85,3 +85,20 @@ def test_prerequisites_form_a_dag():
         for c in sorted(skill.concepts, key=lambda c: c.col):
             assert all(p in seen for p in c.prerequisites), c.id
             seen.add(c.id)
+
+
+def test_a_skill_without_areas_is_one_area():
+    from learningto_api.content.items import SkillSpec
+
+    spec = SKILLS["read-sheet-music"]
+    bare = SkillSpec("x", "X", "One area.", spec.concepts)
+    assert [a.id for a in bare.areas] == ["x"]
+    assert set(bare.areas[0].concepts) == {c.id for c in spec.concepts}
+
+
+def test_areas_must_hold_every_concept_once():
+    from learningto_api.content.items import AreaSpec, SkillSpec
+
+    spec = SKILLS["read-sheet-music"]
+    with pytest.raises(ValueError, match="exactly one area"):
+        SkillSpec("x", "X", "Gap.", spec.concepts, areas=(AreaSpec("a", "A", "", (spec.concepts[0].id,)),))

@@ -17,6 +17,7 @@ import {
   nextGrowthStep,
   type PlantState,
 } from "@/lib/plant/lifecycle";
+import { STATUS_CLASS, plantStatus } from "@/lib/orchard/status";
 import { btn, pct } from "@/lib/ui";
 
 const TILE_W = 140;
@@ -134,15 +135,6 @@ export function Plot({ skillId, initial }: { skillId: string; initial: string | 
   );
 }
 
-function status(c: ApiConcept, s: PlantState): { text: string; tone: string } {
-  if (c.due) return { text: "Check due", tone: "bg-action text-on-action" };
-  if (!c.memory) {
-    if (c.attempts.length) return { text: "Tried", tone: "text-ink-3" };
-    return c.ready ? { text: c.suggested ? "Start here" : "Ready", tone: c.suggested ? "text-grow font-medium" : "text-ink-3" } : { text: "Needs roots first", tone: "text-ink-3" };
-  }
-  return { text: `${HEALTH_LABEL[s.health]} · ${pct(s.recall)}`, tone: "text-ink-2" };
-}
-
 function Tile({
   concept,
   state,
@@ -156,7 +148,7 @@ function Tile({
   onSelect: () => void;
   style: React.CSSProperties;
 }) {
-  const st = status(concept, state);
+  const st = plantStatus(concept, state);
   return (
     <button
       type="button"
@@ -169,7 +161,7 @@ function Tile({
     >
       <Plant state={state} name={concept.title} seed={concept.id} size={92} />
       <span className="mt-0.5 text-[13px] font-medium leading-tight">{concept.title}</span>
-      <span className={`mt-1 rounded-full px-2 text-[11px] ${st.tone}`}>{st.text}</span>
+      <span className={`mt-1 rounded-full px-2 text-[11px] ${STATUS_CLASS[st.tone]}`}>{st.text}</span>
     </button>
   );
 }

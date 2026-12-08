@@ -39,3 +39,18 @@ export function HealthBar({ states }: { states: PlantState[] }) {
     </div>
   );
 }
+
+/** The same bar without its legend, for small places. */
+export function HealthStrip({ states, className = "" }: { states: PlantState[]; className?: string }) {
+  const solved = states.filter((s) => s.recall !== null);
+  const seeds = states.length - solved.length;
+  return (
+    <div className={`flex h-1.5 overflow-hidden rounded-full bg-rule ${className}`} aria-hidden>
+      {BANDS.map((b) => {
+        const n = solved.filter((s) => s.health === b.key).length;
+        return n ? <span key={b.key} style={{ flexGrow: n, background: b.color }} /> : null;
+      })}
+      {seeds > 0 && <span style={{ flexGrow: seeds }} className="bg-[repeating-linear-gradient(135deg,var(--color-rule)_0_3px,var(--color-sunk)_3px_6px)]" />}
+    </div>
+  );
+}

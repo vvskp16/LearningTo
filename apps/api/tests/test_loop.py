@@ -57,6 +57,10 @@ def test_planting_shows_every_concept_as_a_seed(client, learner):
     assert all(c["attempts"] == [] and c["memory"] is None for c in plot["concepts"])
     ready = {c["id"] for c in plot["concepts"] if c["ready"]}
     assert ready == {"lines-spaces"}
+    # The bed is split into areas that, together, hold every concept once.
+    assert [a["id"] for a in plot["areas"]] == ["staff", "pitch", "rhythm"]
+    placed = [cid for a in plot["areas"] for cid in a["concepts"]]
+    assert sorted(placed) == sorted(c["id"] for c in plot["concepts"])
 
 
 def test_served_problem_hides_the_answer(client, learner):

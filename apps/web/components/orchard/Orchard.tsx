@@ -4,13 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Loading, Problem } from "@/components/app/States";
-import { Plant } from "@/components/plant/Plant";
 import { api, ApiError } from "@/lib/api/client";
 import { useLearner } from "@/lib/api/learner";
-import { plantFor, relativeDay } from "@/lib/api/plant";
+import { relativeDay } from "@/lib/api/plant";
 import type { ApiGarden } from "@/lib/api/types";
 import { btn } from "@/lib/ui";
-import { HealthBar } from "./HealthBar";
+import { Estate } from "./Estate";
 
 const DATE = new Intl.DateTimeFormat("en", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
@@ -99,41 +98,9 @@ export function Orchard() {
       </section>
 
       <div className="mx-auto max-w-6xl space-y-10 px-6 py-8">
-        {garden.beds.map((bed) => {
-          const states = bed.concepts.map((c) => plantFor(c, now, target));
-          return (
-            <section key={bed.skill.id} aria-labelledby={`bed-${bed.skill.id}`}>
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <div>
-                  <h2 id={`bed-${bed.skill.id}`} className="font-display text-2xl font-bold">
-                    {bed.skill.title}
-                  </h2>
-                  <p className="text-ink-3">{bed.skill.summary}</p>
-                </div>
-                <Link className={btn.secondary} href={`/skills/${bed.skill.id}`}>
-                  Open the bed
-                </Link>
-              </div>
-              <ul className="mt-4 grid grid-cols-3 gap-x-1 gap-y-3 rounded-t-lg border border-b-0 border-rule bg-surface px-3 pt-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12">
-                {bed.concepts.map((c, i) => (
-                  <li key={c.id}>
-                    <Link
-                      href={`/skills/${bed.skill.id}?c=${c.id}`}
-                      className="group block rounded-md px-1 pb-2 text-center hover:bg-sunk"
-                    >
-                      <Plant state={states[i]} name={c.title} seed={c.id} phase={i * 0.45} size={96} className="mx-auto h-auto w-full max-w-[96px]" />
-                      <span className="mt-1 block text-[13px] leading-tight text-ink-2 group-hover:text-ink">{c.title}</span>
-                      {c.due && <span className="mt-1 inline-block rounded-full bg-action px-2 text-[11px] font-medium text-on-action">check due</span>}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <div className="rounded-b-lg border border-rule bg-sunk px-4 py-3">
-                <HealthBar states={states} />
-              </div>
-            </section>
-          );
-        })}
+        {garden.beds.map((bed) => (
+          <Estate key={bed.skill.id} bed={bed} now={now} target={target} />
+        ))}
 
         <section aria-labelledby="plant-h" className={garden.beds.length === 0 ? "" : "border-t border-rule pt-8"}>
           <h2 id="plant-h" className="font-display text-xl font-bold">

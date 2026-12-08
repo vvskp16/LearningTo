@@ -10,7 +10,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from .items import ConceptSpec, HelpRung, Item, SkillSpec, build_choices, make_item
+from .items import AreaSpec, ConceptSpec, HelpRung, Item, SkillSpec, build_choices, make_item
 from .theory import (
     ACC_SYMBOL,
     DURATION_NAME,
@@ -858,6 +858,26 @@ SHEET_MUSIC = SkillSpec(
     id="read-sheet-music",
     title="Read sheet music",
     summary="Name notes on the staff, read rhythms and key signatures.",
+    areas=(
+        AreaSpec(
+            "staff",
+            "The staff",
+            "Where notes sit: lines, spaces, both clefs and beyond the staff.",
+            ("lines-spaces", "treble-notes", "bass-notes", "ledger-lines"),
+        ),
+        AreaSpec(
+            "pitch",
+            "Sharps and keys",
+            "Signs that bend a note, the distance between notes, and keys.",
+            ("accidentals", "intervals", "key-signatures"),
+        ),
+        AreaSpec(
+            "rhythm",
+            "Rhythm",
+            "How long notes and silences last, and how they fill a bar.",
+            ("note-values", "rests", "dotted-notes", "time-signatures", "ties"),
+        ),
+    ),
     concepts=(
         ConceptSpec(
             "lines-spaces",

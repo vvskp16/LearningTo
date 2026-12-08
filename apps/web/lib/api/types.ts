@@ -35,12 +35,21 @@ export interface ApiConcept {
   suggested: boolean;
 }
 
+/** A part of a skill's bed: concepts that belong together. */
+export interface ApiArea {
+  id: string;
+  title: string;
+  summary: string;
+  concepts: string[];
+}
+
 export interface ApiPlot {
   now: string;
   skill: { id: string; title: string; summary: string };
   planted: boolean;
   planted_at: string | null;
   concepts: ApiConcept[];
+  areas: ApiArea[];
   edges: { from: string; to: string }[];
   due_count: number;
   suggested: string | null;

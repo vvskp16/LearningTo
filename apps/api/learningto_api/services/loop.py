@@ -182,6 +182,10 @@ def skill_plot(session: Session, learner: Learner, skill: SkillSpec, now: dateti
         "planted": bed is not None,
         "planted_at": bed.planted_at if bed else None,
         "concepts": concepts,
+        "areas": [
+            {"id": a.id, "title": a.title, "summary": a.summary, "concepts": list(a.concepts)}
+            for a in skill.areas
+        ],
         "edges": [{"from": p, "to": c.id} for c in skill.concepts for p in c.prerequisites],
         "due_count": sum(1 for c in concepts if c["due"]),
         "suggested": suggestion,

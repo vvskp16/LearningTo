@@ -74,11 +74,23 @@ class ConceptSpec:
 
 
 @dataclass(frozen=True)
+class AreaSpec:
+    """A part of a skill's bed: concepts that belong together, shown as one area of the orchard."""
+
+    id: str
+    title: str
+    summary: str
+    concepts: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class SkillSpec:
     id: str
     title: str
     summary: str
     concepts: tuple[ConceptSpec, ...]
+    # Every concept sits in exactly one area. With none given, the skill is one area.
+    areas: tuple[AreaSpec, ...] = ()
     available: bool = True
     by_id: dict[str, ConceptSpec] = field(init=False, repr=False, compare=False)
 
@@ -88,6 +100,15 @@ class SkillSpec:
             for p in c.prerequisites:
                 if p not in self.by_id:
                     raise ValueError(f"{c.id} needs unknown prerequisite {p}")
+        if not self.areas:
+            object.__setattr__(
+                self,
+                "areas",
+                (AreaSpec(self.id, self.title, self.summary, tuple(c.id for c in self.concepts)),),
+            )
+        placed = [cid for a in self.areas for cid in a.concepts]
+        if sorted(placed) != sorted(self.by_id):
+            raise ValueError(f"{self.id}: every concept must sit in exactly one area")
 
 
 class UnverifiedItem(Exception):
