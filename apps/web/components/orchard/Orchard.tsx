@@ -9,7 +9,7 @@ import { useLearner } from "@/lib/api/learner";
 import { relativeDay } from "@/lib/api/plant";
 import type { ApiGarden } from "@/lib/api/types";
 import { btn } from "@/lib/ui";
-import { Estate } from "./Estate";
+import { Valley } from "./Valley";
 
 const DATE = new Intl.DateTimeFormat("en", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
@@ -99,7 +99,7 @@ export function Orchard() {
 
       <div className="mx-auto max-w-6xl space-y-10 px-6 py-8">
         {garden.beds.map((bed) => (
-          <Estate key={bed.skill.id} bed={bed} now={now} target={target} />
+          <Valley key={bed.skill.id} bed={bed} now={now} target={target} hasPrimary={garden.due.length > 0} />
         ))}
 
         <section aria-labelledby="plant-h" className={garden.beds.length === 0 ? "" : "border-t border-rule pt-8"}>
