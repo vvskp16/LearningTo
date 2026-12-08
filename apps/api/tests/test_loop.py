@@ -225,3 +225,55 @@ def test_a_season_of_checks_ripens_the_plant(client, learner, clock):
         answer(client, learner, chk["id"], answer_key(chk["id"])[0])
         stabilities.append(concept(client, learner)["memory"]["stability_days"])
     assert stabilities == sorted(stabilities) and stabilities[-1] > 30
+
+
+def test_a_solve_found_by_elimination_starts_no_memory(client, learner):
+    item = practise(client, learner)
+    right, _ = answer_key(item["id"])
+    session = next(db.get_session())
+    wrongs = [c["id"] for c in session.get(ServedItem, item["id"]).snapshot["choices"] if c["id"] != right]
+    session.close()
+    for w in wrongs[:2]:
+        assert answer(client, learner, item["id"], w).json()["correct"] is False
+    r = answer(client, learner, item["id"], right).json()
+    assert r["correct"] and r["resolved"] and r["outcome"] == "not-yet"
+    assert r["memory_started"] is False and r["next"] == "similar" and r["wrong_tries"] == 2
+    c = concept(client, learner)
+    assert c["memory"] is None and c["can_check"] is False
+    assert [a["outcome"] for a in c["attempts"]] == ["not-yet", "not-yet", "not-yet"]
+
+
+def test_one_slip_without_hints_is_with_help_but_says_no_help_was_used(client, learner):
+    item = practise(client, learner)
+    right, wrong = answer_key(item["id"])
+    answer(client, learner, item["id"], wrong)
+    r = answer(client, learner, item["id"], right).json()
+    assert r["outcome"] == "with-help" and r["memory_started"] and r["help_used"] is False
+
+
+def test_checks_fall_due_at_the_start_of_the_learners_day(client, clock):
+    # T0 is 09:00 UTC, 04:00 in New York.
+    lid = client.post("/api/learners", json={"timezone": "America/New_York"}).json()["id"]
+    item = practise(client, lid)
+    answer(client, lid, item["id"], answer_key(item["id"])[0])  # Good: about 3.2 days
+    due = concept(client, lid)["memory"]["due_at"]
+    assert due.startswith("2026-01-08T05:00:00")  # midnight in New York
+
+
+def test_a_check_is_never_due_sooner_than_a_day_after_review(client, learner, clock):
+    item = practise(client, learner)
+    right, wrong = answer_key(item["id"])
+    answer(client, learner, item["id"], wrong)
+    answer(client, learner, item["id"], right)  # Hard: about 1.2 days
+    due = concept(client, learner)["memory"]["due_at"]
+    assert due.startswith("2026-01-06T09:00:00")  # the day's start would be too soon
+
+
+def test_time_zone_is_kept_and_checked(client, learner):
+    assert client.get(f"/api/learners/{learner}/garden").json()["learner"]["timezone"] == "UTC"
+    r = client.post(f"/api/learners/{learner}/timezone", json={"timezone": "Asia/Kolkata"})
+    assert r.status_code == 200
+    assert client.get(f"/api/learners/{learner}/garden").json()["learner"]["timezone"] == "Asia/Kolkata"
+    assert client.post(f"/api/learners/{learner}/timezone", json={"timezone": "Mars/Base"}).status_code == 400
+    lid = client.post("/api/learners", json={"timezone": "Not/AZone"}).json()["id"]
+    assert client.get(f"/api/learners/{lid}/garden").json()["learner"]["timezone"] == "UTC"

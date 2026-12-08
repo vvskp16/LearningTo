@@ -89,12 +89,12 @@ export function Valley({ bed, now, target, hasPrimary }: { bed: ApiPlot; now: nu
       areas: Object.fromEntries(fields.map((f) => [f.id, { title: f.title, growing: f.growing, total: f.concepts.length, due: f.due, closed: f.closed, start: f.concepts.some((c) => c.suggested) }])),
       concepts: Object.fromEntries(
         bed.concepts.map((c) => {
-          const s = states.get(c.id)!, st = plantStatus(c, s);
+          const s = states.get(c.id)!, st = plantStatus(c, s, byId);
           return [c.id, { title: c.title, status: st.text, tone: st.tone, look: blockLook(c, s), needs: c.prerequisites }];
         }),
       ),
     }),
-    [fields, bed.concepts, states],
+    [fields, bed.concepts, states, byId],
   );
 
   // ---------------------------------------------------------------- what is open: a field (kept in the URL) and a concept
@@ -310,12 +310,12 @@ export function Valley({ bed, now, target, hasPrimary }: { bed: ApiPlot; now: nu
               <FieldCounts f={focused} className="mt-3" />
               <ul className="mt-3 divide-y divide-rule border-y border-rule">
                 {focused.concepts.map((c, i) => {
-                  const st = plantStatus(c, focused.states[i]);
+                  const st = plantStatus(c, focused.states[i], byId);
                   return (
                     <li key={c.id}>
                       <button type="button" onClick={() => setSel(c.id)} className="flex w-full items-center gap-2 py-2 text-left hover:bg-sunk">
                         <span className="min-w-0 flex-1 truncate text-[15px]">{c.title}</span>
-                        <span className={`shrink-0 rounded-full px-2 text-xs leading-5 ${STATUS_CLASS[st.tone]}`}>{st.text}</span>
+                        <span className={`max-w-[55%] shrink-0 truncate rounded-full px-2 text-xs leading-5 ${STATUS_CLASS[st.tone]}`}>{st.text}</span>
                       </button>
                     </li>
                   );
@@ -406,7 +406,7 @@ function ConceptPanel({
   onBack: () => void;
   fieldTitle: string;
 }) {
-  const st = plantStatus(c, s);
+  const st = plantStatus(c, s, byId);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), [c.id]);
   const main = hasPrimary ? btn.secondary : btn.primary;
@@ -428,12 +428,12 @@ function ConceptPanel({
             {c.prerequisites.map((id) => {
               const p = byId.get(id);
               if (!p) return null;
-              const pst = plantStatus(p, states.get(id)!);
+              const pst = plantStatus(p, states.get(id)!, byId);
               return (
                 <li key={id}>
                   <button type="button" onClick={() => onPick(id)} className="flex w-full items-center gap-2 rounded-md px-1 py-1 text-left text-sm hover:bg-sunk">
                     <span className="min-w-0 flex-1 truncate">{p.title}</span>
-                    <span className={`shrink-0 rounded-full px-2 text-xs leading-5 ${STATUS_CLASS[pst.tone]}`}>{pst.text}</span>
+                    <span className={`max-w-[55%] shrink-0 truncate rounded-full px-2 text-xs leading-5 ${STATUS_CLASS[pst.tone]}`}>{pst.text}</span>
                   </button>
                 </li>
               );

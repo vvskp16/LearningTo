@@ -10,16 +10,19 @@ import { Loading, Problem } from "@/components/app/States";
 import { Staff } from "@/components/music/Staff";
 import { api, ApiError } from "@/lib/api/client";
 import { useLearner } from "@/lib/api/learner";
+import { whenDue } from "@/lib/api/plant";
 import type { ApiAnswer, ApiConcept, ApiItem } from "@/lib/api/types";
+import { downloadCheckEvent } from "@/lib/calendar";
 import { btn } from "@/lib/ui";
 import { Choices } from "./Choices";
-import { HelpLadder } from "./HelpLadder";
+import { HelpLadder, RUNGS } from "./HelpLadder";
 import { PlantCard } from "./PlantCard";
 
 export function Workbench({ conceptId }: { conceptId: string }) {
   const { learnerId, error: learnerError, reset } = useLearner();
   const [item, setItem] = useState<ApiItem | null>(null);
   const [concept, setConcept] = useState<ApiConcept | null>(null);
+  const [nextNew, setNextNew] = useState<{ id: string; title: string } | null>(null);
   const [now, setNow] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [ruledOut, setRuledOut] = useState<Set<string>>(new Set());
@@ -31,13 +34,15 @@ export function Workbench({ conceptId }: { conceptId: string }) {
   const [pulseKey, setPulseKey] = useState(0);
   const started = useRef<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
-  const whyRef = useRef<HTMLParagraphElement>(null);
+  const whyRef = useRef<HTMLDivElement>(null);
 
   const refreshPlant = useCallback(
     async (lid: string, skillId: string) => {
       const plot = await api.plot(lid, skillId);
       setNow(Date.parse(plot.now));
       setConcept(plot.concepts.find((c) => c.id === conceptId) ?? null);
+      const next = plot.suggested && plot.suggested !== conceptId ? plot.concepts.find((c) => c.id === plot.suggested) : null;
+      setNextNew(next ? { id: next.id, title: next.title } : null);
     },
     [conceptId],
   );
@@ -147,9 +152,22 @@ export function Workbench({ conceptId }: { conceptId: string }) {
               disabled={finished || busy}
             />
             {ruledOut.size > 0 && !finished && (
-              <p ref={whyRef} tabIndex={-1} role="status" className="rounded-md border-l-[3px] border-attn bg-[color-mix(in_oklab,var(--color-action)_10%,white)] px-3 py-2 text-ink outline-none">
-                <span className="font-medium text-attn">Not yet.</span> {why ?? "Have another look, or take a hint."}
-              </p>
+              <div ref={whyRef} tabIndex={-1} role="status" className="space-y-2 rounded-md border-l-[3px] border-attn bg-[color-mix(in_oklab,var(--color-action)_10%,white)] px-3 py-2 text-ink outline-none">
+                <p>
+                  <span className="font-medium text-attn">Not yet.</span> {why ?? "Have another look, or take a hint."}
+                </p>
+                {ruledOut.size >= 2 && (
+                  <p className="text-sm text-ink-2">
+                    Ruling out the rest would find the answer, but it wouldn&apos;t show you know it, so it won&apos;t start the
+                    plant.{" "}
+                    {RUNGS[item.help_rung] && (
+                      <button type="button" className={btn.quiet + " px-0"} onClick={openHelp} disabled={busy}>
+                        {RUNGS[item.help_rung].ask}
+                      </button>
+                    )}
+                  </p>
+                )}
+              </div>
             )}
             {!finished && (
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -158,7 +176,19 @@ export function Workbench({ conceptId }: { conceptId: string }) {
                 </button>
               </div>
             )}
-            {finished && result && <Outcome result={result} onNext={() => learnerId && load(learnerId)} busy={busy} skillId={item.skill_id} conceptId={item.concept_id} innerRef={resultRef} />}
+            {finished && result && (
+              <Outcome
+                result={result}
+                onNext={() => learnerId && load(learnerId)}
+                busy={busy}
+                skillId={item.skill_id}
+                conceptId={item.concept_id}
+                concept={concept}
+                now={now}
+                nextNew={nextNew}
+                innerRef={resultRef}
+              />
+            )}
             {error && <p role="alert" className="text-attn">{error}</p>}
           </div>
         </form>
@@ -182,6 +212,9 @@ function Outcome({
   busy,
   skillId,
   conceptId,
+  concept,
+  now,
+  nextNew,
   innerRef,
 }: {
   result: ApiAnswer;
@@ -189,18 +222,30 @@ function Outcome({
   busy: boolean;
   skillId: string;
   conceptId: string;
+  concept: ApiConcept | null;
+  now: number;
+  nextNew: { id: string; title: string } | null;
   innerRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const alone = result.outcome === "alone";
-  const title = alone ? "Solved on your own" : "Solved with help";
+  const eliminated = result.outcome === "not-yet";
+  const dueAt = concept?.memory ? Date.parse(concept.memory.due_at) : null;
+  const when = dueAt !== null ? whenDue(dueAt, now) : null;
+
+  const title = alone ? "Solved on your own" : eliminated ? "Found by ruling out" : result.help_used ? "Solved with help" : "Solved on a later try";
   const body = alone
     ? result.memory_started
-      ? "That starts the memory. A check in a few days, with no help, will show whether it stuck."
-      : "Good practice. It waters the plant; the next check is what grows it."
-    : "That waters the plant. Now try a similar one on your own: that's what grows it.";
+      ? `That starts the memory. Its first check comes ${when ?? "in a day or more"}, with no help.`
+      : `Good practice. It waters the plant; the check ${when ?? "later"} is what grows it.`
+    : eliminated
+      ? "Ruling out the other choices finds the answer, but it doesn't show you know it, so the plant doesn't grow yet. Read the worked answer, then try a similar one."
+      : `That waters the plant. Now try a similar one on your own, first pick and no hints: that's what grows it.${result.memory_started ? " It also starts the memory." : ""}`;
+  // After a solo solve, more of the same today adds little next to a spaced check: lead with something new.
+  const leadNew = alone && nextNew !== null;
+
   return (
-    <div ref={innerRef} tabIndex={-1} role="status" className="space-y-3 rounded-lg border-2 border-grow p-4 outline-none">
-      <p className="font-display text-xl font-bold text-grow">{title}</p>
+    <div ref={innerRef} tabIndex={-1} role="status" className={`space-y-3 rounded-lg border-2 p-4 outline-none ${eliminated ? "border-attn" : "border-grow"}`}>
+      <p className={`font-display text-xl font-bold ${eliminated ? "text-attn" : "text-grow"}`}>{title}</p>
       <p className="text-ink-2">{body}</p>
       {result.solution && (
         <details className="group text-[15px]" open={!alone}>
@@ -213,13 +258,29 @@ function Outcome({
         </details>
       )}
       <div className="flex flex-wrap gap-3 pt-1">
-        <button type="button" className={btn.primary} onClick={onNext} disabled={busy}>
-          {alone ? "Another one" : "Try a similar one"}
-        </button>
+        {leadNew ? (
+          <>
+            <Link className={btn.primary} href={`/practice/${nextNew.id}`}>
+              Next: {nextNew.title}
+            </Link>
+            <button type="button" className={btn.secondary} onClick={onNext} disabled={busy}>
+              One more of these
+            </button>
+          </>
+        ) : (
+          <button type="button" className={btn.primary} onClick={onNext} disabled={busy}>
+            {alone ? "Another one" : "Try a similar one"}
+          </button>
+        )}
         <Link className={btn.secondary} href={`/skills/${skillId}?c=${conceptId}`}>
           Back to the bed
         </Link>
       </div>
+      {result.memory_started && dueAt !== null && (
+        <button type="button" className={btn.quiet + " px-0 text-sm"} onClick={() => downloadCheckEvent(dueAt, now)}>
+          Add the check to my calendar
+        </button>
+      )}
     </div>
   );
 }

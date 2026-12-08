@@ -5,11 +5,22 @@ import { pct } from "@/lib/ui";
 
 export type StatusTone = "due" | "start" | "quiet" | "plain";
 
-export function plantStatus(c: ApiConcept, s: PlantState): { text: string; tone: StatusTone } {
+/**
+ * A concept whose prerequisites aren't started yet is open all the same, so it
+ * names what it builds on rather than sounding locked.
+ */
+export function plantStatus(
+  c: ApiConcept,
+  s: PlantState,
+  byId?: ReadonlyMap<string, ApiConcept>,
+): { text: string; tone: StatusTone } {
   if (c.due) return { text: "Check due", tone: "due" };
   if (!c.memory) {
     if (c.attempts.length) return { text: "Tried", tone: "quiet" };
-    if (!c.ready) return { text: "Needs roots first", tone: "quiet" };
+    if (!c.ready) {
+      const first = c.prerequisites.map((p) => byId?.get(p)).find((p) => p && !p.memory);
+      return { text: first ? `Builds on ${first.title}` : "Builds on earlier ones", tone: "quiet" };
+    }
     return c.suggested ? { text: "Start here", tone: "start" } : { text: "Ready", tone: "quiet" };
   }
   return { text: `${HEALTH_LABEL[s.health]} · ${pct(s.recall)}`, tone: "plain" };

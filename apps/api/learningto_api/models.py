@@ -28,6 +28,8 @@ class Learner(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
     # Demo only: days added to this learner's clock when time travel is allowed.
     clock_offset_days: Mapped[float] = mapped_column(Float, default=0.0)
+    # IANA zone from the learner's browser, so checks fall due at the start of their day.
+    timezone: Mapped[str] = mapped_column(String(64), default="UTC", server_default="UTC")
 
     beds: Mapped[list[Bed]] = relationship(back_populates="learner", cascade="all, delete-orphan")
 

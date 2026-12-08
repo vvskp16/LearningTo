@@ -39,7 +39,10 @@ async function call<T>(path: string, init?: { method?: "GET" | "POST"; body?: un
 }
 
 export const api = {
-  createLearner: (name = "") => call<{ id: string; name: string }>("/learners", { method: "POST", body: { name } }),
+  createLearner: (timezone: string, name = "") =>
+    call<{ id: string; name: string; timezone: string }>("/learners", { method: "POST", body: { name, timezone } }),
+  setTimezone: (lid: string, timezone: string) =>
+    call<{ timezone: string }>(`/learners/${lid}/timezone`, { method: "POST", body: { timezone } }),
   garden: (lid: string) => call<ApiGarden>(`/learners/${lid}/garden`),
   plant: (lid: string, skillId: string) =>
     call<ApiPlot>(`/learners/${lid}/beds`, { method: "POST", body: { skill_id: skillId } }),

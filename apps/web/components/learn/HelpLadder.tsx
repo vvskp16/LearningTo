@@ -2,7 +2,7 @@
 import type { HelpRung } from "@/lib/api/types";
 import { btn } from "@/lib/ui";
 
-const RUNGS = [
+export const RUNGS = [
   { kind: "key-idea", label: "Key idea", ask: "Show the key idea" },
   { kind: "walkthrough", label: "Walkthrough", ask: "Walk me through it" },
   { kind: "solution", label: "Worked answer", ask: "Show the worked answer" },
@@ -46,6 +46,7 @@ export function HelpLadder({
         {opened === 0 && !finished && (
           <p className="text-sm text-ink-2">Stuck? Take the smallest hint first. You can ask for more.</p>
         )}
+        {opened === 0 && finished && <p className="text-sm text-ink-3">No hints used on this one.</p>}
         {rungs.map((r, i) => (
           <div key={r.kind} className="border-l-[3px] border-help pl-3">
             <p className="font-mono text-[11px] uppercase tracking-wide text-help">

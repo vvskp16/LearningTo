@@ -331,7 +331,7 @@ export function Estate({ bed, now, target }: { bed: ApiPlot; now: number; target
                   {isFocus &&
                     info.area.plants.map((p) => {
                       const c = byId.get(p.conceptId)!;
-                      const st = plantStatus(c, states.get(c.id)!);
+                      const st = plantStatus(c, states.get(c.id)!, byId);
                       const cell = screen({ x: p.x, y: p.y, w: CELL_W, h: PLANT_H });
                       return (
                         <Link
@@ -370,7 +370,7 @@ export function Estate({ bed, now, target }: { bed: ApiPlot; now: number; target
               <AreaCounts info={focused} className="mt-3" />
               <ul className="mt-3 divide-y divide-rule border-y border-rule">
                 {focused.concepts.map((c, i) => {
-                  const st = plantStatus(c, focused.states[i]);
+                  const st = plantStatus(c, focused.states[i], byId);
                   return (
                     <li key={c.id}>
                       <Link href={`/skills/${skillId}?c=${c.id}`} className="flex items-center gap-2 py-2 hover:bg-sunk">
