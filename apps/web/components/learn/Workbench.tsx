@@ -12,6 +12,7 @@ import { api, ApiError } from "@/lib/api/client";
 import { useLearner } from "@/lib/api/learner";
 import type { ApiAnswer, ApiConcept, ApiItem } from "@/lib/api/types";
 import { btn } from "@/lib/ui";
+import { rememberGrowthStage } from "@/lib/valley/recent-growth";
 import { Choices } from "./Choices";
 import { HelpLadder } from "./HelpLadder";
 import { PlantCard } from "./PlantCard";
@@ -98,6 +99,7 @@ export function Workbench({ conceptId }: { conceptId: string }) {
         setWhy(r.why ?? null);
         requestAnimationFrame(() => whyRef.current?.focus());
       } else {
+        rememberGrowthStage(learnerId, item.skill_id, concept, now);
         setResult(r);
         setWhy(null);
         await refreshPlant(learnerId, item.skill_id);
@@ -219,6 +221,7 @@ function Outcome({
         <Link className={btn.secondary} href={`/skills/${skillId}?c=${conceptId}`}>
           Back to the bed
         </Link>
+        <Link className={btn.quiet} href="/">View orchard</Link>
       </div>
     </div>
   );

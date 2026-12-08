@@ -41,6 +41,21 @@ export function branchGeometry(wide: boolean) {
   return geometry;
 }
 
+/** Visible hints at the tips of a tree, tinted for blossom and the two fruit stages. */
+export function orchardFruitGeometry() {
+  const buds = ORCHARD_CLUSTERS.flatMap(([x, y, z], j) => {
+    const angle = j * 2.4;
+    const dx = Math.cos(angle) * 0.38, dz = Math.sin(angle) * 0.38;
+    return [
+      new THREE.IcosahedronGeometry(0.1).translate(x + dx, y + 0.33, z + dz),
+      new THREE.IcosahedronGeometry(0.085).translate(x - dx, y + 0.39, z - dz),
+    ];
+  });
+  const geometry = mergeGeometries(buds);
+  buds.forEach((bud) => bud.dispose());
+  return geometry;
+}
+
 export const ORCHARD_CLUSTERS: readonly Cluster[] = [
   [-0.59, 1.72, 0.15, 1.58, 1.44],
   [0.58, 1.92, 0.24, 1.64, 1.48],

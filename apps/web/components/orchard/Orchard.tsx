@@ -148,7 +148,7 @@ export function Orchard() {
             <a href="#orchard-fields" className="orchard-field-link">Browse fields <span aria-hidden="true">↓</span></a>
           </div>
           {garden.beds.map((bed, index) => (
-            <Valley key={bed.skill.id} bed={bed} now={now} target={target} first={index === 0}>
+            <Valley key={bed.skill.id} learnerId={garden.learner.id} bed={bed} now={now} target={target} first={index === 0}>
               {index === 0 ? nextAction : null}
             </Valley>
           ))}

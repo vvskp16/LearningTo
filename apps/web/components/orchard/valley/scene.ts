@@ -8,7 +8,7 @@
  * the returned handle.
  */
 import * as THREE from "three";
-import { branchGeometry, canopyGeometry, ORCHARD_CLUSTERS, SHADE_CLUSTERS } from "./foliage";
+import { branchGeometry, canopyGeometry, orchardFruitGeometry, ORCHARD_CLUSTERS, SHADE_CLUSTERS } from "./foliage";
 import { makeFarmyard } from "./farmyard";
 import {
   BAND,
@@ -113,7 +113,7 @@ export function createValley(
   host: HTMLElement,
   layout: ValleyLayout,
   first: ValleyModel,
-  opts: { look: ValleyLook; reduced: boolean },
+  opts: { look: ValleyLook; reduced: boolean; previousStages: ReadonlyMap<string, number> },
   events: ValleyEvents,
 ): ValleyHandle | null {
   let renderer: THREE.WebGLRenderer;
@@ -441,6 +441,12 @@ export function createValley(
     }
   const rows = new THREE.InstancedMesh(canopyGeometry(ORCHARD_CLUSTERS, small ? 2 : 3), leafMat, Math.max(1, slots.length));
   const trunks = new THREE.InstancedMesh(branchGeometry(false), barkMat, Math.max(1, slots.length));
+  const fruit = new THREE.InstancedMesh(orchardFruitGeometry(), new THREE.MeshLambertMaterial(), Math.max(1, slots.length));
+  const fruitColors = ["#f3d2cb", "#9cbe56", "#d96835"].map((color) => new THREE.Color(color));
+  fruit.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  fruit.frustumCulled = false;
+  fruit.receiveShadow = true;
+  scene.add(fruit);
   rows.customDepthMaterial = leafDepth;
   for (const mesh of [rows, trunks]) {
     mesh.castShadow = mesh.receiveShadow = true;
@@ -448,9 +454,10 @@ export function createValley(
     scene.add(mesh);
   }
   const lookOf = (id: string): BlockLook => model.concepts[id]?.look ?? { ground: "meadow", stage: 0, health: 0, due: false, start: false };
+  const scaleForStage = (stage: number, slot: Slot) => SCALE[Math.min(6, stage)] * TREE_S * slot.js;
   const slotTarget = (s: Slot) => {
     const l = lookOf(s.id);
-    return l.ground === "rows" ? SCALE[Math.min(6, l.stage)] * TREE_S * s.js : 0;
+    return l.ground === "rows" ? scaleForStage(l.stage, s) : 0;
   };
   const slotColor = (s: Slot) => {
     const l = lookOf(s.id);
@@ -466,13 +473,32 @@ export function createValley(
     trunks.setMatrixAt(i, M4);
     rows.setColorAt(i, s.col);
   };
+  const dirtyTrees = () => {
+    fruit.count = 0;
+    slots.forEach((slot, i) => {
+      const stage = lookOf(slot.id).stage;
+      if (stage < 4 || slot.cur < slot.to * 0.92) return;
+      rows.getMatrixAt(i, M4);
+      fruit.setMatrixAt(fruit.count, M4);
+      fruit.setColorAt(fruit.count, fruitColors[Math.min(6, stage) - 4]);
+      fruit.count++;
+    });
+    for (const mesh of [rows, trunks, fruit]) {
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
+  };
   slots.forEach((s, i) => {
     s.to = s.cur = slotTarget(s);
+    const previous = opts.previousStages.get(s.id);
+    if (!reduced && previous !== undefined && previous < lookOf(s.id).stage) {
+      s.cur = scaleForStage(previous, s);
+      s.delay = 0.4 + rnd() * 0.7;
+    }
     s.col = slotColor(s);
     writeSlot(i);
   });
-  rows.instanceMatrix.needsUpdate = trunks.instanceMatrix.needsUpdate = true;
-  if (rows.instanceColor) rows.instanceColor.needsUpdate = true;
+  dirtyTrees();
 
   // Ground under each block: rough meadow until it can start, tilled rows after.
   const SOIL = new THREE.Color("#7b5b3d"), MOWN = new THREE.Color("#86a955"), MEADOW = new THREE.Color("#98a45e"), MEADOW2 = new THREE.Color("#7f9a4c");
@@ -935,7 +961,9 @@ export function createValley(
   const frame = (now: number) => {
     raf = 0;
     if (!alive) return;
-    const dt = Math.min(0.05, (now - lastT) / 1000);
+    const elapsed = (now - lastT) / 1000;
+    const dt = Math.min(0.05, elapsed);
+    const growthStep = 1 - Math.exp(-elapsed * 3.6);
     lastT = now;
     let busy = !reduced;
     if (!reduced) time.value = now / 1000;
@@ -950,17 +978,16 @@ export function createValley(
       if (Math.abs(s.cur - s.to) <= 0.001) return;
       busy = true;
       if (s.delay > 0) {
-        s.delay -= dt;
+        s.delay -= elapsed;
         return;
       }
-      s.cur += (s.to - s.cur) * Math.min(1, dt * 2.2) + Math.sign(s.to - s.cur) * 0.002;
+      s.cur += (s.to - s.cur) * growthStep;
       if (Math.abs(s.cur - s.to) < 0.003) s.cur = s.to;
       writeSlot(i);
       changed = true;
     });
     if (changed) {
-      rows.instanceMatrix.needsUpdate = trunks.instanceMatrix.needsUpdate = true;
-      if (rows.instanceColor) rows.instanceColor.needsUpdate = true;
+      dirtyTrees();
       renderer.shadowMap.needsUpdate = true;
     }
     for (const r of roads) {
@@ -1152,10 +1179,11 @@ export function createValley(
         const to = slotTarget(s);
         if (to > s.to && s.cur < 0.01) s.delay = rnd() * 1.2;
         s.to = to;
+        if (reduced) s.cur = to;
         s.col = slotColor(s);
         writeSlot(i);
       });
-      if (rows.instanceColor) rows.instanceColor.needsUpdate = true;
+      dirtyTrees();
       conceptIds.forEach(paintBlock);
       syncFlags();
       renderer.shadowMap.needsUpdate = true;

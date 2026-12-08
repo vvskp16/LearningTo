@@ -18,9 +18,10 @@ import { usePlantLook, useReducedMotion } from "@/components/plant/look";
 import { plantFor } from "@/lib/api/plant";
 import type { ApiConcept, ApiPlot } from "@/lib/api/types";
 import { plantStatus, STATUS_CLASS } from "@/lib/orchard/status";
-import type { PlantState } from "@/lib/plant/lifecycle";
+import { STAGE_LABEL, type PlantState } from "@/lib/plant/lifecycle";
 import { btn } from "@/lib/ui";
 import { blockLook, fieldClosed, layoutValley } from "@/lib/valley/layout";
+import { clearGrowthStages, readGrowthStages } from "@/lib/valley/recent-growth";
 import { Estate } from "./Estate";
 import { HealthStrip } from "./HealthBar";
 import type { ValleyHandle, ValleyModel } from "./valley/scene";
@@ -46,7 +47,7 @@ function webglOk(): boolean {
   }
 }
 
-export function Valley({ bed, now, target, first, children }: { bed: ApiPlot; now: number; target: number; first: boolean; children?: ReactNode }) {
+export function Valley({ learnerId, bed, now, target, first, children }: { learnerId: string; bed: ApiPlot; now: number; target: number; first: boolean; children?: ReactNode }) {
   const skillId = bed.skill.id;
   const look = usePlantLook();
   const reduced = useReducedMotion();
@@ -102,6 +103,7 @@ export function Valley({ bed, now, target, first, children }: { bed: ApiPlot; no
   const [sel, setSel] = useState<string | null>(null);
   const [exploring, setExploring] = useState(false);
   const [groundView, setGroundView] = useState(false);
+  const [growth, setGrowth] = useState<string[]>([]);
   const focusRef = useRef(focus);
   focusRef.current = focus;
   const handle = useRef<ValleyHandle | null>(null);
@@ -241,8 +243,16 @@ export function Valley({ bed, now, target, first, children }: { bed: ApiPlot; no
   events.current = { open, choose, writeUrl };
 
   useEffect(() => {
+    const previousStages = readGrowthStages(learnerId, skillId);
+    if (previousStages.size) {
+      setGrowth([...previousStages].filter(([id, stage]) => (modelRef.current.concepts[id]?.look.stage ?? 0) > stage).map(([id]) => id));
+    }
+    const ready = () => {
+      if (previousStages.size) clearGrowthStages(learnerId, skillId, previousStages);
+    };
     if (!webglOk()) {
       setMode("flat");
+      ready();
       return;
     }
     let dead = false;
@@ -254,7 +264,7 @@ export function Valley({ bed, now, target, first, children }: { bed: ApiPlot; no
           hostRef.current,
           layout,
           modelRef.current,
-          { look: lookRef.current === "glasshouse" ? "evening" : "day", reduced },
+          { look: lookRef.current === "glasshouse" ? "evening" : "day", reduced, previousStages },
           {
             onOpenArea: (id) => events.current.open(id),
             onNear: (id) => {
@@ -264,23 +274,32 @@ export function Valley({ bed, now, target, first, children }: { bed: ApiPlot; no
               setSel((s) => (s && id && layout.blocks[s]?.fieldId === id ? s : null));
             },
             onSelect: (id) => events.current.choose(id),
-            onReady: () => !dead && setMode("ready"),
+            onReady: () => {
+              if (dead) return;
+              setMode("ready");
+              ready();
+            },
           },
         );
         if (!made) {
           setMode("flat");
+          ready();
           return;
         }
         handle.current = made;
         made.view(focusRef.current, false);
       })
-      .catch(() => !dead && setMode("flat"));
+      .catch(() => {
+        if (dead) return;
+        setMode("flat");
+        ready();
+      });
     return () => {
       dead = true;
       made?.destroy();
       handle.current = null;
     };
-  }, [layout, reduced]);
+  }, [layout, reduced, learnerId, skillId]);
 
   useEffect(() => handle.current?.update(model), [model]);
   useEffect(() => handle.current?.setLook(look === "glasshouse" ? "evening" : "day"), [look]);
@@ -288,10 +307,17 @@ export function Valley({ bed, now, target, first, children }: { bed: ApiPlot; no
   useEffect(() => handle.current?.setInteractive(exploring), [exploring, mode]);
   useEffect(() => handle.current?.setGroundView(groundView), [groundView, mode]);
 
+  const grownConcept = growth[0] ? byId.get(growth[0]) : undefined;
+  const grownState = grownConcept ? states.get(grownConcept.id) : undefined;
+  const growthMessage = grownConcept && grownState && (growth.length === 1
+    ? `${grownConcept.title} reached the ${STAGE_LABEL[grownState.stage].toLowerCase()} stage`
+    : `${growth.length} concepts reached a new growth stage`);
+
   if (mode === "flat") {
     return (
       <div id={panelId} className="space-y-4">
         {children}
+        {growthMessage && <p role="status" className="font-medium text-grow">{growthMessage}</p>}
         <Estate bed={bed} now={now} target={target} />
       </div>
     );
@@ -323,6 +349,13 @@ export function Valley({ bed, now, target, first, children }: { bed: ApiPlot; no
             <div>
               <h2 id={`valley-${skillId}`} className="font-semibold leading-tight">{bed.skill.title}</h2>
               <p className="mt-0.5 text-sm text-ink-3">{growing} of {bed.concepts.length} concepts growing</p>
+              {growthMessage && grownConcept && (
+                <p role="status" className="mt-1 text-sm">
+                  <button type="button" className={btn.quiet + " -ml-1"} onClick={() => choose(grownConcept.id)}>
+                    {growthMessage} <span aria-hidden="true">→</span>
+                  </button>
+                </p>
+              )}
             </div>
             {mode === "ready" && (
               <button type="button" aria-pressed={groundView} onClick={() => setGroundView(!groundView)}
@@ -487,7 +520,7 @@ function ConceptPanel({
       <h3 ref={headingRef} tabIndex={-1} className="mt-1 scroll-mt-4 rounded font-display text-xl font-bold">
         {c.title}
       </h3>
-      <p className={`mt-1 inline-block rounded-full px-2 text-xs leading-5 ${STATUS_CLASS[st.tone]}`}>{st.text}</p>
+      <p className={`mt-1 inline-block rounded-full px-2 text-xs leading-5 ${STATUS_CLASS[st.tone]}`}>{STAGE_LABEL[s.stage]} · {st.text}</p>
       <p className="mt-2 text-sm text-ink-2">{c.summary}</p>
 
       {c.prerequisites.length > 0 && (
