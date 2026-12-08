@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from datetime import UTC, datetime
 
@@ -44,7 +45,10 @@ def make_engine(url: str) -> Engine:
             dbapi_conn.execute("PRAGMA foreign_keys=ON")
 
         return engine
-    return create_engine(url, pool_pre_ping=True)
+    # Hosted Postgres hands out postgres:// or postgresql:// URLs; SQLAlchemy needs the driver named.
+    url = re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", url)
+    # prepare_threshold=None keeps psycopg working behind a transaction-mode pooler.
+    return create_engine(url, pool_pre_ping=True, connect_args={"prepare_threshold": None})
 
 
 _engine: Engine | None = None

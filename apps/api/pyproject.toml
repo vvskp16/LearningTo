@@ -23,6 +23,10 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["learningto_api"]
 
+# Vercel runs the API from this module (see apps/api/README.md, "Deploy").
+[tool.vercel]
+entrypoint = "learningto_api.main:app"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"

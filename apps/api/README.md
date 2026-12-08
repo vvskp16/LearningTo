@@ -41,3 +41,14 @@ uv run ruff check .
 | `main.py` | HTTP routes under `/api`. |
 
 The pilot has no accounts: the browser keeps an unguessable learner id.
+
+## Deploy
+
+The pilot runs as two Vercel projects from this repo, with Postgres on Supabase:
+
+| Project | Root directory | Settings |
+| --- | --- | --- |
+| API | `apps/api` | Framework FastAPI. Vercel finds the app through `[tool.vercel]` in `pyproject.toml`. Env: `LEARNINGTO_DATABASE_URL` (the Supabase session-pooler URI), `LEARNINGTO_AUTO_CREATE_SCHEMA=false`, `LEARNINGTO_ALLOW_TIME_TRAVEL=true` for the demo clock. |
+| Web | `apps/web` | Framework Next.js. Env: `LEARNINGTO_API_ORIGIN` = the API project's URL. The browser only calls `/api` on the web app, which forwards to the API. |
+
+Create the tables with `alembic upgrade head` (or `alembic upgrade head --sql` and run the output), then turn on row-level security for every table, so Supabase's public Data API cannot read them. The API connects as the database owner, which is not affected by row-level security.
