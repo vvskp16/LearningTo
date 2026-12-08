@@ -22,7 +22,7 @@ export function PlantCard({
   return (
     <section aria-label={`${concept.title} plant`} className="rounded-lg border border-rule bg-surface p-4">
       <div className="flex items-start gap-4">
-        <Plant state={state} name={concept.id} size={132} waterKey={waterKey} pulseKey={pulseKey} className="shrink-0" />
+        <Plant state={state} name={concept.title} seed={concept.id} size={132} waterKey={waterKey} pulseKey={pulseKey} className="shrink-0" />
         <div className="min-w-0 pt-2">
           <p className="font-mono text-[11px] uppercase tracking-wide text-ink-3">This concept</p>
           <p className="font-display text-lg font-bold leading-tight">{STAGE_LABEL[state.stage]}</p>

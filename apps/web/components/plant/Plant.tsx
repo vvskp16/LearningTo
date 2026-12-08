@@ -1,320 +1,142 @@
-import { useId } from "react";
-import { describePlant, type HealthBand, type PlantState } from "@/lib/plant/lifecycle";
+"use client";
+
+import { useEffect, useId, useRef } from "react";
+import { describePlant, HEALTH_BANDS, type PlantState } from "@/lib/plant/lifecycle";
+import type { PlantLook } from "@/lib/plant/scene";
+import { PlantEngine } from "./engine";
+import { usePlantLook, useReducedMotion } from "./look";
 
 /**
- * A concept drawn as a plant, from shapes only.
+ * A concept drawn as a living plant.
  *
- *  above ground  growth stage (earned, never lost)
- *  colour, droop health: predicted recall today
- *  roots         long-term memory strength (stability)
- *  soil          moisture follows recall; cracks when it has faded
+ *  growth (seed to ripe fruit)  earned evidence; when it goes up the plant
+ *                               really grows there, leaf by leaf
+ *  health (lush to dormant)     predicted recall today: leaves droop, yellow
+ *                               and fall as it fades, and lift when watered
  *
- * Pure and deterministic: the same state and name always draw the same plant.
- * Animations restart when `waterKey` (practice) or `pulseKey` (recall) change.
+ * The drawing is made in the browser by PlantEngine; the server sends the
+ * frame and the accessible label.
  */
 export interface PlantProps {
   state: PlantState;
+  /** What the plant is, for its accessible label. */
   name: string;
-  /** Rendered width in px; height follows the 200 x 240 drawing. */
+  /** Keeps this plant's own shape the same wherever it is shown. Defaults to `name`. */
+  seed?: string;
+  /** Rendered width in px; height is about 1.3 times the width. */
   size?: number;
   /** Change to play watering: a practice attempt. */
   waterKey?: number;
-  /** Change to play water rising from the roots: an unaided recall. */
+  /** Change to play a small reward: an unaided recall. */
   pulseKey?: number;
+  /** Overrides the app-wide look. */
+  look?: PlantLook;
+  /** Draw the look's backdrop behind the plant. */
+  framed?: boolean;
+  /** Offsets this plant in a passing breeze, so a bed ripples. */
+  phase?: number;
   className?: string;
 }
 
-const W = 200;
-const LEAF_SCALE = 1.45;
-const GROUND = 168;
-const CX = 100;
-const STEM_HEIGHT = [0, 22, 50, 80, 106, 120, 128] as const;
-const STEM_WIDTH = [0, 2.2, 2.8, 3.4, 4.2, 5.2, 6] as const;
+/** The part of the 160 x 200 scene any plant can reach, with room to sway. */
+const FRAME = { x: 12, y: 8, w: 136, h: 178 };
 
-const LEAVES_KEPT: Record<HealthBand, number> = { lush: 1, thirsty: 1, wilting: 0.85, withering: 0.45, dormant: 0 };
-/** Thirst should be noticeable the day a check falls due, not only weeks later. */
-const DROOP_BOOST: Record<HealthBand, number> = { lush: 0, thirsty: 0.2, wilting: 0.12, withering: 0, dormant: 0 };
-const FRUIT_KEPT: Record<HealthBand, number> = { lush: 1, thirsty: 1, wilting: 1, withering: 0.5, dormant: 0 };
-
-type Pt = { x: number; y: number };
-type LeafSpec = { at: Pt; side: 1 | -1; len: number; tilt: number };
-
-const tone = (a: string, b: string, p: number) =>
-  `color-mix(in oklab, var(--${a}) ${Math.round(Math.min(1, Math.max(0, p)) * 100)}%, var(--${b}))`;
-
-/** Lush green, through dull sage, to dry brown as vitality falls. */
-const leafTone = (v: number) => (v >= 0.5 ? tone("leaf-lush", "leaf-dull", (v - 0.5) * 2) : tone("leaf-dull", "leaf-dead", v * 2));
-
-/** Small deterministic jitter so plants of different concepts look related, not identical. */
-function seeded(name: string) {
+function variantOf(seed: string) {
   let h = 2166136261;
-  for (let i = 0; i < name.length; i++) h = Math.imul(h ^ name.charCodeAt(i), 16777619);
-  return (i: number) => {
-    const x = Math.sin(h * 0.0001 + i * 12.9898) * 43758.5453;
-    return x - Math.floor(x) - 0.5;
-  };
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  return ((h >>> 0) % 97) + 1;
 }
 
-const lerp = (a: Pt, b: Pt, t: number): Pt => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-const fmt = (n: number) => Math.round(n * 10) / 10;
-
-function cubicAt(p0: Pt, p1: Pt, p2: Pt, p3: Pt, t: number): Pt {
-  const u = 1 - t;
-  return {
-    x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
-    y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
-  };
+/** Seconds to grow from one growth value to another: a stage takes about 3 s. */
+export function growSeconds(from: number, to: number) {
+  return Math.min(9, 1.6 + 1.6 * Math.abs(to - from));
 }
 
-export function Plant({ state, name, size = 200, waterKey, pulseKey, className }: PlantProps) {
+export function Plant({ state, name, seed, size = 200, waterKey, pulseKey, look, framed = true, phase = 0, className }: PlantProps) {
   const uid = useId().replace(/:/g, "");
-  const r = seeded(name);
-  const { stageIndex: s, health } = state;
-  const v = state.recall === null ? 1 : state.vitality;
-  const droop = Math.min(1, 1 - v + DROOP_BOOST[health]);
-  const dormant = health === "dormant";
+  const appLook = usePlantLook();
+  const reduced = useReducedMotion();
+  const svgRef = useRef<SVGSVGElement>(null);
+  const hostRef = useRef<SVGGElement>(null);
+  const engine = useRef<PlantEngine | null>(null);
 
-  // ---- stem: height is earned growth; the top bends as recall fades
-  const h = STEM_HEIGHT[s];
-  const bend = droop * 22 * (r(1) > 0 ? 1 : -1);
-  const base: Pt = { x: CX, y: GROUND };
-  const top: Pt = { x: CX + bend, y: GROUND - h + droop * h * 0.12 };
-  const c1: Pt = { x: CX + r(2) * 4, y: GROUND - h * 0.45 };
-  const c2: Pt = { x: CX + bend * 0.35, y: GROUND - h * 0.85 };
-  const stemPath = `M${CX} ${GROUND} C${fmt(c1.x)} ${fmt(c1.y)} ${fmt(c2.x)} ${fmt(c2.y)} ${fmt(top.x)} ${fmt(top.y)}`;
-  const along = (t: number) => cubicAt(base, c1, c2, top, t);
-  const woody = s >= 5;
-  const stemColor = dormant ? "var(--bark)" : woody ? tone("bark", "stem", 0.6) : tone("stem", "leaf-dead", 0.45 + v * 0.55);
+  const growth = state.stageIndex;
+  const health = state.recall === null ? 0 : HEALTH_BANDS.indexOf(state.health);
+  const variant = variantOf(seed ?? name);
+  const theLook = look ?? appLook;
+  const latest = useRef({ growth, health });
+  latest.current = { growth, health };
+  const shown = useRef({ growth, health });
 
-  // ---- branches (blossom and fruit stages)
-  const tree = s >= 4;
-  const fork = along(0.5);
-  const sag = droop * 16;
-  const branchL: Pt = { x: fork.x - 36 + r(3) * 6, y: fork.y - 26 + sag };
-  const branchR: Pt = { x: fork.x + 36 + r(4) * 6, y: fork.y - 20 + sag };
-  const branchPath = (end: Pt, dir: 1 | -1) =>
-    `M${fmt(fork.x)} ${fmt(fork.y)} Q${fmt(fork.x + dir * 14)} ${fmt(fork.y - 18)} ${fmt(end.x)} ${fmt(end.y)}`;
+  // One engine per look and variant; it picks up whatever the plant is now.
+  useEffect(() => {
+    const host = hostRef.current;
+    const svg = svgRef.current;
+    if (!host || !svg) return;
+    const eng = new PlantEngine(host, { ...latest.current, look: theLook, variant }, { reduced, phase, wind: 0.6 });
+    engine.current = eng;
+    shown.current = { ...latest.current };
+    const io = new IntersectionObserver(([e]) => eng.setVisible(e.isIntersecting));
+    io.observe(svg);
+    return () => {
+      io.disconnect();
+      eng.destroy();
+      engine.current = null;
+    };
+  }, [theLook, variant, reduced, phase]);
 
-  // ---- leaves
-  const leaves: LeafSpec[] = [];
-  if (s === 2) {
-    leaves.push({ at: along(0.9), side: -1, len: 17, tilt: 0 }, { at: along(0.9), side: 1, len: 17, tilt: 0 });
-  } else if (s === 3) {
-    [0.42, 0.58, 0.78, 0.95].forEach((t, i) => leaves.push({ at: along(t), side: i % 2 ? 1 : -1, len: 19 + i, tilt: 0 }));
-  } else if (tree) {
-    const onL = (t: number) => lerp(fork, branchL, t);
-    const onR = (t: number) => lerp(fork, branchR, t);
-    leaves.push(
-      { at: onL(0.55), side: -1, len: 20, tilt: -10 },
-      { at: onR(0.55), side: 1, len: 20, tilt: -10 },
-      { at: branchL, side: -1, len: 22, tilt: 8 },
-      { at: branchR, side: 1, len: 22, tilt: 8 },
-      { at: along(0.78), side: -1, len: 21, tilt: -6 },
-      { at: along(0.86), side: 1, len: 21, tilt: -6 },
-      { at: top, side: -1, len: 18, tilt: -28 },
-      { at: top, side: 1, len: 18, tilt: -28 },
-    );
-    leaves.push({ at: along(0.95), side: 1, len: 16, tilt: -52 }, { at: along(0.95), side: -1, len: 16, tilt: -52 });
-    if (s >= 5) leaves.push({ at: onL(0.3), side: -1, len: 16, tilt: 20 }, { at: onR(0.3), side: 1, len: 16, tilt: 20 }, { at: onL(0.85), side: -1, len: 17, tilt: -30 }, { at: onR(0.85), side: 1, len: 17, tilt: -30 });
-  }
-  const kept = Math.round(leaves.length * LEAVES_KEPT[health]);
-  // The leaves nearest the top hold on longest.
-  const order = leaves.map((l, i) => ({ l, i })).sort((a, b) => a.l.at.y - b.l.at.y);
-  const onPlant = new Set(order.slice(0, kept).map((o) => o.i));
-  const fallenLeaves = leaves.length - kept;
+  // Growth and health changes animate from what is on screen.
+  useEffect(() => {
+    const eng = engine.current;
+    const prev = shown.current;
+    shown.current = { growth, health };
+    if (!eng || (prev.growth === growth && prev.health === health)) return;
+    if (health !== prev.health) eng.update({ health }, health < prev.health ? "water" : "decline");
+    if (growth > prev.growth) eng.growTo(growth, growSeconds(prev.growth, growth));
+    else if (growth < prev.growth) eng.update({ growth }, "morph");
+  }, [growth, health]);
 
-  // ---- blossoms and fruit
-  const hangPoints: Pt[] = tree
-    ? [lerp(fork, branchL, 0.78), lerp(fork, branchR, 0.78), along(0.9), lerp(fork, branchL, 0.42), lerp(fork, branchR, 0.42), along(0.68)]
-    : [];
-  const fruitCount = s >= 5 ? Math.min(hangPoints.length, Math.max(1, state.checksPassed)) : 0;
-  const fruitOn = Math.round(fruitCount * FRUIT_KEPT[health]);
-  const ripe = s === 6;
-  const fruitR = ripe ? 8.5 : 6.5;
-  const blossoms = s === 4 ? [branchL, branchR, top].slice(0, Math.max(1, Math.min(3, state.checksPassed + 1))) : [];
+  const watered = useRef(waterKey);
+  useEffect(() => {
+    if (waterKey === watered.current) return;
+    watered.current = waterKey;
+    if (waterKey) engine.current?.water();
+  }, [waterKey]);
 
-  // ---- roots: stability in days, on a log scale (a day, a week, a month, a season)
-  const strength = state.stabilityDays > 0 ? Math.min(1, Math.log1p(state.stabilityDays) / Math.log1p(120)) : 0;
-  const rootDepth = s === 0 ? 0 : s === 1 ? 7 : 10 + strength * 46;
-  const taproot: Pt = { x: CX + r(5) * 6, y: GROUND + rootDepth };
-  const laterals = s >= 2 ? 1 + Math.round(strength * 4) : 0;
+  const pulsed = useRef(pulseKey);
+  useEffect(() => {
+    if (pulseKey === pulsed.current) return;
+    pulsed.current = pulseKey;
+    if (pulseKey) engine.current?.celebrate();
+  }, [pulseKey]);
 
-  // ---- soil
-  const soilFill = tone("soil-wet", "soil-dry", v);
-  const cracked = health === "wilting" || health === "withering" || dormant;
-
-  const label = describePlant(name, state);
-  const H = 240;
-
+  const night = theLook === "glasshouse";
   return (
     <svg
-      viewBox={`0 0 ${W} ${H}`}
+      ref={svgRef}
+      viewBox={`${FRAME.x} ${FRAME.y} ${FRAME.w} ${FRAME.h}`}
       width={size}
-      height={(size * H) / W}
+      height={Math.round((size * FRAME.h) / FRAME.w)}
       role="img"
       aria-labelledby={`${uid}-t`}
       className={["plant", className].filter(Boolean).join(" ")}
       data-stage={state.stage}
-      data-health={health}
+      data-health={state.health}
+      data-look={theLook}
     >
-      <title id={`${uid}-t`}>{label}</title>
-      <defs>
-        <clipPath id={`${uid}-soil`}>
-          <rect x={18} y={GROUND} width={164} height={64} rx={12} />
-        </clipPath>
-        <path id={`${uid}-leaf`} d="M0 0 C7 -7 17 -7.5 24 0 C17 7.5 7 7 0 0 Z" />
-      </defs>
-
-      {/* soil cutaway */}
-      <g clipPath={`url(#${uid}-soil)`}>
-        <rect x={18} y={GROUND - 12} width={164} height={80} fill={soilFill} className="plant-fade" />
-        <path
-          d={`M18 ${GROUND + 9} Q60 ${GROUND + 5} 100 ${GROUND + 9} T182 ${GROUND + 8}`}
-          stroke="var(--soil-line)"
-          strokeWidth={1}
-          fill="none"
-          opacity={0.5}
-        />
-        {/* roots */}
-        {rootDepth > 0 && (
-          <g stroke="var(--root)" fill="none" strokeLinecap="round">
-            <path d={`M${CX} ${GROUND} Q${CX - 2} ${GROUND + rootDepth * 0.5} ${fmt(taproot.x)} ${fmt(taproot.y)}`} strokeWidth={s >= 4 ? 3 : 2} />
-            {Array.from({ length: laterals }, (_, i) => {
-              const y = GROUND + 6 + (i * (rootDepth - 8)) / Math.max(1, laterals);
-              const reach = 10 + rootDepth * 0.45 * (1 - i * 0.12);
-              return (
-                <g key={i} strokeWidth={1.4}>
-                  <path d={`M${CX} ${fmt(y)} q${fmt(-reach * 0.5)} 3 ${fmt(-reach)} ${fmt(8 + i * 2)}`} />
-                  <path d={`M${CX + 1} ${fmt(y + 3)} q${fmt(reach * 0.5)} 3 ${fmt(reach)} ${fmt(8 + i * 2)}`} />
-                </g>
-              );
-            })}
-          </g>
-        )}
-        {/* the seed or its husk */}
-        {s <= 1 && (
-          <g transform={`translate(${CX} ${GROUND + 13}) rotate(-24)`}>
-            <ellipse rx={7} ry={4.6} fill="var(--seed)" />
-            <path d="M-5 0 Q0 -2.2 5 0" stroke="var(--seed-line)" strokeWidth={1} fill="none" />
-          </g>
-        )}
-      </g>
-      <path d={`M18 ${GROUND} Q100 ${GROUND - 5} 182 ${GROUND}`} stroke="var(--soil-line)" strokeWidth={1.5} fill="none" />
-      {cracked && (
-        <g stroke="var(--soil-line)" strokeWidth={1} fill="none" opacity={0.75}>
-          <path d={`M42 ${GROUND + 1} l4 5 l-2 4 l4 4`} />
-          <path d={`M146 ${GROUND + 1} l-3 5 l3 3 l-2 5`} />
-          {(health === "withering" || dormant) && <path d={`M70 ${GROUND} l3 4 l-3 5`} />}
-        </g>
+      <title id={`${uid}-t`}>{describePlant(name, state)}</title>
+      {framed && (
+        <>
+          <defs>
+            <radialGradient id={`${uid}-bg`} cx="50%" cy={night ? "20%" : "85%"} r={night ? "85%" : "75%"}>
+              <stop offset="0" stopColor={night ? "#164651" : "#efe7d6"} />
+              <stop offset="1" stopColor={night ? "#0b2228" : "#f6f1e7"} />
+            </radialGradient>
+          </defs>
+          <rect x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} rx={12} fill={`url(#${uid}-bg)`} />
+        </>
       )}
-      {s === 0 && <circle cx={CX} cy={GROUND - 2} r={3} fill="var(--soil-line)" opacity={0.6} />}
-
-      {/* watering: a practice attempt */}
-      {waterKey !== undefined && waterKey > 0 && (
-        <g key={`w${waterKey}`} className="plant-rain" fill="var(--water)">
-          {[-26, -9, 8, 25].map((dx, i) => (
-            <path key={i} d={`M${CX + dx} 14 q-3 6 0 8 q3 -2 0 -8 Z`} style={{ animationDelay: `${i * 90}ms` }} />
-          ))}
-        </g>
-      )}
-
-      {/* sprout: hooked stem and seed leaves */}
-      {s === 1 && (
-        <g className="plant-unfurl">
-          <path d={`M${CX} ${GROUND} C${CX} ${GROUND - 12} ${CX + 2} ${GROUND - 20} ${CX + 6} ${GROUND - 20}`} stroke={stemColor} strokeWidth={2.2} fill="none" strokeLinecap="round" />
-          <ellipse cx={CX + 1} cy={GROUND - 23} rx={6} ry={3.6} fill={leafTone(v)} transform={`rotate(-28 ${CX + 1} ${GROUND - 23})`} />
-          <ellipse cx={CX + 11} cy={GROUND - 22} rx={6} ry={3.6} fill={leafTone(v)} transform={`rotate(24 ${CX + 11} ${GROUND - 22})`} />
-        </g>
-      )}
-
-      {/* stem and branches */}
-      {s >= 2 && (
-        <g fill="none" strokeLinecap="round" className="plant-fade">
-          <path d={stemPath} stroke={stemColor} strokeWidth={STEM_WIDTH[s]} />
-          {tree && <path d={branchPath(branchL, -1)} stroke={stemColor} strokeWidth={STEM_WIDTH[s] * 0.6} />}
-          {tree && <path d={branchPath(branchR, 1)} stroke={stemColor} strokeWidth={STEM_WIDTH[s] * 0.6} />}
-        </g>
-      )}
-
-      {/* water rising from the roots: an unaided recall */}
-      {pulseKey !== undefined && pulseKey > 0 && s >= 2 && (
-        <path
-          key={`p${pulseKey}`}
-          className="plant-pulse"
-          d={`M${fmt(taproot.x)} ${fmt(taproot.y)} Q${CX - 2} ${GROUND + rootDepth * 0.5} ${CX} ${GROUND} ${stemPath.slice(stemPath.indexOf("C"))}`}
-          pathLength={100}
-          stroke="var(--water)"
-          strokeWidth={STEM_WIDTH[s] * 0.7}
-          strokeLinecap="round"
-          fill="none"
-        />
-      )}
-
-      {/* leaves on the plant: they droop and dry as recall fades */}
-      {leaves.map((l, i) =>
-        onPlant.has(i) ? (
-          <g
-            key={i}
-            className="plant-leaf"
-            style={{
-              transform: `translate(${fmt(l.at.x)}px, ${fmt(l.at.y)}px) scale(${l.side}, 1) rotate(${fmt(-34 + l.tilt + r(10 + i) * 10 + droop * 72)}deg)`,
-            }}
-          >
-            <use href={`#${uid}-leaf`} transform={`scale(${(l.len * LEAF_SCALE) / 24})`} fill={leafTone(Math.min(v, 1 - droop * 0.6) - (i % 3) * 0.04)} />
-            <path d={`M1 0 L${fmt(l.len * LEAF_SCALE * 0.82)} 0`} stroke="var(--leaf-vein)" strokeWidth={0.9} opacity={0.55} />
-          </g>
-        ) : null,
-      )}
-
-      {/* blossoms: the first check held */}
-      {blossoms.map((p, i) => (
-        <g key={i} transform={`translate(${fmt(p.x)} ${fmt(p.y - 4)})`} opacity={0.35 + v * 0.65}>
-          <g className="plant-unfurl">
-            {[0, 72, 144, 216, 288].map((a) => (
-              <ellipse key={a} cx={0} cy={-5.4} rx={3.8} ry={5.4} fill="var(--petal)" stroke="var(--petal-edge)" strokeWidth={0.7} transform={`rotate(${a})`} />
-            ))}
-            <circle r={3} fill="var(--petal-heart)" />
-          </g>
-        </g>
-      ))}
-
-      {/* fruit on the branches */}
-      {hangPoints.slice(0, fruitOn).map((p, i) => (
-        <g key={i} transform={`translate(${fmt(p.x)} ${fmt(p.y + 8)})`}>
-          <g className="plant-unfurl">
-            <path d={`M0 ${-fruitR - 5} L0 ${-fruitR + 1}`} stroke="var(--stem)" strokeWidth={1.3} />
-            <circle r={fruitR} fill={ripe ? tone("fruit-ripe", "leaf-dead", 0.55 + v * 0.45) : tone("fruit-green", "leaf-dull", 0.5 + v * 0.5)} />
-            <circle cx={-fruitR * 0.35} cy={-fruitR * 0.35} r={fruitR * 0.3} fill="#fff" opacity={0.3 * v} />
-          </g>
-        </g>
-      ))}
-
-      {/* what has fallen: kept in the record, lying on the soil */}
-      {Array.from({ length: fallenLeaves }, (_, i) => (
-        <use
-          key={`fl${i}`}
-          href={`#${uid}-leaf`}
-          fill="var(--leaf-dead)"
-          opacity={0.85}
-          transform={`translate(${fmt(34 + ((i + 0.5) * 118) / fallenLeaves + r(30 + i) * 6)} ${GROUND - 2}) rotate(${fmt(r(40 + i) * 24)}) scale(0.62)`}
-        />
-      ))}
-      {Array.from({ length: fruitCount - fruitOn }, (_, i) => (
-        <circle
-          key={`ff${i}`}
-          cx={fmt(126 - i * 15 + r(50 + i) * 5)}
-          cy={GROUND - 4}
-          r={fruitR * 0.85}
-          fill={ripe ? tone("fruit-ripe", "leaf-dead", 0.45) : tone("fruit-green", "leaf-dead", 0.45)}
-        />
-      ))}
-
-      {/* dormant: bare above ground, but a bud at the base says the roots are alive */}
-      {dormant && s >= 2 && (
-        <g transform={`translate(${CX + 4} ${GROUND - 6})`}>
-          <ellipse rx={2.6} ry={4} fill="var(--leaf-lush)" transform="rotate(35)" />
-        </g>
-      )}
+      <g ref={hostRef} />
     </svg>
   );
 }

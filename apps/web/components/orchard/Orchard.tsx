@@ -121,7 +121,7 @@ export function Orchard() {
                       href={`/skills/${bed.skill.id}?c=${c.id}`}
                       className="group block rounded-md px-1 pb-2 text-center hover:bg-sunk"
                     >
-                      <Plant state={states[i]} name={`o-${c.id}`} size={96} className="mx-auto h-auto w-full max-w-[96px]" />
+                      <Plant state={states[i]} name={c.title} seed={c.id} phase={i * 0.45} size={96} className="mx-auto h-auto w-full max-w-[96px]" />
                       <span className="mt-1 block text-[13px] leading-tight text-ink-2 group-hover:text-ink">{c.title}</span>
                       {c.due && <span className="mt-1 inline-block rounded-full bg-action px-2 text-[11px] font-medium text-on-action">check due</span>}
                     </Link>

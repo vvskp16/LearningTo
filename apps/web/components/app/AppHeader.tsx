@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LookSwitch } from "@/components/plant/LookSwitch";
 
 export function AppHeader({ current }: { current?: "orchard" | "garden" }) {
   const link = (href: string, label: string, key: "orchard" | "garden") => (
@@ -17,12 +18,13 @@ export function AppHeader({ current }: { current?: "orchard" | "garden" }) {
           <span className="grid size-7 place-items-center rounded bg-action font-display text-[13px] font-bold text-on-action">
             Lt
           </span>
-          <span className="font-display text-lg font-bold">LearningTo</span>
+          <span className="hidden font-display text-lg font-bold sm:inline">LearningTo</span>
         </Link>
         <nav aria-label="Main" className="ml-auto flex gap-1 text-sm">
           {link("/", "Orchard", "orchard")}
           {link("/garden", "How plants grow", "garden")}
         </nav>
+        <LookSwitch />
       </div>
     </header>
   );

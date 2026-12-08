@@ -167,7 +167,7 @@ function Tile({
         selected ? "border-action shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-action)_25%,transparent)]" : "border-transparent hover:border-rule"
       }`}
     >
-      <Plant state={state} name={`t-${concept.id}`} size={98} />
+      <Plant state={state} name={concept.title} seed={concept.id} size={92} />
       <span className="mt-0.5 text-[13px] font-medium leading-tight">{concept.title}</span>
       <span className={`mt-1 rounded-full px-2 text-[11px] ${st.tone}`}>{st.text}</span>
     </button>
@@ -199,7 +199,7 @@ function Detail({
   return (
     <aside aria-labelledby="detail-h" className="self-start rounded-lg border border-rule bg-surface lg:sticky lg:top-4">
       <div className="flex items-center gap-3 border-b border-rule p-4">
-        <Plant state={state} name={`d-${concept.id}`} size={120} className="shrink-0" />
+        <Plant state={state} name={concept.title} seed={concept.id} size={120} className="shrink-0" />
         <div className="min-w-0">
           <h2 id="detail-h" className="font-display text-xl font-bold leading-tight">{concept.title}</h2>
           <p className="mt-1 text-sm text-ink-2">{concept.summary}</p>

@@ -11,7 +11,7 @@ const MEANINGS = [
     items: [
       ["Stem and branches", "How far the concept has come, from first try to first recall alone."],
       ["Blossom", "You recalled it alone a day or more later."],
-      ["Fruit", "One for each check that held. It ripens once it holds for a month."],
+      ["Fruit", "Sets once recall holds for a week, and ripens from green to red once it holds for a month."],
     ],
   },
   {
@@ -25,15 +25,15 @@ const MEANINGS = [
   {
     group: "Long-term memory",
     items: [
-      ["Roots", "How long the memory holds. They deepen with every well-spaced recall and never die."],
-      ["Bud at the base", "On a dormant plant: the roots are alive and one check wakes it."],
+      ["Roots", "How long the memory holds, shown as the roots bar beside a plant. They deepen with every well-spaced recall and never die."],
+      ["Winter buds", "On a dormant plant: bare branches with buds. The roots are alive and one check wakes it."],
     ],
   },
   {
     group: "What you do",
     items: [
       ["Rain", "Practice, with or without help. It waters the soil but cannot make the plant grow."],
-      ["Water rising", "Recalling it on your own. It travels from the roots to the leaves."],
+      ["Pollen rising", "Recalling it on your own. When that earns a stage, the plant grows there leaf by leaf."],
     ],
   },
 ] as const;
@@ -67,7 +67,7 @@ export default function GardenExplainer() {
           <ol className="mt-8 -mx-6 flex snap-x gap-2 overflow-x-auto px-6 pb-2 md:mx-0 md:grid md:grid-cols-7 md:overflow-visible md:px-0">
             {stages.map(({ stage, state }, i) => (
               <li key={stage} className="w-40 shrink-0 snap-start md:w-auto">
-                <Plant state={state} name={`stage-${stage}`} size={180} className="mx-auto h-auto w-full" />
+                <Plant state={state} name="An example concept" seed="garden-example" phase={i * 0.45} size={180} className="mx-auto h-auto w-full" />
                 <p className="mt-2 font-mono text-xs text-ink-3">{i + 1}</p>
                 <h3 className="font-display text-lg font-bold leading-tight">{STAGE_LABEL[stage]}</h3>
                 <p className="mt-0.5 text-sm text-ink-2">{STAGE_EARNED_BY[stage]}</p>
@@ -91,7 +91,7 @@ export default function GardenExplainer() {
                 key={revived ? "revived" : daysSinceRecall}
                 className={`w-44 shrink-0 snap-start md:w-auto ${revived ? "md:border-l md:border-rule md:pl-3" : ""}`}
               >
-                <Plant state={state} name="decline" size={180} className="mx-auto h-auto w-full" />
+                <Plant state={state} name="An example concept" seed="garden-example" size={180} className="mx-auto h-auto w-full" />
                 <h3 className="mt-2 font-display text-lg font-bold">{revived ? "One check later" : HEALTH_LABEL[state.health]}</h3>
                 <p className="mb-2 text-sm text-ink-2">
                   {revived ? `Recalled alone, so it's lush, and it held long enough to ripen.` : `${daysSinceRecall} days without recall`}
