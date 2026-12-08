@@ -441,7 +441,7 @@ function AreaCounts({ info, className = "" }: { info: AreaInfo; className?: stri
             <span className="font-mono">{info.due}</span> {info.due === 1 ? "needs" : "need"} a check
           </span>
         )}
-        {info.closed && info.after.length > 0 && <span>Opens after {info.after.join(" and ")}</span>}
+        {info.closed && info.after.length > 0 && <span>Recommended after {info.after.join(" and ")}</span>}
       </p>
     </div>
   );
@@ -462,7 +462,7 @@ function Sign({ info, rect, night, dim, compact, style }: { info: AreaInfo; rect
         <p className={`truncate font-display font-bold leading-tight ${compact ? "text-[12px]" : "text-[15px]"}`}>{info.area.title}</p>
         {!compact && (
           <p className={`whitespace-nowrap text-[11px] leading-tight ${night ? "text-on-deck-2" : "text-ink-3"}`}>
-            {info.closed ? "Not open yet" : `${info.growing} of ${info.concepts.length} growing`}
+            {info.closed ? "Suggested later" : `${info.growing} of ${info.concepts.length} growing`}
             {info.due > 0 && <span className={night ? "text-sky" : "text-help"}> · {info.due} to check</span>}
           </p>
         )}

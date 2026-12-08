@@ -8,6 +8,8 @@
  * the returned handle.
  */
 import * as THREE from "three";
+import { branchGeometry, canopyGeometry, ORCHARD_CLUSTERS, SHADE_CLUSTERS } from "./foliage";
+import { makeFarmyard } from "./farmyard";
 import {
   BAND,
   fbm,
@@ -69,11 +71,13 @@ export interface ValleyHandle {
   view(areaId: string | null, fly: boolean): void;
   select(conceptId: string | null): void;
   zoom(factor: number): void;
+  setInteractive(enabled: boolean): void;
+  setGroundView(enabled: boolean): void;
   destroy(): void;
 }
 
 const LOOKS = {
-  day: { top: "#5f97d6", hor: "#dde8ec", fog: "#d9e3e4", sunEl: 50, sunAz: -35, sunCol: "#fff3dc", sunI: 2.7, sky: "#cfe2ff", ground: "#56663a", hemiI: 1.0, exp: 1.05, win: "#000000", winBody: "#2d3338", stone: "#efe6cf", cloud: "#ffffff" },
+  day: { top: "#779bbe", hor: "#f5e3bd", fog: "#e5dcc3", sunEl: 35, sunAz: -52, sunCol: "#ffe0ac", sunI: 2.7, sky: "#d5e3f2", ground: "#685937", hemiI: 1.05, exp: 1.08, win: "#000000", winBody: "#2d3338", stone: "#efe6cf", cloud: "#fff1d8" },
   evening: { top: "#4a6aa0", hor: "#f4c28f", fog: "#e7b98f", sunEl: 17, sunAz: -62, sunCol: "#ffbf7f", sunI: 2.9, sky: "#f6d2b0", ground: "#4a4632", hemiI: 1.0, exp: 1.12, win: "#ffc46b", winBody: "#6b5232", stone: "#ffe9c4", cloud: "#ffd9c0" },
 } as const;
 
@@ -134,10 +138,11 @@ export function createValley(
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const canvas = renderer.domElement;
   canvas.setAttribute("aria-hidden", "true");
-  canvas.className = "absolute inset-0 block h-full w-full touch-none";
+  canvas.className = "absolute inset-0 block h-full w-full";
   host.prepend(canvas);
   const labels = document.createElement("div");
   labels.className = "pointer-events-none absolute inset-0 overflow-hidden";
@@ -152,8 +157,21 @@ export function createValley(
     fog: false,
     uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() }, sunCol: { value: new THREE.Color() } },
     vertexShader: "varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); gl_Position.z = gl_Position.w; }",
-    fragmentShader:
-      "uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 sunCol; varying vec3 vD; void main(){ float h = max(vD.y, 0.); vec3 c = mix(hor, top, pow(h, .55)); float s = max(dot(normalize(vD), sunDir), 0.); c += sunCol * (pow(s, 60.) * .9 + pow(s, 6.) * .18); gl_FragColor = vec4(c, 1.); }",
+    fragmentShader: `
+      uniform vec3 top;
+      uniform vec3 hor;
+      uniform vec3 sunDir;
+      uniform vec3 sunCol;
+      varying vec3 vD;
+      void main() {
+        float h = max(vD.y, 0.);
+        vec3 color = mix(hor, top, pow(h, .55));
+        float sunGlare = max(dot(normalize(vD), sunDir), 0.);
+        color += sunCol * (pow(sunGlare, 60.) * .9 + pow(sunGlare, 6.) * .18);
+        gl_FragColor = vec4(color, 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
   });
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 16), skyMat);
   sky.frustumCulled = false;
@@ -171,6 +189,27 @@ export function createValley(
   scene.add(hemi, sun, sun.target);
 
   // ---------------------------------------------------------------- textures and helpers
+  const loader = new THREE.TextureLoader();
+  const textures = new Set<THREE.Texture>();
+  const surface = (name: string, repeatX = 1, repeatY = repeatX) => {
+    const texture = loader.load(`/orchard-materials/${name}.webp`, () => {
+      renderer.shadowMap.needsUpdate = true;
+      wake();
+    });
+    texture.colorSpace = THREE.SRGBColorSpace;
+    if (repeatX !== 1 || repeatY !== 1) {
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.set(repeatX, repeatY);
+    }
+    texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    textures.add(texture);
+    return texture;
+  };
+  const turf = surface("turf", 118);
+  const limestone = surface("limestone", 2, 1);
+  const tiles = surface("tiles", 3, 2);
+  const leaves = surface("leaves");
+
   let grassCanvas: HTMLCanvasElement | null = null;
   const grassTex = (rep: number) => {
     if (!grassCanvas) {
@@ -197,7 +236,8 @@ export function createValley(
   /** A strip laid over the land along a path; `across` runs -1 to 1, one colour each. */
   function ribbon(samp: [number, number][], width: number, lift: number, across: number[], colors: THREE.Color[], closed = false) {
     const n = samp.length, m = across.length;
-    const pos = new Float32Array(n * m * 3), col = new Float32Array(n * m * 3), idx: number[] = [];
+    const pos = new Float32Array(n * m * 3), col = new Float32Array(n * m * 3);
+    const uv = new Float32Array(n * m * 2), idx: number[] = [];
     for (let i = 0; i < n; i++) {
       const a = samp[closed ? (i - 1 + n) % n : Math.max(0, i - 1)], b = samp[closed ? (i + 1) % n : Math.min(n - 1, i + 1)];
       let tx = b[0] - a[0], tz = b[1] - a[1];
@@ -209,9 +249,11 @@ export function createValley(
         pos[k] = x;
         pos[k + 1] = H(x, z) + lift;
         pos[k + 2] = z;
-        col[k] = colors[j].r;
-        col[k + 1] = colors[j].g;
-        col[k + 2] = colors[j].b;
+        uv.set([x / 760, -z / 760], (i * m + j) * 2);
+        const variation = 0.88 + fbm(x * 0.55, z * 0.55) * 0.23;
+        col[k] = colors[j].r * variation;
+        col[k + 1] = colors[j].g * variation;
+        col[k + 2] = colors[j].b * variation;
       }
     }
     for (let i = 0; i < (closed ? n : n - 1); i++)
@@ -222,6 +264,7 @@ export function createValley(
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
     g.setIndex(idx);
     g.computeVertexNormals();
     return g;
@@ -239,31 +282,53 @@ export function createValley(
     for (let i = 0; i < p.count; i++) p.setY(i, H(p.getX(i), p.getZ(i)));
     g.computeVertexNormals();
     const n = g.attributes.normal, col = new Float32Array(p.count * 3);
-    const g1 = new THREE.Color("#5d8c3b"), g2 = new THREE.Color("#8eb257"), dry = new THREE.Color("#bba571"), dark = new THREE.Color("#3a6230");
-    const light = new THREE.Color("#b9cf72"), deep = new THREE.Color("#5c8838"), c = new THREE.Color();
+    const g1 = new THREE.Color("#668049"), g2 = new THREE.Color("#a9af6a"), dry = new THREE.Color("#bba571"), dark = new THREE.Color("#3f582e");
+    const light = new THREE.Color("#c5c880"), deep = new THREE.Color("#637f49"), c = new THREE.Color();
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i);
       c.copy(g1).lerp(g2, fbm(x * 0.05, z * 0.05));
       c.lerp(dry, ss(0.56, 0.74, fbm(x * 0.011 + 3, z * 0.011 + 8)) * 0.7);
       c.lerp(dark, ss(0.35, 0.7, forestMask(x, z)) * 0.85);
       const mz = mownAt(x, z);
-      if (mz) c.lerp(mz > 0 ? light : deep, Math.abs(mz));
+      if (mz) c.lerp(mz > 0 ? light : deep, Math.abs(mz) * 0.38);
+      c.multiplyScalar(0.8 + fbm(x * 0.15, z * 0.15) * 0.38);
       c.multiplyScalar(1 - (1 - n.getY(i)) * 1.6);
       col.set([c.r, c.g, c.b], i * 3);
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    const land = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, map: grassTex(150) }));
+    const land = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
+      vertexColors: true, map: turf, roughness: 1,
+      ...(small ? {} : { bumpMap: turf, bumpScale: 0.075 }),
+    }));
     land.receiveShadow = true;
     land.name = "land";
     scene.add(land);
   }
   const land = scene.getObjectByName("land")!;
+  const distantLand = new THREE.PlaneGeometry(2100, 880, 120, 60);
+  distantLand.rotateX(-Math.PI / 2);
+  distantLand.translate(0, 0, -899);
+  const distantPositions = distantLand.attributes.position;
+  const distantColors = new Float32Array(distantPositions.count * 3);
+  const distantShade = new THREE.Color(), nearRidge = new THREE.Color("#777e68"), farRidge = new THREE.Color("#c3b69c");
+  for (let i = 0; i < distantPositions.count; i++) {
+    const x = distantPositions.getX(i), z = distantPositions.getZ(i);
+    const depth = ss(-480, -1300, z);
+    const ridge = Math.pow(fbm(x * 0.003, z * 0.007 + 4), 1.6);
+    const rise = ss(-460, -630, z) * (68 + 90 * depth);
+    distantPositions.setY(i, 24 + rise * (0.55 + 2.1 * ridge));
+    distantShade.copy(nearRidge).lerp(farRidge, 0.28 + depth * 0.68).multiplyScalar(0.86 + ridge * 0.28);
+    distantColors.set([distantShade.r, distantShade.g, distantShade.b], i * 3);
+  }
+  distantLand.setAttribute("color", new THREE.BufferAttribute(distantColors, 3));
+  const distantMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+  scene.add(new THREE.Mesh(distantLand, distantMaterial));
 
   // Roads: two wheel tracks with grass between; grassed over while their field is closed.
   const DIRT = new THREE.Color("#c2a77c"), DIRT2 = new THREE.Color("#ad9065"), VERGE = new THREE.Color("#7d9a4c"), MID = new THREE.Color("#93a85e"), OVERGROWN = new THREE.Color("#7f9d4e");
   const roads = layout.roads.map((r) => {
     const g = ribbon(r.samp, r.width, 0.28, [-1, -0.55, -0.1, 0.1, 0.55, 1], [VERGE, DIRT, DIRT2, MID, DIRT, VERGE]);
-    const mesh = new THREE.Mesh(g, overlayMat());
+    const mesh = new THREE.Mesh(g, overlayMat({ map: turf }));
     mesh.receiveShadow = true;
     scene.add(mesh);
     const open = r.to ? (model.areas[r.to]?.closed ? 0 : 1) : 1;
@@ -316,7 +381,6 @@ export function createValley(
       { geo: new THREE.CylinderGeometry(0.09, 0.13, 0.7, 5).translate(0, 0.35, 0), shade: () => TRUNK },
       ...tiers.map(([r, h, y]) => ({ geo: lumpy(new THREE.ConeGeometry(r, h, seg, hs).translate(0, y, 0), amt), shade: (yy: number) => grey(0.55 + 0.47 * Math.min(1, yy / top)) })),
     ]);
-  const rowTree = cone([[1.05, 1.6, 1.0], [0.82, 1.35, 1.7], [0.56, 1.15, 2.35], [0.3, 0.8, 2.85]], small ? 8 : 10, 2, 3.2, 0.1);
   const spruce = cone([[0.95, 1.3, 0.95], [0.8, 1.2, 1.55], [0.66, 1.1, 2.1], [0.52, 1.0, 2.62], [0.37, 0.9, 3.1], [0.2, 0.75, 3.55]], 7, 1, 3.9, 0.13);
   const broadleaf = merge([
     { geo: new THREE.CylinderGeometry(0.14, 0.22, 1.6, 5).translate(0, 0.8, 0), shade: () => TRUNK },
@@ -326,8 +390,15 @@ export function createValley(
     })),
   ]);
   const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-  if (!reduced)
-    treeMat.onBeforeCompile = (sh) => {
+  const leafMat = new THREE.MeshLambertMaterial({
+    map: leaves, side: THREE.DoubleSide, alphaTest: 0.42,
+    emissive: "#576641", emissiveMap: leaves, emissiveIntensity: 0.5,
+  });
+  const leafDepth = new THREE.MeshDepthMaterial({ map: leaves, side: THREE.DoubleSide, alphaTest: 0.42, depthPacking: THREE.RGBADepthPacking });
+  const barkMat = new THREE.MeshLambertMaterial({ color: "#6d5940" });
+  const addWind = (mat: THREE.Material) => {
+    if (reduced) return;
+    mat.onBeforeCompile = (sh) => {
       sh.uniforms.uTime = time;
       sh.vertexShader =
         "uniform float uTime;\n" +
@@ -342,6 +413,10 @@ export function createValley(
 #endif`,
         );
     };
+  };
+  addWind(treeMat);
+  addWind(leafMat);
+  addWind(leafDepth);
 
   // ---------------------------------------------------------------- the rows: one block per concept
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V3 = new THREE.Vector3(), S3 = new THREE.Vector3(), YAX = new THREE.Vector3(0, 1, 0);
@@ -357,17 +432,21 @@ export function createValley(
         const v = b.vc + (r - 1) * ROW_GAP;
         for (let u = -f.w / 2 + 1.4 + ((r % 2) * TREE_GAP) / 2; u < f.w / 2 - 1; u += TREE_GAP) {
           const [x, z] = fieldToWorld(f, u + (rnd() - 0.5) * 0.5, v + (rnd() - 0.5) * 0.3);
-          const base = new THREE.Color().setHSL(0.31 + hueShift + (rnd() - 0.5) * 0.03, 0.42 + rnd() * 0.12, 0.25 + rnd() * 0.06);
-          if (blue) base.lerp(new THREE.Color("#5f7f7a"), blue);
+          const base = new THREE.Color().setHSL(0.21 + hueShift, 0.12 + rnd() * 0.12, 0.66 + rnd() * 0.2);
+          if (blue) base.lerp(new THREE.Color("#b6c6bd"), blue);
           slotsOf[id].push(slots.length);
           slots.push({ id, x, z, y: H(x, z) - 0.15, rot: rnd() * 6.28, js: 0.82 + rnd() * 0.3, base, col: base.clone(), cur: 0, to: 0, delay: 0 });
         }
       }
     }
-  const rows = new THREE.InstancedMesh(rowTree, treeMat, Math.max(1, slots.length));
-  rows.castShadow = rows.receiveShadow = true;
-  rows.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  scene.add(rows);
+  const rows = new THREE.InstancedMesh(canopyGeometry(ORCHARD_CLUSTERS, small ? 2 : 3), leafMat, Math.max(1, slots.length));
+  const trunks = new THREE.InstancedMesh(branchGeometry(false), barkMat, Math.max(1, slots.length));
+  rows.customDepthMaterial = leafDepth;
+  for (const mesh of [rows, trunks]) {
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(mesh);
+  }
   const lookOf = (id: string): BlockLook => model.concepts[id]?.look ?? { ground: "meadow", stage: 0, health: 0, due: false, start: false };
   const slotTarget = (s: Slot) => {
     const l = lookOf(s.id);
@@ -382,7 +461,9 @@ export function createValley(
     Q.setFromAxisAngle(YAX, s.rot);
     V3.set(s.x, s.y, s.z);
     S3.set(k, k, k);
-    rows.setMatrixAt(i, M4.compose(V3, Q, S3));
+    M4.compose(V3, Q, S3);
+    rows.setMatrixAt(i, M4);
+    trunks.setMatrixAt(i, M4);
     rows.setColorAt(i, s.col);
   };
   slots.forEach((s, i) => {
@@ -390,7 +471,7 @@ export function createValley(
     s.col = slotColor(s);
     writeSlot(i);
   });
-  rows.instanceMatrix.needsUpdate = true;
+  rows.instanceMatrix.needsUpdate = trunks.instanceMatrix.needsUpdate = true;
   if (rows.instanceColor) rows.instanceColor.needsUpdate = true;
 
   // Ground under each block: rough meadow until it can start, tilled rows after.
@@ -409,9 +490,9 @@ export function createValley(
         local.push([u, v]);
         p.setXYZ(i, x, H(x, z) + 0.32, z);
       }
-      g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(p.count * 3), 3));
+      g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(p.count * 4), 4));
       g.computeVertexNormals();
-      const mesh = new THREE.Mesh(g, overlayMat({ map: blockTex }));
+      const mesh = new THREE.Mesh(g, overlayMat({ map: blockTex, transparent: true, depthWrite: false }));
       mesh.receiveShadow = true;
       mesh.userData.cid = id;
       scene.add(mesh);
@@ -429,7 +510,8 @@ export function createValley(
         const t = Math.abs((((v - bm.vc + ROW_GAP * 1.5) / ROW_GAP) % 1) - 0.5);
         c.copy(MOWN).lerp(SOIL, ss(0.34, 0.12, t) * 0.85).lerp(MEADOW2, fbm(x * 0.2, z * 0.2) * 0.25);
       } else c.copy(MEADOW).lerp(MEADOW2, fbm(x * 0.15, z * 0.15));
-      a.setXYZ(i, c.r, c.g, c.b);
+      const edge = Math.min(bm.f.w / 2 - Math.abs(u), (BAND - 0.6) / 2 - Math.abs(v - bm.vc));
+      a.setXYZW(i, c.r, c.g, c.b, ss(0, 1.45, edge) * (st === "tilled" ? 0.93 : 0.16));
     });
     a.needsUpdate = true;
   };
@@ -470,42 +552,61 @@ export function createValley(
     place(take(leaf, cap / 2), broadleaf, () => (rnd() < 0.05 ? AUT[Math.floor(rnd() * 3)].clone() : new THREE.Color().setHSL(0.24 + rnd() * 0.05, 0.3 + rnd() * 0.1, 0.17 + rnd() * 0.05)), 1.5, 1.3);
   }
 
-  const windows: THREE.MeshLambertMaterial[] = [];
-  const building = (b: { x: number; z: number; w: number; d: number; h: number; roofH: number; body: string; roof: string; rot: number; win?: [number, number][] }) => {
-    const g = new THREE.Group();
-    const walls = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), new THREE.MeshLambertMaterial({ color: b.body }));
-    walls.position.y = b.h / 2;
-    const shape = new THREE.Shape([new THREE.Vector2(-b.w / 2 - 0.5, 0), new THREE.Vector2(b.w / 2 + 0.5, 0), new THREE.Vector2(0, b.roofH)]);
-    const rg = new THREE.ExtrudeGeometry(shape, { depth: b.d + 1, bevelEnabled: false });
-    rg.translate(0, b.h, -(b.d + 1) / 2);
-    g.add(walls, new THREE.Mesh(rg, new THREE.MeshLambertMaterial({ color: b.roof })));
-    if (b.win) {
-      const wm = new THREE.MeshLambertMaterial({ color: "#2d3338" });
-      windows.push(wm);
-      for (const [wx, wy] of b.win) {
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.4), wm);
-        m.position.set(wx, wy, b.d / 2 + 0.03);
-        g.add(m);
-      }
-    }
-    g.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) o.castShadow = o.receiveShadow = true;
-    });
-    g.position.set(b.x, H(b.x, b.z) - 0.4, b.z);
-    g.rotation.y = b.rot;
-    scene.add(g);
-  };
-  building({ x: -40, z: 75, w: 14, d: 9, h: 7.5, roofH: 4.2, body: "#eeebe3", roof: "#5b6166", rot: 0.08, win: [-4.8, -1.6, 1.6, 4.8].flatMap((x) => [[x, 2.2], [x, 5.4]] as [number, number][]) });
-  building({ x: -16, z: 72, w: 11, d: 15, h: 7, roofH: 5, body: "#9a3b2e", roof: "#8c9396", rot: -0.12, win: [[-2.5, 4.5], [2.5, 4.5]] });
-  building({ x: -60, z: 80, w: 8, d: 7, h: 4, roofH: 2.4, body: "#c9c1ad", roof: "#6d6a62", rot: 0.3 });
+  const windowGlass = makeFarmyard(scene, { limestone, tiles }, rnd);
+
+  // Full-detail shade trees close to the farmhouse; the woods use cheaper instanced crowns.
   {
-    const silo = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 13, 16), new THREE.MeshLambertMaterial({ color: "#b9b8b1" }));
-    silo.position.set(-5, H(-5, 76) + 6.3, 76);
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(2.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: "#8c9396" }));
-    cap.position.set(-5, H(-5, 76) + 12.8, 76);
-    silo.castShadow = cap.castShadow = true;
-    scene.add(silo, cap);
-    const bale = new THREE.CylinderGeometry(0.9, 0.9, 1.4, 12).rotateZ(Math.PI / 2), baleMat = new THREE.MeshLambertMaterial({ color: "#efe9d8" });
+    const shadeTrees = [
+      [-52, 72, 2.25], [-60, 76, 1.75], [-64, 73, 1.5], [-52, 80, 1.5],
+      [-24, 63, 1.8], [-6, 67, 1.85], [-9, 74, 1.6], [-30, 81, 1.4],
+      [-96, 58, 1.6], [37, 52, 1.55], [45, 56, 1.5], [50, 61, 1.75],
+    ];
+    const canopy = new THREE.InstancedMesh(canopyGeometry(SHADE_CLUSTERS, 3), leafMat, shadeTrees.length);
+    const branches = new THREE.InstancedMesh(branchGeometry(true), barkMat, shadeTrees.length);
+    shadeTrees.forEach(([x, z, size], i) => {
+      Q.setFromAxisAngle(YAX, rnd() * Math.PI * 2);
+      V3.set(x, H(x, z) - 0.06, z);
+      S3.set(size, size, size);
+      M4.compose(V3, Q, S3);
+      canopy.setMatrixAt(i, M4);
+      branches.setMatrixAt(i, M4);
+      canopy.setColorAt(i, new THREE.Color().setHSL(0.24 + rnd() * 0.055, 0.16, 0.64 + rnd() * 0.14));
+    });
+    canopy.customDepthMaterial = leafDepth;
+    canopy.castShadow = branches.castShadow = true;
+    canopy.receiveShadow = branches.receiveShadow = true;
+    scene.add(canopy, branches);
+  }
+  {
+    const verge = layout.roads.flatMap((road) =>
+      road.samp.flatMap(([x, z], i) => {
+        if (i < 2 || i >= road.samp.length - 3 || i % (small ? 5 : 3) !== 0 || rnd() < 0.35) return [];
+        const [beforeX, beforeZ] = road.samp[i - 1], [afterX, afterZ] = road.samp[i + 1];
+        const dx = afterX - beforeX, dz = afterZ - beforeZ, length = Math.hypot(dx, dz) || 1;
+        const side = (rnd() > 0.5 ? 1 : -1) * (road.width / 2 + 0.35 + rnd() * 1.35);
+        const drift = (rnd() - 0.5) * 2;
+        const px = x - dz / length * side + dx / length * drift;
+        const pz = z + dx / length * side + dz / length * drift;
+        return layout.fields.some((field) => inField(px, pz, field, 0)) ? [] : [[px, pz]];
+      }),
+    );
+    if (verge.length) {
+      const shrubs = new THREE.InstancedMesh(canopyGeometry([[0, 0.27, 0, 1.1, 0.73]], 2), leafMat, verge.length);
+      const dryLeaf = new THREE.Color("#a2925a"), greenLeaf = new THREE.Color("#879462");
+      verge.forEach(([x, z], i) => {
+        const size = 0.75 + rnd() * 0.65;
+        Q.setFromAxisAngle(YAX, rnd() * Math.PI * 2);
+        V3.set(x, H(x, z) - 0.03, z);
+        S3.set(size, size, size);
+        shrubs.setMatrixAt(i, M4.compose(V3, Q, S3));
+        shrubs.setColorAt(i, dryLeaf.clone().lerp(greenLeaf, rnd()));
+      });
+      shrubs.receiveShadow = true;
+      scene.add(shrubs);
+    }
+  }
+  {
+    const bale = new THREE.CylinderGeometry(0.9, 0.9, 1.4, 16).rotateZ(Math.PI / 2), baleMat = new THREE.MeshLambertMaterial({ color: "#b18b50", map: blockTex });
     for (let i = 0; i < 6; i++) {
       const x = -92 + i * 5.5 + rnd() * 2, z = 40 + rnd() * 10, m = new THREE.Mesh(bale, baleMat);
       m.position.set(x, H(x, z) + 0.7, z);
@@ -513,15 +614,7 @@ export function createValley(
       m.castShadow = true;
       scene.add(m);
     }
-    const pole = new THREE.CylinderGeometry(0.16, 0.2, 9, 6), bar = new THREE.BoxGeometry(2.4, 0.18, 0.18), wood = new THREE.MeshLambertMaterial({ color: "#6b5a48" });
-    layout.roads[0].samp.forEach(([x, z], i) => {
-      if (i % 22 !== 5) return;
-      const pz = z - 4.2, p = new THREE.Mesh(pole, wood), b = new THREE.Mesh(bar, wood);
-      p.position.set(x, H(x, pz) + 4.3, pz);
-      b.position.set(x, H(x, pz) + 8.2, pz);
-      p.castShadow = b.castShadow = true;
-      scene.add(p, b);
-    });
+
   }
 
   // Gates where a road meets a field that is not open yet.
@@ -604,7 +697,7 @@ export function createValley(
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
     for (let i = 0; i < 9; i++) {
-      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, opacity: 0.85 }));
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, opacity: 0.45 }));
       m.position.set(-500 + i * 125 + rnd() * 60, 170 + rnd() * 90, -520 - rnd() * 260);
       m.scale.set(190 + rnd() * 90, 70 + rnd() * 30, 1);
       scene.add(m);
@@ -679,16 +772,16 @@ export function createValley(
     skyMat.uniforms.sunCol.value.set(L.sunCol);
     fog.color.set(L.fog);
     renderer.toneMappingExposure = L.exp;
-    windows.forEach((m) => {
-      m.emissive.set(L.win);
-      m.color.set(L.winBody);
-    });
+    windowGlass.emissive.set(L.win);
+    windowGlass.color.set(L.winBody);
+    distantMaterial.color.set(look === "day" ? "#fff5df" : "#e5ab86");
+    renderer.shadowMap.needsUpdate = true;
     stoneMat.color.set(L.stone);
     clouds.forEach((c) => c.material.color.set(L.cloud));
   };
 
   // ---------------------------------------------------------------- camera
-  let Wd = 1, Ht = 1, view: string | null = null;
+  let Wd = 1, Ht = 1, view: string | null = null, ground = false;
   const orb: Orbit = { tx: 0, ty: 0, tz: -8, dist: 260, yaw: 0, pitch: 0.3 };
   let tween: { from: Orbit; to: Orbit; t0: number; dur: number } | null = null;
   const aspect = () => Wd / Ht;
@@ -696,7 +789,7 @@ export function createValley(
   const overview = (): Orbit =>
     aspect() < 1
       ? { tx: 0, ty: H(0, -14), tz: -14, dist: Math.min(330, Math.max(190, 66 / (TAN * aspect()))), yaw: 0, pitch: 0.5 }
-      : { tx: 0, ty: H(0, -8), tz: -8, dist: Math.min(420, Math.max(190, 96 / (TAN * aspect()))), yaw: 0, pitch: 0.3 };
+      : { tx: 0, ty: H(0, -8), tz: -8, dist: Math.min(420, Math.max(195, 96 / (TAN * aspect()))), yaw: 0, pitch: 0.26 };
   const fieldView = (f: ValleyField): Orbit => {
     const narrow = Wd < 600;
     return {
@@ -708,19 +801,25 @@ export function createValley(
       pitch: narrow ? 0.62 : 0.46,
     };
   };
-  const goal = () => (view && fieldOf.get(view) ? fieldView(fieldOf.get(view)!) : overview());
+  const goal = (): Orbit => {
+    const field = view ? fieldOf.get(view) : undefined;
+    if (!ground) return field ? fieldView(field) : overview();
+    if (!field) return { tx: -18, ty: H(-18, 53), tz: 53, dist: 48, yaw: 0.24, pitch: 0.07 };
+    const [tx, tz] = fieldToWorld(field, -field.w * 0.08, field.d * 0.18);
+    return { tx, ty: H(tx, tz), tz, dist: 35, yaw: field.ang + 0.24, pitch: 0.09 };
+  };
   const clampOrb = () => {
     orb.tx = Math.max(-150, Math.min(150, orb.tx));
     orb.tz = Math.max(-150, Math.min(110, orb.tz));
-    orb.dist = Math.max(26, Math.min(460, orb.dist));
-    orb.pitch = Math.max(0.2, Math.min(1.25, orb.pitch));
+    orb.dist = Math.max(ground ? 12 : 26, Math.min(460, orb.dist));
+    orb.pitch = Math.max(ground ? 0.04 : 0.2, Math.min(1.25, orb.pitch));
     orb.yaw = Math.max(-1.1, Math.min(1.1, orb.yaw));
   };
   const placeCam = () => {
     orb.ty = H(orb.tx, orb.tz);
     const cp = Math.cos(orb.pitch);
     cam.position.set(orb.tx + orb.dist * Math.sin(orb.yaw) * cp, orb.ty + orb.dist * Math.sin(orb.pitch), orb.tz + orb.dist * Math.cos(orb.yaw) * cp);
-    const floor = H(cam.position.x, cam.position.z) + 5;
+    const floor = H(cam.position.x, cam.position.z) + (ground ? 2.5 : 5);
     if (cam.position.y < floor) cam.position.y = floor;
     cam.lookAt(orb.tx, orb.ty, orb.tz);
     fog.near = orb.dist * 0.7 + 70;
@@ -739,7 +838,7 @@ export function createValley(
   const signs: Record<string, HTMLButtonElement> = {};
   const tags: Record<string, HTMLDivElement> = {};
   const chips: Record<string, HTMLDivElement> = {};
-  const SIGN = "pointer-events-auto absolute left-0 top-0 cursor-pointer whitespace-nowrap rounded-md border border-[#8a6a46] bg-[#fbf7ee] px-2.5 pb-1 pt-0.5 text-center text-[#2b2418] shadow-[0_3px_10px_rgba(30,25,10,.25)] transition-opacity duration-300 motion-reduce:transition-none";
+  const SIGN = "orchard-map-pin pointer-events-auto absolute left-0 top-0 cursor-pointer whitespace-nowrap text-center transition-opacity duration-300 motion-reduce:transition-none";
   for (const f of layout.fields) {
     const b = document.createElement("button");
     b.type = "button";
@@ -773,12 +872,13 @@ export function createValley(
     for (const f of layout.fields) {
       const a = model.areas[f.id];
       if (!a) continue;
-      const b = signs[f.id], txt = a.closed ? "Road closed" : `${a.growing} of ${a.total} growing${a.due ? ` · ${a.due} to check` : ""}`;
+      const b = signs[f.id], txt = a.closed ? "Suggested later" : `${a.growing} of ${a.total} growing${a.due ? ` · ${a.due} to check` : ""}`;
       (b.children[0] as HTMLElement).textContent = a.title;
       (b.children[1] as HTMLElement).textContent = txt;
       b.classList.toggle("border-dashed", a.closed);
+      b.dataset.next = String(a.start);
       (b.children[2] as HTMLElement).classList.toggle("hidden", !a.start);
-      b.setAttribute("aria-label", `${a.title}, ${txt}${a.start ? ", start here" : ""}. Fly closer`);
+      b.setAttribute("aria-label", `Open ${a.title}, ${txt}${a.start ? ", start here" : ""}`);
     }
     for (const id of conceptIds) {
       const c = model.concepts[id];
@@ -804,13 +904,14 @@ export function createValley(
       b.style.opacity = show ? (view ? "0.7" : "1") : "0";
       b.style.pointerEvents = show ? "" : "none";
       b.tabIndex = show ? 0 : -1;
+      b.toggleAttribute("inert", !show);
       if (show) {
         const hw = b.offsetWidth / 2 + 6;
         b.style.transform = `translate(${Math.max(hw, Math.min(Wd - hw, sx)).toFixed(1)}px, ${Math.max(b.offsetHeight + 6, sy).toFixed(1)}px) translate(-50%, -100%)`;
       }
       for (const id of f.conceptIds) {
         const bm = blockMesh[id], d = tags[id];
-        const near = view === f.id || (orb.dist < 120 && Math.hypot(orb.tx - f.cx, orb.tz - f.cz) < f.w);
+        const near = view === f.id || (!ground && orb.dist < 120 && Math.hypot(orb.tx - f.cx, orb.tz - f.cz) < f.w);
         const [lx, lz] = fieldToWorld(f, -f.w / 2 - 1.2, bm.vc), [tx, ty, tv] = toScreen(lx, H(lx, lz) + 1, lz);
         const on = tv && !moving && (narrow ? sel === id : near || sel === id);
         d.style.opacity = on ? "1" : "0";
@@ -858,8 +959,9 @@ export function createValley(
       changed = true;
     });
     if (changed) {
-      rows.instanceMatrix.needsUpdate = true;
+      rows.instanceMatrix.needsUpdate = trunks.instanceMatrix.needsUpdate = true;
       if (rows.instanceColor) rows.instanceColor.needsUpdate = true;
+      renderer.shadowMap.needsUpdate = true;
     }
     for (const r of roads) {
       const want = r.to ? (model.areas[r.to]?.closed ? 0 : 1) : 1;
@@ -873,6 +975,7 @@ export function createValley(
       const want = model.areas[a]?.closed ? 0 : 1;
       if (Math.abs(g.a - want) > 0.001) {
         g.a = Math.max(0, Math.min(1, g.a + Math.sign(want - g.a) * (reduced ? 1 : dt * 0.7)));
+        renderer.shadowMap.needsUpdate = true;
         busy = true;
       }
       g.hinge.rotation.y = -g.a * 1.6;
@@ -924,6 +1027,7 @@ export function createValley(
   };
   // While the person explores freely, report the field the camera is closest to.
   const follow = () => {
+    if (ground) return;
     let best: ValleyField | null = null, bd = 1e9;
     for (const f of layout.fields) {
       const d = Math.hypot(orb.tx - f.cx, orb.tz - f.cz);
@@ -957,7 +1061,9 @@ export function createValley(
   const ptrs = new Map<number, { x: number; y: number }>();
   let gesture: { rotate: boolean; sx: number; sy: number; pinch: { d: number; ang: number } | null } | null = null;
   let moved = false;
+  let interactive = false;
   const onDown = (e: PointerEvent) => {
+    if (!interactive) return;
     canvas.setPointerCapture(e.pointerId);
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     tween = null;
@@ -998,6 +1104,7 @@ export function createValley(
     }
   };
   const onClick = (e: MouseEvent) => {
+    if (!interactive) return;
     if (moved) {
       moved = false;
       return;
@@ -1012,11 +1119,12 @@ export function createValley(
     else events.onSelect(sel === id ? null : id);
   };
   const onWheel = (e: WheelEvent) => {
+    if (!interactive || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     tween = null;
     zoomAt(Math.exp(e.deltaY * 0.0011), e.clientX, e.clientY);
   };
-  const noMenu = (e: Event) => e.preventDefault();
+  const noMenu = (e: Event) => { if (interactive) e.preventDefault(); };
   canvas.addEventListener("pointerdown", onDown);
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerup", onUp);
@@ -1050,6 +1158,7 @@ export function createValley(
       if (rows.instanceColor) rows.instanceColor.needsUpdate = true;
       conceptIds.forEach(paintBlock);
       syncFlags();
+      renderer.shadowMap.needsUpdate = true;
       fillLabels();
       showSelection();
       wake();
@@ -1073,6 +1182,23 @@ export function createValley(
       tween = null;
       zoomAt(f);
     },
+    setInteractive(enabled) {
+      interactive = enabled;
+      canvas.style.touchAction = enabled ? "none" : "";
+      canvas.style.cursor = enabled ? "grab" : "";
+      if (!enabled) {
+        for (const id of ptrs.keys()) if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+        ptrs.clear();
+        gesture = null;
+        moved = false;
+        host.style.cursor = "";
+      }
+    },
+    setGroundView(enabled) {
+      if (ground === enabled) return;
+      ground = enabled;
+      flyTo(goal(), false);
+    },
     destroy() {
       alive = false;
       if (raf) cancelAnimationFrame(raf);
@@ -1089,6 +1215,8 @@ export function createValley(
           x.dispose();
         });
       });
+      leafDepth.dispose();
+      textures.forEach((texture) => texture.dispose());
       renderer.dispose();
       canvas.remove();
       labels.remove();

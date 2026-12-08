@@ -1,5 +1,6 @@
 "use client";
 /** Home: every planted skill as a bed of plants, what needs a check, and planting more. */
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -17,6 +18,7 @@ export function Orchard() {
   const { learnerId, error: learnerError, reset } = useLearner();
   const [garden, setGarden] = useState<ApiGarden | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
 
@@ -40,11 +42,12 @@ export function Orchard() {
   const plant = async (skillId: string) => {
     if (!learnerId) return;
     setBusy(true);
+    setActionError(null);
     try {
       await api.plant(learnerId, skillId);
       router.push(`/skills/${skillId}`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setActionError(e instanceof Error ? e.message : "Couldn't plant that skill. Try again.");
       setBusy(false);
     }
   };
@@ -52,102 +55,143 @@ export function Orchard() {
   const skip = async (days: number) => {
     if (!learnerId) return;
     setBusy(true);
+    setActionError(null);
     try {
       await api.advanceClock(learnerId, days);
       await load(learnerId);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : "Couldn't advance the demo clock. Try again.");
     } finally {
       setBusy(false);
     }
   };
 
-  if (learnerError || error) return <Wrap><Problem message={learnerError ?? error ?? ""} /></Wrap>;
+  if (learnerError || error) {
+    return (
+      <Wrap>
+        <Problem message={learnerError ?? error ?? ""}>
+          <button type="button" className={btn.secondary} onClick={() => window.location.reload()}>Try again</button>
+        </Problem>
+      </Wrap>
+    );
+  }
   if (!garden) return <Wrap><Loading label="Opening your orchard" /></Wrap>;
 
   const now = Date.parse(garden.now);
   const target = garden.desired_retention;
   const unplanted = garden.catalog.filter((s) => !s.planted);
+  const firstBed = garden.beds[0];
+  const starting = !firstBed;
+  const due = garden.due.length;
+  const suggested = garden.beds
+    .map((bed) => bed.concepts.find((concept) => concept.suggested))
+    .find((concept) => concept !== undefined);
   const nextDue = garden.beds
     .flatMap((b) => b.concepts.map((c) => c.memory?.due_at))
     .filter((d): d is string => !!d)
     .map(Date.parse)
     .sort((a, b) => a - b)[0];
 
-  return (
-    <main>
-      <section className="border-t border-deck-rule bg-deck text-on-deck">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-end gap-6 px-6 pb-8 pt-7">
-          <div className="min-w-0 flex-1">
-            <p className="font-mono text-xs text-on-deck-2">{DATE.format(now)}</p>
-            <h1 className="mt-1 font-display text-3xl font-bold md:text-4xl">Your orchard</h1>
-            <p className="mt-2 max-w-xl text-on-deck-2">
-              {garden.beds.length === 0
-                ? "Plant a skill to start. Each concept in it becomes a plant that grows from what you recall on your own."
-                : garden.due.length > 0
-                  ? `${garden.due.length} ${garden.due.length === 1 ? "plant is" : "plants are"} thirsty: recall has dipped below ${Math.round(target * 100)}%. A quick check, no help, waters it.`
-                  : nextDue
-                    ? `Nothing needs a check. The next one is due ${relativeDay(nextDue, now)}.`
-                    : "Nothing to check yet. Solve a concept once and its first check comes a day or more later."}
-            </p>
-          </div>
-          {garden.due.length > 0 && (
-            <Link href="/check" className={btn.primary + " text-base"}>
-              Start checks · {garden.due.length}
-            </Link>
-          )}
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-6xl space-y-10 px-6 py-8">
-        {garden.beds.map((bed) => (
-          <Valley key={bed.skill.id} bed={bed} now={now} target={target} hasPrimary={garden.due.length > 0} />
-        ))}
-
-        <section aria-labelledby="plant-h" className={garden.beds.length === 0 ? "" : "border-t border-rule pt-8"}>
-          <h2 id="plant-h" className="font-display text-xl font-bold">
-            {garden.beds.length === 0 ? "Choose a skill to plant" : "Plant another skill"}
-          </h2>
-          {unplanted.length > 0 ? (
-            <ul className="mt-4 grid gap-3 md:grid-cols-2">
-              {unplanted.map((s) => (
-                <li key={s.id} className="flex items-center gap-4 rounded-lg border border-rule bg-surface p-4">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-display text-lg font-bold">{s.title}</p>
-                    <p className="text-sm text-ink-2">{s.summary}</p>
-                    <p className="mt-1 font-mono text-xs text-ink-3">{s.concepts} concepts</p>
-                  </div>
-                  <button type="button" className={garden.beds.length === 0 ? btn.primary : btn.secondary} onClick={() => plant(s.id)} disabled={busy}>
-                    Plant it
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 max-w-2xl text-ink-3">
-              More skills are on the way. Each one needs problem writers whose answers are checked by code before it can
-              be planted, so a wrong answer key never reaches you.
-            </p>
-          )}
-        </section>
-
-        {garden.time_travel && garden.beds.length > 0 && (
-          <section aria-labelledby="clock-h" className="rounded-lg border border-dashed border-rule-strong p-4">
-            <h2 id="clock-h" className="font-display font-bold">Demo clock</h2>
-            <p className="text-sm text-ink-3">This server lets you skip ahead to watch recall fade and checks fall due.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {[
-                [1, "1 day"],
-                [7, "1 week"],
-                [30, "1 month"],
-                [120, "1 season"],
-              ].map(([d, label]) => (
-                <button key={label} type="button" className={btn.secondary} disabled={busy} onClick={() => skip(Number(d))}>
-                  Skip {label}
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
+  const starter = starting ? unplanted[0] : undefined;
+  const otherSkills = starter ? unplanted.slice(1) : unplanted;
+  const nextAction = firstBed && (
+    <div className="orchard-next">
+      <div className="min-w-0">
+        <p className="orchard-caption text-on-deck-2">{due > 0 ? "Recall review" : suggested ? "Up next" : "Recall checks"}</p>
+        <p className="mt-1 text-lg font-semibold leading-tight text-on-deck sm:text-xl">
+          {due > 0 ? `${due} ${due === 1 ? "check" : "checks"} ready` : suggested?.title ?? "You’re caught up"}
+        </p>
+        {due === 0 && nextDue && <p className="mt-1 text-sm text-on-deck-2">Next check: {relativeDay(nextDue, now)}.</p>}
       </div>
+      <Link
+        href={due > 0 ? "/check" : suggested ? `/practice/${suggested.id}` : `/skills/${firstBed.skill.id}`}
+        className={btn.primary + " min-h-11 shrink-0 rounded-full px-4 text-sm"}
+      >
+        {due > 0 ? "Start checks" : suggested ? "Start practice" : "Open skill"}
+        <span aria-hidden="true">→</span>
+      </Link>
+    </div>
+  );
+
+  return (
+    <main className="orchard-frame space-y-7 pb-10">
+      {actionError && <Problem message={actionError} />}
+      {starting ? (
+        <section className="orchard-cover">
+          <Image src="/orchard-cover.webp" alt="" fill sizes="100vw" preload className="orchard-cover-image object-cover" unoptimized />
+          <div className="orchard-cover-copy">
+            <h1 className="orchard-title">Grow what<br />you <em>learn.</em></h1>
+            <p className="mt-5 max-w-[26ch] text-base leading-relaxed text-on-deck-2 sm:text-lg">
+              Every concept starts as a seed. When you remember it on your own, it grows.
+            </p>
+            {starter && (
+              <div className="orchard-cover-start">
+                <div>
+                  <h2 className="text-lg font-semibold leading-snug">{starter.title}</h2>
+                  <p className="mt-1 text-sm text-on-deck-2">{starter.concepts} concepts · {starter.summary}</p>
+                </div>
+                <button type="button" className={btn.primary + " min-h-11 shrink-0 rounded-full"}
+                  onClick={() => plant(starter.id)} disabled={busy} aria-label={`Plant ${starter.title}`}>
+                  {busy ? "Planting…" : "Plant this skill"} <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+      ) : (
+        <>
+          <div className="orchard-heading">
+            <div>
+              <time dateTime={new Date(now).toISOString().slice(0, 10)} className="orchard-caption text-ink-3">{DATE.format(now)}</time>
+              <h1 className="orchard-title mt-1">Your <em>orchard</em></h1>
+            </div>
+            <a href="#orchard-fields" className="orchard-field-link">Browse fields <span aria-hidden="true">↓</span></a>
+          </div>
+          {garden.beds.map((bed, index) => (
+            <Valley key={bed.skill.id} bed={bed} now={now} target={target} first={index === 0}>
+              {index === 0 ? nextAction : null}
+            </Valley>
+          ))}
+        </>
+      )}
+
+      {otherSkills.length > 0 && (
+        <section aria-labelledby="plant-h" className="border-t border-rule pt-6">
+          <h2 id="plant-h" className="font-display text-xl font-bold">{starting ? "Other skills" : "Plant another skill"}</h2>
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+            {otherSkills.map((skill) => (
+              <li key={skill.id} className="rounded-2xl border border-rule bg-surface p-5">
+                <p className="text-sm text-ink-3">{skill.concepts} concepts</p>
+                <h3 className="mt-1 font-display text-2xl font-bold">{skill.title}</h3>
+                <p className="mt-2 text-ink-2">{skill.summary}</p>
+                <button type="button" className={btn.secondary + " mt-4 min-h-11"}
+                  onClick={() => plant(skill.id)} disabled={busy} aria-label={`Plant ${skill.title}`}>
+                  Plant skill <span aria-hidden="true">→</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {garden.time_travel && !starting && (
+        <details className="rounded-xl border border-rule bg-surface p-4">
+          <summary className="w-fit cursor-pointer font-medium text-ink-2">Demo clock</summary>
+          <p className="mt-2 text-sm text-ink-3">Skip forward to see how recall changes over time.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[
+              [1, "1 day"],
+              [7, "1 week"],
+              [30, "1 month"],
+              [120, "1 season"],
+            ].map(([d, label]) => (
+              <button key={label} type="button" className={btn.secondary} disabled={busy} onClick={() => skip(Number(d))}>
+                Skip {label}
+              </button>
+            ))}
+          </div>
+        </details>
+      )}
     </main>
   );
 }

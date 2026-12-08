@@ -9,7 +9,7 @@ export function plantStatus(c: ApiConcept, s: PlantState): { text: string; tone:
   if (c.due) return { text: "Check due", tone: "due" };
   if (!c.memory) {
     if (c.attempts.length) return { text: "Tried", tone: "quiet" };
-    if (!c.ready) return { text: "Needs roots first", tone: "quiet" };
+    if (!c.ready) return { text: "See prerequisites", tone: "quiet" };
     return c.suggested ? { text: "Start here", tone: "start" } : { text: "Ready", tone: "quiet" };
   }
   return { text: `${HEALTH_LABEL[s.health]} · ${pct(s.recall)}`, tone: "plain" };
