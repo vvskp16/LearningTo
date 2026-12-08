@@ -35,6 +35,8 @@ export interface ValleyAreaInfo {
   total: number;
   due: number;
   closed: boolean;
+  /** A concept here is the suggested next start. */
+  start: boolean;
 }
 
 export interface ValleyConceptInfo {
@@ -746,7 +748,10 @@ export function createValley(
     t.className = "block font-display text-[14px] font-bold leading-tight";
     const s = document.createElement("span");
     s.className = "block text-[11.5px] leading-tight text-[#6a5a44]";
-    b.append(t, s);
+    const go = document.createElement("span");
+    go.className = "mx-auto mt-1 hidden w-fit rounded-full bg-grow px-2 text-[11px] font-semibold leading-[18px] text-white";
+    go.textContent = "Start here";
+    b.append(t, s, go);
     b.addEventListener("click", () => events.onOpenArea(f.id));
     labels.appendChild(b);
     signs[f.id] = b;
@@ -772,7 +777,8 @@ export function createValley(
       (b.children[0] as HTMLElement).textContent = a.title;
       (b.children[1] as HTMLElement).textContent = txt;
       b.classList.toggle("border-dashed", a.closed);
-      b.setAttribute("aria-label", `${a.title}, ${txt}. Fly closer`);
+      (b.children[2] as HTMLElement).classList.toggle("hidden", !a.start);
+      b.setAttribute("aria-label", `${a.title}, ${txt}${a.start ? ", start here" : ""}. Fly closer`);
     }
     for (const id of conceptIds) {
       const c = model.concepts[id];
@@ -816,7 +822,7 @@ export function createValley(
         const chip = chips[id];
         if (lookOf(id).start) {
           const [cx, cz] = fieldToWorld(f, 0, bm.vc), [csx, csy, cv] = toScreen(cx, H(cx, cz) + 2.5, cz);
-          chip.style.opacity = cv && !moving && (narrow ? view === f.id && sel !== id : true) ? "1" : "0";
+          chip.style.opacity = cv && !moving && view === f.id && !(narrow && sel === id) ? "1" : "0";
           chip.style.transform = `translate(${csx.toFixed(1)}px, ${csy.toFixed(1)}px) translate(-50%, -100%)`;
         } else chip.style.opacity = "0";
       }

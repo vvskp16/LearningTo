@@ -86,7 +86,7 @@ export function Valley({ bed, now, target, hasPrimary }: { bed: ApiPlot; now: nu
   );
   const model = useMemo<ValleyModel>(
     () => ({
-      areas: Object.fromEntries(fields.map((f) => [f.id, { title: f.title, growing: f.growing, total: f.concepts.length, due: f.due, closed: f.closed }])),
+      areas: Object.fromEntries(fields.map((f) => [f.id, { title: f.title, growing: f.growing, total: f.concepts.length, due: f.due, closed: f.closed, start: f.concepts.some((c) => c.suggested) }])),
       concepts: Object.fromEntries(
         bed.concepts.map((c) => {
           const s = states.get(c.id)!, st = plantStatus(c, s);
