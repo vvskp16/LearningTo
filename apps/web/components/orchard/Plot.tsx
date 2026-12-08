@@ -121,7 +121,6 @@ export function Plot({ skillId, initial }: { skillId: string; initial: string | 
                 key={c.id}
                 concept={c}
                 state={states.get(c.id)!}
-                byId={byId}
                 selected={c.id === concept.id}
                 onSelect={() => setSelected(c.id)}
                 style={{ left: c.col * COL, top: c.row * ROW, width: TILE_W, height: TILE_H }}
@@ -139,19 +138,17 @@ export function Plot({ skillId, initial }: { skillId: string; initial: string | 
 function Tile({
   concept,
   state,
-  byId,
   selected,
   onSelect,
   style,
 }: {
   concept: ApiConcept;
   state: PlantState;
-  byId: Map<string, ApiConcept>;
   selected: boolean;
   onSelect: () => void;
   style: React.CSSProperties;
 }) {
-  const st = plantStatus(concept, state, byId);
+  const st = plantStatus(concept, state);
   return (
     <button
       type="button"

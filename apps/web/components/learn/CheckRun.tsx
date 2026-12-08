@@ -13,6 +13,7 @@ import { useLearner } from "@/lib/api/learner";
 import { whenDue } from "@/lib/api/plant";
 import type { ApiAnswer, ApiConcept, ApiItem } from "@/lib/api/types";
 import { btn } from "@/lib/ui";
+import { rememberGrowthStage } from "@/lib/valley/recent-growth";
 import { Choices } from "./Choices";
 import { PlantCard } from "./PlantCard";
 
@@ -79,6 +80,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
     setBusy(true);
     try {
       const result = await api.answer(learnerId, phase.item.id, choice);
+      if (result.correct) rememberGrowthStage(learnerId, phase.item.skill_id, concept, now);
       setPhase({ kind: "done", item: result.item, result });
       setDone((n) => n + 1);
       await refresh(learnerId, phase.item);

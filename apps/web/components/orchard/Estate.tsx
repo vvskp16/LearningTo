@@ -331,7 +331,7 @@ export function Estate({ bed, now, target }: { bed: ApiPlot; now: number; target
                   {isFocus &&
                     info.area.plants.map((p) => {
                       const c = byId.get(p.conceptId)!;
-                      const st = plantStatus(c, states.get(c.id)!, byId);
+                      const st = plantStatus(c, states.get(c.id)!);
                       const cell = screen({ x: p.x, y: p.y, w: CELL_W, h: PLANT_H });
                       return (
                         <Link
@@ -370,7 +370,7 @@ export function Estate({ bed, now, target }: { bed: ApiPlot; now: number; target
               <AreaCounts info={focused} className="mt-3" />
               <ul className="mt-3 divide-y divide-rule border-y border-rule">
                 {focused.concepts.map((c, i) => {
-                  const st = plantStatus(c, focused.states[i], byId);
+                  const st = plantStatus(c, focused.states[i]);
                   return (
                     <li key={c.id}>
                       <Link href={`/skills/${skillId}?c=${c.id}`} className="flex items-center gap-2 py-2 hover:bg-sunk">
@@ -441,7 +441,7 @@ function AreaCounts({ info, className = "" }: { info: AreaInfo; className?: stri
             <span className="font-mono">{info.due}</span> {info.due === 1 ? "needs" : "need"} a check
           </span>
         )}
-        {info.closed && info.after.length > 0 && <span>Opens after {info.after.join(" and ")}</span>}
+        {info.closed && info.after.length > 0 && <span>Recommended after {info.after.join(" and ")}</span>}
       </p>
     </div>
   );
@@ -462,7 +462,7 @@ function Sign({ info, rect, night, dim, compact, style }: { info: AreaInfo; rect
         <p className={`truncate font-display font-bold leading-tight ${compact ? "text-[12px]" : "text-[15px]"}`}>{info.area.title}</p>
         {!compact && (
           <p className={`whitespace-nowrap text-[11px] leading-tight ${night ? "text-on-deck-2" : "text-ink-3"}`}>
-            {info.closed ? "Not open yet" : `${info.growing} of ${info.concepts.length} growing`}
+            {info.closed ? "Suggested later" : `${info.growing} of ${info.concepts.length} growing`}
             {info.due > 0 && <span className={night ? "text-sky" : "text-help"}> · {info.due} to check</span>}
           </p>
         )}

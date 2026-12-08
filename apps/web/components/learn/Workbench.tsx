@@ -14,6 +14,7 @@ import { whenDue } from "@/lib/api/plant";
 import type { ApiAnswer, ApiConcept, ApiItem } from "@/lib/api/types";
 import { downloadCheckEvent } from "@/lib/calendar";
 import { btn } from "@/lib/ui";
+import { rememberGrowthStage } from "@/lib/valley/recent-growth";
 import { Choices } from "./Choices";
 import { HelpLadder, RUNGS } from "./HelpLadder";
 import { PlantCard } from "./PlantCard";
@@ -103,6 +104,7 @@ export function Workbench({ conceptId }: { conceptId: string }) {
         setWhy(r.why ?? null);
         requestAnimationFrame(() => whyRef.current?.focus());
       } else {
+        rememberGrowthStage(learnerId, item.skill_id, concept, now);
         setResult(r);
         setWhy(null);
         await refreshPlant(learnerId, item.skill_id);
@@ -275,6 +277,7 @@ function Outcome({
         <Link className={btn.secondary} href={`/skills/${skillId}?c=${conceptId}`}>
           Back to the bed
         </Link>
+        <Link className={btn.quiet} href="/">View orchard</Link>
       </div>
       {result.memory_started && dueAt !== null && (
         <button type="button" className={btn.quiet + " px-0 text-sm"} onClick={() => downloadCheckEvent(dueAt, now)}>
