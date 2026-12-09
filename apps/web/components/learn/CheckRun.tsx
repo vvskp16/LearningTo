@@ -10,7 +10,7 @@ import { Loading, Problem } from "@/components/app/States";
 import { Staff } from "@/components/music/Staff";
 import { api, ApiError } from "@/lib/api/client";
 import { useLearner } from "@/lib/api/learner";
-import { relativeDay } from "@/lib/api/plant";
+import { whenDue } from "@/lib/api/plant";
 import type { ApiAnswer, ApiConcept, ApiItem } from "@/lib/api/types";
 import { btn } from "@/lib/ui";
 import { rememberGrowthStage } from "@/lib/valley/recent-growth";
@@ -30,6 +30,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
   const [concept, setConcept] = useState<ApiConcept | null>(null);
   const [now, setNow] = useState(0);
   const [remaining, setRemaining] = useState(0);
+  const [nextNew, setNextNew] = useState<{ id: string; title: string } | null>(null);
   const [done, setDone] = useState(0);
   const [busy, setBusy] = useState(false);
   const [pulseKey, setPulseKey] = useState(0);
@@ -41,6 +42,10 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
     setNow(Date.parse(plot.now));
     setConcept(plot.concepts.find((c) => c.id === item.concept_id) ?? null);
     setRemaining(garden.due.filter((d) => d.concept_id !== item.concept_id).length);
+    // Something new to learn, for when the checks run out.
+    const bed = garden.beds.find((b) => b.suggested);
+    const fresh = bed?.concepts.find((c) => c.id === bed.suggested);
+    setNextNew(fresh ? { id: fresh.id, title: fresh.title } : null);
   }, []);
 
   const next = useCallback(
@@ -163,7 +168,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                 </p>
                 <p className="text-ink-2">
                   {result.correct
-                    ? `You recalled it with no help. Memory strength went from ${days(result.stability_before)} to ${days(result.stability_after)}, so the next check is ${relativeDay(Date.parse(result.next_due_at!), now)}.`
+                    ? `You recalled it with no help. Memory strength went from ${days(result.stability_before)} to ${days(result.stability_after)}, so the next check is ${whenDue(Date.parse(result.next_due_at!), now)}.${remaining === 0 ? " That's every check for now." : ""}`
                     : `${result.why ? result.why + " " : ""}The plant keeps its growth. A little practice now, and the next check comes sooner.`}
                 </p>
                 {result.solution && (
@@ -180,6 +185,8 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                       <button type="button" className={btn.primary} onClick={() => learnerId && next(learnerId, null)} disabled={busy}>
                         Next check · {remaining} left
                       </button>
+                    ) : nextNew ? (
+                      <Link className={btn.primary} href={`/practice/${nextNew.id}`}>Learn something new: {nextNew.title}</Link>
                     ) : (
                       <Link className={btn.primary} href="/">Back to the orchard</Link>
                     )
@@ -191,7 +198,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                       Next check · {remaining} left
                     </button>
                   )}
-                  {(result.correct ? remaining > 0 : true) && <Link className={btn.secondary} href="/">Orchard</Link>}
+                  {(result.correct ? remaining > 0 || nextNew !== null : true) && <Link className={btn.secondary} href="/">Orchard</Link>}
                 </div>
               </div>
             )}

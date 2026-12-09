@@ -34,3 +34,27 @@ export function relativeDay(target: number, now: number): string {
   if (abs < 60) return RTF.format(Math.round(days / 7), "week");
   return RTF.format(Math.round(days / 30), "month");
 }
+
+const TIME = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" });
+const WEEKDAY = new Intl.DateTimeFormat("en", { weekday: "long" });
+
+function dayStart(t: number): number {
+  const d = new Date(t);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+/**
+ * When a check falls due, in calendar days on the learner's own clock:
+ * "now", "today at 9:14 PM", "tomorrow", "on Thursday", "in 2 weeks".
+ * Checks fall due at the start of a day; a time is named only when one doesn't.
+ */
+export function whenDue(target: number, now: number): string {
+  if (target <= now) return "now";
+  const days = Math.round((dayStart(target) - dayStart(now)) / 86_400_000);
+  const at = target === dayStart(target) ? "" : ` from ${TIME.format(target)}`;
+  if (days === 0) return `today${at}`;
+  if (days === 1) return `tomorrow${at}`;
+  if (days < 7) return `on ${WEEKDAY.format(target)}${at}`;
+  return relativeDay(target, now);
+}

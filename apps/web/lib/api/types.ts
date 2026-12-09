@@ -65,7 +65,7 @@ export interface ApiDue {
 
 export interface ApiGarden {
   now: string;
-  learner: { id: string; name: string };
+  learner: { id: string; name: string; timezone: string };
   beds: ApiPlot[];
   due: ApiDue[];
   catalog: { id: string; title: string; summary: string; concepts: number; planted: boolean }[];
@@ -118,6 +118,9 @@ export interface ApiAnswer {
   outcome?: Outcome;
   why?: string | null;
   memory_started?: boolean;
+  /** Practice only: wrong picks before the right one, and whether any hint was opened. */
+  wrong_tries?: number;
+  help_used?: boolean;
   solution?: HelpRung;
   answer_id?: string;
   stability_before?: number;

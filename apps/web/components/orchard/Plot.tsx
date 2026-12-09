@@ -7,7 +7,7 @@ import { RecallGauge, RootsGauge } from "@/components/garden/Gauges";
 import { Plant } from "@/components/plant/Plant";
 import { api, ApiError } from "@/lib/api/client";
 import { useLearner } from "@/lib/api/learner";
-import { plantFor, relativeDay } from "@/lib/api/plant";
+import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiConcept, ApiPlot } from "@/lib/api/types";
 import {
   GROWTH_STAGES,
@@ -129,7 +129,7 @@ export function Plot({ skillId, initial }: { skillId: string; initial: string | 
           </div>
         </div>
 
-        <Detail concept={concept} state={states.get(concept.id)!} now={now} byId={byId} onSelect={setSelected} />
+        <Detail concept={concept} state={states.get(concept.id)!} now={now} byId={byId} onSelect={setSelected} hasPrimary={plot.due_count > 0} />
       </div>
     </main>
   );
@@ -161,7 +161,7 @@ function Tile({
     >
       <Plant state={state} name={concept.title} seed={concept.id} size={92} />
       <span className="mt-0.5 text-[13px] font-medium leading-tight">{concept.title}</span>
-      <span className={`mt-1 rounded-full px-2 text-[11px] ${STATUS_CLASS[st.tone]}`}>{st.text}</span>
+      <span title={st.text} className={`mt-1 max-w-full truncate rounded-full px-2 text-[11px] ${STATUS_CLASS[st.tone]}`}>{st.text}</span>
     </button>
   );
 }
@@ -172,24 +172,28 @@ function Detail({
   now,
   byId,
   onSelect,
+  hasPrimary,
 }: {
   concept: ApiConcept;
   state: PlantState;
   now: number;
   byId: Map<string, ApiConcept>;
   onSelect: (id: string) => void;
+  /** "Start checks" already holds the screen's one saffron button. */
+  hasPrimary: boolean;
 }) {
+  const main = hasPrimary ? btn.secondary : btn.primary;
   const m = concept.memory;
   const next = nextGrowthStep(state);
   const missing = concept.prerequisites.filter((p) => !byId.get(p)?.memory);
   const checkReason = !m
     ? "Solve it once first. Its first check opens a day later."
     : !concept.can_check
-      ? `Checks are a day or more apart. The next one opens ${relativeDay(Date.parse(m.last_review_at) + 86_400_000, now)}.`
+      ? `Checks are a day or more apart. The next one opens ${whenDue(Date.parse(m.last_review_at) + 86_400_000, now)}.`
       : null;
 
   return (
-    <aside aria-labelledby="detail-h" className="self-start rounded-lg border border-rule bg-surface lg:sticky lg:top-4">
+    <aside aria-labelledby="detail-h" className="order-first self-start rounded-lg border border-rule bg-surface lg:order-none lg:sticky lg:top-4">
       <div className="flex items-center gap-3 border-b border-rule p-4">
         <Plant state={state} name={concept.title} seed={concept.id} size={120} className="shrink-0" />
         <div className="min-w-0">
@@ -221,13 +225,13 @@ function Detail({
             <dl className="grid grid-cols-3 gap-2 border-t border-rule pt-3 text-center">
               <Fact label="checks held" value={m.checks} />
               <Fact label="not yet" value={m.lapses} />
-              <Fact label="next check" value={concept.due ? "now" : relativeDay(Date.parse(m.due_at), now)} />
+              <Fact label="next check" value={concept.due ? "now" : whenDue(Date.parse(m.due_at), now)} />
             </dl>
           </div>
         ) : (
           <p className="text-sm text-ink-2">
             {concept.attempts.length
-              ? "You've tried it. Solve one, with help if you like, to start the memory."
+              ? "You've tried it. Solve one, with hints if you like, to start the memory. Ruling out every other choice doesn't count."
               : "A seed. Try a problem to plant it."}
           </p>
         )}
@@ -250,12 +254,12 @@ function Detail({
         <div className="flex flex-wrap gap-3">
           {concept.due ? (
             <>
-              <Link href={`/check?concept=${concept.id}`} className={btn.primary}>Take the check</Link>
+              <Link href={`/check?concept=${concept.id}`} className={main}>Take the check</Link>
               <Link href={`/practice/${concept.id}`} className={btn.secondary}>Practise</Link>
             </>
           ) : (
             <>
-              <Link href={`/practice/${concept.id}`} className={btn.primary}>
+              <Link href={`/practice/${concept.id}`} className={main}>
                 {m ? "Practise" : "Try a problem"}
               </Link>
               {concept.can_check && (

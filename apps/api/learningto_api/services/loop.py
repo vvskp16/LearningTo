@@ -8,6 +8,10 @@ Rules this module enforces:
   * Help is a ladder: key idea, then walkthrough, then the worked answer. Using
     any rung makes the solve "with help".
   * The first solve starts the memory: alone = FSRS Good, with help = Hard.
+    A solve found by ruling out choices (two or more wrong picks first) is
+    not evidence of anything, so it starts no memory and earns no growth.
+  * Checks fall due at the start of the learner's own day, never sooner than
+    a day after the last review, so "due tomorrow" means tomorrow morning.
   * Only checks move memory strength. A check is help-free, uses a problem the
     learner has not seen for that concept when one exists, and is allowed only
     a day or more after the last review.
@@ -21,6 +25,7 @@ import secrets
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -37,6 +42,8 @@ MIN_CHECK_GAP = DAY
 DONT_KNOW = "dont-know"
 SEED_TRIES = 80
 PRACTICE_AVOID_RECENT = 3
+# Wrong picks after which a correct answer counts as found by elimination, not solved.
+ELIMINATION_TRIES = 2
 
 
 class LoopError(Exception):
@@ -67,6 +74,33 @@ def learner_now(learner: Learner, real_now: datetime) -> datetime:
 
 def _days(delta: timedelta) -> float:
     return delta.total_seconds() / 86400
+
+
+def zone(name: str | None) -> ZoneInfo:
+    """The learner's zone, or UTC when it is missing or unknown."""
+    try:
+        return ZoneInfo(name or "UTC")
+    except (ZoneInfoNotFoundError, ValueError):
+        return ZoneInfo("UTC")
+
+
+def valid_zone(name: str) -> bool:
+    try:
+        ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError):
+        return False
+    return True
+
+
+def due_on_their_day(raw_due: datetime, last_review: datetime, tz: str | None) -> datetime:
+    """Move a scheduled check to the start of the learner's day it lands on.
+
+    Checks still never come sooner than a day after the last review: when that
+    is later than the start of the day, it wins.
+    """
+    local = raw_due.astimezone(zone(tz))
+    start = local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(UTC)
+    return max(start, last_review + MIN_CHECK_GAP)
 
 
 # ------------------------------------------------------------------ beds
@@ -210,7 +244,7 @@ def garden(session: Session, learner: Learner, now: datetime) -> dict[str, Any]:
     due.sort(key=lambda d: d["recall"])
     return {
         "now": now,
-        "learner": {"id": learner.id, "name": learner.name},
+        "learner": {"id": learner.id, "name": learner.name, "timezone": learner.timezone},
         "beds": plots,
         "due": due,
         "catalog": [
@@ -428,18 +462,25 @@ def submit_answer(
             "item": item_view(served, item),
         }
 
-    outcome = "alone" if served.wrong_tries == 0 and served.help_rung == 0 else "with-help"
+    if served.wrong_tries >= ELIMINATION_TRIES:
+        outcome = "not-yet"  # found by ruling choices out: shows nothing yet
+    elif served.wrong_tries == 0 and served.help_rung == 0:
+        outcome = "alone"
+    else:
+        outcome = "with-help"
     served.resolved_at, served.outcome = now, outcome
     _record(session, served, outcome, choice_id, True, now)
-    started = _start_memory(session, learner, served.concept_id, outcome, now)
+    started = outcome != "not-yet" and _start_memory(session, learner, served.concept_id, outcome, now)
     session.commit()
     return {
         "correct": True,
         "resolved": True,
         "outcome": outcome,
         "memory_started": started,
+        "wrong_tries": served.wrong_tries,
+        "help_used": served.help_rung > 0,
         "solution": _rung(item.help[-1]),
-        "next": "similar" if outcome == "with-help" else "another",
+        "next": "another" if outcome == "alone" else "similar",
         "item": item_view(served, item),
     }
 
@@ -479,7 +520,7 @@ def _start_memory(session: Session, learner: Learner, concept_id: str, outcome: 
             first_solved_at=now,
             last_review_at=now,
             last_recall_at=now,
-            due_at=sched.due_at(first, now),
+            due_at=due_on_their_day(sched.due_at(first, now), now, learner.timezone),
             checks=0,
             lapses=0,
         )
@@ -513,7 +554,7 @@ def _resolve_check(
     )
     memory.stability, memory.difficulty = after.stability, after.difficulty
     memory.last_review_at = now
-    memory.due_at = sched.due_at(after, now)
+    memory.due_at = due_on_their_day(sched.due_at(after, now), now, learner.timezone)
     if correct:
         memory.checks += 1
         memory.last_recall_at = now

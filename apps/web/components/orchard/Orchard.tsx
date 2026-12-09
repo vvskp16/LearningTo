@@ -6,13 +6,19 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Loading, Problem } from "@/components/app/States";
 import { api, ApiError } from "@/lib/api/client";
-import { useLearner } from "@/lib/api/learner";
-import { relativeDay } from "@/lib/api/plant";
+import { gardenLink, localZone, useLearner } from "@/lib/api/learner";
+import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiGarden } from "@/lib/api/types";
-import { btn } from "@/lib/ui";
+import { downloadCheckEvent } from "@/lib/calendar";
+import { HEALTH_LABEL } from "@/lib/plant/lifecycle";
+import { btn, pct } from "@/lib/ui";
 import { Valley } from "./Valley";
 
-const DATE = new Intl.DateTimeFormat("en", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+// The learner's own day: checks fall due at its start.
+const DATE = new Intl.DateTimeFormat("en", { weekday: "long", day: "numeric", month: "long" });
+const DAY_MS = 86_400_000;
+/** Away this long, the orchard greets you with what faded instead of a count. */
+const AWAY_DAYS = 7;
 
 export function Orchard() {
   const { learnerId, error: learnerError, reset } = useLearner();
@@ -25,8 +31,12 @@ export function Orchard() {
   const load = useCallback(
     async (lid: string) => {
       try {
-        setGarden(await api.garden(lid));
+        const g = await api.garden(lid);
+        setGarden(g);
         setError(null);
+        // Checks fall due at the start of the learner's day, so keep the server on their zone.
+        const tz = localZone();
+        if (g.learner.timezone !== tz) void api.setTimezone(lid, tz).catch(() => {});
       } catch (e) {
         if (e instanceof ApiError && e.status === 404) reset();
         else setError(e instanceof Error ? e.message : "Something went wrong.");
@@ -92,16 +102,43 @@ export function Orchard() {
     .map(Date.parse)
     .sort((a, b) => a - b)[0];
 
+  // What's due, faintest first, named by its real state rather than a fixed word.
+  const all = garden.beds.flatMap((b) => b.concepts);
+  const faintest = all
+    .filter((c) => c.due)
+    .map((c) => ({ c, s: plantFor(c, now, target) }))
+    .sort((a, b) => (a.s.recall ?? 1) - (b.s.recall ?? 1))[0];
+  const lastActive = Math.max(0, ...all.flatMap((c) => c.attempts.map((a) => Date.parse(a.at))));
+  const awayDays = lastActive > 0 ? Math.floor((now - lastActive) / DAY_MS) : 0;
+  const away = due > 0 && awayDays >= AWAY_DAYS;
+  const started = all.some((c) => c.memory);
+
   const starter = starting ? unplanted[0] : undefined;
   const otherSkills = starter ? unplanted.slice(1) : unplanted;
   const nextAction = firstBed && (
     <div className="orchard-next">
       <div className="min-w-0">
-        <p className="orchard-caption text-on-deck-2">{due > 0 ? "Recall review" : suggested ? "Up next" : "Recall checks"}</p>
+        <p className="orchard-caption text-on-deck-2">
+          {away ? "Welcome back" : due > 0 ? "Recall review" : suggested ? "Up next" : "Recall checks"}
+        </p>
         <p className="mt-1 text-lg font-semibold leading-tight text-on-deck sm:text-xl">
           {due > 0 ? `${due} ${due === 1 ? "check" : "checks"} ready` : suggested?.title ?? "You’re caught up"}
         </p>
-        {due === 0 && nextDue && <p className="mt-1 text-sm text-on-deck-2">Next check: {relativeDay(nextDue, now)}.</p>}
+        {due > 0 && faintest && (
+          <p className="mt-1 text-sm text-on-deck-2">
+            {away ? `${awayDays} days away. Nothing is lost: the roots hold. ` : ""}
+            {due === 1 ? "" : "Faintest: "}
+            {faintest.c.title} is {HEALTH_LABEL[faintest.s.health].toLowerCase()}, recall about {pct(faintest.s.recall)}.
+          </p>
+        )}
+        {due === 0 && nextDue && (
+          <p className="mt-1 text-sm text-on-deck-2">
+            Next check: {whenDue(nextDue, now)}.{" "}
+            <button type="button" className="font-medium text-sky underline-offset-4 hover:underline" onClick={() => downloadCheckEvent(nextDue, now)}>
+              Add it to my calendar
+            </button>
+          </p>
+        )}
       </div>
       <Link
         href={due > 0 ? "/check" : suggested ? `/practice/${suggested.id}` : `/skills/${firstBed.skill.id}`}
@@ -155,6 +192,8 @@ export function Orchard() {
         </>
       )}
 
+      {started && <KeepGarden id={garden.learner.id} />}
+
       {otherSkills.length > 0 && (
         <section aria-labelledby="plant-h" className="border-t border-rule pt-6">
           <h2 id="plant-h" className="font-display text-xl font-bold">{starting ? "Other skills" : "Plant another skill"}</h2>
@@ -193,6 +232,44 @@ export function Orchard() {
         </details>
       )}
     </main>
+  );
+}
+
+/** The garden lives in this browser; its link opens it anywhere. */
+function KeepGarden({ id }: { id: string }) {
+  const [link, setLink] = useState("");
+  const [copied, setCopied] = useState(false);
+  useEffect(() => setLink(gardenLink(id)), [id]);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  };
+  return (
+    <section aria-labelledby="keep-h" className="rounded-2xl border border-rule bg-surface p-5">
+      <h2 id="keep-h" className="font-display text-lg font-bold">Keep this garden</h2>
+      <p className="mt-1 max-w-2xl text-sm text-ink-2">
+        It lives in this browser only. Your garden link opens it on any device. Keep it private: anyone with it can use your
+        garden.
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <label htmlFor="garden-link" className="sr-only">Your garden link</label>
+        <input
+          id="garden-link"
+          readOnly
+          value={link}
+          onFocus={(e) => e.currentTarget.select()}
+          className="min-w-0 flex-1 basis-64 rounded-md border border-rule bg-sunk px-3 py-2 font-mono text-sm text-ink-2"
+        />
+        <button type="button" className={btn.secondary + " min-h-11"} onClick={copy} disabled={!link}>
+          {copied ? "Copied" : "Copy link"}
+        </button>
+      </div>
+    </section>
   );
 }
 

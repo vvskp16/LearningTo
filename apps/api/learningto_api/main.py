@@ -61,6 +61,11 @@ async def loop_error(_request: Request, exc: loop.LoopError) -> JSONResponse:
 
 class NewLearner(BaseModel):
     name: str = Field("", max_length=80)
+    timezone: str = Field("UTC", max_length=64)
+
+
+class TimezoneBody(BaseModel):
+    timezone: str = Field(min_length=1, max_length=64)
 
 
 class PlantBody(BaseModel):
@@ -112,10 +117,22 @@ def list_skills() -> list[dict[str, Any]]:
 
 @app.post("/api/learners", status_code=201)
 def create_learner(body: NewLearner, session: SessionDep) -> dict[str, Any]:
-    learner = Learner(name=body.name.strip())
+    tz = body.timezone if loop.valid_zone(body.timezone) else "UTC"
+    learner = Learner(name=body.name.strip(), timezone=tz)
     session.add(learner)
     session.commit()
-    return {"id": learner.id, "name": learner.name}
+    return {"id": learner.id, "name": learner.name, "timezone": learner.timezone}
+
+
+@app.post("/api/learners/{learner_id}/timezone")
+def set_timezone(learner_id: str, body: TimezoneBody, session: SessionDep) -> dict[str, str]:
+    """Checks fall due at the start of the learner's day, so the server needs their zone."""
+    learner = learner_or_404(session, learner_id)
+    if not loop.valid_zone(body.timezone):
+        raise HTTPException(400, "Unknown time zone.")
+    learner.timezone = body.timezone
+    session.commit()
+    return {"timezone": learner.timezone}
 
 
 @app.get("/api/learners/{learner_id}/garden")
