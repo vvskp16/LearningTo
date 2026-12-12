@@ -1,0 +1,68 @@
+# LearningTo Project Index
+
+## At a glance
+
+- **Product.** Help adults build capabilities they can still use independently after time away.
+- **Evidence.** Start with a fresh, unaided check after a known gap. Use the research dossiers to see where the evidence ends and the pilot questions begin.
+- **Current stage.** A working demo covers sheet music and mental addition. The next gate is choosing and testing a first real use case.
+- **Navigation.** Find your topic below, open its file, and read `At a glance` before following relevant sections or code.
+
+## Product direction and design
+
+| Topic and takeaway | File |
+| --- | --- |
+| Product vision and requirements. Practice builds capability, and delayed unaided performance supplies evidence for orchard milestones. | [`strategy/product-vision-and-strategy.md`](strategy/product-vision-and-strategy.md) |
+| Roadmap and decision gates. Choose one real use case before instrumenting a pilot and testing 30-day outcomes or added personalization. | [`strategy/product-roadmap.md`](strategy/product-roadmap.md) |
+| Recall cycle and UX. Walk through planting, supported practice, delayed checks, recovery after a miss, and application, with a record of the demo's measurement gaps. | [`strategy/2026-12-recall-product.md`](strategy/2026-12-recall-product.md) |
+| Adaptive coaching requirements. Suggest one attainable task, fade help with independent success, and let learners opt into a bounded stretch. | [`strategy/adaptive-coaching-prd.md`](strategy/adaptive-coaching-prd.md) |
+| Deterministic design. Share the learning rules and widget catalog, version skill structures, and serve content within the limits of its verifier. | [`strategy/2026-12-deterministic-ground.md`](strategy/2026-12-deterministic-ground.md) |
+| Interactive learning architecture. Define what models generate, what widgets and engines own, and how exercises earn reliable evidence. | [`architecture/interactive-learning-architecture.md`](architecture/interactive-learning-architecture.md) |
+| Founding principles draft. Documents the original field metaphor, practice and proof distinction, and open founder decisions. | [`PRINCIPLES.md`](PRINCIPLES.md) |
+| Recall-cycle mockup. Try the unit-price flow through practice, delayed recall, application, and relearning. | [`design/samples/recall-cycle.html`](../design/samples/recall-cycle.html) |
+| Visual studies. Explore the field and orchard layouts and see the valley view in the app. | [`design/samples/field.html`](../design/samples/field.html), [`design/samples/orchard.html`](../design/samples/orchard.html), [`design/valley-in-app.png`](design/valley-in-app.png) |
+
+## Research and evidence
+
+| Topic and takeaway | File |
+| --- | --- |
+| Research register. Find the dated dossiers and the A–X scale for grading evidence. | [`science/README.md`](science/README.md) |
+| Founding review. Retrieval and spacing support the core loop, while the garden and live AI need product-specific validation. | [`science/2026-12-founding-review.md`](science/2026-12-founding-review.md) |
+| Retention equation. Test learner, topic, and learner-by-topic effects on delayed recall against fixed spacing and FSRS-5. | [`science/2026-12-retention-model.md`](science/2026-12-retention-model.md) |
+| Coaching evidence. Match guidance to the learner's task and response, then test independent recall and burden in adults. | [`science/2026-12-learner-centered-coaching.md`](science/2026-12-learner-centered-coaching.md) |
+| Retrieval and spacing notes. Trace effects, moderators, transfer, feedback, and scheduling benchmarks to their sources. | [`science/notes/retrieval_spacing_retention.md`](science/notes/retrieval_spacing_retention.md) |
+| Mapping and practice notes. Use prerequisite maps for orientation and fade worked examples as learners gain expertise. | [`science/notes/mapping_practice_expertise.md`](science/notes/mapping_practice_expertise.md) |
+| Motivation and metaphor notes. Treat garden visuals as a progress aid and test autonomy, comprehension, and workload directly. | [`science/notes/motivation_metaphor_load.md`](science/notes/motivation_metaphor_load.md) |
+| AI tutoring and content notes. Separate assisted performance from later learning and match verification to the domain. | [`science/notes/ai_generated_content.md`](science/notes/ai_generated_content.md) |
+| Research method notes. Trace a learning claim to its sources and apply the same scrutiny to the proposed alternative. | [`science/notes/video_research_method.md`](science/notes/video_research_method.md) |
+
+## Strategy and market research notes
+
+| Topic and takeaway | File |
+| --- | --- |
+| AI learning landscape. Compare which layers competitors generate, how they verify material, and what evidence they report. | [`strategy/notes/ai_learning_landscape.md`](strategy/notes/ai_learning_landscape.md) |
+| Brilliant teardown. Study how authored progressions, reusable interactive primitives, and correctness checks support its experience. | [`strategy/notes/brilliant_teardown.md`](strategy/notes/brilliant_teardown.md) |
+| Deterministic structures. Compare schemas, item families, domain verifiers, and skill graphs for constrained generation. | [`strategy/notes/deterministic_structures.md`](strategy/notes/deterministic_structures.md) |
+| Fixed form and variable content. Keep task routines, interface patterns, and measurement comparable as examples and pacing vary. | [`strategy/notes/fixed_form_variable_content.md`](strategy/notes/fixed_form_variable_content.md) |
+
+## Running and verifying the demo
+
+| Topic and takeaway | File |
+| --- | --- |
+| Local setup. Start the FastAPI and Next.js apps and walk through planting and checking a capability. | [`README.md`](../README.md) |
+| API, deployment, and protocols. Use A2UI for shared exercise surfaces, JSON commands for routine interactions, and AG-UI for clients that need live agent events. The server owns grading and scheduling. | [`apps/api/README.md`](../apps/api/README.md) |
+| Web screens and end-to-end setup. Practice and check share a widget catalog, and the browser tests run both apps against a local model double. | [`apps/web/README.md`](../apps/web/README.md) |
+| Learning rules and scheduling. Inspect the domain services for serving tasks, recording attempts, and computing the next check. | [`services/loop.py`](../apps/api/learningto_api/services/loop.py), [`fsrs.py`](../apps/api/learningto_api/fsrs.py) |
+| Workbench implementation. Inspect the command handler and client renderer for protocol, replay, and widget behavior. | [`services/workbench.py`](../apps/api/learningto_api/services/workbench.py), [`ExerciseSurface.tsx`](../apps/web/components/learn/ExerciseSurface.tsx) |
+| End-to-end behavior. Read the executable scenarios for the supported practice and recall flows. | [`workbench.spec.ts`](../apps/web/e2e/workbench.spec.ts) |
+
+## Skills and repository instructions
+
+| Topic and takeaway | File |
+| --- | --- |
+| Repository instructions. Follow the index, read summaries first, and keep the summary and index current with every document change. | [`AGENTS.md`](../AGENTS.md) |
+| Claude Code entry point. Imports the shared repository instructions. | [`CLAUDE.md`](../CLAUDE.md) |
+| Documentation maintenance. Use when adding, moving, or changing documents, decisions, or skills. | [`documentation-maintenance/SKILL.md`](../.agents/skills/documentation-maintenance/SKILL.md) |
+| Learner-centered coaching. Use when teaching, practising, or assessing a skill to calibrate support and challenge to the learner's goal, response, and boundaries. | [`learner-centered-coaching/SKILL.md`](../.agents/skills/learner-centered-coaching/SKILL.md) |
+| Science grounding. Use when a product decision or learning claim depends on research. | [`science-grounding/SKILL.md`](../.claude/skills/science-grounding/SKILL.md) |
+| Evidence-grading reference. Grade each claim by the strength and fit of evidence. | [`references/rubric.md`](../.claude/skills/science-grounding/references/rubric.md) |
+| Dossier template. Use to record a decision, evidence, recommendation, and validation plan. | [`references/dossier-template.md`](../.claude/skills/science-grounding/references/dossier-template.md) |

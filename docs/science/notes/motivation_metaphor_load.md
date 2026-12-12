@@ -1,5 +1,12 @@
 # Motivation, Enjoyment, Visual Progress Metaphors and Cognitive Load: Does a calm "farmland/garden" help or hurt learning? (Evidence notes for LearningTo, Dec 2026)
 
+## At a glance
+
+- **Motivation.** Give learners choice and visible competence, and measure learning separately from engagement.
+- **Effort.** Keep retrieval and task-relevant thinking active. Reduce decorative load during the task.
+- **Lapses.** Use forgiving reminders and tie growth to demonstrated evidence. Permanent loss can create pressure to avoid returning.
+- **Metaphor hypothesis.** Test whether a garden makes progress easier to understand and supports return after a lapse.
+
 Scope note: These notes cover gamification meta-analyses, self-determination theory (SDT), streaks and loss aversion, engagement versus learning, the "feeling of learning" and desirable difficulty, decay/neglect mechanics, open learner models and progress visualisation, cozy design, and cognitive load / seductive details. Every factual claim has an inline source. Search snippets and abstracts were the main evidence base. Full texts were not read for most papers, so exact moderator tables are not reported unless stated. Company-published figures (Duolingo, Khan Academy) are labelled as such.
 
 ---

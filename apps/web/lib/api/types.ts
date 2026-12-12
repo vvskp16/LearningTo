@@ -95,34 +95,3 @@ export interface HelpRung {
   title: string;
   steps: string[];
 }
-
-export interface ApiItem {
-  id: string;
-  skill_id: string;
-  concept_title: string;
-  concept_id: string;
-  purpose: "practice" | "check";
-  prompt: string;
-  figure: Figure;
-  choices: { id: string; label: string }[];
-  help_rung: number;
-  help_total: number;
-  help: HelpRung[];
-  resolved: boolean;
-  outcome: Outcome | null;
-}
-
-export interface ApiAnswer {
-  correct: boolean;
-  resolved: boolean;
-  outcome?: Outcome;
-  why?: string | null;
-  memory_started?: boolean;
-  solution?: HelpRung;
-  answer_id?: string;
-  stability_before?: number;
-  stability_after?: number;
-  next_due_at?: string;
-  next?: "similar" | "another" | "another-check" | "practise";
-  item: ApiItem;
-}

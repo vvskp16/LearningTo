@@ -47,7 +47,7 @@ class Bed(Base):
 
 
 class ServedItem(Base):
-    """One problem shown to one learner. Rebuildable from (concept, seed); snapshot kept for audit."""
+    """One problem shown to one learner, frozen for subsequent grading."""
 
     __tablename__ = "served_items"
     __table_args__ = (Index("ix_served_learner_concept", "learner_id", "concept_id"),)
@@ -64,6 +64,17 @@ class ServedItem(Base):
     wrong_tries: Mapped[int] = mapped_column(Integer, default=0)
     resolved_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     outcome: Mapped[str | None] = mapped_column(String(16), nullable=True)  # alone | with-help | not-yet
+
+
+class WorkbenchRun(Base):
+    """A completed Workbench command, committed atomically with its learning state."""
+
+    __tablename__ = "workbench_runs"
+
+    learner_id: Mapped[str] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"), primary_key=True)
+    run_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    command: Mapped[dict[str, Any]] = mapped_column(JSON)
+    response: Mapped[dict[str, Any]] = mapped_column(JSON)
 
 
 class Attempt(Base):

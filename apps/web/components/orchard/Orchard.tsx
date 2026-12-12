@@ -113,7 +113,7 @@ export function Orchard() {
                   <div className="min-w-0 flex-1">
                     <p className="font-display text-lg font-bold">{s.title}</p>
                     <p className="text-sm text-ink-2">{s.summary}</p>
-                    <p className="mt-1 font-mono text-xs text-ink-3">{s.concepts} concepts</p>
+                    <p className="mt-1 font-mono text-xs text-ink-3">{s.concepts} {s.concepts === 1 ? "concept" : "concepts"}</p>
                   </div>
                   <button type="button" className={garden.beds.length === 0 ? btn.primary : btn.secondary} onClick={() => plant(s.id)} disabled={busy}>
                     Plant it

@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from .arithmetic import MENTAL_ADDITION
 from .items import ConceptSpec, SkillSpec
 from .sheet_music import SHEET_MUSIC
 
-SKILLS: dict[str, SkillSpec] = {s.id: s for s in (SHEET_MUSIC,)}
+SKILLS: dict[str, SkillSpec] = {s.id: s for s in (SHEET_MUSIC, MENTAL_ADDITION)}
 
 
 def get_skill(skill_id: str) -> SkillSpec | None:

@@ -2,6 +2,13 @@
 
 ## At a glance
 
+- **Status.** Founding draft for the founder to confirm. Use the current [Product Vision and Strategy](strategy/product-vision-and-strategy.md) for implementation decisions.
+- **Learning loop.** Try, choose help, attempt a fresh sibling, and return for an unseen unaided check.
+- **Progress.** Tie plant growth to delayed evidence and offer another practice attempt after a miss.
+- **Open choices.** The draft records questions about first-release skills, AI verification, and whether the farm metaphor helps.
+
+## Original framing
+
 **Purpose:** What LearningTo is for, the rules every feature must keep, and how strong the
 evidence behind each rule is. Draft of 7 December 2026; nothing here is confirmed until the
 founder says so.
@@ -44,7 +51,7 @@ attempt ─▶ choose help ─▶ try a similar one ─▶ later check ─▶ th
 
 ## Principles
 
-1. **Try before you're told.** Every learning moment starts with your own attempt. (A)
+1. **Make room for your own attempt.** Try first when you have a starting point. In practice, a worked step can help you get started. An evidence check commits the independent response before help. [Coaching evidence](science/2026-12-learner-centered-coaching.md)
 2. **Help is a ladder, not a penalty.** Key idea, walkthrough, full solution; you choose how far
    to go, and help fades as you improve. Help never withers a plant. (B)
 3. **Helped is not the same as learned.** First try, help used, practice after help and the

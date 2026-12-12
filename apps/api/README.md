@@ -1,5 +1,12 @@
 # LearningTo API
 
+## At a glance
+
+- **Learning rules.** FastAPI owns verified items, answer keys, help, attempt records, and FSRS-5 scheduling.
+- **Protocols.** Routine Workbench commands return A2UI surfaces in JSON. Streaming clients can send AG-UI requests and receive A2UI messages as events.
+- **Retries and model use.** Command receipts replay completed responses. The optional model ranks verified variants, with a deterministic fallback.
+- **Operations.** Run tests on SQLite or Postgres and apply migration `0002` before serving Workbench traffic.
+
 FastAPI service that owns the learning loop: it writes problems, keeps the
 answer keys, runs the help ladder, schedules unaided checks with FSRS-5 and
 stores each learner's record.
@@ -20,6 +27,9 @@ Settings come from `LEARNINGTO_*` environment variables (see `learningto_api/con
 | `LEARNINGTO_DESIRED_RETENTION` | `0.9` | A check falls due when predicted recall drops to this |
 | `LEARNINGTO_ALLOW_TIME_TRAVEL` | `false` | Demo only: lets a learner skip their clock forward |
 | `LEARNINGTO_CORS_ORIGINS` | `["http://localhost:3000"]` | Only needed if the web app calls the API directly |
+| `LEARNINGTO_PRACTICE_MODEL` | empty | Optional model name for ranking verified practice variants |
+| `LEARNINGTO_PRACTICE_MODEL_API_KEY` | unset | Server-side credential for the optional model |
+| `LEARNINGTO_PRACTICE_MODEL_BASE_URL` | `https://api.openai.com/v1/` | Base URL for a Chat Completions API that supports structured outputs |
 
 ## Test
 
@@ -37,10 +47,31 @@ uv run ruff check .
 | `content/theory.py` | Pitch maths, plus independent "readers" (mnemonics, letter walks) used only for verification. |
 | `fsrs.py` | FSRS-5 with default weights. |
 | `services/loop.py` | The loop rules: help ladder, first solve starts memory (alone = Good, with help = Hard), only checks move memory, checks are unaided, use unseen siblings and are a day or more apart. |
+| `services/workbench.py` | Validates Workbench commands and constructs A2UI 1.0 surfaces from verified problems. |
+| `services/practice_planner.py` | Sends up to three verified candidates to the optional model. A rank is applied only if the variant still passes the learning loop's recent-item rule. Timeout, invalid output and provider failure fall back to the deterministic item bank. |
 | `models.py` | Learners, beds (planted skills), served problems, attempts, memories. |
 | `main.py` | HTTP routes under `/api`. |
 
 The pilot has no accounts: the browser keeps an unguessable learner id.
+
+## Workbench protocol
+
+The web app sends JSON to `POST /api/learners/{learner_id}/workbench/commands` with an `Idempotency-Key`
+header. The body specifies `operation` as `practice`, `check`, or `action`. Practice takes a `conceptId`.
+A check can take one or select the next due concept. An action carries the A2UI 1.0 `version` and
+`action` envelope emitted by an answer or help widget. Successful responses contain `state` and A2UI
+`messages`. The server commits the response and learning changes in one transaction. The same key and
+command replay a completed response after a lost connection.
+
+Streaming clients can use `POST /api/learners/{learner_id}/workbench` with an AG-UI `RunAgentInput`.
+Use the learner ID as `threadId` and send the command in `forwardedProps`. The SSE response starts with
+`RUN_STARTED`, carries A2UI messages in `CUSTOM` events named `a2ui`, and publishes a `STATE_SNAPSHOT`
+before `RUN_FINISHED`. Failed runs end with `RUN_ERROR`. Both routes share the learning rules, learner
+lock, and replay records. The AG-UI `runId` corresponds to the HTTP idempotency key.
+
+The model receives the concept title and public problem figures, and can only select an index. Answer
+keys, learning records, help progression and check scheduling stay on the server. Deploy migration
+`0002` before directing Workbench traffic to the API.
 
 ## Deploy
 

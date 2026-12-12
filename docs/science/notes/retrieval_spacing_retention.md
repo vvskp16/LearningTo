@@ -1,6 +1,15 @@
 # Retention science: retrieval practice, spacing, forgetting curves, interleaving, desirable difficulties, and SRS schedulers (evidence notes for LearningTo, Dec 2026)
 
+## At a glance
+
+- **Retrieval and spacing.** Evidence supports delayed learning across many studied tasks. Set gaps with the desired retention horizon in mind.
+- **Moderators.** Initial success, feedback, task format, and material affect outcomes. Transfer needs its own measurement.
+- **Difficulty.** Make retrieval effortful and attainable. Use feedback or easier practice when success is too rare.
+- **Scheduling.** Use FSRS and half-life benchmarks as starting points. Validate forecasts in LearningTo on comparable fresh items.
+
 Scope note: I pulled effect sizes from the primary PDFs where I could (Rowland 2014, Pan & Rickard 2018, Yang et al. 2021, Brunmair & Richter 2019, Settles & Meeder 2016, the srs-benchmark README). I could not reach full text for Adesope et al. 2017, Cepeda 2006/2008, Latimier 2021 or Dunlosky 2013. For those, the numbers come from abstracts, from citing meta-analyses, or from search summaries, and each one is flagged where it appears. All effect sizes are standardized mean differences (Hedges' g or Cohen's d). As a rough guide, 0.2 is small, 0.5 medium and 0.8 large.
+
+**Evidence update, 12 December 2026.** The follow-up consulted the Latimier full text and primary abstracts for Cepeda 2008 and Rawson & Dunlosky 2011. It also reviewed conflicting evidence on individual differences, separated prediction accuracy from causal learning gains, and specified an estimable model. [Evidence audit and retention model](../2026-12-retention-model.md)
 
 ## 1. What do the major meta-analyses report (effect sizes and moderators)?
 
@@ -44,11 +53,11 @@ Retrieval practice (testing effect) and spaced practice are the two best-support
 **Spacing / distributed practice**
 - Cepeda, Pashler, Vul, Wixted & Rohrer (2006, *Psychological Bulletin*): 839 assessments of distributed practice in 317 experiments from 184 articles. Inter-study interval (ISI) and retention interval (RI) jointly determine retention, and the optimal ISI increases as the RI increases. — [PubMed 16719566](https://pubmed.ncbi.nlm.nih.gov/16719566/); [Cepeda publication page](https://www.yorku.ca/ncepeda/publications/CPVWR2006.html)
 - Latimier, Peyre & Ramus (2021, *Educational Psychology Review*): 29 studies of spaced vs massed retrieval practice.
-  - Spaced vs massed: g ≈ 0.74 with I² ≈ 49%. This figure comes from a secondary citation and was not verified in the primary.
+  - Spaced vs massed: publication-bias-adjusted g = 0.74 (95% CI 0.55–0.91), verified in the primary full text during the follow-up audit.
   - Expanding vs uniform schedules: no significant difference, g = 0.034.
   - The number of retrieval exposures explains inconsistencies between studies; expanding schedules look relatively better with more tests.
   - Source: [Latimier et al. 2021](https://link.springer.com/10.1007/s10648-020-09572-8)
-- Lindsey, Shroyer, Pashler & Mozer (2014, *Psychological Science*), classroom RCT-style study in a middle-school Spanish course: model-based personalized spaced review gave +16.5% retention on a cumulative exam about one month after the semester vs massed review, and +10.0% vs a generic spaced scheduler, with study time matched. — [Lindsey et al. 2014 PDF](https://home.cs.colorado.edu/~mozer/Research/Selected%20Publications/reprints/LindseyShroyerPashlerMozer2014Published.pdf)
+- Lindsey, Shroyer, Pashler & Mozer (2014, *Psychological Science*) assigned items within learner to different review schedulers in an eighth-grade Spanish course, with review-trial counts matched. At 28 days after term end, scores were 60.5% for personalized spacing, 55.0% for generic spacing, and 52.0% for massed review. The authors' +10.0% and +16.5% estimates are relative gains. The plotted differences are +5.5 and +8.5 percentage points, respectively. [Lindsey et al. 2014, Fig. 2 and Table 1](https://home.cs.colorado.edu/~mozer/Research/Selected%20Publications/reprints/LindseyShroyerPashlerMozer2014Published.pdf)
 
 **Interleaving**
 - Brunmair & Richter (2019, *Psychological Bulletin*): 59 studies, 238 effect sizes, 158 samples.
@@ -69,7 +78,6 @@ Retrieval practice (testing effect) and spaced practice are the two best-support
 
 ### Gaps
 - I could not reach the Adesope 2017 full text (HTTP 403) or verify its overall g.
-- I could not get the Latimier 2021 full text to confirm g = 0.74.
 - Dunlosky's moderate-tier ratings are not verified here.
 - No meta-analysis found that is specific to adult self-directed app learners. Yang's continuing-education subgroup is underpowered and not significant.
 
@@ -128,23 +136,19 @@ Transfer is real but conditional. Pan & Rickard (2018) found overall d = 0.40, b
 ## 3. What spacing intervals are optimal relative to the retention interval? How should a later "check" be scheduled? What do forgetting curves look like?
 
 ### Takeaway
-The optimal gap between study sessions grows with how long you need to remember. As a fraction of the retention interval it shrinks: roughly 20 to 40% for a 1-week horizon, down to roughly 5 to 10% for a 1-year horizon (Cepeda 2008). Gaps that are too long cost much less than gaps that are too short, so err long. Expanding schedules are not reliably better than uniform ones (g ≈ 0.03). Multiple spaced successful retrievals ("successive relearning", about 3 correct recalls and then 3 to 4 relearning sessions) produce durable retention. Forgetting is steep early and then flattens. Ebbinghaus replicates, and the curve shape differs per person, which FSRS-6 now fits.
+In Cepeda's fact-learning study, the gap that maximized later performance increased with the retention horizon. Across studies, spaced retrieval usually beat massed retrieval, and the mean difference between expanding and uniform schedules was small and uncertain. Successive relearning improved retention in the tested concept materials. Curve shape and apparent forgetting rate depend on the material, sampling window, measurement and model. Individualized curve parameters are candidates for prediction. [Evidence audit and retention model](../2026-12-retention-model.md)
 
 ### Cited Findings
 - Cepeda, Vul, Rohrer, Wixted & Pashler (2008, *Psychological Science*), "temporal ridgeline":
   - Design: 26 gap × retention-interval conditions, with retention intervals up to 1 year.
   - At any retention interval, increasing the gap first improved and then gradually reduced final performance.
-  - The optimal gap as a share of test delay fell from about 20 to 40% (1-week delay) to about 5 to 10% (1-year delay). These percentages come from search summaries of the paper and should be checked against the full text.
-  - The authors note that a fixed ~20% ratio "cannot be observed".
+  - The primary abstract reports a decline from about 20 to 40% (1-week delay) to about 5 to 10% (1-year delay). These ratios describe the experiment's review-gap conditions with factual material.
   - Source: [PubMed 19076480](https://pubmed.ncbi.nlm.nih.gov/19076480/); [Cepeda publication page](https://www.yorku.ca/ncepeda/publications/CVRWP2008.html)
 - Cepeda 2006: the ISI producing maximal retention increased as RI increased, across 317 experiments. The "10 to 20% of RI" heuristic is a secondary characterization, not something stated in the abstract. — [PubMed 16719566](https://pubmed.ncbi.nlm.nih.gov/16719566/)
-- Latimier et al. 2021: expanding vs uniform spacing of retrieval practice showed no significant difference (g = 0.034). — [Latimier et al. 2021](https://link.springer.com/10.1007/s10648-020-09572-8)
+- Latimier et al. 2021 report a publication-bias-adjusted spaced-versus-massed effect of g = 0.74 (95% CI 0.55–0.91). Expanding versus uniform g = 0.034 (95% CI −0.10 to 0.17). [Latimier et al. 2021](https://link.springer.com/10.1007/s10648-020-09572-8)
 - Rowland 2014: testing effects are larger at retention intervals of 1 day or more (g = 0.69) than under 1 day (g = 0.41). Short checks understate the benefit. — [Rowland 2014](https://courseware.epfl.ch/assets/courseware/v1/fdde2f0aa590bf3b1324077a6bf1540c/asset-v1%3AEPFL%2BDEMO%2B2020%2Btype%40asset%2Bblock/Rowland2014-meta-analysis.pdf)
 - Successive relearning (Rawson & Dunlosky line of work): practice to a criterion of about 3 correct recalls, then relearn in later sessions.
-  - Higher initial criteria show diminishing returns, and the advantage of criterion 3 over criterion 1 was no longer significant after three relearning sessions.
-  - After a fourth relearning session, about 77% of material was retained three weeks later. This figure is a secondary report.
-  - A noted confound: comparisons across criterion levels mix in extra exposure.
-  - Source: [Dunlosky/Rawson review, *Current Directions*](https://journals.sagepub.com/doi/full/10.1177/09637214221100484); [Retrieval Practice summary](https://www.retrievalpractice.org/archive/2018/successive-relearning); [Higham et al.](https://eprints.soton.ac.uk/449677/1/Higham_et_al._in_press_JEdPsych.pdf)
+  - The primary abstract reports 533 students across three experiments. The benefit of a higher initial criterion diminished as relearning increased. The authors recommended three initial correct recalls and three later relearnings for the studied concepts, with recall and relearning measured one to four months after practice. [Rawson & Dunlosky 2011, abstract](https://pubmed.ncbi.nlm.nih.gov/21707204/)
 - Murre & Dros (2015, *PLOS ONE*) replicated Ebbinghaus's savings curve. Relearning came at 20 min, 1 h, 9 h, 1 day, 2 days and 31 days, over 70 hours of learning, with a single subject. The curve was similar to the original but "not completely smooth": there was an upward jump at about 24 h, plausibly from sleep. With n = 1, this is weak evidence on the shape. — [Murre & Dros 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4492928)
 - Forgetting-curve parameterizations used by schedulers:
   - HLR assumes exponential decay, p = 2^(−Δ/h), where h is the half-life and Δ the time since last practice. — [Settles & Meeder 2016](https://aclanthology.org/P16-1174.pdf)
@@ -155,7 +159,7 @@ The optimal gap between study sessions grows with how long you need to remember.
 Design parameters for the app:
 1. The first review should come about 1 day after learning. A same-session immediate check (minutes) is useful as an encoding check, but do not count it as evidence of retention.
 2. Later reviews: use a model-based scheduler such as FSRS, targeting about 85 to 90% predicted recall. If there is no model, use a roughly doubling-to-tripling interval (1 d, 3 d, 7 d, 16 d, 35 d...). Expanding vs uniform matters little, while the number of successful spaced retrievals matters more.
-3. If the learner has a known goal date (exam, performance, trip), set the last gap to about 10 to 20% of the remaining horizon for months-long goals, and about 20 to 40% for 1 to 2 week goals.
+3. Use the learner's goal date as a scheduling input. Treat the laboratory gap-to-horizon ratios as evidence about direction and scope when designing a scheduling comparison.
 4. A "later check" meant to measure true retention should come at least 1 day, and preferably 1 week or more, after the last practice. It should use a new phrasing of the question so it tests the concept rather than recognition of the card.
 5. Rule of thumb for a core idea: at least 3 successful retrievals spread across at least 3 separate days before calling it "rooted". This is a natural fit for a farmland growth metaphor.
 
@@ -302,8 +306,8 @@ These are concrete design rules, inferred from the findings above rather than di
 - Each idea has a memory state (stability/difficulty à la FSRS) and a pool of AI-generated sibling prompts.
 
 **Sibling vs same item**
-- Mix the two. Use one stable anchor prompt per idea, reused about every third review, for clean measurement and for the FSRS state.
-- On other reviews, use AI siblings that require the same core idea in a new surface form: new example, application, "explain why", spot-the-error, compare-with-confusable.
+- Use comparable unseen siblings for concept evidence. A reused anchor can diagnose recall of that specific item separately. A calibrated benchmark prompt can be shared across learners while each learner sees it for the first time.
+- Use prompts that require the same core idea in a fresh example, and measure application, explanation, or error diagnosis as separate outcomes when they change the demand.
 - Avoid generating mere reversals of the original card.
 
 **Item quality gate**
@@ -315,7 +319,7 @@ These are concrete design rules, inferred from the findings above rather than di
 - Occasionally ask the learner to rebuild a branch of their map from memory. This turns mapping into retrieval and combines the two techniques that tie in classroom data.
 
 **Difficulty targeting**
-- Generate harder variants (application, far transfer) once anchor recall is stable above about 85%.
+- Use harder variants to assess application after there is evidence of recall on well-calibrated tasks. The transition threshold requires validation.
 - Fall back to cued or easier variants after a failure, keeping success at about 70 to 90%.
 
 **Interleaving**
@@ -323,12 +327,12 @@ These are concrete design rules, inferred from the findings above rather than di
 - Keep unrelated vocabulary-style items blocked or simply spaced.
 
 **Checks and claims**
-- Retention dashboards should use delayed (1 day or more) anchor-item results only.
+- Retention dashboards should show delayed, unaided results on unseen comparable items and state the observed gap. Display reuse of an anchor as evidence about that anchor.
 - Do not claim specific learning gains from the scheduler. The supported claims are:
-  - retrieval plus spacing is among the best-evidenced methods, with about half a standard deviation over rereading in real classrooms;
+  - classroom quizzing averaged about half a standard deviation across mixed comparisons, with gains depending on the comparator;
   - effects shrink for complex skills, untested content and adult continuing-education settings.
 
 ### Gaps
-- No empirical studies were found on LLM-generated practice question quality versus human-written items, or on learning outcomes from AI sibling items. This is a key open question; consider running in-app A/B tests with delayed anchor-item retention as the outcome.
+- The effect of using AI-generated siblings in this product needs direct testing. Use delayed unseen-sibling success as the primary outcome for concept recall.
 - How sibling-item difficulty variance affects FSRS calibration is untested publicly. One mitigation is to model item difficulty separately, as DASH-style or IRT models do.
 - Evidence on retrieval practice for physical, motor and creative skills, which an "any skill" app will face, was not covered by the retrieved meta-analyses.

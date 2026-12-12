@@ -1,5 +1,12 @@
 # Brilliant.org teardown: framing, content model, AI adaptation, moat (as of Dec 2026)
 
+## At a glance
+
+- **Content.** Brilliant's authored progressions and interactive primitives give its exercises stable structure.
+- **AI.** Generation and tutoring build on typed representations, evaluation, and review.
+- **Business and evidence.** The note distinguishes company-reported reach and adoption from publicly available efficacy evidence.
+- **LearningTo implication.** Reuse the verification and representation patterns. Treat polished sequencing as a separate design investment.
+
 Research date: 2026-12-07. Every fact carries a date where one was available. **[OLD]** marks facts from before 2024; treat them as possibly outdated. **[CO]** marks company claims, and **[IND]** marks independent or third-party evidence. I did not fetch logged-in lesson pages: lessons sit behind an account. Screen-level lesson anatomy therefore comes from Brilliant's own posts, design-partner case studies and one third-party teardown, not from direct observation.
 
 **Headline finding:** Between 2025 and 2026 Brilliant changed its framing. It now leads with an AI tutor, not with "interactive courses". The homepage headline is "Your personal tutor for math and coding", built around **Koji**, an animated AI tutor that launched on 29 May 2026. Koji is embedded in the existing hand-built interactive lessons. Brilliant also uses LLMs to *build* lesson content (puzzles and variants), but under human learning designers and automated evals. Brilliant is therefore not choosing between a fixed curriculum and AI. It is layering AI on top of a fixed curriculum.

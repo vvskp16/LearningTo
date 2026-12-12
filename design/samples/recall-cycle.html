@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearningTo · Recall cycle mockup</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f3f2e9;
+    --card: #fdfcf6;
+    --ink: #243a2b;
+    --quiet: #58645a;
+    --rule: #c9d0bf;
+    --green: #254e3a;
+    --soft: #e4eddf;
+    --soil: #ece6d6;
+    --ochre: #775318;
+    --focus: #126168;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+  header { background: var(--green); color: var(--card); }
+  .head, main { width: min(1112px, calc(100% - 64px)); margin: auto; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 70px; }
+  .brand { color: inherit; font: 700 25px Georgia, serif; text-decoration: none; }
+  .prototype { font-size: 13px; color: #f1eedf; }
+  main { padding-block: 28px 48px; }
+  .shell { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr); align-items: start; gap: 22px; }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; }
+  .panel { padding: clamp(20px, 4vw, 38px); }
+  .side { padding: 20px; }
+  .aside-stack { display: grid; gap: 16px; }
+  h1, h2, h3 { font-family: Georgia, serif; line-height: 1.13; margin: 0; }
+  h1 { font-size: clamp(32px, 5vw, 51px); letter-spacing: -.045em; }
+  h2 { font-size: 23px; letter-spacing: -.025em; }
+  p { margin: 0; }
+  .lead { color: var(--quiet); margin-top: 12px; max-width: 58ch; }
+  .eyebrow { color: var(--green); margin-bottom: 12px; font-weight: 700; font-size: 12px; letter-spacing: .10em; text-transform: uppercase; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+  button, input { font: inherit; }
+  button { background: var(--green); color: white; border: 1px solid var(--green); border-radius: 8px; min-height: 44px; padding: 9px 15px; font-weight: 650; cursor: pointer; }
+  button.secondary { background: transparent; color: var(--green); border-color: #7e907d; }
+  .back { margin-bottom: 20px; }
+  :is(button, a, input):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  [tabindex="-1"]:focus { outline: none; }
+  form { margin-top: 22px; display: grid; gap: 14px; }
+  label { display: grid; gap: 6px; font-size: 14px; font-weight: 650; }
+  input { display: block; width: min(100%, 310px); min-height: 48px; border: 1px solid #7e907d; background: white; border-radius: 8px; padding: 8px 12px; color: var(--ink); }
+  form .actions { margin-top: 2px; }
+  .hint, .result { padding: 14px 16px; border: 1px solid var(--rule); border-left: 4px solid var(--green); border-radius: 8px; margin-top: 18px; background: var(--soft); }
+  .result.miss { border-left-color: var(--ochre); background: #f6eddb; }
+  .result h2, .hint h2 { margin-bottom: 6px; }
+  .catalog { margin-top: 20px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; background: var(--soft); padding: 16px; border-radius: 10px; }
+  .catalog p, .small { color: var(--quiet); font-size: 14px; }
+  .plant-row { display: grid; grid-template-columns: 57px 1fr; gap: 9px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .plant-row:last-child { border: none; padding-bottom: 0; }
+  .plant-row.selected { margin: 6px -8px 0; padding-inline: 8px; background: var(--soft); border-radius: 8px; }
+  .plant-row strong { display: block; }
+  .plant-row p, .history small { color: var(--quiet); font-size: 13px; }
+  .plant { position: relative; height: 44px; width: 54px; }
+  .plant::before { content: ""; position: absolute; inset: auto 4px 3px; height: 7px; border-radius: 100%; background: #b8a681; }
+  .plant i { position: absolute; left: 26px; bottom: 8px; height: 17px; width: 3px; background: #53704a; border-radius: 3px; }
+  .plant i::before, .plant i::after { content: ""; position: absolute; width: 13px; height: 8px; background: #719168; right: 0; top: 3px; border-radius: 90% 0 85% 0; transform: rotate(30deg); }
+  .plant i::after { right: auto; left: 2px; top: 1px; transform: rotate(-32deg) scaleX(-1); }
+  .plant.seed i { width: 8px; height: 4px; bottom: 7px; background: var(--ochre); left: 23px; }
+  .plant.seed i::before, .plant.seed i::after { display: none; }
+  .plant.sapling i { height: 24px; }
+  .plant.sapling i::before, .plant.sapling i::after { width: 17px; height: 10px; }
+  .plant.tree i { height: 30px; background: #6e5638; width: 5px; }
+  .plant.tree i::before { width: 32px; height: 27px; border-radius: 100%; background: #437459; top: -3px; left: -13px; transform: rotate(0); }
+  .plant.tree i::after { display: none; }
+  .plant.dry::before { background: #d5bd83; }
+  .timeline { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; margin: 26px 0 0; padding: 0; gap: 8px; }
+  .timeline li { border-top: 3px solid var(--rule); padding-top: 8px; font-size: 13px; color: var(--quiet); }
+  .timeline li.earned { border-color: var(--green); color: var(--green); font-weight: 700; }
+  .timeline span { display: block; font-weight: 400; }
+  .history { display: grid; gap: 0; padding: 0; margin: 14px 0 0; list-style: none; }
+  .history li { border-top: 1px solid var(--rule); padding: 9px 0; }
+  .history small { display: block; }
+  .clock p { margin-top: 6px; }
+  .clock .actions { margin-top: 13px; }
+  @media (max-width: 750px) {
+    .head, main { width: calc(100% - 30px); }
+    .shell { grid-template-columns: 1fr; gap: 14px; }
+    main { padding-top: 16px; }
+  }
+  @media (max-width: 380px) {
+    .catalog { grid-template-columns: 1fr; }
+    .timeline { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header><div class="head"><a class="brand" href="#orchard" data-action="orchard">LearningTo</a><span class="prototype">Interactive mockup</span></div></header>
+<main><div class="shell"><section id="screen" class="card panel" aria-labelledby="screen-title"></section><aside id="aside" class="aside-stack" aria-label="Orchard and demo controls"></aside></div></main>
+<script>
+  const steps = [
+    ["Seed", "First practice"],
+    ["Sprout", "First delayed pass"],
+    ["Sapling", "Held for 7 days"],
+    ["Tree", "Held for 30 days and applied"],
+  ];
+  const intervals = [1, 7, 30, 60];
+  const examples = [
+    ["A pack of 6 apples costs $9. What is the price per apple?", 9, 6],
+    ["A pack of 5 notebooks costs $20. What is the price per notebook?", 20, 5],
+    ["A bundle of 8 batteries costs $12. What is the price per battery?", 12, 8],
+    ["Four movie tickets cost $26. What is the price per ticket?", 26, 4],
+    ["A pack of 10 envelopes costs $15. What is the price per envelope?", 15, 10],
+  ];
+  const contexts = [
+    ["A refill shop sells detergent in containers. A has 4 liters for $14. B has 3 liters for $12.", "A", 3.50],
+    ["Two shops sell the same rice. A has 3 kilograms for $15. B has 4 kilograms for $18.", "B", 4.50],
+    ["Compare two entry passes. A gives 4 visits for $22. B gives 3 visits for $15.", "B", 5],
+  ];
+  const slate = () => ({
+    view: "orchard", day: 0, planted: false, stage: 0, due: null, lastExposure: null,
+    practice: 0, check: 0, context: 0, hint: 0, missedPractice: false, recovering: false,
+    item: null, evidence: [], result: null,
+  });
+  let s = slate();
+  const screen = document.querySelector("#screen");
+  const aside = document.querySelector("#aside");
+  const button = (label, action, secondary = false) =>
+    `<button type="button" data-action="${action}"${secondary ? ' class="secondary"' : ""}>${label}</button>`;
+  const actions = (...buttons) => `<div class="actions">${buttons.join("")}</div>`;
+  const title = (label, heading, description = "") => `
+    <p class="eyebrow">${label}</p><h1 id="screen-title" tabindex="-1">${heading}</h1>
+    ${description ? `<p class="lead">${description}</p>` : ""}`;
+  const back = () => `<div class="back">${button("← Orchard", "orchard", true)}</div>`;
+  const row = (name, note, icon, active = false) => `
+    <div class="plant-row${active ? " selected" : ""}"><span class="plant ${icon}" aria-hidden="true"><i></i></span>
+    <div><strong>${name}</strong><p>${note}</p></div></div>`;
+  const dueNow = () => s.due !== null && s.day >= s.due;
+  const dateLabel = () => s.due === s.day + 1 ? "Tomorrow" : `Day ${s.due}`;
+  const milestones = () => `<ol class="timeline" aria-label="Growth from observed recall">${steps.map(([name, detail], index) =>
+    `<li class="${s.planted && index <= s.stage ? "earned" : ""}">${name}<span>${detail}</span></li>`).join("")}</ol>`;
+  const history = () => s.evidence.length ? `<ol class="history">${[...s.evidence].reverse().map(entry =>
+    `<li><strong>${entry.label}</strong><small>Day ${entry.day} · ${entry.detail}</small></li>`).join("")}</ol>`
+    : '<p class="lead">Your first delayed check will appear here.</p>';
+
+  function orchard() {
+    const next = !s.planted ? button("Plant a skill", "plant")
+      : s.recovering ? button("Relearn unit prices", "practice")
+      : dueNow() ? button("Check unit prices", "check")
+      : s.due !== null ? button("View recall evidence", "history")
+      : button("Try a problem", "resume");
+    const description = !s.planted ? "Choose one thing you want to do from memory. We’ll help you practise and check what holds."
+      : s.recovering ? "Unit prices could use a short relearning session."
+      : dueNow() ? "Unit prices is ready for a fresh check."
+      : s.due !== null ? `Next check for unit prices · ${dateLabel().toLowerCase() === "tomorrow" ? "tomorrow" : dateLabel()}.`
+      : "Start with a short practice problem on unit prices.";
+    return title("Your orchard", "What needs tending?", description) + actions(next)
+      + (s.planted ? milestones() : "");
+  }
+
+  function plant() {
+    return back() + title("Plant a skill", "Everyday math")
+      + '<div class="catalog"><div><h2>Compare prices per unit</h2><p>Work out what one item costs and compare offers.</p></div>'
+      + button("Plant and try", "start") + "</div>";
+  }
+
+  function exercise(checking) {
+    const item = s.item;
+    const gap = s.day - s.lastExposure;
+    const hint = s.hint ? `<div class="hint" id="hint" tabindex="-1">
+      <h2>${["", "Key idea", "Walkthrough", "Worked answer"][s.hint]}</h2><p>${[
+        "", "Imagine splitting the total cost evenly across the items.",
+        `Divide the total of $${item.total} by ${item.count}, the number of items.`,
+        `$${item.total} ÷ ${item.count} = $${item.answer.toFixed(2)} per item.`,
+      ][s.hint]}</p></div>` : "";
+    return back()
+      + title(checking ? `Recall check · ${gap} ${gap === 1 ? "day" : "days"} since last exposure` : "Practice · help available",
+        item.apply ? "Which option costs less per unit?" : "What is the unit price?", item.prompt)
+      + (checking ? '<p class="lead small">Give one answer from memory. Feedback appears after you submit.</p>' : "")
+      + (s.missedPractice ? '<div class="result miss" id="feedback" tabindex="-1">Try dividing the total by the quantity. You can ask for a hint or try a fresh example.</div>' : "")
+      + hint
+      + `<form id="answer" data-checking="${checking}">${item.apply ? '<label>Cheaper option<input name="choice" required maxlength="1" autocomplete="off" placeholder="Enter A or B"></label>' : ""}
+        <label>${item.apply ? "Price per unit" : "Your answer in dollars"}<input name="number" required inputmode="decimal" autocomplete="off" placeholder="Enter an amount"></label>
+        <p id="input-error" role="alert" hidden>Enter a valid amount${item.apply ? " and option A or B" : ""}.</p>
+        <div class="actions"><button type="submit">${checking ? "Submit recall" : "Check my answer"}</button>
+        ${checking ? button("I don’t know yet", "skip", true) : s.hint < 3 ? button(["Get a hint", "Walk me through it", "Show worked answer"][s.hint], "hint", true) : ""}
+        ${!checking && !s.hint && !s.missedPractice ? button("I don’t know yet", "hint", true) : ""}
+        ${!checking && (s.hint || s.missedPractice) ? button("Try a fresh one", "practice", true) : ""}
+        </div></form>`;
+  }
+
+  function result() {
+    const r = s.result;
+    const body = `<div class="result${r.miss ? " miss" : ""}" role="status"><h2>${r.title}</h2><p>${r.detail}</p></div>`;
+    return (r.check || r.fresh ? back() : "") + title(r.check ? "Recall evidence" : "Practice", r.heading) + body
+      + actions(r.relearn ? button("Relearn with a new example", "practice")
+        : r.fresh ? button("Try a fresh one without help", "practice")
+        : r.check ? button("View recall evidence", "history")
+        : button("Back to the orchard", "orchard"))
+      + milestones();
+  }
+
+  function render(focus = "screen-title") {
+    const views = {
+      orchard, plant, practice: () => exercise(false), check: () => exercise(true), result,
+      history: () => back() + title("Evidence log", "Unit prices", "See the checks you took and the gaps you demonstrated.")
+        + milestones() + history(),
+    };
+    screen.innerHTML = views[s.view]();
+    const scheduled = s.due === s.day + 1 ? "Check tomorrow" : `Check on day ${s.due}`;
+    const status = s.recovering ? "Ready to relearn" : dueNow() ? "Check due" : s.due !== null ? scheduled : "Practice ready";
+    const showClock = !["practice", "check"].includes(s.view);
+    aside.innerHTML = `<section class="card side" aria-labelledby="plants"><h2 id="plants">Plants at a glance</h2>
+      ${s.planted ? row("Unit prices", `${steps[s.stage][0]} · ${status}`, steps[s.stage][0].toLowerCase() + (dueNow() || s.recovering ? " dry" : ""), true) : ""}
+      ${row("Compare fractions", "Sprout · sample", "sprout")}
+      ${row("Read tempo markings", "Sapling · sample", "sapling")}
+      ${row("Convert minutes to hours", "Tree · sample", "tree dry")}
+      </section>
+      <section class="card side clock" aria-labelledby="clock"><h2 id="clock">Demo clock</h2>
+      <p class="small">Day ${s.day} · Simulated time</p>
+      ${showClock ? actions(s.due !== null && s.due > s.day ? button(`Advance ${s.due - s.day} ${s.due - s.day === 1 ? "day" : "days"}`, "advance") : "", button("Reset demo", "reset", true)) : ""}
+      </section>`;
+    if (focus) document.getElementById(focus)?.focus();
+  }
+
+  function nextItem(index, check = false) {
+    const n = index + (check ? 1 : 0);
+    const [prompt, total, count] = examples[n % examples.length];
+    if (!check && n < examples.length) return { prompt, total, count, answer: total / count };
+    const newTotal = total + count * (check ? 2 * n + 4 : 2 * n + 61);
+    return {
+      prompt: `A supplier charges $${newTotal} for a box of ${count} items. What is the price per item?`,
+      total: newTotal, count, answer: newTotal / count,
+    };
+  }
+
+  function beginPractice() {
+    s.item = nextItem(s.practice++);
+    s.view = "practice";
+    s.hint = 0;
+    s.missedPractice = false;
+  }
+
+  function beginCheck() {
+    if (!dueNow() && s.item?.check !== true) return;
+    if (s.item?.check !== true) {
+      if (s.stage >= 2 && s.day - s.lastExposure >= 30) {
+        const n = s.context++;
+        const [prompt, choice, answer] = contexts[n % contexts.length];
+        const variation = Math.floor(n / contexts.length);
+        s.item = variation ? {
+          prompt: `A has 4 liters for $${14 + 4 * variation}. B has 3 liters for $${12 + 3 * variation}.`,
+          choice: "A", answer: 3.5 + variation, apply: true, check: true,
+        } : { prompt, choice, answer, apply: true, check: true };
+      } else {
+        s.item = { ...nextItem(s.check++, true), check: true };
+      }
+    }
+    s.view = "check";
+  }
+
+  function finishCheck(correct) {
+    if (s.view !== "check") return;
+    const gap = s.day - s.lastExposure;
+    const item = s.item;
+    s.evidence.push({
+      day: s.day, label: correct ? (item.apply ? "Application passed" : "Recall passed") : "Recall miss",
+      detail: `${gap}-day gap · ${item.apply ? "changed context" : "unseen example"}`,
+    });
+    s.lastExposure = s.day;
+    s.item = null;
+    s.view = "result";
+    if (correct) {
+      if (s.stage === 0 && gap >= 1) s.stage = 1;
+      else if (s.stage === 1 && gap >= 7) s.stage = 2;
+      else if (s.stage === 2 && gap >= 30 && item.apply) s.stage = 3;
+      s.due = s.day + intervals[s.stage];
+      s.result = {
+        check: true, heading: s.stage === 3 && item.apply && s.evidence.filter(entry => entry.label === "Application passed").length === 1
+          ? "Your unit price tree" : "It held.",
+        title: `You recalled it after ${gap} ${gap === 1 ? "day" : "days"}`,
+        detail: `${item.apply ? "You applied it to compare offers in a new setting. " : ""}Next check · ${dateLabel()}.`,
+      };
+    } else {
+      s.recovering = true;
+      s.due = null;
+      const answer = item.apply ? `Option ${item.choice} at $${item.answer.toFixed(2)} per unit.`
+        : `$${item.total} ÷ ${item.count} = $${item.answer.toFixed(2)} per item.`;
+      s.result = { check: true, miss: true, relearn: true, heading: "Needs tending",
+        title: "Here’s the calculation", detail: `${answer} Your earlier evidence is still in the orchard.` };
+    }
+    render();
+  }
+
+  document.addEventListener("click", event => {
+    const control = event.target.closest("[data-action]");
+    if (!control) return;
+    event.preventDefault();
+    let focus = "screen-title";
+    switch (control.dataset.action) {
+      case "orchard": s.view = "orchard"; break;
+      case "plant": s.view = "plant"; break;
+      case "start": s.planted = true; beginPractice(); break;
+      case "resume": s.item && !s.item.check ? s.view = "practice" : beginPractice(); break;
+      case "practice": beginPractice(); break;
+      case "check": beginCheck(); break;
+      case "history": s.view = "history"; break;
+      case "hint": s.hint = Math.min(s.hint + 1, 3); focus = "hint"; break;
+      case "advance": if (s.due !== null) s.day = s.due; s.view = "orchard"; break;
+      case "skip": finishCheck(false); return;
+      case "reset": s = slate(); break;
+      default: return;
+    }
+    render(focus);
+  });
+
+  document.addEventListener("submit", event => {
+    if (event.target.id !== "answer") return;
+    event.preventDefault();
+    const data = new FormData(event.target);
+    const raw = data.get("number").trim();
+    const choice = String(data.get("choice") ?? "").trim().toUpperCase();
+    if (!/^\$?\d+(\.\d+)?$/.test(raw) || (s.item.apply && !["A", "B"].includes(choice))) {
+      const message = document.querySelector("#input-error");
+      message.hidden = false;
+      return;
+    }
+    const correct = Math.abs(Number(raw.replace("$", "")) - s.item.answer) < 0.00001
+      && (!s.item.apply || choice === s.item.choice);
+    if (s.view === "check") { finishCheck(correct); return; }
+    if (!correct) { s.missedPractice = true; render("feedback"); return; }
+    s.lastExposure = s.day;
+    s.item = null;
+    s.view = "result";
+    if (s.hint || s.missedPractice) {
+      s.result = { fresh: true, heading: "You worked it out", title: "Try a fresh example", detail: "The next attempt lets you practise the idea on your own." };
+    } else {
+      s.due = s.day + 1;
+      s.recovering = false;
+      s.result = { heading: "Ready for a later check", title: "You solved that on your own", detail: "Come back tomorrow and try a fresh question from memory." };
+    }
+    render();
+  });
+
+  render(null);
+</script>
+</body>
+</html>

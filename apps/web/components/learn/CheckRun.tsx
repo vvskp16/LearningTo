@@ -1,154 +1,138 @@
 "use client";
-/**
- * Checks: a problem this learner has not seen for the concept, no help, one
- * answer. Only this moves memory strength, because it is the one time we see
- * unaided recall.
- */
+
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loading, Problem } from "@/components/app/States";
-import { Staff } from "@/components/music/Staff";
 import { api, ApiError } from "@/lib/api/client";
-import { useLearner } from "@/lib/api/learner";
+import { isMissingLearner, useLearner } from "@/lib/api/learner";
 import { relativeDay } from "@/lib/api/plant";
-import type { ApiAnswer, ApiConcept, ApiItem } from "@/lib/api/types";
+import type { ApiConcept } from "@/lib/api/types";
+import { ExerciseInterrupted, runExercise, type ExerciseAction, type ExerciseFrame, type ExerciseItem } from "@/lib/api/workbench";
 import { btn } from "@/lib/ui";
-import { Choices } from "./Choices";
+import { ExerciseSurface, useExerciseSurfaces } from "./ExerciseSurface";
 import { PlantCard } from "./PlantCard";
-
-type Phase =
-  | { kind: "loading" }
-  | { kind: "none"; message: string; code: string | null }
-  | { kind: "asking"; item: ApiItem }
-  | { kind: "done"; item: ApiItem; result: ApiAnswer };
 
 export function CheckRun({ conceptId }: { conceptId: string | null }) {
   const { learnerId, error: learnerError, reset } = useLearner();
-  const [phase, setPhase] = useState<Phase>({ kind: "loading" });
-  const [selected, setSelected] = useState<string | null>(null);
+  const [frame, setFrame] = useState<ExerciseFrame | null>(null);
+  const [problem, setProblem] = useState<{
+    message: string;
+    code: string | null;
+    resend?: ExerciseInterrupted["retry"];
+    action?: ExerciseAction;
+    target: string | null;
+  }>();
   const [concept, setConcept] = useState<ApiConcept | null>(null);
   const [now, setNow] = useState(0);
   const [remaining, setRemaining] = useState(0);
   const [done, setDone] = useState(0);
   const [busy, setBusy] = useState(false);
   const [pulseKey, setPulseKey] = useState(0);
+  const pending = useRef(false);
   const started = useRef<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
-  const refresh = useCallback(async (lid: string, item: ApiItem) => {
+  const refresh = useCallback(async (lid: string, item: ExerciseItem) => {
     const [plot, garden] = await Promise.all([api.plot(lid, item.skill_id), api.garden(lid)]);
     setNow(Date.parse(plot.now));
-    setConcept(plot.concepts.find((c) => c.id === item.concept_id) ?? null);
-    setRemaining(garden.due.filter((d) => d.concept_id !== item.concept_id).length);
+    setConcept(plot.concepts.find((entry) => entry.id === item.concept_id) ?? null);
+    setRemaining(garden.due.filter((entry) => entry.concept_id !== item.concept_id).length);
   }, []);
 
-  const next = useCallback(
-    async (lid: string, target: string | null) => {
-      setBusy(true);
-      setSelected(null);
-      try {
-        const item = await api.check(lid, target ?? undefined);
-        setPhase({ kind: "asking", item });
-        await refresh(lid, item);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } catch (e) {
-        if (e instanceof ApiError && e.status === 404 && e.code === null) reset();
-        else if (e instanceof ApiError) setPhase({ kind: "none", message: e.message, code: e.code });
-        else setPhase({ kind: "none", message: "Something went wrong.", code: null });
-      } finally {
-        setBusy(false);
+  const play = useCallback(async (
+    lid: string, target: string | null, action?: ExerciseAction, resend?: ExerciseInterrupted["retry"],
+  ) => {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setProblem(undefined);
+    try {
+      const next = await (resend?.() ?? runExercise(lid, action ? { operation: "action", ...action } : {
+        operation: "check", conceptId: target,
+      }));
+      setFrame(next);
+      if (action && next.result?.resolved) {
+        setDone((count) => count + 1);
+        if (next.result.correct) setPulseKey((key) => key + 1);
       }
-    },
-    [refresh, reset],
-  );
+      if (!action) window.scrollTo({ top: 0, behavior: "smooth" });
+      await refresh(lid, next.item);
+    } catch (cause) {
+      if (isMissingLearner(cause)) {
+        setFrame(null);
+        reset();
+      } else {
+        if (!action && cause instanceof ApiError && cause.code === "nothing-due") setFrame(null);
+        setProblem({
+          message: cause instanceof Error ? cause.message : "Something went wrong.",
+          code: cause instanceof ApiError ? cause.code : null,
+          resend: cause instanceof ExerciseInterrupted ? cause.retry : undefined,
+          action,
+          target,
+        });
+      }
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }, [refresh, reset]);
 
   useEffect(() => {
     if (learnerId && started.current !== learnerId) {
       started.current = learnerId;
-      void next(learnerId, conceptId);
+      void play(learnerId, conceptId);
     }
-  }, [learnerId, conceptId, next]);
+  }, [learnerId, conceptId, play]);
 
-  const send = async (choice: string) => {
-    if (!learnerId || phase.kind !== "asking") return;
-    setBusy(true);
-    try {
-      const result = await api.answer(learnerId, phase.item.id, choice);
-      setPhase({ kind: "done", item: result.item, result });
-      setDone((n) => n + 1);
-      await refresh(learnerId, phase.item);
-      if (result.correct) setPulseKey((k) => k + 1);
-      requestAnimationFrame(() => resultRef.current?.focus());
-    } catch (e) {
-      setPhase({ kind: "none", message: e instanceof Error ? e.message : "Something went wrong.", code: null });
-    } finally {
-      setBusy(false);
-    }
-  };
+  const rendered = useExerciseSurfaces(frame, (action) => {
+    if (learnerId) void play(learnerId, null, action);
+  });
+
+  useEffect(() => {
+    if (rendered?.surfaces && rendered.frame.result?.resolved) resultRef.current?.focus();
+  }, [rendered]);
+
+  const retryButton = (
+    <button type="button" className={btn.secondary} disabled={busy}
+      onClick={() => learnerId && play(learnerId, problem ? problem.target : conceptId, problem?.action, problem?.resend)}>
+      Try again
+    </button>
+  );
 
   if (learnerError) return <Shell><Problem message={learnerError} /></Shell>;
-  if (phase.kind === "loading") return <Shell><Loading label="Finding a problem you haven't seen" /></Shell>;
-  if (phase.kind === "none") {
-    const caughtUp = phase.code === "nothing-due";
+  if (rendered?.error) return (
+    <Shell><Problem message={rendered.error}>
+      {retryButton}
+      <Link className={btn.secondary} href="/">Back to the orchard</Link>
+    </Problem></Shell>
+  );
+  if (!frame && problem) {
+    const caughtUp = problem.code === "nothing-due";
+    const retry = !!problem.resend || problem.code === "invalid-exercise";
     return (
       <Shell>
         <div className="my-10 rounded-lg border border-rule bg-surface p-6">
           <h1 className="font-display text-2xl font-bold">{caughtUp ? (done ? "All caught up" : "Nothing to check yet") : "Not now"}</h1>
           <p className="mt-2 text-ink-2">
-            {caughtUp
-              ? "Every plant's recall is above the line. Checks come back as memories fade."
-              : phase.message}
+            {caughtUp ? "Every plant's recall is above the line. Checks come back as memories fade." : problem.message}
           </p>
-          <div className="mt-5 flex gap-3">
+          <div className="mt-5 flex flex-wrap gap-3">
+            {retry && retryButton}
             <Link className={btn.primary} href="/">Back to the orchard</Link>
           </div>
         </div>
       </Shell>
     );
   }
+  if (!rendered?.surfaces) return <Shell><Loading label="Finding a problem you haven't seen" /></Shell>;
 
-  const { item } = phase;
-  const result = phase.kind === "done" ? phase.result : null;
-
+  const { item, result } = rendered.frame;
   return (
     <Shell>
       <div className="mt-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <form
-          className="rounded-lg border border-rule bg-surface"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (selected) void send(selected);
-          }}
-        >
-          <div className="border-b border-rule bg-deck px-5 py-4 text-on-deck md:px-6 rounded-t-lg">
-            <p className="font-mono text-[11px] uppercase tracking-wide text-sky">
-              Check · {item.concept_title} · no help
-            </p>
-            <h1 className="mt-1 font-display text-2xl font-bold md:text-3xl">{item.prompt}</h1>
-          </div>
-          <div className="border-b border-rule bg-sunk px-4 py-6">
-            <Staff figure={item.figure} className="mx-auto h-auto w-full max-h-72" />
-          </div>
-          <div className="space-y-4 px-5 py-5 md:px-6">
-            <Choices
-              choices={item.choices}
-              selected={result ? (result.correct ? null : selected) : selected}
-              onSelect={setSelected}
-              ruledOut={result && !result.correct && selected && selected !== "dont-know" ? new Set([selected]) : new Set()}
-              correctId={result?.answer_id ?? null}
-              disabled={!!result || busy}
-            />
-            {!result && (
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button type="submit" className={btn.primary} disabled={!selected || busy}>
-                  Submit
-                </button>
-                <button type="button" className={btn.secondary} disabled={busy} onClick={() => { setSelected("dont-know"); void send("dont-know"); }}>
-                  I don&apos;t know yet
-                </button>
-                <span className="text-sm text-ink-3">One answer. That&apos;s what makes it count.</span>
-              </div>
-            )}
+        <div className="rounded-lg border border-rule bg-surface">
+          <ExerciseSurface busy={busy || !!problem?.resend} surface={rendered.surfaces.main} />
+          {(result || problem) && <div className="space-y-4 px-5 pb-5 md:px-6">
             {result && (
               <div
                 ref={resultRef}
@@ -175,7 +159,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                 <div className="flex flex-wrap gap-3 pt-1">
                   {result.correct ? (
                     remaining > 0 ? (
-                      <button type="button" className={btn.primary} onClick={() => learnerId && next(learnerId, null)} disabled={busy}>
+                      <button type="button" className={btn.primary} onClick={() => learnerId && play(learnerId, null)} disabled={busy}>
                         Next check · {remaining} left
                       </button>
                     ) : (
@@ -185,7 +169,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                     <Link className={btn.primary} href={`/practice/${item.concept_id}`}>Practise it</Link>
                   )}
                   {!result.correct && remaining > 0 && (
-                    <button type="button" className={btn.secondary} onClick={() => learnerId && next(learnerId, null)} disabled={busy}>
+                    <button type="button" className={btn.secondary} onClick={() => learnerId && play(learnerId, null)} disabled={busy}>
                       Next check · {remaining} left
                     </button>
                   )}
@@ -193,8 +177,10 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                 </div>
               </div>
             )}
-          </div>
-        </form>
+            {problem && <p role="alert" className="text-attn">{problem.message}</p>}
+            {problem?.resend && retryButton}
+          </div>}
+        </div>
         <aside className="space-y-4">
           {concept && <PlantCard concept={concept} now={now} pulseKey={pulseKey} />}
           <p className="text-sm text-ink-3">

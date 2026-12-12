@@ -80,7 +80,7 @@ def plant_skill(session: Session, learner: Learner, skill_id: str, now: datetime
     if bed is None:
         bed = Bed(learner_id=learner.id, skill_id=skill_id, planted_at=now)
         session.add(bed)
-        session.commit()
+        session.flush()
     return bed
 
 
@@ -243,14 +243,15 @@ def _served(session: Session, learner: Learner, concept_id: str) -> list[ServedI
 
 
 def pick_item(
-    spec: ConceptSpec, avoid: set[str], last_seen: dict[str, datetime], rng: random.Random | None = None
+    spec: ConceptSpec, avoid: set[str], last_seen: dict[str, datetime], rng: random.Random | None = None,
+    *, preferred_seed: int | None = None,
 ) -> Item:
     """A verified item whose surface is not in `avoid`; else the least recently seen one."""
     rng = rng or random.Random(secrets.randbits(32))
     now_floor = min(last_seen.values(), default=None) or datetime.min.replace(tzinfo=UTC)
     best: Item | None = None
-    for _ in range(SEED_TRIES):
-        seed = rng.randrange(2**31)
+    for attempt in range(SEED_TRIES):
+        seed = preferred_seed if attempt == 0 and preferred_seed is not None else rng.randrange(2**31)
         try:
             item = generate_verified(spec, seed)
         except UnverifiedItem:
@@ -272,6 +273,8 @@ def _serve(
     purpose: str,
     now: datetime,
     rng: random.Random | None = None,
+    *,
+    preferred_seed: int | None = None,
 ) -> ServedItem:
     history = _served(session, learner, spec.id)
     last_seen: dict[str, datetime] = {}
@@ -281,7 +284,7 @@ def _serve(
         avoid = set(last_seen)  # an unseen sibling whenever one exists
     else:
         avoid = {s.surface for s in history[:PRACTICE_AVOID_RECENT]}
-    item = pick_item(spec, avoid, last_seen, rng)
+    item = pick_item(spec, avoid, last_seen, rng, preferred_seed=preferred_seed)
     served = ServedItem(
         learner_id=learner.id,
         concept_id=spec.id,
@@ -292,15 +295,13 @@ def _serve(
         served_at=now,
     )
     session.add(served)
-    session.commit()
+    session.flush()
     return served
 
 
 def _rebuild(served: ServedItem) -> Item:
-    found = find_concept(served.concept_id)
-    if found is None:
-        raise NotFound("That problem's concept no longer exists.", "concept-not-found")
-    return generate_verified(found[1], served.seed)
+    # Grade the exact verified item shown when it was served, even after a generator changes.
+    return Item.from_snapshot(served.snapshot)
 
 
 def item_view(served: ServedItem, item: Item) -> dict[str, Any]:
@@ -327,14 +328,15 @@ def _rung(rung: Any) -> dict[str, Any]:
 
 
 def start_practice(
-    session: Session, learner: Learner, concept_id: str, now: datetime, rng: random.Random | None = None
+    session: Session, learner: Learner, concept_id: str, now: datetime, rng: random.Random | None = None,
+    *, preferred_seed: int | None = None,
 ) -> dict[str, Any]:
     found = find_concept(concept_id)
     if found is None:
         raise NotFound("No such concept.", "concept-not-found")
     skill, spec = found
     _bed_for_concept(session, learner, skill, now)
-    served = _serve(session, learner, spec, "practice", now, rng)
+    served = _serve(session, learner, spec, "practice", now, rng, preferred_seed=preferred_seed)
     return item_view(served, _rebuild(served))
 
 
@@ -387,14 +389,17 @@ def get_item(session: Session, learner: Learner, item_id: str) -> dict[str, Any]
     return item_view(served, _rebuild(served))
 
 
-def open_help(session: Session, learner: Learner, item_id: str) -> dict[str, Any]:
+def open_help(
+    session: Session, learner: Learner, item_id: str, *, expected_rung: int | None = None,
+) -> dict[str, Any]:
     served = _load(session, learner, item_id)
     if served.purpose == "check":
         raise Conflict("Checks are unaided. Answer, or choose “I don't know yet”.", "check-no-help")
     item = _rebuild(served)
-    if served.resolved_at is None and served.help_rung < len(item.help):
+    same_rung = expected_rung is None or served.help_rung == expected_rung
+    if served.resolved_at is None and same_rung and served.help_rung < len(item.help):
         served.help_rung += 1
-        session.commit()
+        session.flush()
     return item_view(served, item)
 
 
@@ -419,7 +424,7 @@ def submit_answer(
     if not correct:
         served.wrong_tries += 1
         _record(session, served, "not-yet", choice_id, False, now)
-        session.commit()
+        session.flush()
         chosen = next(c for c in item.choices if c.id == choice_id)
         return {
             "correct": False,
@@ -432,7 +437,7 @@ def submit_answer(
     served.resolved_at, served.outcome = now, outcome
     _record(session, served, outcome, choice_id, True, now)
     started = _start_memory(session, learner, served.concept_id, outcome, now)
-    session.commit()
+    session.flush()
     return {
         "correct": True,
         "resolved": True,
@@ -519,7 +524,7 @@ def _resolve_check(
         memory.last_recall_at = now
     else:
         memory.lapses += 1
-    session.commit()
+    session.flush()
     chosen = next((c for c in item.choices if c.id == choice_id), None)
     return {
         "correct": correct,

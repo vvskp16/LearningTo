@@ -1,5 +1,12 @@
 # Mind mapping, concept mapping, schemas/expertise, generative learning and deliberate practice: evidence and design implications for LearningTo
 
+## At a glance
+
+- **Maps.** Have learners retrieve and construct meaningful relations, then check the links against a reference.
+- **Expertise.** Give novices worked examples and fade them as performance becomes independent.
+- **Practice.** Use a specific goal, informative feedback, and a fresh attempt. Claims about practice explaining expertise remain contested.
+- **Sequencing.** Use prerequisite graphs to guide practice and validate generated relationships before relying on them.
+
 Scope note: These notes are for "LearningTo", an app for learning any skill. Learners grow a visual map of the skill over time (a calm farmland metaphor), and a live AI writes practice. Research done December 2026. Claims carry inline sources. Items I recall from training but could not verify this session are kept in the Gaps sections and are not used as findings.
 
 ---

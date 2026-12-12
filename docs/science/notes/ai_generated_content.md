@@ -1,5 +1,12 @@
 # Live AI-generated learning content and AI tutoring: quality, correctness, learning outcomes
 
+## At a glance
+
+- **AI tutoring.** Measure learning after assistance ends. Guardrails matter, and results depend on the task and study design.
+- **Generation quality.** Check answer accuracy, unique solvability, difficulty, and leaks in hints before serving variants.
+- **Fresh assessment.** Validate comparable siblings and check how their scores relate to the intended capability.
+- **Grading limits.** Prefer independently checkable tasks for milestones. Treat open or real-world performance according to the available verification.
+
 Scope: evidence relevant to "LearningTo", a product in which live AI (LLM) writes each practice problem, a layered solution (key idea, walkthrough, full solution) and an unseen "sibling" item for a later unaided check, for "any skill". Research date: December 2026. 15 search/fetch calls; several primary papers were seen only via abstracts and secondary summaries, which is flagged where relevant.
 
 ---

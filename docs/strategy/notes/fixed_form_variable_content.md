@@ -1,5 +1,12 @@
 # Fixed Form, Variable Content: what must stay the same for every learner in an open-ended AI learning product
 
+## At a glance
+
+- **Consistency.** Keep the learning loop, interface grammar, and feedback predictable across skills.
+- **Coherence.** Use stable prerequisite structure and a consistent evidence rule when selecting tasks.
+- **Personalization.** Vary contexts, sibling items, hints, and learner-chosen pace within the same objective.
+- **Measurement.** Check that generated variants stay comparable before using them for mastery decisions.
+
 Context: LearningTo ("learn any skill", live AI-written problems, fixed loop attempt -> help ladder -> similar problem -> later unaided check, calm "field" of concept-plants) vs Brilliant (fixed, hand-crafted curriculum). Current date Dec 2026.
 
 Source-quality legend used in these notes: items marked **[verified]** were read in primary text or an official abstract this session; items marked **[secondary]** come from search-result summaries or press write-ups; items marked **[background, not re-verified]** are well-known findings cited from prior knowledge with the canonical DOI, and the report writer should treat their exact numbers cautiously.
