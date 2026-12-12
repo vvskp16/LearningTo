@@ -1,5 +1,11 @@
 # AI-native and AI-augmented open-ended learning products (2023–2026): what is fixed vs generated, and what worked
 
+## At a glance
+
+- **Landscape.** Compare which products ground content in curated curricula, user sources, or verified item templates.
+- **Generation risks.** Open course generation can produce shallow material. Chat tutors can give answers too readily or frustrate learners.
+- **Product opportunity.** Combine constrained generation, verified practice, and delayed recall checks. Long-term evidence for comparable tools is sparse.
+
 Notes compiled 7 Dec 2026. "Company claim" = the vendor's own statement or vendor-authored study. "Independent" = third-party research, press reporting with its own sourcing, or user reviews. Where a number comes only from secondary or aggregator summaries, that is flagged.
 
 ---

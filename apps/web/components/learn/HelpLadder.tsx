@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef } from "react";
 import type { HelpRung } from "@/lib/api/types";
 import { btn } from "@/lib/ui";
 
@@ -18,14 +19,20 @@ export function HelpLadder({
   onOpen,
   busy,
   finished,
+  focusHint,
 }: {
   opened: number;
   rungs: HelpRung[];
   onOpen: () => void;
   busy: boolean;
   finished: boolean;
+  focusHint?: boolean;
 }) {
   const next = RUNGS[opened];
+  const newest = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focusHint && opened) newest.current?.focus();
+  }, [focusHint, opened]);
   return (
     <section aria-labelledby="help-h" className="rounded-lg border border-rule bg-surface">
       <div className="flex items-baseline justify-between border-b border-rule px-4 py-3">
@@ -52,7 +59,7 @@ export function HelpLadder({
             <p className="font-mono text-[11px] uppercase tracking-wide text-help">
               {i + 1} · {RUNGS[i].label}
             </p>
-            <h3 className="font-display font-bold">{r.title}</h3>
+            <h3 ref={i === opened - 1 ? newest : undefined} tabIndex={-1} className="font-display font-bold">{r.title}</h3>
             <ul className="mt-1 space-y-1 text-[15px] text-ink-2">
               {r.steps.map((s) => (
                 <li key={s}>{s}</li>

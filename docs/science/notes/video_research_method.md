@@ -1,5 +1,11 @@
 # Veritasium "The Biggest Myth In Education" (youtu.be/rhgwIhB58PA): content, sources, research method, and a reusable science-grounding procedure for LearningTo
 
+## At a glance
+
+- **Case study.** The video challenges matching teaching to purported learning styles. Its recommendation about multimedia needs its own evidence review.
+- **Source audit.** Trace claims to studies, check what the comparisons measure, and distinguish well-supported conclusions from extrapolations.
+- **Reusable method.** Define falsifiable claims, search for and against them, grade each one, and write a product validation plan.
+
 Retrieval notes:
 - youtube.com was blocked: the watch page returned a Google "sorry"/captcha redirect, and youtube-transcript-api reported an IP block.
 - The oEmbed endpoint worked and identified the video.

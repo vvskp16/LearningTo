@@ -2,10 +2,12 @@
 
 ## At a glance
 
-**Decision:** <what we will build or change>
-**Verdict:** <one sentence> · **Grade:** <A/B/C/D/X> · **Confidence:** <high/medium/low>
-**Design rule:** <the mechanism-level rule in one line>
-**Searched:** <date> · **Review again by:** <date> · **Red-team:** <who or which agent>
+- **Decision.** `<What we will build or change.>`
+- **Verdict.** `<One sentence with grade and confidence.>`
+- **Design rule.** `<The mechanism-level rule and its main boundary.>`
+- **Validation.** `<The most important open question and how to test it.>`
+
+**Searched** `<date>` · **Review again by** `<date>` · **Red-team** `<reviewer>`
 
 ## Decision and stakes
 

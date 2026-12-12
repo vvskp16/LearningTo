@@ -1,5 +1,11 @@
 # LearningTo
 
+## At a glance
+
+- **Start here.** The [Project Index](docs/README.md) links to the product decisions, research, roadmap, design samples, implementation, and reusable skills.
+- **Learning loop.** Practise an observable capability, return for an unaided check, and see the evidence for progress in the orchard.
+- **Working demo.** Sheet music and mental addition share the same exercise widgets, and the browser suite tests both apps with a local model double.
+
 A calm place to learn any skill, where an idea counts as learned only when you can recall it on
 your own, a day or more later. Each idea is a plant in your field; it grows from unaided recall,
 never from time spent.
@@ -18,19 +24,14 @@ plant "Read sheet music", solve a few problems, then use the demo clock to skip 
 | API | [`apps/api`](apps/api/README.md) | FastAPI + SQLAlchemy (SQLite or Postgres). Verified problem generators, help ladder, FSRS-5 checks |
 | Web | [`apps/web`](apps/web/README.md) | Next.js + Tailwind. Orchard, skill beds, practice workbench, checks, plants drawn from shapes |
 
-The pilot skill is **Read sheet music**: 12 concepts, every answer key computed twice by
-independent code before it is shown. There are no accounts yet, and no AI-written problems yet:
-the generator interface is where they will plug in, behind the same two-way verification.
+**Read sheet music** and **Mental addition** share the same practice and recall-check Workbench.
+The browser renders a fixed A2UI 1.0 widget catalog from ordinary JSON responses. The server computes and
+independently verifies answer keys. An optional model ranks verified practice variants. The pilot uses
+browser-held learner IDs and has no account system.
+
+The [browser integration suite](apps/web/README.md#browser-integration-tests) runs both apps with a
+mocked model endpoint and covers the full workflow from planting a skill to recording a recall check.
 
 ## Background
-
-- [Principles (draft to confirm)](docs/PRINCIPLES.md)
-- [Science behind it](docs/science/README.md), starting with the
-  [founding review](docs/science/2026-12-founding-review.md)
-- [Deterministic ground for open learning](docs/strategy/2026-12-deterministic-ground.md):
-  what stays fixed for everyone, what is generated once and frozen, what is generated live
-- [Visual sample: the field](design/samples/field.html) (open in a browser)
-- `.claude/skills/science-grounding`: the skill that checks a design decision against research
-  and writes a graded dossier to `docs/science/`
 
 Design system: TestAutopsy's Workbench (tokens, fonts and rules), unchanged.

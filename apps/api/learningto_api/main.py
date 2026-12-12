@@ -2,22 +2,36 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Annotated, Any
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from ag_ui.core import (
+    CustomEvent,
+    RunAgentInput,
+    RunErrorEvent,
+    RunFinishedEvent,
+    RunStartedEvent,
+    StateSnapshotEvent,
+)
+from ag_ui.encoder import EventEncoder
+from fastapi import Depends, FastAPI, Header, HTTPException, Path, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, Field, TypeAdapter, ValidationError
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from . import db
 from .config import get_settings
-from .content.catalog import SKILLS, get_skill
-from .models import Learner
-from .services import loop
+from .content.catalog import SKILLS, find_concept, get_skill
+from .models import Learner, WorkbenchRun
+from .services import loop, practice_planner, workbench
+
+logger = logging.getLogger(__name__)
+workbench_commands = TypeAdapter(workbench.Command)
 
 
 def real_now() -> datetime:
@@ -47,7 +61,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().cors_origins,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "Accept", "Idempotency-Key"],
 )
 
 
@@ -98,6 +112,20 @@ def learner_or_404(session: Session, learner_id: str) -> Learner:
     return learner
 
 
+def lock_learner(session: Session, learner_id: str) -> Learner:
+    if session.get_bind().dialect.name == "sqlite":
+        # SQLite needs a write before any reads in this transaction to serialize writers.
+        statement = update(Learner).where(Learner.id == learner_id).values(
+            clock_offset_days=Learner.clock_offset_days,
+        ).returning(Learner)
+    else:
+        statement = select(Learner).where(Learner.id == learner_id).with_for_update()
+    learner = session.scalar(statement)
+    if learner is None:
+        raise HTTPException(404, "No such learner.")
+    return learner
+
+
 # ------------------------------------------------------------------ routes
 
 
@@ -143,10 +171,12 @@ def get_garden(learner_id: str, session: SessionDep, now: NowDep) -> dict[str, A
 
 @app.post("/api/learners/{learner_id}/beds", status_code=201)
 def plant(learner_id: str, body: PlantBody, session: SessionDep, now: NowDep) -> dict[str, Any]:
-    learner = learner_or_404(session, learner_id)
+    learner = lock_learner(session, learner_id)
     t = loop.learner_now(learner, now)
     loop.plant_skill(session, learner, body.skill_id, t)
-    return loop.skill_plot(session, learner, SKILLS[body.skill_id], t)
+    plot = loop.skill_plot(session, learner, SKILLS[body.skill_id], t)
+    session.commit()
+    return plot
 
 
 @app.get("/api/learners/{learner_id}/skills/{skill_id}")
@@ -160,14 +190,18 @@ def get_plot(learner_id: str, skill_id: str, session: SessionDep, now: NowDep) -
 
 @app.post("/api/learners/{learner_id}/practice", status_code=201)
 def practice(learner_id: str, body: PracticeBody, session: SessionDep, now: NowDep) -> dict[str, Any]:
-    learner = learner_or_404(session, learner_id)
-    return loop.start_practice(session, learner, body.concept_id, loop.learner_now(learner, now))
+    learner = lock_learner(session, learner_id)
+    item = loop.start_practice(session, learner, body.concept_id, loop.learner_now(learner, now))
+    session.commit()
+    return item
 
 
 @app.post("/api/learners/{learner_id}/checks", status_code=201)
 def check(learner_id: str, body: CheckBody, session: SessionDep, now: NowDep) -> dict[str, Any]:
-    learner = learner_or_404(session, learner_id)
-    return loop.start_check(session, learner, body.concept_id, loop.learner_now(learner, now))
+    learner = lock_learner(session, learner_id)
+    item = loop.start_check(session, learner, body.concept_id, loop.learner_now(learner, now))
+    session.commit()
+    return item
 
 
 @app.get("/api/learners/{learner_id}/items/{item_id}")
@@ -178,16 +212,20 @@ def get_item(learner_id: str, item_id: str, session: SessionDep) -> dict[str, An
 
 @app.post("/api/learners/{learner_id}/items/{item_id}/help")
 def help_rung(learner_id: str, item_id: str, session: SessionDep) -> dict[str, Any]:
-    learner = learner_or_404(session, learner_id)
-    return loop.open_help(session, learner, item_id)
+    learner = lock_learner(session, learner_id)
+    item = loop.open_help(session, learner, item_id)
+    session.commit()
+    return item
 
 
 @app.post("/api/learners/{learner_id}/items/{item_id}/answer")
 def answer(
     learner_id: str, item_id: str, body: AnswerBody, session: SessionDep, now: NowDep
 ) -> dict[str, Any]:
-    learner = learner_or_404(session, learner_id)
-    return loop.submit_answer(session, learner, item_id, body.choice_id, loop.learner_now(learner, now))
+    learner = lock_learner(session, learner_id)
+    result = loop.submit_answer(session, learner, item_id, body.choice_id, loop.learner_now(learner, now))
+    session.commit()
+    return result
 
 
 @app.post("/api/learners/{learner_id}/clock")
@@ -195,7 +233,90 @@ def advance_clock(learner_id: str, body: ClockBody, session: SessionDep, now: No
     """Demo only: move this learner's clock forward to watch plants grow and fade."""
     if not get_settings().allow_time_travel:
         raise HTTPException(403, "Time travel is switched off on this server.")
-    learner = learner_or_404(session, learner_id)
+    learner = lock_learner(session, learner_id)
     learner.clock_offset_days += body.days
     session.commit()
     return {"offset_days": learner.clock_offset_days, "now": loop.learner_now(learner, now)}
+
+
+@app.post("/api/learners/{learner_id}/workbench/commands")
+def workbench_command(
+    learner_id: Annotated[str, Path(pattern=r"^[0-9a-f]{32}$")],
+    command: workbench.Command,
+    idempotency_key: Annotated[str, Header(pattern=r"^[A-Za-z0-9._-]{1,64}$")],
+    response: Response,
+    session: SessionDep,
+    now: NowDep,
+) -> dict[str, Any]:
+    response.headers["Cache-Control"] = "no-store"
+    return apply_workbench_run(session, learner_id, idempotency_key, command, now)
+
+
+@app.post("/api/learners/{learner_id}/workbench", response_class=StreamingResponse)
+def workbench_run(
+    learner_id: Annotated[str, Path(pattern=r"^[0-9a-f]{32}$")],
+    body: RunAgentInput,
+    session: SessionDep,
+    now: NowDep,
+) -> StreamingResponse:
+    if body.thread_id != learner_id or not 1 <= len(body.run_id) <= 64:
+        raise HTTPException(400, "Invalid Workbench thread or run ID.")
+    encoder = EventEncoder()
+
+    def events() -> Iterator[str]:
+        yield encoder.encode(RunStartedEvent(thread_id=body.thread_id, run_id=body.run_id))
+        try:
+            command = workbench_commands.validate_python(body.forwarded_props)
+            response = apply_workbench_run(session, learner_id, body.run_id, command, now)
+        except ValidationError:
+            yield encoder.encode(RunErrorEvent(code="invalid-command", message="Invalid Workbench command."))
+            return
+        except loop.LoopError as exc:
+            yield encoder.encode(RunErrorEvent(code=exc.code, message=str(exc)))
+            return
+        except HTTPException as exc:
+            yield encoder.encode(RunErrorEvent(code="learner-not-found", message=exc.detail))
+            return
+        except Exception:
+            logger.exception("Workbench run failed")
+            yield encoder.encode(RunErrorEvent(code="workbench-error", message="Couldn't load the exercise."))
+            return
+
+        for message in response["messages"]:
+            yield encoder.encode(CustomEvent(name=workbench.A2UI_EVENT, value=message))
+        yield encoder.encode(StateSnapshotEvent(snapshot=response["state"]))
+        yield encoder.encode(RunFinishedEvent(thread_id=body.thread_id, run_id=body.run_id))
+
+    return StreamingResponse(events(), media_type=encoder.get_content_type(), headers={
+        "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no",
+    })
+
+
+def apply_workbench_run(
+    session: Session, learner_id: str, run_id: str, command: workbench.Command, now: datetime,
+) -> dict[str, Any]:
+    preferred_seed = None
+    key = (learner_id, run_id)
+    if isinstance(command, workbench.Practice) and get_settings().practice_model:
+        # Release the read transaction before waiting on the optional external model.
+        learner_or_404(session, learner_id)
+        already_applied = session.get(WorkbenchRun, key) is not None
+        session.rollback()
+        found = find_concept(command.conceptId)
+        if not already_applied and found is not None:
+            preferred_seed = practice_planner.preferred_practice_seed(found[1])
+
+    command_data = command.model_dump(mode="json")
+    with session.begin():
+        learner = lock_learner(session, learner_id)
+        previous = session.get(WorkbenchRun, key)
+        if previous is not None:
+            if previous.command != command_data:
+                raise loop.Conflict("This run ID was already used for a different action.", "run-conflict")
+            return previous.response
+        learner_time = loop.learner_now(learner, now)
+        response = workbench.execute(session, learner, command, learner_time, preferred_seed)
+        session.add(WorkbenchRun(
+            learner_id=learner_id, run_id=run_id, command=command_data, response=response,
+        ))
+        return response

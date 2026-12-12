@@ -37,6 +37,7 @@ class Item:
     choices: tuple[Choice, ...]
     answer_id: str
     help: tuple[HelpRung, ...]
+    figure_kind: Literal["staff", "text"] = "staff"
 
     @property
     def answer(self) -> Choice:
@@ -48,11 +49,21 @@ class Item:
             "concept_id": self.concept_id,
             "prompt": self.prompt,
             "figure": self.figure,
+            "figure_kind": self.figure_kind,
             "choices": [{"id": c.id, "label": c.label} for c in self.choices],
         }
 
     def snapshot(self) -> dict[str, Any]:
         return asdict(self)
+
+    @classmethod
+    def from_snapshot(cls, snapshot: dict[str, Any]) -> Item:
+        return cls(**snapshot | {
+            "choices": tuple(Choice(**choice) for choice in snapshot["choices"]),
+            "help": tuple(
+                HelpRung(rung["kind"], rung["title"], tuple(rung["steps"])) for rung in snapshot["help"]
+            ),
+        })
 
 
 Generator = Callable[[random.Random, int], Item]
@@ -151,6 +162,8 @@ def make_item(
     figure: dict[str, Any],
     choices: tuple[tuple[Choice, ...], str],
     help: Sequence[HelpRung],
+    *,
+    figure_kind: Literal["staff", "text"] = "staff",
 ) -> Item:
     options, answer_id = choices
     return Item(
@@ -162,6 +175,7 @@ def make_item(
         choices=options,
         answer_id=answer_id,
         help=tuple(help),
+        figure_kind=figure_kind,
     )
 
 

@@ -1,0 +1,164 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const addition = "add-two-digit-numbers";
+const figure = /^\d+ \+ \d+$/;
+const workbenchUrl = /\/api\/learners\/[a-f\d]+\/workbench\/commands$/;
+
+async function answerFor(page: Page) {
+  const expression = await page.getByText(figure).innerText();
+  return { expression, answer: String(expression.split(" + ").map(Number).reduce((sum, value) => sum + value, 0)) };
+}
+
+async function advanceDay(page: Page, days: number) {
+  const learner = await page.evaluate(() => localStorage.getItem("learningto.learner"));
+  expect(learner).toBeTruthy();
+  const response = await page.request.post(`/api/learners/${learner}/clock`, { data: { days } });
+  expect(response.ok()).toBe(true);
+  return learner;
+}
+
+test("model-ranked practice, keyboard choice, help, an unseen check, and saved progress", async ({ page, request }, info) => {
+  const exceptions: string[] = [];
+  const agentRequests: string[] = [];
+  page.on("pageerror", (error) => exceptions.push(error.message));
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.endsWith("/workbench")) agentRequests.push(request.method());
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plant Mental addition" }).click();
+  await expect(page.getByRole("heading", { name: "Mental addition" })).toBeVisible();
+  const initialResponse = page.waitForResponse(workbenchUrl);
+  await page.getByRole("link", { name: "Try a problem" }).click();
+  await expect(page.getByRole("heading", { name: "What is the sum?" })).toBeVisible();
+  const initial = await initialResponse;
+  expect(initial.headers()["content-type"]).toContain("application/json");
+  expect(initial.request().postDataJSON()).toEqual({ operation: "practice", conceptId: addition });
+  expect(initial.request().headers()["idempotency-key"]).toBeTruthy();
+  const first = await answerFor(page);
+  const selections = await (await request.get("http://127.0.0.1:3302/selections")).json();
+  expect(selections.at(-1).text).toBe(first.expression);
+
+  const radios = page.getByRole("radio");
+  const names = await page.locator("fieldset label > span:nth-child(3)").allTextContents();
+  expect(names).toHaveLength(4);
+  const wrongIndex = names.findIndex((name) => name !== first.answer);
+  const correctIndex = names.indexOf(first.answer);
+  expect(correctIndex).toBeGreaterThanOrEqual(0);
+  const submit = page.getByRole("button", { name: "Check answer" });
+  await expect(submit).toBeDisabled();
+  await radios.nth(wrongIndex).focus();
+  await page.keyboard.press("Space");
+  await expect(radios.nth(wrongIndex)).toBeChecked();
+  const attempted = page.waitForRequest(workbenchUrl);
+  await submit.click();
+  expect((await attempted).postDataJSON()).toMatchObject({
+    operation: "action", version: "1.0", action: { name: "submit-answer", sourceComponentId: "choices" },
+  });
+  const feedback = page.getByRole("status").filter({ hasText: "Not yet." });
+  await expect(feedback).toBeFocused();
+  await expect(radios.nth(wrongIndex)).toBeDisabled();
+  await page.getByText(first.answer, { exact: true }).click();
+  const helped = page.waitForRequest(workbenchUrl);
+  await page.getByRole("button", { name: "Show the key idea" }).click();
+  expect((await helped).postDataJSON().action).toMatchObject({ name: "open-help", context: { opened: 0 } });
+  await expect(page.getByRole("heading", { name: "Split tens and ones" })).toBeFocused();
+  await expect(radios.nth(correctIndex)).toBeChecked();
+  const helpBox = await page.getByRole("region", { name: "Help", exact: true }).boundingBox();
+  const plantBox = await page.getByRole("region", { name: "Two-digit addition plant" }).boundingBox();
+  expect(plantBox!.y - (helpBox!.y + helpBox!.height)).toBeGreaterThanOrEqual(16);
+  await page.screenshot({ path: info.outputPath("practice-desktop.png"), animations: "disabled" });
+
+  await submit.click();
+  await expect(page.getByRole("status").filter({ hasText: "Solved with help" })).toBeFocused();
+  await page.getByRole("button", { name: "Try a similar one" }).click();
+  await expect(page.getByText(figure)).not.toHaveText(first.expression);
+  const sibling = await answerFor(page);
+  await page.getByText(sibling.answer, { exact: true }).click();
+  await submit.click();
+  await expect(page.getByText("Solved on your own")).toBeVisible();
+  const learner = await page.evaluate(() => localStorage.getItem("learningto.learner"));
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Orchard" }).click();
+  await page.getByText("Demo clock", { exact: true }).click();
+  await page.getByRole("button", { name: "Skip 1 week" }).click();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("link", { name: /Start checks/ }).click();
+  const check = await answerFor(page);
+  expect([first.expression, sibling.expression]).not.toContain(check.expression);
+  await expect(page.getByRole("heading", { name: "Help", exact: true })).toHaveCount(0);
+  await page.getByText(check.answer, { exact: true }).click();
+  await page.getByRole("button", { name: "Submit" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "It held." })).toBeFocused();
+  await expect(page.getByRole("radio").first()).toBeDisabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.screenshot({ path: info.outputPath("check-mobile.png"), fullPage: true, animations: "disabled" });
+  const plot = await (await page.request.get(`/api/learners/${learner}/skills/mental-addition`)).json();
+  expect(plot.concepts[0].memory.checks).toBe(1);
+  await page.getByRole("link", { name: "Back to the orchard" }).click();
+  await expect(page).toHaveURL("/");
+  expect(exceptions).toEqual([]);
+  expect(agentRequests).toEqual([]);
+});
+
+test("sheet music uses the same catalog controls across every notation concept", async ({ page }, info) => {
+  await page.goto("/practice/treble-notes");
+  const notation = page.getByRole("img", { name: "Music notation for this problem" });
+  await expect(notation).toBeVisible();
+  await expect(page.getByRole("radio")).toHaveCount(4);
+  await page.getByRole("button", { name: "Show the key idea" }).click();
+  await expect(page.getByRole("button", { name: "Walk me through it" })).toBeVisible();
+  await page.screenshot({ path: info.outputPath("staff-desktop.png"), animations: "disabled" });
+
+  const learner = await page.evaluate(() => localStorage.getItem("learningto.learner"));
+  const plot = await (await page.request.get(`/api/learners/${learner}/skills/read-sheet-music`)).json();
+  expect(plot.concepts).toHaveLength(12);
+  for (const { id } of plot.concepts as { id: string }[]) {
+    if (id === "treble-notes") continue;
+    await page.goto(`/practice/${id}`);
+    await expect(notation).toBeVisible();
+    await expect(page.getByRole("radio")).toHaveCount(4);
+  }
+});
+
+test("automatic and manual retries replay a skipped check and record one lapse", async ({ page }) => {
+  await page.goto(`/practice/${addition}`);
+  const first = await answerFor(page);
+  await page.getByText(first.answer, { exact: true }).click();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(page.getByText("Solved on your own")).toBeVisible();
+  const learner = await advanceDay(page, 10);
+  await page.goto("/check");
+  const skip = page.getByRole("button", { name: "I don't know yet" });
+  await expect(skip).toBeVisible();
+
+  const keys: string[] = [];
+  await page.route(workbenchUrl, async (route) => {
+    keys.push(route.request().headers()["idempotency-key"]);
+    if (keys.length > 2) return route.continue();
+    if (keys.length === 2) return route.fulfill({ status: 503 });
+    expect((await route.fetch()).ok()).toBe(true);
+    await route.abort("connectionreset");
+  });
+  await skip.click();
+  await expect(page.getByRole("alert").filter({ hasText: "A connection problem interrupted the exercise" })).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByText("Not yet. That's worth knowing.")).toBeVisible();
+  expect(keys).toHaveLength(3);
+  expect(keys[0]).toBeTruthy();
+  expect(new Set(keys).size).toBe(1);
+  const plot = await (await page.request.get(`/api/learners/${learner}/skills/mental-addition`)).json();
+  expect(plot.concepts[0].memory.lapses).toBe(1);
+  expect(plot.concepts[0].attempts.filter((attempt: { kind: string }) => attempt.kind === "check")).toHaveLength(1);
+});
+
+test("invalid catalog components show a recoverable error", async ({ page }) => {
+  await page.route(workbenchUrl, async (route) => {
+    const upstream = await route.fetch();
+    const body = (await upstream.text()).replace('"component":"TextFigure"', '"component":"UnknownWidget"');
+    await route.fulfill({ response: upstream, body });
+  }, { times: 1 });
+  await page.goto(`/practice/${addition}`);
+  await expect(page.getByText("This exercise couldn't be displayed. Try loading another one.")).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByText(figure)).toBeVisible();
+});

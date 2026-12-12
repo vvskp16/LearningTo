@@ -165,7 +165,7 @@ export function Orchard() {
               <div className="orchard-cover-start">
                 <div>
                   <h2 className="text-lg font-semibold leading-snug">{starter.title}</h2>
-                  <p className="mt-1 text-sm text-on-deck-2">{starter.concepts} concepts · {starter.summary}</p>
+                  <p className="mt-1 text-sm text-on-deck-2">{starter.concepts} {starter.concepts === 1 ? "concept" : "concepts"} · {starter.summary}</p>
                 </div>
                 <button type="button" className={btn.primary + " min-h-11 shrink-0 rounded-full"}
                   onClick={() => plant(starter.id)} disabled={busy} aria-label={`Plant ${starter.title}`}>
@@ -200,7 +200,7 @@ export function Orchard() {
           <ul className="mt-4 grid gap-4 sm:grid-cols-2">
             {otherSkills.map((skill) => (
               <li key={skill.id} className="rounded-2xl border border-rule bg-surface p-5">
-                <p className="text-sm text-ink-3">{skill.concepts} concepts</p>
+                <p className="text-sm text-ink-3">{skill.concepts} {skill.concepts === 1 ? "concept" : "concepts"}</p>
                 <h3 className="mt-1 font-display text-2xl font-bold">{skill.title}</h3>
                 <p className="mt-2 text-ink-2">{skill.summary}</p>
                 <button type="button" className={btn.secondary + " mt-4 min-h-11"}

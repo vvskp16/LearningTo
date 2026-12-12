@@ -1,0 +1,58 @@
+"""Run the real API and a local model double for the browser integration suite."""
+
+from __future__ import annotations
+
+import json
+import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Thread
+from typing import Any
+
+import uvicorn
+
+selections: list[dict[str, Any]] = []
+
+
+class ModelDouble(BaseHTTPRequestHandler):
+    def send_json(self, payload):
+        body = json.dumps(payload).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path != "/selections":
+            return self.send_error(404)
+        self.send_json(selections)
+
+    def do_POST(self):
+        if self.path != "/v1/chat/completions" or self.headers.get("Authorization") != "Bearer browser-test":
+            return self.send_error(404)
+        request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        options = json.loads(request["messages"][1]["content"])["variants"]
+        selections.append(options[1]["figure"])
+        self.send_json({"choices": [{"message": {"content": '{"index":1}'}}]})
+
+
+if __name__ == "__main__":
+    with (
+        TemporaryDirectory(prefix="learningto-workbench-") as directory,
+        ThreadingHTTPServer(("127.0.0.1", 3302), ModelDouble) as model,
+    ):
+        os.environ.update({
+            "LEARNINGTO_DATABASE_URL": f"sqlite:///{Path(directory) / 'workbench.sqlite'}",
+            "LEARNINGTO_ALLOW_TIME_TRAVEL": "true",
+            "LEARNINGTO_AUTO_CREATE_SCHEMA": "true",
+            "LEARNINGTO_PRACTICE_MODEL": "browser-test",
+            "LEARNINGTO_PRACTICE_MODEL_API_KEY": "browser-test",
+            "LEARNINGTO_PRACTICE_MODEL_BASE_URL": "http://127.0.0.1:3302/v1",
+        })
+        Thread(target=model.serve_forever, daemon=True).start()
+        try:
+            uvicorn.run("learningto_api.main:app", host="127.0.0.1", port=3301)
+        finally:
+            model.shutdown()

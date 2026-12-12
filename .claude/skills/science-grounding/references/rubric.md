@@ -1,5 +1,10 @@
 # Evidence grading rubric
 
+## At a glance
+
+- **Grade the claim.** Assign A, B, C, D, or X using study quality, replication, relevance, and outcome timing.
+- **Record confidence separately.** Note effect size, population fit, independence, and whether later work changes the result.
+
 Grade each claim separately.
 
 | Grade | Label | Criteria | May we build on it? |

@@ -1,5 +1,12 @@
 # Deterministic, verifiable structure underneath open-ended AI-generated learning content
 
+## At a glance
+
+- **UI and schemas.** Use a closed component registry and explicit contracts for content and actions.
+- **Item models.** Generate comparable variants inside templates and bind answer functions to verified inputs.
+- **Verification.** Combine domain checks, grounding, and provenance so scoring claims have a clear basis.
+- **Structure.** Version skill graphs and keep scheduling and evidence rules explicit.
+
 Context: LearningTo is an open-ended "learn any skill" product. Problems are written live by AI. The learning loop is fixed: attempt, then a help ladder (key idea, walkthrough, full solution), then a similar problem, then a later unaided check. Concepts appear as plants on a concept-map "field", and the product inherits the Workbench design system. The question is which layers can be made fixed and trustworthy, like Brilliant's consistent interface, while topic and content change per learner.
 
 Research date: December 2026. Dates are given for AI-era sources. About 20 search and fetch calls were made; where a fact could not be sourced it is listed under Gaps.

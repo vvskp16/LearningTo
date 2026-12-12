@@ -5,6 +5,12 @@ description: Ground a LearningTo product or implementation decision in learning 
 
 # Science grounding
 
+## At a glance
+
+- **Use when a decision depends on a learning claim.** Define the claim, population, stakes, and evidence that would change the decision.
+- **Research both directions.** Trace claims to primary sources, grade them individually, and review the proposed alternative with the same standard.
+- **Publish a decision dossier.** State the design rule, its limits, and an in-product validation plan. Update the project and science indexes.
+
 A repeatable way to check a product decision against research, modelled on how the
 Veritasium team researched "The Biggest Myth In Education" (2021), with that video's main
 weakness fixed: it tested the myth hard but held its own recommended alternative to a lower
@@ -68,8 +74,10 @@ Ask for, or infer and state, before searching:
 11. **Red-team it.** A second agent or an expert attacks the draft: missing counter-evidence,
     inflated effects, population mismatch, originator-only evidence.
 12. **Publish the dossier** to `docs/science/<short-name>.md` using
-    `references/dossier-template.md`, with the date searched and a review date. Add a line to
-    `docs/science/README.md`. Re-run when a new meta-analysis appears.
+    `references/dossier-template.md`, with the date searched and a review date. Update the
+    [Project Index](../../../docs/README.md) and the [science register](../../../docs/science/README.md).
+    Follow the [documentation-maintenance skill](../../../.agents/skills/documentation-maintenance/SKILL.md)
+    to check the new summary and links. Re-run when a new meta-analysis appears.
 
 ## Red flags: stop and dig
 

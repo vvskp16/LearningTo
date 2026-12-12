@@ -3,5 +3,7 @@ node_modules/
 out/
 next-env.d.ts
 *.tsbuildinfo
+test-results/
+playwright-report/
 # Written by `next dev`, not part of the project
 AGENTS.md
