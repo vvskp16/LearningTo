@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import AnyHttpUrl, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+OPENAI_API_BASE_URL = "https://api.openai.com/v1"
+DEFAULT_PRACTICE_MODEL = "gpt-6-luna"
 
 
 class Settings(BaseSettings):
@@ -21,9 +25,23 @@ class Settings(BaseSettings):
     allow_time_travel: bool = False
     cors_origins: list[str] = ["http://localhost:3000"]
     # Optional. Only verified practice candidates are offered to this model.
-    practice_model: str = ""
+    practice_model: str = DEFAULT_PRACTICE_MODEL
+    practice_model_reasoning_effort: Literal[
+        "none", "minimal", "low", "medium", "high", "xhigh", "max"
+    ] | None = None
     practice_model_api_key: SecretStr | None = None
-    practice_model_base_url: AnyHttpUrl = AnyHttpUrl("https://api.openai.com/v1/")
+    practice_model_base_url: AnyHttpUrl = AnyHttpUrl(f"{OPENAI_API_BASE_URL}/")
+    openai_api_key: SecretStr | None = Field(default=None, validation_alias="OPENAI_API_KEY")
+
+    @property
+    def practice_api_key(self) -> SecretStr | None:
+        if not self.practice_model:
+            return None
+        if self.practice_model_api_key:
+            return self.practice_model_api_key
+        if str(self.practice_model_base_url).rstrip("/") == OPENAI_API_BASE_URL:
+            return self.openai_api_key
+        return None
 
 
 @lru_cache

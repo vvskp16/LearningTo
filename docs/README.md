@@ -49,7 +49,7 @@
 | Topic and takeaway | File |
 | --- | --- |
 | Local setup. Start the FastAPI and Next.js apps and walk through planting and checking a capability. | [`README.md`](../README.md) |
-| API, deployment, and protocols. Use A2UI for shared exercise surfaces, JSON commands for routine interactions, and AG-UI for clients that need live agent events. The server owns grading and scheduling. | [`apps/api/README.md`](../apps/api/README.md) |
+| API, deployment, and protocols. Configure GPT-6 Luna for verified practice ranking, use A2UI for exercise surfaces, and use AG-UI for clients that need live agent events. | [`apps/api/README.md`](../apps/api/README.md) |
 | Web screens and end-to-end setup. Practice and check share a widget catalog, and the browser tests run both apps against a local model double. | [`apps/web/README.md`](../apps/web/README.md) |
 | Learning rules and scheduling. Inspect the domain services for serving tasks, recording attempts, and computing the next check. | [`services/loop.py`](../apps/api/learningto_api/services/loop.py), [`fsrs.py`](../apps/api/learningto_api/fsrs.py) |
 | Workbench implementation. Inspect the command handler and client renderer for protocol, replay, and widget behavior. | [`services/workbench.py`](../apps/api/learningto_api/services/workbench.py), [`ExerciseSurface.tsx`](../apps/web/components/learn/ExerciseSurface.tsx) |

@@ -297,7 +297,7 @@ def apply_workbench_run(
 ) -> dict[str, Any]:
     preferred_seed = None
     key = (learner_id, run_id)
-    if isinstance(command, workbench.Practice) and get_settings().practice_model:
+    if isinstance(command, workbench.Practice) and get_settings().practice_api_key:
         # Release the read transaction before waiting on the optional external model.
         learner_or_404(session, learner_id)
         already_applied = session.get(WorkbenchRun, key) is not None

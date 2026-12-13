@@ -10,7 +10,7 @@ from typing import Literal
 import httpx
 from pydantic import BaseModel, ConfigDict
 
-from ..config import get_settings
+from ..config import DEFAULT_PRACTICE_MODEL, get_settings
 from ..content.items import ConceptSpec, Item, UnverifiedItem, generate_verified
 
 logger = logging.getLogger(__name__)
@@ -23,7 +23,8 @@ class Selection(BaseModel):
 
 def preferred_practice_seed(spec: ConceptSpec) -> int | None:
     settings = get_settings()
-    if not settings.practice_model or not settings.practice_model_api_key:
+    api_key = settings.practice_api_key
+    if not api_key:
         return None
 
     candidates: dict[str, Item] = {}
@@ -40,22 +41,30 @@ def preferred_practice_seed(spec: ConceptSpec) -> int | None:
     items = list(candidates.values())
     options = [{"prompt": i.prompt, "figure": i.figure} for i in items]
 
+    effort = settings.practice_model_reasoning_effort
+    if effort is None and settings.practice_model == DEFAULT_PRACTICE_MODEL:
+        effort = "high"
+    uses_reasoning = effort not in (None, "none")
+    payload = {
+        "model": settings.practice_model,
+        "messages": [
+            {"role": "system", "content": "Choose the most approachable exercise. Return its index."},
+            {"role": "user", "content": json.dumps({"concept": spec.title, "variants": options})},
+        ],
+        "max_completion_tokens": 2048 if uses_reasoning else 128,
+        "response_format": {"type": "json_schema", "json_schema": {
+            "name": "practice_variant", "strict": True, "schema": Selection.model_json_schema(),
+        }},
+    }
+    if effort is not None:
+        payload["reasoning_effort"] = effort
+
     try:
         response = httpx.post(
             f"{str(settings.practice_model_base_url).rstrip('/')}/chat/completions",
-            headers={"Authorization": f"Bearer {settings.practice_model_api_key.get_secret_value()}"},
-            timeout=3.0,
-            json={
-                "model": settings.practice_model,
-                "messages": [
-                    {"role": "system", "content": "Choose the most approachable exercise. Return its index."},
-                    {"role": "user", "content": json.dumps({"concept": spec.title, "variants": options})},
-                ],
-                "max_completion_tokens": 128,
-                "response_format": {"type": "json_schema", "json_schema": {
-                    "name": "practice_variant", "strict": True, "schema": Selection.model_json_schema(),
-                }},
-            },
+            headers={"Authorization": f"Bearer {api_key.get_secret_value()}"},
+            timeout=8.0 if uses_reasoning else 3.0,
+            json=payload,
         )
         response.raise_for_status()
         content = response.json()["choices"][0]["message"]["content"]

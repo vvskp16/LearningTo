@@ -4,7 +4,7 @@
 
 - **Learning rules.** FastAPI owns verified items, answer keys, help, attempt records, and FSRS-5 scheduling.
 - **Protocols.** Routine Workbench commands return A2UI surfaces in JSON. Streaming clients can send AG-UI requests and receive A2UI messages as events.
-- **Retries and model use.** Command receipts replay completed responses. The optional model ranks verified variants, with a deterministic fallback.
+- **Retries and model use.** Command receipts replay completed responses. With an OpenAI key, GPT-6 Luna at high reasoning ranks verified practice variants. A verified fallback covers missing credentials or provider failure.
 - **Operations.** Run tests on SQLite or Postgres and apply migration `0003` before serving Workbench traffic.
 
 FastAPI service that owns the learning loop: it writes problems, keeps the
@@ -27,9 +27,15 @@ Settings come from `LEARNINGTO_*` environment variables (see `learningto_api/con
 | `LEARNINGTO_DESIRED_RETENTION` | `0.9` | A check falls due when predicted recall drops to this |
 | `LEARNINGTO_ALLOW_TIME_TRAVEL` | `false` | Demo only: lets a learner skip their clock forward |
 | `LEARNINGTO_CORS_ORIGINS` | `["http://localhost:3000"]` | Only needed if the web app calls the API directly |
-| `LEARNINGTO_PRACTICE_MODEL` | empty | Optional model name for ranking verified practice variants |
-| `LEARNINGTO_PRACTICE_MODEL_API_KEY` | unset | Server-side credential for the optional model |
+| `LEARNINGTO_PRACTICE_MODEL` | `gpt-6-luna` | Model used to rank verified practice variants when credentials are available. Set to an empty value to disable ranking. |
+| `LEARNINGTO_PRACTICE_MODEL_REASONING_EFFORT` | `high` for GPT-6 Luna | Override with a value supported by the selected model. The request omits this parameter by default for other models. |
+| `OPENAI_API_KEY` | unset | Existing server-side OpenAI credential. Used only with the official OpenAI API base URL. |
+| `LEARNINGTO_PRACTICE_MODEL_API_KEY` | unset | Optional provider-specific credential. Takes precedence over `OPENAI_API_KEY`. |
 | `LEARNINGTO_PRACTICE_MODEL_BASE_URL` | `https://api.openai.com/v1/` | Base URL for a Chat Completions API that supports structured outputs |
+
+Supply the existing `OPENAI_API_KEY` in the API server's secret settings to enable the default
+model. The same key can be supplied through `LEARNINGTO_PRACTICE_MODEL_API_KEY` if the API
+already uses that setting. The model only ranks verified practice candidates. [GPT-6 Luna model reference](https://developers.openai.com/api/docs/models/gpt-6-luna)
 
 ## Test
 

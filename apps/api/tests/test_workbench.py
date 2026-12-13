@@ -92,6 +92,38 @@ def model(monkeypatch):
     get_settings.cache_clear()
 
 
+@pytest.mark.parametrize("base_url", ["https://api.openai.com/v1", "https://provider.example/v1"])
+def test_luna_reuses_the_openai_key_only_on_openai(client, learner, monkeypatch, tmp_path, base_url):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("OPENAI_API_KEY", "fake-openai-key")
+    monkeypatch.delenv("LEARNINGTO_PRACTICE_MODEL", raising=False)
+    monkeypatch.delenv("LEARNINGTO_PRACTICE_MODEL_REASONING_EFFORT", raising=False)
+    monkeypatch.setenv("LEARNINGTO_PRACTICE_MODEL_BASE_URL", base_url)
+    get_settings.cache_clear()
+    calls = []
+
+    def mock_response(request):
+        assert str(request.url) == "https://api.openai.com/v1/chat/completions"
+        assert request.headers["Authorization"] == "Bearer fake-openai-key"
+        calls.append(json.loads(request.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"index":1}'}}]})
+
+    with httpx.Client(transport=httpx.MockTransport(mock_response)) as transport:
+        monkeypatch.setattr(practice_planner.httpx, "post", transport.post)
+        response = post_command(client, learner, {"operation": "practice", "conceptId": ADDITION})
+    assert response.is_success, response.text
+    exercise, _, _ = option_ids(response.json()["messages"])
+
+    if base_url == "https://api.openai.com/v1":
+        assert len(calls) == 1
+        assert calls[0]["model"] == "gpt-6-luna"
+        assert calls[0]["reasoning_effort"] == "high"
+        variants = json.loads(calls[0]["messages"][1]["content"])["variants"]
+        assert variants[1]["figure"]["text"] == exercise
+    else:
+        assert not calls
+
+
 def test_model_selected_practice_to_delayed_check(client, learner, model):
     start = {"operation": "practice", "conceptId": ADDITION}
     run_id = uuid4().hex
@@ -102,6 +134,7 @@ def test_model_selected_practice_to_delayed_check(client, learner, model):
     assert all(message["version"] == "1.0" for message in messages)
     assert "answer_id" not in json.dumps(initial) and "Walkthrough" not in json.dumps(initial)
     options = json.loads(model[0]["messages"][1]["content"])["variants"]
+    assert "reasoning_effort" not in model[0]
     assert len(options) == 3 and options[1]["figure"]["text"] == expression
     assert all(set(option) == {"prompt", "figure"} for option in options)
     assert run(client, learner, start, run_id) == initial
