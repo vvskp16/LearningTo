@@ -254,6 +254,13 @@ def garden(session: Session, learner: Learner, now: datetime) -> dict[str, Any]:
                 "summary": s.summary,
                 "concepts": len(s.concepts),
                 "planted": any(b.skill_id == s.id for b in beds),
+                # The home skill tree: domain > skill > named area > concept.
+                "domain": s.domain,
+                "areas": [
+                    {"id": a.id, "title": a.title, "summary": a.summary, "concepts": list(a.concepts)}
+                    for a in s.named_areas
+                ],
+                "outline": [{"id": c.id, "title": c.title, "summary": c.summary} for c in s.concepts],
             }
             for s in SKILLS.values()
             if s.available

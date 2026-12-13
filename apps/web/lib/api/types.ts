@@ -63,12 +63,27 @@ export interface ApiDue {
   due_at: string;
 }
 
+/** A skill the product offers, with the outline the home skill tree is drawn from. */
+export interface ApiCatalogSkill {
+  id: string;
+  title: string;
+  summary: string;
+  concepts: number;
+  planted: boolean;
+  /** The broad field on the skill tree, such as Music or Math. */
+  domain: string;
+  /** Named parts of the skill; empty when the skill is one implicit part. */
+  areas: ApiArea[];
+  /** Every concept, in catalog order. */
+  outline: { id: string; title: string; summary: string }[];
+}
+
 export interface ApiGarden {
   now: string;
   learner: { id: string; name: string; timezone: string };
   beds: ApiPlot[];
   due: ApiDue[];
-  catalog: { id: string; title: string; summary: string; concepts: number; planted: boolean }[];
+  catalog: ApiCatalogSkill[];
   desired_retention: number;
   time_travel: boolean;
 }

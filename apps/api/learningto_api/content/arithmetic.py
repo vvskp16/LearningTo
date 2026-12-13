@@ -50,4 +50,5 @@ MENTAL_ADDITION = SkillSpec(
         "add-two-digit-numbers", "Two-digit addition", "Combine tens and ones to find a sum.",
         (), 0, 0, generate_addition, verify_addition,
     ),),
+    domain="Math",
 )

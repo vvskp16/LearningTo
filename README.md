@@ -22,7 +22,7 @@ plant "Read sheet music", solve a few problems, then use the demo clock to skip 
 | Part | Where | What it is |
 | --- | --- | --- |
 | API | [`apps/api`](apps/api/README.md) | FastAPI + SQLAlchemy (SQLite or Postgres). Verified problem generators, help ladder, FSRS-5 checks |
-| Web | [`apps/web`](apps/web/README.md) | Next.js + Tailwind. Orchard, skill beds, practice workbench, checks, plants drawn from shapes |
+| Web | [`apps/web`](apps/web/README.md) | Next.js + Tailwind. Skill tree home, orchard, skill beds, practice workbench, checks, plants drawn from shapes |
 
 **Read sheet music** and **Mental addition** share the same practice and recall-check Workbench.
 The browser renders a fixed A2UI 1.0 widget catalog from ordinary JSON responses. The server computes and

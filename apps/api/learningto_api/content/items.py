@@ -103,6 +103,8 @@ class SkillSpec:
     # Every concept sits in exactly one area. With none given, the skill is one area.
     areas: tuple[AreaSpec, ...] = ()
     available: bool = True
+    # The broad field this skill belongs to on the home skill tree, such as Music or Math.
+    domain: str = "Other"
     by_id: dict[str, ConceptSpec] = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
@@ -120,6 +122,12 @@ class SkillSpec:
         placed = [cid for a in self.areas for cid in a.concepts]
         if sorted(placed) != sorted(self.by_id):
             raise ValueError(f"{self.id}: every concept must sit in exactly one area")
+
+    @property
+    def named_areas(self) -> tuple[AreaSpec, ...]:
+        """The areas the author named; empty when the whole skill is one implicit area."""
+        implicit = len(self.areas) == 1 and self.areas[0].id == self.id
+        return () if implicit else self.areas
 
 
 class UnverifiedItem(Exception):

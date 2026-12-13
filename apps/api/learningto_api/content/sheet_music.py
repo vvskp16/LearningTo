@@ -858,6 +858,7 @@ SHEET_MUSIC = SkillSpec(
     id="read-sheet-music",
     title="Read sheet music",
     summary="Name notes on the staff, read rhythms and key signatures.",
+    domain="Music",
     areas=(
         AreaSpec(
             "staff",

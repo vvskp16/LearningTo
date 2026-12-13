@@ -25,8 +25,17 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
     if (new URL(request.url()).pathname.endsWith("/workbench")) agentRequests.push(request.method());
   });
   await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Your skill tree" })).toBeVisible();
+  // Find the skill from the home skill tree's search, then plant it from its branch.
+  await page.keyboard.press("/");
+  await page.keyboard.type("mental add");
+  await expect(page.getByRole("option", { selected: true })).toContainText("Mental addition");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Mental addition" })).toBeFocused();
+  await expect(page).toHaveURL(/\?at=s-mental-addition$/);
   await page.getByRole("button", { name: "Plant Mental addition" }).click();
-  await expect(page.getByRole("heading", { name: "Mental addition" })).toBeVisible();
+  // Planting lands on the skill to start with, ready to try.
+  await expect(page.getByRole("heading", { name: "Two-digit addition" })).toBeVisible();
   const initialResponse = page.waitForResponse(workbenchUrl);
   await page.getByRole("link", { name: "Try a problem" }).click();
   await expect(page.getByRole("heading", { name: "What is the sum?" })).toBeVisible();
@@ -77,7 +86,7 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   await submit.click();
   await expect(page.getByText("Solved on your own")).toBeVisible();
   const learner = await page.evaluate(() => localStorage.getItem("learningto.learner"));
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Orchard" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Skill tree" }).click();
   await page.getByText("Demo clock", { exact: true }).click();
   await page.getByRole("button", { name: "Skip 1 week" }).click();
 
@@ -94,7 +103,7 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   await page.screenshot({ path: info.outputPath("check-mobile.png"), fullPage: true, animations: "disabled" });
   const plot = await (await page.request.get(`/api/learners/${learner}/skills/mental-addition`)).json();
   expect(plot.concepts[0].memory.checks).toBe(1);
-  await page.getByRole("link", { name: "Back to the orchard" }).click();
+  await page.getByRole("link", { name: "Back to your skill tree" }).click();
   await expect(page).toHaveURL("/");
   expect(exceptions).toEqual([]);
   expect(agentRequests).toEqual([]);
@@ -161,4 +170,40 @@ test("invalid catalog components show a recoverable error", async ({ page }) => 
   await expect(page.getByText("This exercise couldn't be displayed. Try loading another one.")).toBeVisible();
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText(figure)).toBeVisible();
+});
+
+test("the home skill tree browses, searches, remembers the route and recovers from a stale link", async ({ page }) => {
+  const exceptions: string[] = [];
+  page.on("pageerror", (error) => exceptions.push(error.message));
+  await page.goto("/");
+  const map = page.getByRole("group", { name: "Skill tree map" });
+  await map.getByRole("button", { name: /^Music, area/ }).click();
+  await map.getByRole("button", { name: /^Read sheet music, subarea/ }).click();
+  await map.getByRole("button", { name: /^The staff, topic/ }).click();
+  await expect(map.getByRole("button", { name: /^Treble clef notes, skill, Not started/ })).toBeVisible();
+  const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+  await expect(crumbs).toContainText("All skills›Music›Read sheet music›The staff");
+
+  await map.getByRole("button", { name: /^Ledger lines, skill/ }).click();
+  await expect(page.getByRole("heading", { name: "Ledger lines" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Plant Read sheet music" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Recently opened" })).toBeVisible();
+
+  // Back restores the previous selection; the same route works in List view.
+  await page.goBack();
+  await expect(page).toHaveURL(/\?at=t-read-sheet-music\.staff$/);
+  await page.getByRole("button", { name: "List" }).click();
+  await expect(page.getByRole("heading", { name: "The staff", level: 2 }).first()).toBeVisible();
+  await crumbs.getByRole("button", { name: "Music", exact: true }).click();
+  await expect(page.getByRole("button", { name: /Read sheet music.*3 topics · 12 skills/ }).first()).toBeVisible();
+
+  // No matches keeps the query and offers a way out.
+  await page.getByRole("combobox").fill("xylophone");
+  await expect(page.getByText("No matches for “xylophone”.")).toBeVisible();
+  await page.getByRole("button", { name: "Browse areas" }).click();
+  await expect(page.getByRole("heading", { name: "Browse areas" })).toBeFocused();
+
+  await page.goto("/?at=k-no-such-skill");
+  await expect(page.getByText("That part of the tree isn’t available any more. Showing all skills.")).toBeVisible();
+  expect(exceptions).toEqual([]);
 });

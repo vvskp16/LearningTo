@@ -2,7 +2,7 @@
 
 ## At a glance
 
-- **Screens.** The Next.js app shows the orchard, skill beds, practice, and unaided checks.
+- **Screens.** The Next.js app shows the skill tree home, the farm orchard, skill beds, practice, and unaided checks.
 - **Shared widgets.** Practice and checks render the registered A2UI catalog and send actions over the JSON command route.
 - **Verification.** Playwright runs the production web build and FastAPI with a temporary database and a local model double.
 
@@ -11,7 +11,8 @@ from unaided recall and shows fading recall as the FSRS curve falls.
 
 | Route | Screen |
 | --- | --- |
-| `/` | Orchard: every planted skill, what needs a check, plant a skill, demo clock |
+| `/` | Skill tree: browse areas, subareas, topics and skills; search; recents; due checks; plant a skill; demo clock. `?at=<node>` keeps the selection |
+| `/orchard` | Orchard: the farm valley home, kept for comparison with the tree |
 | `/skills/[skillId]` | A skill's bed: plants laid out along prerequisites, with a detail panel |
 | `/practice/[conceptId]` | Workbench: problem, choices, help ladder, the concept's plant |
 | `/check` | Checks: unseen problem, no help, one answer |

@@ -236,7 +236,7 @@ export function Orchard() {
 }
 
 /** The garden lives in this browser; its link opens it anywhere. */
-function KeepGarden({ id }: { id: string }) {
+export function KeepGarden({ id }: { id: string }) {
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
   useEffect(() => setLink(gardenLink(id)), [id]);

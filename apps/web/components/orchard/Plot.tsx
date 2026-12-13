@@ -72,7 +72,7 @@ export function Plot({ skillId, initial }: { skillId: string; initial: string | 
         <div className="mx-auto flex max-w-6xl flex-wrap items-end gap-6 px-6 pb-7 pt-6">
           <div className="min-w-0 flex-1">
             <nav aria-label="Breadcrumb" className="text-sm text-on-deck-2">
-              <Link href="/" className="hover:underline">← Orchard</Link>
+              <Link href={`/?at=s-${skillId}`} className="hover:underline">← Skill tree</Link>
             </nav>
             <h1 className="mt-1 font-display text-3xl font-bold">{plot.skill.title}</h1>
             <p className="mt-1 text-on-deck-2">

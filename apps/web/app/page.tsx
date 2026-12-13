@@ -1,12 +1,12 @@
 import { AppHeader } from "@/components/app/AppHeader";
-import { Orchard } from "@/components/orchard/Orchard";
-import "./orchard.css";
+import { SkillTreeHome } from "@/components/tree/SkillTreeHome";
+import "./tree.css";
 
 export default function Home() {
   return (
-    <div className="orchard-shell">
-      <AppHeader current="orchard" />
-      <Orchard />
+    <div className="tree-shell">
+      <AppHeader current="tree" />
+      <SkillTreeHome />
     </div>
   );
 }

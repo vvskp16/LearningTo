@@ -1,0 +1,103 @@
+# Skill tree home: UX review and design
+
+Status: implemented as a prototype for testing against the farm home. Date: 2026-12-13.
+
+## At a glance
+
+- **Decision.** The home page is now a skill tree: area → subarea → topic → skill. The farm valley stays at `/orchard` so the two can be tested side by side.
+- **Main change from the proposal PDF.** The PDF mockup showed one stem and a few labelled branches, which does not read as a tree. The tree is now drawn whole, with roots, trunk, limbs, twigs and a crown of foliage. Only the level being explored carries labels.
+- **Growth lives on leaves.** Each leaf shows its earned stage with the existing lifecycle. Groups show only counts of available content, never progress scores.
+- **One selection model.** The map, List view, breadcrumbs, search, recents and the side panel share one selected node, kept in `?at=`. Refresh, sharing and Back all work. Learner history never goes into the link.
+- **Recently opened skills are ringed on the tree.** The PDF deferred leaf recency badges. The user's brief asked for them, so the tree adds a light dashed ring. The test plan should check whether it helps or adds noise.
+- **Evidence status.** This design comes from a design review and code inspection. Gains in findability are hypotheses until the comparison below is run.
+
+![Skill tree overview for a returning learner](skill-tree-home.png)
+
+## Review of the proposal PDF
+
+| What the PDF gets right | Keep |
+| --- | --- |
+| Catalog membership defines the hierarchy. Prerequisite edges stay in the skill bed. | Yes. Tree edges mean "belongs to", never "learn this first". |
+| Reveal one level at a time, with counts and breadcrumbs. | Yes. This addresses the risk that a large canopy recreates the scanning problem. |
+| Search across all four levels, with each result's type and path. | Yes. |
+| Due recall checks stay above the browser. | Yes. The banner reuses the existing priority: due checks, then the suggested skill, then the next check. |
+| List view with mobile parity and a bottom sheet for skill details. | Yes. |
+
+| Gap in the PDF | Resolution |
+| --- | --- |
+| The tree is not recognizable as a tree. It shows one stem and two or three labelled branches over flat shapes, so the metaphor does not work at overview scale. | Draw the whole tree with roots, a tapered trunk, limbs, side twigs and layered foliage. Give every skill a visible leaf. The overview now shows the whole catalog at once. |
+| When every node is labelled, a real tree would become too crowded. | Show labels only for the current level: the focus, its children and its parent. Every other part of the tree stays visible, without labels, as context. |
+| Labels sit on the trunk instead of the part they name. | Place each area label partway between its fork and its leaves, so it sits on its part of the crown. |
+| Leaves are labelled cards with nothing to see behind them. | Draw each leaf from its stage: seed, sprout, leaf, blossom or fruit. Fading health dulls its color. A help-coloured dot marks a due check. |
+| Recent skills appear only in a side list. | Keep the list and add a dashed ring around recent leaves on the tree. |
+
+## Design
+
+### Hierarchy
+
+| Node | Source in the API | Selecting it shows |
+| --- | --- | --- |
+| Root: All skills | the catalog | the areas, with counts of subareas, topics and skills |
+| Area: Music | `SkillSpec.domain` (new) | its subareas, with counts |
+| Subarea: Read sheet music | the skill a learner plants | its topics, counts, and Plant this skill or Open in skill bed |
+| Topic: The staff | the skill's named `areas` | its skills, with stages |
+| Skill: Treble clef notes | the concept | stage, recall status and actions |
+
+If a skill has no named areas, it has no topic level. For example, Mental addition shows *Two-digit addition* directly under it, rather than repeating the skill name as a topic. Node IDs are prefixed by kind (`a-`, `s-`, `t-`, `k-`) and are stable across visits.
+
+### Drawing the tree
+
+- **Shape.** The trunk rises to a crown fork. Areas, subareas, topics and skills sit on widening arcs above it, so skills form the edge of the crown. Each branch gets a share of the arc in proportion to its skills, with a minimum share for small areas. Branch thickness grows with the square root of its skill count, so larger branches look larger without becoming exaggerated.
+- **Organic look.** Branches curve out from their parent's direction and taper. A seeded generator adds side twigs and foliage clumps, so the same catalog always grows the same tree. Each clump has a shadow, a crown, a highlight and leaf marks.
+- **Focus.** When a node is selected, the camera fits that node, its children and its parent. A selected skill frames its topic so neighbouring skills stay visible. The path to the selection turns dark green. Branches outside the focused part fade.
+- **Signs.** Labels are HTML buttons over a decorative SVG. A small pass moves overlapping labels apart and keeps them inside the map. If a level has more than eight children, the overflow goes to a "N more · list" label.
+- **Zoom.** Use the − and + buttons, Fit, drag, pinch, or Ctrl or trackpad pinch on the wheel. Ordinary scrolling still scrolls the page. Reduced motion turns off camera animation.
+
+### Skill details
+
+- Unplanted skills say **Not started** and offer **Plant ‹skill›**. After planting, the page opens the suggested first skill, which offers **Try a problem**.
+- Planted skills show the earned stage, what earned it, a seven-step growth bar, and either "Recall check ready now · recall about N%" or the next check date.
+- Actions follow current eligibility. Due skills offer Take the check and Practise. Other skills offer Practise or Try a problem, plus Check early when allowed. Open in skill bed goes to `/skills/<id>?c=<concept>`.
+- The banner keeps saffron for its single primary action. Skill-level primary actions use the dark deck button.
+
+### Find and return
+
+- **Search.** An ARIA combobox searches titles, ancestor paths and summaries. Ranking is exact title, then prefix, word prefix, substring and all-words match. Ties put skills first, then follow catalog order. Use `/` to focus search, the arrow keys to move, Enter to show a result in the tree, and Escape to close. When nothing matches, the query stays and Clear search and Browse areas are offered.
+- **Recently opened.** The panel shows up to three unique skills, newest first, with "Today · The staff". It is stored per learner in this browser. A skill counts when its details, practice or check is opened. It is omitted for new learners.
+- **Return.** "View in skill tree" after practice returns to the same leaf (`/?at=k-<concept>`). The skill bed links back to its subarea.
+
+### Mobile
+
+Below 640 px, the page starts in List view unless the learner chose Tree before. The choice is remembered. Skill details open as a bottom sheet with a visible Close button. Escape or tapping the backdrop returns to the topic. The Orchard link is hidden in the phone header to keep navigation on one line.
+
+![Skill details as a bottom sheet on a phone](skill-tree-mobile-sheet.png)
+
+### States
+
+| State | Behavior |
+| --- | --- |
+| New learner | Show the full tree with unstarted leaves. The banner offers to plant the first catalog skill, and recents are hidden. |
+| Returning learner | Show due checks first, then Up next, then You're caught up with a calendar link. |
+| Stale link | Select All skills and explain the change. |
+| Load failure | Show the existing problem state with Try again. |
+
+![Selected skill with its stage, due check and actions](skill-tree-leaf.png)
+
+## Implementation
+
+| Part | File |
+| --- | --- |
+| Catalog hierarchy in the garden response | [`loop.py`](../../apps/api/learningto_api/services/loop.py) (`catalog[].domain`, `areas`, `outline`), [`items.py`](../../apps/api/learningto_api/content/items.py) (`SkillSpec.domain`, `named_areas`) |
+| Tree model, counts and search | [`lib/tree/catalog.ts`](../../apps/web/lib/tree/catalog.ts) |
+| Tree drawing, camera and sign placement | [`lib/tree/geometry.ts`](../../apps/web/lib/tree/geometry.ts) |
+| Leaf status and recents | [`lib/tree/leaf.ts`](../../apps/web/lib/tree/leaf.ts), [`lib/tree/recent.ts`](../../apps/web/lib/tree/recent.ts) |
+| Screens | [`SkillTreeHome.tsx`](../../apps/web/components/tree/SkillTreeHome.tsx), [`TreeMap.tsx`](../../apps/web/components/tree/TreeMap.tsx), [`TreeSearch.tsx`](../../apps/web/components/tree/TreeSearch.tsx), [`TreePanels.tsx`](../../apps/web/components/tree/TreePanels.tsx) |
+| Tests | `lib/tree/*.test.ts`. The tree scenario is in [`workbench.spec.ts`](../../apps/web/e2e/workbench.spec.ts). |
+
+## Open questions and validation
+
+- **Comparison.** Run the PDF's test with 8–12 learners for formative testing, comparing the tree with `/orchard`. Use three jobs: find a named skill, browse from an area to a related skill, and return to a due check or recent skill. Include mobile, keyboard and screen-reader sessions.
+- **Proposed thresholds.** Treat these as prototype targets only. At least 85% should find a named skill without help. Median time to the correct skill should be at least 25% faster than the farm. Recall-start success and time should match or beat the current flow.
+- **Recency ring.** Check whether learners notice and use it, or mistake it for progress.
+- **Scale.** Test a larger catalog with long labels and deep branches. Use a catalog of more than 60 skills to check crown density and the eight-sign limit.
+- **Area labels.** "Music" and "Math" are new author-set `domain` values. Confirm them when the first real use case is chosen.

@@ -49,6 +49,18 @@ def test_new_learner_has_an_empty_garden_and_a_catalog(client, learner):
     assert g["catalog"][0]["id"] == SKILL and g["catalog"][0]["planted"] is False
 
 
+def test_catalog_describes_the_home_skill_tree(client, learner):
+    catalog = {s["id"]: s for s in client.get(f"/api/learners/{learner}/garden").json()["catalog"]}
+    music, math = catalog[SKILL], catalog["mental-addition"]
+    assert (music["domain"], math["domain"]) == ("Music", "Math")
+    # Named areas become topics that, together, hold every concept once.
+    assert [a["title"] for a in music["areas"]] == ["The staff", "Sharps and keys", "Rhythm"]
+    placed = sorted(c for a in music["areas"] for c in a["concepts"])
+    assert placed == sorted(c["id"] for c in music["outline"]) and len(placed) == music["concepts"]
+    # A skill with one implicit area has no topic level: its concepts hang from the skill.
+    assert math["areas"] == [] and [c["title"] for c in math["outline"]] == ["Two-digit addition"]
+
+
 def test_planting_shows_every_concept_as_a_seed(client, learner):
     r = client.post(f"/api/learners/{learner}/beds", json={"skill_id": SKILL})
     assert r.status_code == 201
