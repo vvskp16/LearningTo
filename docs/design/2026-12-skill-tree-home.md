@@ -4,11 +4,11 @@ Status: implemented as a prototype for testing against the farm home. Date: 2026
 
 ## At a glance
 
-- **Moved to `/tree` (2026-12-14).** The founder approved a Today home at `/` (ready checks first, skills as concept beds). The tree is unchanged and one link away; old `/?at=` links redirect to `/tree?at=`. See the [design system](design-system.md#home-today-approved-2026-12-14).
-- **Decision.** The home page is a skill tree: area → subarea → topic → skill.
-- **Orchard retired (2026-12-14).** The tree replaces the farm valley. The `/orchard` page, its 3D valley code and the three.js dependency are removed, and `/orchard` now redirects to `/`. Skill beds at `/skills/[id]` stay. The strategy documents still call the progress view "the orchard". In the app, that progress view is now the tree's leaves and the skill bed.
+- **3D tree on Today.** The homepage shows a natural tree, real progress counts, and the next learning action. The detailed map and List view remain at `/tree`. Old `/?at=` links still open the corresponding catalog node.
+- **Hierarchy.** Areas contain skills, skills contain topics where present, and concepts carry the evidence. The homepage rolls it up by branch.
+- **Orchard retired (2026-12-14).** The old farm valley still redirects to `/`. The current 3D code renders the progress tree on Today.
 - **Main change from the proposal PDF.** The PDF mockup showed one stem and a few labelled branches, which does not read as a tree. The tree is now drawn whole, with roots, trunk, limbs, twigs and a crown of foliage. Only the level being explored carries labels.
-- **Growth lives on leaves.** Each leaf shows its earned stage with the existing lifecycle. Groups show only counts of available content, never progress scores.
+- **Growth lives on leaves.** Each concept shows its earned stage with the existing lifecycle. Today adds branch counts for practice, delayed recall and due checks.
 - **One selection model.** The map, List view, breadcrumbs, search, recents and the side panel share one selected node, kept in `?at=`. Refresh, sharing and Back all work. Learner history never goes into the link.
 - **Recently opened skills are ringed on the tree.** The PDF deferred leaf recency badges. The user's brief asked for them, so the tree adds a light dashed ring. The test plan should check whether it helps or adds noise.
 - **Words shown to learners (fixed 2026-12-14).** Screens say Area › Skill › Topic › Concept, matching the skill bed and practice. Internally the levels are still area, subarea, topic and skill. A skill is the thing you plant, and a concept is the leaf you practise.
@@ -16,7 +16,16 @@ Status: implemented as a prototype for testing against the farm home. Date: 2026
 - **Home layout redesign (2026-12-14).** What to do now is a dark Today card beside the tree on wide screens and above it on phones, replacing the full-width banner. It shows the plant it is about, such as the faintest due concept. The side column also holds Keep this garden and the demo clock, and no text is smaller than 13 px.
 - **Evidence status.** This design comes from a design review and code inspection. Gains in findability are hypotheses. The farm is gone, so the comparison below now uses a recorded baseline or a plain list.
 
-![Skill tree overview for a returning learner](skill-tree-home.png)
+## 3D progress tree on Today
+
+- The homepage draws tapered bark, veins and layered foliage from the same catalog hierarchy as the detailed map. Active branches turn toward the learner and retain quieter neighboring branches for context. HTML branch buttons offer the same navigation with a keyboard and with the 2D fallback.
+- Seeds, sprouts, blossoms and fruit use the recorded growth stage. Ambient foliage is decorative. In focus puts a due check, the next practice suggestion and recent concepts within reach. Recent concepts combine local opens and recorded attempts.
+- The renderer loads on the client and draws when its view changes. The 2D silhouette remains available during load and if WebGL is unavailable. Rotation respects the system motion preference.
+- Open `/?tree-style=1` to preview leaf, flower and fruit color and scale. The preview palette saves in that browser. Shared defaults and per-node color, scale, position and rotation overrides are in [`garden-art.ts`](../../apps/web/lib/tree/garden-art.ts).
+
+## Earlier catalog design
+
+![Detailed catalog tree overview for a returning learner](skill-tree-home.png)
 
 ## Review of the proposal PDF
 

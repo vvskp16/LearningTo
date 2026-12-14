@@ -36,7 +36,7 @@ export function FirstSession({
   const blocked = !chosen || busy;
   return (
     <section aria-labelledby="first-h" className="tree-card p-4 sm:p-6">
-      <h2 id="first-h" className="font-display text-2xl font-bold text-balance">Your first session</h2>
+      <h2 id="first-h" tabIndex={-1} className="font-display text-2xl font-bold text-balance">Your first session</h2>
       <ol className="mt-4 flex flex-col gap-3">
         {STEPS.map(([title, detail], i) => (
           <li key={title} className="flex gap-3">

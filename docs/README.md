@@ -4,7 +4,7 @@
 
 - **Product.** Help adults build capabilities they can still use independently after time away.
 - **Evidence.** Start with a fresh, unaided check after a known gap. Use the research dossiers to see where the evidence ends and the pilot questions begin.
-- **Current stage.** A working demo covers sheet music and mental addition, with a skill tree home. The farm valley was retired on 2026-12-14. The next gate is choosing and testing a first real use case.
+- **Current stage.** A working demo covers sheet music and mental addition. Today includes an interactive 3D skill tree and the next learning action. The next gate is choosing and testing a first real use case.
 - **Navigation.** Find your topic below, open its file, and read `At a glance` before following relevant sections or code.
 
 ## Product direction and design
@@ -22,7 +22,7 @@
 | Design system. Living spec for journeys, principles, tokens, layout, components, states, accessibility and decisions. Approved rules bind now; Proposed rules await approval. | [`design/design-system.md`](design/design-system.md) |
 | UI review checklist. What scripts check automatically, what a reviewer judges, and how to report findings by severity. | [`design/review-checklist.md`](design/review-checklist.md) |
 | Home baseline review. The visual reviewer's findings on the current home before the pilot: hidden learning state, no lapse or first-visit framing, and keyboard defects in the phone sheet. | [`design/2026-12-home-baseline-review.md`](design/2026-12-home-baseline-review.md) |
-| Skill tree (now at `/tree`, no longer home). Review of the tree proposal and the implemented design: whole-tree drawing, one level of signs at a time, search, recents, mobile List view, retiring the orchard, learner wording (Area › Skill › Topic › Concept), the 2026-12-14 review fixes, the Today card layout beside the tree, and the test plan against the farm. | [`design/2026-12-skill-tree-home.md`](design/2026-12-skill-tree-home.md) |
+| Skill trees. The 3D progress tree on Today, appearance controls, and the detailed catalog map and List view at `/tree`. | [`design/2026-12-skill-tree-home.md`](design/2026-12-skill-tree-home.md) |
 | Home pilot directions. Three home screens (A tree first, B today first, C skill beds first) with learner trade-offs; the founder approved a mix of B and C, now the Today home. | [`design/samples/pilot-home/README.md`](../design/samples/pilot-home/README.md) |
 | Visual studies (historical, not design references). Field and orchard layout studies and the retired valley view. The app now uses the skill tree. | [`design/samples/field.html`](../design/samples/field.html), [`design/samples/orchard.html`](../design/samples/orchard.html), [`design/valley-in-app.png`](design/valley-in-app.png) |
 

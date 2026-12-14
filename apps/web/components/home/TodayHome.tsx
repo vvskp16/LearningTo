@@ -1,18 +1,14 @@
 "use client";
 /**
- * Home: Today. Ready checks come first, then the learner's skills as beds of
- * plants, with upcoming checks and recent concepts beside them. A new learner
- * gets a three-step first session and chooses their own first skill. The skill
- * tree is one link away at /tree.
+ * Home: the living tree and today's next action, followed by skill beds.
  */
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppHeader } from "@/components/app/AppHeader";
 import { Loading, Problem } from "@/components/app/States";
 import { DemoClock } from "@/components/tree/DemoClock";
+import { HomeGarden } from "@/components/tree/HomeGarden";
 import { KeepGarden } from "@/components/tree/KeepGarden";
-import { BranchIcon } from "@/components/tree/StageGlyph";
 import { TreeSearch } from "@/components/tree/TreeSearch";
 import { api, ApiError } from "@/lib/api/client";
 import { localZone, useLearner } from "@/lib/api/learner";
@@ -161,7 +157,6 @@ export function TodayHome() {
   const recentShown = recent.slice(0, SHOWN);
   const hasRecent = recentShown.some((r) => tree.byConcept.has(r.conceptId));
   const clock = garden.time_travel && !isNew;
-  const side = !isNew && (days.length > 0 || hasRecent || started || clock);
   const search = (
     <TreeSearch
       tree={tree}
@@ -186,44 +181,35 @@ export function TodayHome() {
       <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <p className="sr-only" role="status" aria-live="polite">{announce}</p>
 
-        {isNew ? (
-          <div className="max-w-3xl pt-6 sm:pt-7">
-            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-balance sm:text-4xl">
-              Start a skill you can keep
-            </h1>
-            <p className="mt-2 text-lg text-pretty text-ink-2">
-              Practise with help as much as you like. A day later, LearningTo asks one question without help, so you know what you
-              can really do.
-            </p>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-end sm:justify-between sm:gap-8 sm:pt-7">
+        <div className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-end sm:justify-between sm:gap-8 sm:pt-7">
+          {isNew ? (
+            <div className="max-w-2xl">
+              <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-balance sm:text-4xl">
+                Start a skill you can keep
+              </h1>
+              <p className="mt-2 text-base text-pretty text-ink-2">
+                Practise with help. Come back a day after your first solve for one question on your own.
+              </p>
+            </div>
+          ) : (
             <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 sm:block">
               <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-balance sm:text-4xl">Today</h1>
               <p className="text-ink-2 sm:mt-1">{todayLine(now)}</p>
             </div>
-            {search}
-          </div>
-        )}
+          )}
+          {(isNew || due.length > 0) && (
+            <a href={isNew ? "#first-h" : `#${TODAY_HEADING_ID}`} className="inline-flex min-h-11 items-center self-start font-semibold text-link hover:underline lg:hidden">
+              {isNew ? "Choose your first skill" : due.length === 1 ? "1 check ready" : `${due.length} checks ready`} <span aria-hidden="true" className="ml-1">↓</span>
+            </a>
+          )}
+          {search}
+        </div>
 
         {actionError && <Problem message={actionError} />}
 
-        <div className={`mt-6 grid gap-6 ${side || isNew ? "lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start" : "max-w-3xl"}`}>
-          {isNew && (
-            // First in reading order so phones get the search near the top; beside the first session on wide screens.
-            <section aria-labelledby="find-h" className="min-w-0 lg:col-start-2 lg:row-start-1 lg:rounded-xl lg:border lg:border-rule lg:bg-surface lg:p-4">
-              <h2 id="find-h" className="sr-only lg:not-sr-only lg:font-display lg:text-lg lg:font-bold">Find a skill</h2>
-              <p className="mb-3 hidden text-sm text-pretty text-ink-2 lg:mt-1 lg:block">
-                Search every area, skill, topic and concept. Or look around the whole catalog first.
-              </p>
-              {search}
-              <Link href="/tree" className={btn.quiet + " mt-1 min-h-11 px-0 text-sm"}>
-                <BranchIcon size={16} />
-                Browse the skill tree
-              </Link>
-            </section>
-          )}
-          <div className="flex min-w-0 flex-col gap-8 lg:col-start-1 lg:row-start-1">
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <HomeGarden garden={garden} tree={tree} leaves={leaves} recent={recent} next={next?.concept.id} onOpen={opened} />
+          <div className="flex min-w-0 flex-col gap-4">
             {isNew ? (
               <FirstSession skills={garden.catalog.filter((s) => !plantedIds.has(s.id))} busy={busy} onPlant={plant} />
             ) : (
@@ -236,29 +222,28 @@ export function TodayHome() {
                   planted={justPlot && due.length === 0 ? { title: justPlot.skill.title, concepts: justPlot.concepts.length } : null}
                   now={now}
                 />
-                <SkillBeds
-                  beds={garden.beds}
-                  catalog={garden.catalog}
-                  now={now}
-                  target={garden.desired_retention}
-                  busy={busy}
-                  justPlanted={due.length > 0 ? justPlanted : null}
-                  onPlant={plant}
-                  onOpen={opened}
-                />
+                <NextChecks days={days} />
+                {hasRecent && <RecentlyOpened recent={recentShown} placed={placed} tree={tree} now={now} onOpen={opened} />}
+                {started && <KeepGarden id={garden.learner.id} />}
+                {clock && <DemoClock busy={busy} onSkip={skip} />}
               </>
             )}
           </div>
-
-          {side && (
-            <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1">
-              <NextChecks days={days} />
-              <RecentlyOpened recent={recentShown} placed={placed} tree={tree} now={now} onOpen={opened} />
-              {started && <KeepGarden id={garden.learner.id} />}
-              {clock && <DemoClock busy={busy} onSkip={skip} />}
-            </div>
-          )}
         </div>
+        {!isNew && (
+          <div className="mt-8">
+            <SkillBeds
+              beds={garden.beds}
+              catalog={garden.catalog}
+              now={now}
+              target={garden.desired_retention}
+              busy={busy}
+              justPlanted={due.length > 0 ? justPlanted : null}
+              onPlant={plant}
+              onOpen={opened}
+            />
+          </div>
+        )}
       </main>
     </>
   );

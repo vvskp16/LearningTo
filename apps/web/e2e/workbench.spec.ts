@@ -106,6 +106,11 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   await page.getByRole("link", { name: "Back to today" }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  const garden = page.getByRole("region", { name: "Your skill tree" });
+  await expect(garden.getByText("1 recalled later", { exact: true })).toBeVisible();
+  await garden.getByRole("button", { name: /^Math.*1\/1 practised/ }).click();
+  await garden.getByRole("button", { name: /^Mental addition.*1\/1 practised/ }).click();
+  await expect(garden.getByRole("button", { name: /Two-digit addition.*Green fruit/ })).toBeVisible();
   expect(exceptions).toEqual([]);
   expect(agentRequests).toEqual([]);
 });

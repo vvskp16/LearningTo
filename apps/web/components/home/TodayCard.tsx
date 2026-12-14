@@ -40,8 +40,8 @@ export function TodayCard({
 }) {
   const n = due.length;
   return (
-    <section aria-labelledby={TODAY_HEADING_ID} className="overflow-hidden rounded-xl border-2 border-deck bg-surface">
-      <div className="p-4 sm:p-6">
+    <section aria-labelledby={TODAY_HEADING_ID} className="@container overflow-hidden rounded-xl border-2 border-deck bg-surface">
+      <div className="p-4 @lg:p-6">
         {welcome && (
           <p className="mb-4 max-w-prose border-l-4 border-grow pl-3 text-pretty text-ink-2 sm:mb-5 sm:pl-4">
             <strong className="font-semibold text-ink">Welcome back.</strong> {welcomeLine(welcome)}
@@ -64,20 +64,20 @@ export function TodayCard({
                   <span aria-hidden="true" className="shrink-0">
                     <Plant state={p.state} name={p.concept.title} seed={p.concept.id} size={44} framed={false} className="h-auto w-8 sm:w-11" />
                   </span>
-                  <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-4">
+                  <span className="min-w-0 flex-1 @lg:flex @lg:items-baseline @lg:justify-between @lg:gap-4">
                     <span className="block">
                       <span className="font-semibold">{p.concept.title}</span>{" "}
                       {/* On small phones the skill name is left to screen readers, so the Start button stays on the first screen. */}
                       <span className="text-sm text-ink-2 max-xs:sr-only">in {p.skillTitle}</span>
                     </span>
-                    <span className="block text-sm text-ink-2 sm:text-right">
+                    <span className="block text-sm text-ink-2 @lg:text-right">
                       {statusPhrase(p.concept, p.state)}
                     </span>
                   </span>
                 </li>
               ))}
             </ul>
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+            <div className="mt-5 flex flex-col gap-3 @lg:flex-row @lg:items-center @lg:gap-5">
               <Link href="/check" className={btn.primary + " min-h-11 text-base sm:px-6"}>
                 {n === 1 ? "Start the check" : `Start ${n} checks`}
               </Link>
@@ -121,7 +121,7 @@ export function TodayCard({
       </div>
 
       {n > 0 && next && (
-        <div className="flex flex-col gap-3 border-t border-rule bg-sunk px-4 py-4 sm:flex-row sm:items-center sm:gap-5 sm:px-6">
+        <div className="flex flex-col gap-3 border-t border-rule bg-sunk px-4 py-4 @lg:flex-row @lg:items-center @lg:gap-5 @lg:px-6">
           <h3 className="shrink-0 font-semibold">Afterwards, if you like</h3>
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1">

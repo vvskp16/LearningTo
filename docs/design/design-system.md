@@ -9,7 +9,7 @@ Status: living specification, v0.1. Approved items describe what the app does to
 - **Feel.** Calm, competent and honest. Progress is earned, a lapse is forgiven, and nothing pressures the learner to keep a streak.
 - **Keep.** Plant illustrations that encode real learning state, one saffron primary action per screen, a separate help colour, Space Grotesk with IBM Plex Sans, the focus ring, and reduced-motion support.
 - **Improve (proposed).** One page width and canvas colour, a fixed type scale with 16 px body text, three radii and three elevations, disabled states that do not rely on opacity, and retiring generic treatments (monospace caps eyebrows, middle-dot strings, arrow-suffixed buttons).
-- **Home is Today (approved).** Ready checks first, then the learner's skills as concept beds; the skill tree lives at `/tree`. See [Home: Today](#home-today-approved-2026-12-14).
+- **Home is Today (approved).** The 3D tree and the next learning action lead the page. Skill beds follow. The catalog map and List view live at `/tree`. See [Home: Today](#home-today-approved-2026-12-14).
 - **Known defects.** Home page width (78rem) does not match the header (72rem), so their left edges differ. Home uses a different canvas colour from every other screen. Several labels are 11–12 px.
 - **References.** For maintenance, the running app plus the approved baselines in `apps/web/e2e/visual.spec.ts-snapshots/`. Farm, orchard and valley studies are historical and are not design references.
 
@@ -184,7 +184,8 @@ Nothing under 13 px. Body copy that a learner reads in full (problems, feedback,
 
 The founder approved a mix of pilot directions B and C ([pilot directions](../../design/samples/pilot-home/README.md)). Code: `apps/web/components/home/`, helpers in `apps/web/lib/home/today.ts`.
 
-- **Checks first.** When any check is due, the first card lists each due concept with its plant, skill, and stage and health in words, plus one primary "Start N checks". The next concept (help allowed) follows as an optional "Afterwards, if you like".
+- **A living overview.** The 3D tree shows earned progress by area, skill, topic and concept. Learners can browse it with buttons or by selecting a branch in the scene. The [skill tree design](2026-12-skill-tree-home.md#3d-progress-tree-on-today) describes the fallback and appearance controls.
+- **Checks first in the action card.** When any check is due, the card lists each due concept with its plant, skill, and stage and health in words, plus one primary "Start N checks". A link above the tree takes phone users to the card. The next concept (help allowed) follows as an optional "Afterwards, if you like".
 - **Nothing due.** The card says so, names when the next check comes, and offers the next concept to practise.
 - **First visit.** The card explains the first session in three steps. The learner chooses a skill from radio cards, and Plant stays disabled until they do; the app never plants a skill the learner did not choose.
 - **Welcome back.** Shown when 14 days or more have passed since the last attempt or review. Every fact in it comes from the learner's data, and it says earned stages are kept.
@@ -252,3 +253,4 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 | 2026-12-14 | P1–P9 above | Proposed | From the 2026-12-14 environment audit and screen measurements; awaiting the founder |
 | 2026-12-14 | Home is the pilot screen for the new design workflow | Approved | It is seen on every visit and decides whether a learner starts a due check (J3, J4) |
 | 2026-12-14 | Home pilot direction: a mix of B (today first) and C (skill beds as "Your skills"); the tree moves to `/tree`, one link away | Approved | Founder chose the mix after the [pilot directions](../../design/samples/pilot-home/README.md). Supersedes the skill tree as home; the tree itself stays |
+| Latest home direction | Put the interactive 3D progress tree on Today beside the next action | Approved | Founder requested the natural 3D tree with configurable leaves, blossoms and fruit. The catalog and List view stay at `/tree`. |
