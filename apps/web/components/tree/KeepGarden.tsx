@@ -19,9 +19,9 @@ export function KeepGarden({ id }: { id: string }) {
     }
   };
   return (
-    <section aria-labelledby="keep-h" className="rounded-2xl border border-rule bg-surface p-5">
-      <h2 id="keep-h" className="font-display text-lg font-bold">Keep this garden</h2>
-      <p className="mt-1 max-w-2xl text-sm text-ink-2">
+    <section aria-labelledby="keep-h" className="tree-card p-4">
+      <h2 id="keep-h" className="font-display text-base font-bold">Keep this garden</h2>
+      <p className="mt-1 text-sm text-ink-2">
         It lives in this browser only. Your garden link opens it on any device. Keep it private: anyone with it can use your
         garden.
       </p>
@@ -32,7 +32,7 @@ export function KeepGarden({ id }: { id: string }) {
           readOnly
           value={link}
           onFocus={(e) => e.currentTarget.select()}
-          className="min-w-0 flex-1 basis-64 rounded-md border border-rule bg-sunk px-3 py-2 font-mono text-sm text-ink-2"
+          className="min-w-0 flex-1 basis-40 rounded-md border border-rule bg-sunk px-3 py-2 font-mono text-sm text-ink-2"
         />
         <button type="button" className={btn.secondary + " min-h-11"} onClick={copy} disabled={!link}>
           {copied ? "Copied" : "Copy link"}

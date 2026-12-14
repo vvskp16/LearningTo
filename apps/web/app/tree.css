@@ -39,7 +39,7 @@
 
 .tree-title {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4.5vw, 2.75rem);
+  font-size: clamp(2rem, 4vw, 2.5rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.05;
@@ -52,36 +52,95 @@
   border-radius: 14px;
 }
 
-.tree-banner {
+/* Tree first, with "what to do now" beside it on wide screens and above it on phones. */
+.tree-layout {
+  display: grid;
+  gap: 1rem;
+  grid-template-areas: "today" "browser" "side";
+}
+.tree-today { grid-area: today; }
+.tree-browser { grid-area: browser; }
+.tree-side { grid-area: side; }
+@media (min-width: 1024px) {
+  .tree-layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "browser today" "browser side";
+    align-items: start;
+  }
+}
+
+/* The search sits over the side column, so the two columns line up from the top. */
+@media (min-width: 1024px) {
+  .tree-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 1rem;
+  }
+  .tree-top .tree-search { max-width: none; }
+}
+
+.tree-disclosure {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 500;
+  color: var(--color-ink-2);
+}
+.tree-disclosure::-webkit-details-marker { display: none; }
+.tree-disclosure::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 120ms ease;
+}
+details[open] > .tree-disclosure::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) {
+  .tree-disclosure::before { transition: none; }
+}
+
+/* The one dark block on the page: today's action, in the header's deck colour with the saffron button. */
+.tree-today {
+  border-radius: 14px;
+  background: var(--color-deck);
+  padding: 1.25rem 1.25rem 1.25rem;
+  color: var(--color-on-deck);
+}
+.tree-today-subject {
+  display: flex;
   align-items: center;
   gap: 0.75rem;
-  border: 1px solid #cfe0d2;
-  border-radius: 14px;
-  background: #e3efe6;
-  padding: 0.75rem 0.9rem;
+  margin-top: 1rem;
+  border-top: 1px solid var(--color-deck-rule);
+  padding-top: 0.9rem;
 }
-/* The text keeps a readable width; on a phone the action drops below it at full width. */
-.tree-banner-text { flex: 1 1 15rem; min-width: 0; }
-@media (max-width: 639px) {
-  .tree-banner > a,
-  .tree-banner > button { width: 100%; justify-content: center; }
-}
-.tree-banner-icon {
+.tree-today-plant {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.7);
-  color: var(--color-grow);
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: var(--tree-stage-bg);
+}
+.tree-today-action {
+  border-color: #c98512;
+  box-shadow: none;
 }
 
 /* ---- map */
 .tree-map {
   position: relative;
-  height: clamp(440px, 64vh, 660px);
+  height: clamp(460px, 70vh, 700px);
+  /* A phone is narrow, so the whole tree is short: a tall map would be mostly sky. */
+  @media (max-width: 639px) { height: clamp(340px, 52vh, 440px); }
   overflow: hidden;
   background: linear-gradient(var(--tree-sky-top), var(--tree-sky-bottom) 70%);
   touch-action: none;
@@ -99,8 +158,8 @@
   border: 1px solid var(--color-rule);
   border-radius: 6px;
   background: rgb(255 255 255 / 0.9);
-  padding: 0.15rem 0.5rem;
-  font-size: 11px;
+  padding: 0.2rem 0.55rem;
+  font-size: 13px;
   color: var(--color-ink-2);
 }
 
@@ -131,7 +190,7 @@
 }
 .tree-sign-more {
   justify-content: center;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-link);
 }
@@ -196,8 +255,8 @@
   gap: 0.3rem;
   min-height: 2rem;
   border-radius: 6px;
-  padding: 0 0.6rem;
-  font-size: 12px;
+  padding: 0 0.7rem;
+  font-size: 13px;
   color: var(--color-ink-3);
 }
 .tree-toggle button[aria-pressed="true"] {
@@ -211,8 +270,8 @@
   display: inline-block;
   border-radius: 999px;
   background: #e4efe2;
-  padding: 0.1rem 0.55rem;
-  font-size: 11px;
+  padding: 0.15rem 0.6rem;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-grow);
 }
@@ -222,7 +281,7 @@
   align-items: center;
   gap: 0.3rem;
   min-height: 2rem;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-link);
 }
@@ -300,7 +359,7 @@
   border-radius: 7px;
   background: var(--color-surface);
   padding: 0 0.75rem;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .tree-chip-btn:hover { background: var(--color-sunk); }
@@ -310,7 +369,7 @@
   background: var(--color-sunk);
   padding: 0 0.25rem;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 /* ---- leaf detail: beside the tree on wide screens, a bottom sheet on narrow ones */

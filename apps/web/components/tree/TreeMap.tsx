@@ -188,9 +188,9 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
       const p = s.role === "child" ? signAnchor(tree, geo, s.node.id) : geo.nodes.get(s.node.id)!;
       const at = toScreen(cam, size.w, size.h, s.role === "more" ? { x: p.x, y: p.y + 70 } : p);
       const sub = s.node.kind === "skill" ? leaves.get(s.node.conceptId!)?.label ?? "" : countLine(tree, s.node.id);
-      const text = Math.max(s.node.title.length * 7.3, sub.length * 5.9, 70);
-      const w = Math.min(230, Math.max(112, 62 + text));
-      return { id: String(i), x: at.x, y: at.y, w, h: 44 };
+      const text = Math.max(s.node.title.length * 8, sub.length * 6.9, 70);
+      const w = Math.min(260, Math.max(120, 64 + text));
+      return { id: String(i), x: at.x, y: at.y, w, h: 50 };
     });
     return separate(boxes, size.w, size.h);
   }, [signs, cam, size, geo, tree, leaves]);
@@ -323,8 +323,8 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
           <span className="tree-root-chip" style={{ left: at.x, top: Math.min(at.y, size.h - 30) }}>
             <BranchIcon size={14} />
             <span>
-              <span className="block text-[13px] font-semibold leading-tight">All skills</span>
-              <span className="block text-[11px] opacity-80">{root.leaves} concepts</span>
+              <span className="block text-sm font-semibold leading-tight">All skills</span>
+              <span className="block text-[13px] opacity-80">{root.leaves} concepts</span>
             </span>
           </span>
         );
@@ -366,8 +366,8 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
               <span className="tree-sign-icon"><BranchIcon size={15} /></span>
             )}
             <span className="min-w-0 flex-1 text-left">
-              <span className="block truncate text-[13px] font-semibold leading-tight">{n.title}</span>
-              <span className="block truncate text-[11px] leading-tight text-ink-3">{sub}</span>
+              <span className="block truncate text-sm font-semibold leading-tight">{n.title}</span>
+              <span className="mt-0.5 block truncate text-[13px] leading-tight text-ink-3">{sub}</span>
               <span className="sr-only">, {KIND_LABEL[n.kind]}</span>
             </span>
             {n.kind !== "skill" && sign.role !== "focus" && <span aria-hidden="true" className="text-ink-3">›</span>}
@@ -378,7 +378,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
       <div className="tree-zoom" role="group" aria-label="Zoom">
         <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.35)}>−</button>
         <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.35)}>+</button>
-        <button type="button" aria-label="Fit the selection" onClick={() => target && flyTo(target)} className="px-2.5 text-xs font-semibold">Fit</button>
+        <button type="button" aria-label="Fit the selection" onClick={() => target && flyTo(target)} className="px-3 text-sm font-semibold">Fit</button>
       </div>
     </div>
   );
