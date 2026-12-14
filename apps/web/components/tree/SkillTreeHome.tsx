@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loading, Problem } from "@/components/app/States";
-import { KeepGarden } from "@/components/orchard/Orchard";
+import { KeepGarden } from "@/components/tree/KeepGarden";
 import { useReducedMotion } from "@/components/plant/look";
 import { api, ApiError } from "@/lib/api/client";
 import { localZone, useLearner } from "@/lib/api/learner";

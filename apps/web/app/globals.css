@@ -65,15 +65,3 @@ body {
   outline: 3px solid var(--color-deck);
   outline-offset: 2px;
 }
-
-/* Orchard: names appear once the camera has settled on an area. */
-@keyframes orchard-label-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
-}
-.orchard-label {
-  animation: orchard-label-in 320ms ease 560ms both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .orchard-label { animation: none; }
-}

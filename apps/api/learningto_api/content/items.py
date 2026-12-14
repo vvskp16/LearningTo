@@ -86,7 +86,7 @@ class ConceptSpec:
 
 @dataclass(frozen=True)
 class AreaSpec:
-    """A part of a skill's bed: concepts that belong together, shown as one area of the orchard."""
+    """A part of a skill's bed: concepts that belong together, shown as one topic on the skill tree."""
 
     id: str
     title: str

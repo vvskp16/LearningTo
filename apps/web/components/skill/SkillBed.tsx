@@ -17,7 +17,7 @@ import {
   nextGrowthStep,
   type PlantState,
 } from "@/lib/plant/lifecycle";
-import { STATUS_CLASS, plantStatus } from "@/lib/orchard/status";
+import { STATUS_CLASS, plantStatus } from "@/lib/plant/status";
 import { btn, pct } from "@/lib/ui";
 
 const TILE_W = 140;
@@ -25,7 +25,7 @@ const TILE_H = 164;
 const COL = 176;
 const ROW = 172;
 
-export function Plot({ skillId, initial }: { skillId: string; initial: string | null }) {
+export function SkillBed({ skillId, initial }: { skillId: string; initial: string | null }) {
   const { learnerId, error: learnerError, reset } = useLearner();
   const [plot, setPlot] = useState<ApiPlot | null>(null);
   const [error, setError] = useState<string | null>(null);

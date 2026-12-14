@@ -9,7 +9,6 @@ import { whenDue } from "@/lib/api/plant";
 import type { ApiConcept } from "@/lib/api/types";
 import { ExerciseInterrupted, runExercise, type ExerciseAction, type ExerciseFrame, type ExerciseItem } from "@/lib/api/workbench";
 import { btn } from "@/lib/ui";
-import { rememberGrowthStage } from "@/lib/valley/recent-growth";
 import { ExerciseSurface, useExerciseSurfaces } from "./ExerciseSurface";
 import { PlantCard } from "./PlantCard";
 
@@ -78,10 +77,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
       setFrame(next);
       if (action && next.result?.resolved) {
         setDone((count) => count + 1);
-        if (next.result.correct) {
-          rememberGrowthStage(lid, next.item.skill_id, concept, now);
-          setPulseKey((key) => key + 1);
-        }
+        if (next.result.correct) setPulseKey((key) => key + 1);
       }
       if (!action) window.scrollTo({ top: 0, behavior: "smooth" });
       await refresh(lid, next.item);
@@ -103,7 +99,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
       pending.current = false;
       setBusy(false);
     }
-  }, [concept, now, refresh, reset]);
+  }, [refresh, reset]);
 
   useEffect(() => {
     if (learnerId && started.current !== learnerId) {

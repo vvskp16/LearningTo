@@ -223,3 +223,10 @@ test("on a phone, List view can plant the skill on screen and nothing is due say
   await expect(page.getByRole("link", { name: "Practise Two-digit addition" })).toBeVisible();
   expect(exceptions).toEqual([]);
 });
+
+test("the retired orchard link lands on the skill tree, and the nav no longer offers it", async ({ page }) => {
+  await page.goto("/orchard");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { name: "Your skill tree" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Orchard" })).toHaveCount(0);
+});

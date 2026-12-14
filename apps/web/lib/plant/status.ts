@@ -1,4 +1,4 @@
-/** One short status for a concept's plant, shared by the orchard and the bed. */
+/** One short status for a concept's plant, shown in the skill bed. */
 import type { ApiConcept } from "@/lib/api/types";
 import { HEALTH_LABEL, type PlantState } from "@/lib/plant/lifecycle";
 import { pct } from "@/lib/ui";

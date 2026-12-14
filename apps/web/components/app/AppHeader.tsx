@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LookSwitch } from "@/components/plant/LookSwitch";
 
-type Section = "tree" | "orchard" | "garden";
+type Section = "tree" | "garden";
 
 /**
  * The app bar. On phones the links take a second row, so every section stays one tap away.
@@ -28,7 +28,6 @@ export function AppHeader({ current, plants = true }: { current?: Section; plant
         </Link>
         <nav aria-label="Main" className="order-last -mx-2 flex w-full gap-1 text-sm sm:order-none sm:mx-0 sm:ml-auto sm:w-auto">
           {link("/", "Skill tree", "tree")}
-          {link("/orchard", "Orchard", "orchard")}
           {link("/garden", "How plants grow", "garden")}
         </nav>
         {plants && <LookSwitch className="ml-auto sm:ml-0" />}

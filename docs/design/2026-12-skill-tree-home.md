@@ -4,14 +4,15 @@ Status: implemented as a prototype for testing against the farm home. Date: 2026
 
 ## At a glance
 
-- **Decision.** The home page is now a skill tree: area → subarea → topic → skill. The farm valley stays at `/orchard` so the two can be tested side by side.
+- **Decision.** The home page is a skill tree: area → subarea → topic → skill.
+- **Orchard retired (2026-12-14).** The tree replaces the farm valley. The `/orchard` page, its 3D valley code and the three.js dependency are removed, and `/orchard` now redirects to `/`. Skill beds at `/skills/[id]` stay. The strategy documents still call the progress view "the orchard". In the app, that progress view is now the tree's leaves and the skill bed.
 - **Main change from the proposal PDF.** The PDF mockup showed one stem and a few labelled branches, which does not read as a tree. The tree is now drawn whole, with roots, trunk, limbs, twigs and a crown of foliage. Only the level being explored carries labels.
 - **Growth lives on leaves.** Each leaf shows its earned stage with the existing lifecycle. Groups show only counts of available content, never progress scores.
 - **One selection model.** The map, List view, breadcrumbs, search, recents and the side panel share one selected node, kept in `?at=`. Refresh, sharing and Back all work. Learner history never goes into the link.
 - **Recently opened skills are ringed on the tree.** The PDF deferred leaf recency badges. The user's brief asked for them, so the tree adds a light dashed ring. The test plan should check whether it helps or adds noise.
 - **Words shown to learners (fixed 2026-12-14).** Screens say Area › Skill › Topic › Concept, matching the skill bed and practice. Internally the levels are still area, subarea, topic and skill. A skill is the thing you plant, and a concept is the leaf you practise.
-- **Fixes from the 2026-12-14 UX review.** Phones can now plant from List view. The header wraps onto two rows and keeps the Orchard tab. When zoomed in, the foliage shrinks so branches stay visible. Unstarted leaves are a paler green. Signs name their level, small links have 24 px targets, and an empty check says when the next one opens. Whether the Orchard or the tree is home is still open.
-- **Evidence status.** This design comes from a design review and code inspection. Gains in findability are hypotheses until the comparison below is run.
+- **Fixes from the 2026-12-14 UX review.** Phones can now plant from List view. The header wraps onto two rows. When zoomed in, the foliage shrinks so branches stay visible. Unstarted leaves are a paler green. Signs name their level, small links have 24 px targets, and an empty check says when the next one opens.
+- **Evidence status.** This design comes from a design review and code inspection. Gains in findability are hypotheses. The farm is gone, so the comparison below now uses a recorded baseline or a plain list.
 
 ![Skill tree overview for a returning learner](skill-tree-home.png)
 
@@ -98,8 +99,8 @@ Below 640 px, the page starts in List view unless the learner chose Tree before.
 
 ## Open questions and validation
 
-- **Comparison.** Run the PDF's test with 8–12 learners for formative testing, comparing the tree with `/orchard`. Use three jobs: find a named skill, browse from an area to a related skill, and return to a due check or recent skill. Include mobile, keyboard and screen-reader sessions.
-- **Proposed thresholds.** Treat these as prototype targets only. At least 85% should find a named skill without help. Median time to the correct skill should be at least 25% faster than the farm. Recall-start success and time should match or beat the current flow.
+- **Comparison.** Run the PDF's test with 8–12 learners for formative testing, comparing the tree with a plain list (the farm valley was retired, so use its earlier recordings as a baseline if needed). Use three jobs: find a named skill, browse from an area to a related skill, and return to a due check or recent skill. Include mobile, keyboard and screen-reader sessions.
+- **Proposed thresholds.** Treat these as prototype targets only. At least 85% should find a named skill without help. Median time to the correct skill should be at least 25% faster than the plain list. Recall-start success and time should match or beat the current flow.
 - **Recency ring.** Check whether learners notice and use it, or mistake it for progress.
 - **Scale.** Test a larger catalog with long labels and deep branches. Use a catalog of more than 60 skills to check crown density and the eight-sign limit.
 - **Area labels.** "Music" and "Math" are new author-set `domain` values. Confirm them when the first real use case is chosen.

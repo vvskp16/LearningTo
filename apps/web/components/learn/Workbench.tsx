@@ -10,7 +10,6 @@ import type { ApiConcept } from "@/lib/api/types";
 import { ExerciseInterrupted, runExercise, type ExerciseAction, type ExerciseFrame, type ExerciseResult } from "@/lib/api/workbench";
 import { downloadCheckEvent } from "@/lib/calendar";
 import { btn } from "@/lib/ui";
-import { rememberGrowthStage } from "@/lib/valley/recent-growth";
 import { ExerciseSurface, useExerciseSurfaces } from "./ExerciseSurface";
 import { PlantCard } from "./PlantCard";
 
@@ -53,7 +52,6 @@ export function Workbench({ conceptId }: { conceptId: string }) {
       setFocusHint(openedHelp);
       if (!openedHelp) setWhy(next.result?.why ?? null);
       setFrame(next);
-      if (next.result?.correct) rememberGrowthStage(lid, next.item.skill_id, concept, now);
       if (!openedHelp) await refreshPlant(lid, next.item.skill_id);
       if (!action) window.scrollTo({ top: 0, behavior: "smooth" });
       if (next.result?.correct) {
@@ -72,7 +70,7 @@ export function Workbench({ conceptId }: { conceptId: string }) {
       pending.current = false;
       setBusy(false);
     }
-  }, [concept, conceptId, now, refreshPlant, reset]);
+  }, [conceptId, refreshPlant, reset]);
 
   useEffect(() => {
     if (learnerId && started.current !== learnerId) {

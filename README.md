@@ -3,7 +3,7 @@
 ## At a glance
 
 - **Start here.** The [Project Index](docs/README.md) links to the product decisions, research, roadmap, design samples, implementation, and reusable skills.
-- **Learning loop.** Practise an observable capability, return for an unaided check, and see the evidence for progress in the orchard.
+- **Learning loop.** Practise an observable capability, return for an unaided check, and see the evidence for progress grow on the skill tree.
 - **Working demo.** Sheet music and mental addition share the same exercise widgets, and the browser suite tests both apps with a local model double.
 
 A calm place to learn any skill, where an idea counts as learned only when you can recall it on
@@ -22,7 +22,7 @@ plant "Read sheet music", solve a few problems, then use the demo clock to skip 
 | Part | Where | What it is |
 | --- | --- | --- |
 | API | [`apps/api`](apps/api/README.md) | FastAPI + SQLAlchemy (SQLite or Postgres). Verified problem generators, help ladder, FSRS-5 checks |
-| Web | [`apps/web`](apps/web/README.md) | Next.js + Tailwind. Skill tree home, orchard, skill beds, practice workbench, checks, plants drawn from shapes |
+| Web | [`apps/web`](apps/web/README.md) | Next.js + Tailwind. Skill tree home, skill beds, practice workbench, checks, plants drawn from shapes |
 
 **Read sheet music** and **Mental addition** share the same practice and recall-check Workbench.
 The browser renders a fixed A2UI 1.0 widget catalog from ordinary JSON responses. The server computes and

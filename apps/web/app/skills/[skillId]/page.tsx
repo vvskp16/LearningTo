@@ -1,5 +1,5 @@
 import { AppHeader } from "@/components/app/AppHeader";
-import { Plot } from "@/components/orchard/Plot";
+import { SkillBed } from "@/components/skill/SkillBed";
 
 export default async function SkillPage({
   params,
@@ -12,7 +12,7 @@ export default async function SkillPage({
   return (
     <>
       <AppHeader current="tree" />
-      <Plot skillId={skillId} initial={c ?? null} />
+      <SkillBed skillId={skillId} initial={c ?? null} />
     </>
   );
 }
