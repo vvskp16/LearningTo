@@ -213,9 +213,18 @@ export const HEALTH_MEANING: Record<HealthBand, string> = {
   dormant: "Above ground it looks bare, but the roots are alive. One check wakes it.",
 };
 
+/** Health in plain words, shared by every status phrase and plant label. Fading is said gently, and dormant always names the roots. */
+export const HEALTH_WORDS: Record<HealthBand, string> = {
+  lush: "recall strong",
+  thirsty: "starting to fade",
+  wilting: "faded for a while",
+  withering: "faded a lot, roots hold",
+  dormant: "dormant, roots alive",
+};
+
+/** The plant's accessible name, in the same words the learner reads beside it. No percentages. */
 export function describePlant(name: string, state: PlantState): string {
-  const growth = `${STAGE_LABEL[state.stage].toLowerCase()} stage`;
-  if (state.recall === null) return `${name}: ${growth}. Not solved yet, so nothing to fade.`;
-  const pct = Math.round(state.recall * 100);
-  return `${name}: ${growth}, ${HEALTH_LABEL[state.health].toLowerCase()}. Predicted recall about ${pct}%.`;
+  const stage = STAGE_LABEL[state.stage];
+  if (state.recall === null) return `${name}: ${stage}, not solved yet.`;
+  return `${name}: ${stage}, ${HEALTH_WORDS[state.health]}.`;
 }

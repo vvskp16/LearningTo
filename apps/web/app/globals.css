@@ -77,3 +77,8 @@ body {
   outline: 3px solid var(--color-deck);
   outline-offset: 2px;
 }
+
+/* On the dark header the deck-coloured ring would vanish. */
+.bg-deck :focus-visible {
+  outline-color: var(--color-on-deck);
+}

@@ -5,16 +5,10 @@
  * opens details; these phrases never carry them.
  */
 import type { ApiConcept } from "@/lib/api/types";
-import { STAGE_LABEL, type HealthBand, type PlantState } from "@/lib/plant/lifecycle";
+import { HEALTH_WORDS, STAGE_LABEL, type HealthBand, type PlantState } from "@/lib/plant/lifecycle";
 
-/** Health in plain words. Fading is said gently, and dormant always names the roots. */
-export const HEALTH_WORDS: Record<HealthBand, string> = {
-  lush: "recall strong",
-  thirsty: "starting to fade",
-  wilting: "faded for a while",
-  withering: "faded a lot, roots hold",
-  dormant: "dormant, roots alive",
-};
+/** Health in plain words; defined beside the lifecycle so plant labels share it. */
+export { HEALTH_WORDS };
 
 /** Health on its own, as a sentence start: "Faded a lot, roots hold". */
 export function healthPhrase(health: HealthBand): string {
