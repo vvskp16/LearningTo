@@ -132,8 +132,8 @@ export function TodayCard({
               Next in {next.skillTitle}. {next.concept.summary}
             </p>
           </div>
-          <Link href={`/practice/${next.concept.id}`} className={btn.secondary + " min-h-11 shrink-0 text-sm"}>
-            Try a problem<span className="sr-only">: {next.concept.title}</span>
+          <Link href={`/practice/${next.concept.id}`} aria-label={`Try a problem: ${next.concept.title}`} className={btn.secondary + " min-h-11 shrink-0 text-sm"}>
+            Try a problem
           </Link>
         </div>
       )}
@@ -159,8 +159,8 @@ function UpNext({ next }: { next: Placed }) {
           </p>
         </div>
       </div>
-      <Link href={`/practice/${next.concept.id}`} className={btn.primary + " min-h-11 shrink-0 text-base"}>
-        Try a problem<span className="sr-only">: {next.concept.title}</span>
+      <Link href={`/practice/${next.concept.id}`} aria-label={`Try a problem: ${next.concept.title}`} className={btn.primary + " min-h-11 shrink-0 text-base"}>
+        Try a problem
       </Link>
     </div>
   );

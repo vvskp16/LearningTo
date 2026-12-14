@@ -233,7 +233,7 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 ## Approved references
 
 - **The running app.** Capture it with `scripts/review-stack.sh` and `scripts/ui-shot.mjs --seed=growing`.
-- **Approved visual baselines.** `apps/web/e2e/visual.spec.ts-snapshots/` (garden and the empty check, at 390 and 1280 px).
+- **Approved visual baselines.** `apps/web/e2e/visual.spec.ts-snapshots/` (Today and the tree for a new learner, the garden and the empty check, at 390 and 1280 px).
 - **Recall-cycle flow.** [`design/samples/recall-cycle.html`](../../design/samples/recall-cycle.html) for the order of steps, not for visual style.
 - **Historical, not references.**
   - [`design/samples/field.html`](../../design/samples/field.html)
