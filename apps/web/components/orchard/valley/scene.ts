@@ -1246,6 +1246,9 @@ export function createValley(
       leafDepth.dispose();
       textures.forEach((texture) => texture.dispose());
       renderer.dispose();
+      // dispose() frees buffers but keeps the context alive until garbage collection; leaving
+      // and returning to the orchard would pile contexts up until the browser drops or crashes.
+      renderer.forceContextLoss();
       canvas.remove();
       labels.remove();
     },

@@ -38,13 +38,20 @@ interface FieldInfo {
   after: string[];
 }
 
+// Asked once per page load. The probe's own context is released at once: browsers cap live
+// WebGL contexts (16 in Chrome, fewer on phones), and a leaked one per visit adds up.
+let webglSupport: boolean | null = null;
 function webglOk(): boolean {
+  if (webglSupport !== null) return webglSupport;
   try {
     const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+    const gl = c.getContext("webgl2") ?? c.getContext("webgl");
+    webglSupport = !!gl;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
   } catch {
-    return false;
+    webglSupport = false;
   }
+  return webglSupport;
 }
 
 export function Valley({ learnerId, bed, now, target, first, children }: { learnerId: string; bed: ApiPlot; now: number; target: number; first: boolean; children?: ReactNode }) {
