@@ -1,0 +1,25 @@
+{
+  "enabledPlugins": {
+    "bio-research@synced": false,
+    "clangd-lsp@synced": false,
+    "desktop-commander@synced": false,
+    "mindmap@synced": false,
+    "canva@synced": false,
+    "small-business@synced": false,
+    "sales@synced": false,
+    "productivity@synced": false,
+    "pdf-viewer@synced": false,
+    "brand-voice@synced": false,
+    "operations@synced": false,
+    "marketing@synced": false,
+    "legal@synced": false,
+    "human-resources@synced": false,
+    "finance@synced": false,
+    "enterprise-search@synced": false,
+    "data@synced": false,
+    "cowork-plugin-management@synced": false,
+    "customer-support@synced": false,
+    "adobe-for-creativity@synced": false,
+    "github@synced": false
+  }
+}
