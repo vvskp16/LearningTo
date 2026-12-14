@@ -9,6 +9,7 @@ Status: living specification, v0.1. Approved items describe what the app does to
 - **Feel.** Calm, competent and honest. Progress is earned, a lapse is forgiven, and nothing pressures the learner to keep a streak.
 - **Keep.** Plant illustrations that encode real learning state, one saffron primary action per screen, a separate help colour, Space Grotesk with IBM Plex Sans, the focus ring, and reduced-motion support.
 - **Improve (proposed).** One page width and canvas colour, a fixed type scale with 16 px body text, three radii and three elevations, disabled states that do not rely on opacity, and retiring generic treatments (monospace caps eyebrows, middle-dot strings, arrow-suffixed buttons).
+- **Home is Today (approved).** Ready checks first, then the learner's skills as concept beds; the skill tree lives at `/tree`. See [Home: Today](#home-today-approved-2026-12-14).
 - **Known defects.** Home page width (78rem) does not match the header (72rem), so their left edges differ. Home uses a different canvas colour from every other screen. Several labels are 11–12 px.
 - **References.** For maintenance, the running app plus the approved baselines in `apps/web/e2e/visual.spec.ts-snapshots/`. Farm, orchard and valley studies are historical and are not design references.
 
@@ -29,11 +30,11 @@ When this spec and the code disagree, the approved rule wins and the code is a d
 
 | Journey | Screens | What must be obvious |
 | --- | --- | --- |
-| J1 First visit: find and plant a skill | `/`, `/skills/[id]` | What LearningTo does, and the one first step |
+| J1 First visit: find and plant a skill | `/` (first session), `/skills/[id]` | What LearningTo does, and the one first step |
 | J2 Practise with help | `/practice/[concept]` | The problem, the choices, and that help is allowed and costs nothing |
 | J3 Return for an unaided check | `/` → `/check` | That checks are ready, what a check proves, and that it is one answer with no help |
 | J4 Come back after a lapse | `/`, `/check` | What faded, that nothing earned is lost, and the way back |
-| J5 Browse and understand progress | `/`, `/skills/[id]`, `/garden` | Where each capability stands and what to tend next |
+| J5 Browse and understand progress | `/` (Your skills), `/tree`, `/skills/[id]`, `/garden` | Where each capability stands and what to tend next |
 
 The **check** is the product's proof. Its success measure is 30-day unaided success, so any screen that leads to a due check should make returning easy, without false urgency.
 
@@ -141,7 +142,7 @@ Nothing under 13 px. Body copy that a learner reads in full (problems, feedback,
 **Approved.**
 - Mobile first.
 - Review widths: 390, 768, 1280 and 1440 px.
-- At 640 px the header nav joins the top row and home starts in Tree view.
+- At 640 px the header nav joins the top row. The skill tree (`/tree`) starts in Tree view from 640 px and in List view below it.
 - Main content plus a 320–360 px side column is the pattern for home, practice and check.
 
 **Defect.** The header container is `max-w-6xl` (72rem) but home's `.tree-frame` is 78rem. At 1280 px the logo sits at x≈88 and the page title at x≈40. Header and page must share one left edge.
@@ -157,7 +158,7 @@ Nothing under 13 px. Body copy that a learner reads in full (problems, feedback,
 ## Navigation and components
 
 **Approved components.**
-- `AppHeader`: two sections plus the Day/Night plant switch where plants are drawn.
+- `AppHeader`: Today, Skill tree and How plants grow, plus the Day/Night plant switch where plants are drawn.
 - Breadcrumbs.
 - `lib/ui.ts` buttons:
   - `primary`: saffron, one per screen.
@@ -179,6 +180,18 @@ Nothing under 13 px. Body copy that a learner reads in full (problems, feedback,
 **Proposed.**
 - **P9. Disabled controls stop using opacity alone.** They use `sunk` fill, `rule` border and `ink-3` text. "Check answer" at 45 % saffron still reads as an active button.
 
+## Home: Today (approved 2026-12-14)
+
+The founder approved a mix of pilot directions B and C ([pilot directions](../../design/samples/pilot-home/README.md)). Code: `apps/web/components/home/`, helpers in `apps/web/lib/home/today.ts`.
+
+- **Checks first.** When any check is due, the first card lists each due concept with its plant, skill, and stage and health in words, plus one primary "Start N checks". The next concept (help allowed) follows as an optional "Afterwards, if you like".
+- **Nothing due.** The card says so, names when the next check comes, and offers the next concept to practise.
+- **First visit.** The card explains the first session in three steps. The learner chooses a skill from radio cards, and Plant stays disabled until they do; the app never plants a skill the learner did not choose.
+- **Welcome back.** Shown when 14 days or more have passed since the last attempt or review. Every fact in it comes from the learner's data, and it says earned stages are kept.
+- **Your skills.** One bed per planted skill, with concepts grouped by topic as tiles (plant, stage and health in words, next check date, Check ready tag). Unplanted skills appear as dashed beds with Plant. "See them as a tree" opens `/tree`.
+- **Side column.** Next checks by day, Recently opened, Keep this garden and the demo clock. Each section hides when it is empty. On phones it stacks below.
+- **Tokens added.** `--text-caption` (13/18). The stage-glyph colours (`--tree-leaf-*`, `--tree-stage-bg`) moved to `:root` so glyphs draw outside the tree.
+
 ## Feedback and states
 
 | State | Approved convention | Proposed change |
@@ -190,6 +203,7 @@ Nothing under 13 px. Body copy that a learner reads in full (problems, feedback,
 | Hover | Darken or tint the surface; never the only signal | — |
 | Focus | 3 px `deck` outline, 2 px offset, on every focusable element | Keep, even if P1 changes the header |
 | Disabled | `opacity-45` | P9 |
+| Planted (Today) | After planting, the card says "<Skill> is planted" and takes focus, and a polite announcement confirms it; if checks are due, focus goes to the new skill's heading in Your skills | — |
 | Selected / pressed | `aria-pressed` or `aria-current` plus a visible change other than colour | — |
 
 Feedback on an answer appears at the choices, not in a toast. Announcements use `role="status"` (polite) or `role="alert"` (needs action).
@@ -233,8 +247,8 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 
 | Date | Decision | Status | Rationale |
 | --- | --- | --- | --- |
-| 2026-12-14 | Skill tree replaces the farm valley as home | Approved | [Skill tree home](2026-12-skill-tree-home.md) |
+| 2026-12-14 | Skill tree replaces the farm valley as home | Superseded (tree kept at `/tree`) | [Skill tree home](2026-12-skill-tree-home.md) |
 | 2026-12-14 | Approved/Proposed/Defect labels; maintenance vs redesign rules | Approved | Lets small fixes stay consistent while a redesign can still question the system |
 | 2026-12-14 | P1–P9 above | Proposed | From the 2026-12-14 environment audit and screen measurements; awaiting the founder |
-| 2026-12-14 | Home is the pilot screen for the new design workflow | Proposed | It is seen on every visit and decides whether a learner starts a due check (J3, J4) |
+| 2026-12-14 | Home is the pilot screen for the new design workflow | Approved | It is seen on every visit and decides whether a learner starts a due check (J3, J4) |
 | 2026-12-14 | Home pilot direction: a mix of B (today first) and C (skill beds as "Your skills"); the tree moves to `/tree`, one link away | Approved | Founder chose the mix after the [pilot directions](../../design/samples/pilot-home/README.md). Supersedes the skill tree as home; the tree itself stays |

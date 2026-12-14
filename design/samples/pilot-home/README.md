@@ -1,6 +1,6 @@
 # Home pilot: three directions
 
-Status: concepts for the founder to choose from. Nothing here is approved. Date: 2026-12-14.
+Status: decided. The founder approved a mix of B and C on 2026-12-14, now built as the Today home ([design system](../../../docs/design/design-system.md#home-today-approved-2026-12-14)). These mockups are kept as the record of the choice.
 
 ## At a glance
 

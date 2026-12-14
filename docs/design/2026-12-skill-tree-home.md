@@ -4,6 +4,7 @@ Status: implemented as a prototype for testing against the farm home. Date: 2026
 
 ## At a glance
 
+- **Moved to `/tree` (2026-12-14).** The founder approved a Today home at `/` (ready checks first, skills as concept beds). The tree is unchanged and one link away; old `/?at=` links redirect to `/tree?at=`. See the [design system](design-system.md#home-today-approved-2026-12-14).
 - **Decision.** The home page is a skill tree: area → subarea → topic → skill.
 - **Orchard retired (2026-12-14).** The tree replaces the farm valley. The `/orchard` page, its 3D valley code and the three.js dependency are removed, and `/orchard` now redirects to `/`. Skill beds at `/skills/[id]` stay. The strategy documents still call the progress view "the orchard". In the app, that progress view is now the tree's leaves and the skill bed.
 - **Main change from the proposal PDF.** The PDF mockup showed one stem and a few labelled branches, which does not read as a tree. The tree is now drawn whole, with roots, trunk, limbs, twigs and a crown of foliage. Only the level being explored carries labels.
