@@ -1,4 +1,5 @@
 /** Thin fetch wrapper. Requests go to /api, which Next rewrites to the API server. */
+import { normalizeGarden } from "./garden";
 import type { ApiGarden, ApiPlot } from "./types";
 
 export class ApiError extends Error {
@@ -45,7 +46,7 @@ export const api = {
     call<{ id: string; name: string; timezone: string }>("/learners", { method: "POST", body: { name, timezone } }),
   setTimezone: (lid: string, timezone: string) =>
     call<{ timezone: string }>(`/learners/${lid}/timezone`, { method: "POST", body: { timezone } }),
-  garden: (lid: string) => call<ApiGarden>(`/learners/${lid}/garden`),
+  garden: async (lid: string) => normalizeGarden(await call<ApiGarden>(`/learners/${lid}/garden`)),
   plant: (lid: string, skillId: string) =>
     call<ApiPlot>(`/learners/${lid}/beds`, { method: "POST", body: { skill_id: skillId } }),
   plot: (lid: string, skillId: string) => call<ApiPlot>(`/learners/${lid}/skills/${skillId}`),
