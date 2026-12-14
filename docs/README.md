@@ -63,6 +63,7 @@
 | Claude Code entry point. Imports the shared repository instructions. | [`CLAUDE.md`](../CLAUDE.md) |
 | Documentation maintenance. Use when adding, moving, or changing documents, decisions, or skills. | [`documentation-maintenance/SKILL.md`](../.agents/skills/documentation-maintenance/SKILL.md) |
 | Learner-centered coaching. Use when teaching, practising, or assessing a skill to calibrate support and challenge to the learner's goal, response, and boundaries. | [`learner-centered-coaching/SKILL.md`](../.agents/skills/learner-centered-coaching/SKILL.md) |
+| UI design loop. Use for any screen, component, or restyle: match the reference and tokens, screenshot at 390px and 1280px with `scripts/ui-shot.mjs`, critique, and fix before reporting. Project settings turn off plugins unrelated to this repo. | [`ui-design-loop/SKILL.md`](../.claude/skills/ui-design-loop/SKILL.md), [`ui-shot.mjs`](../scripts/ui-shot.mjs), [`settings.json`](../.claude/settings.json) |
 | Science grounding. Use when a product decision or learning claim depends on research. | [`science-grounding/SKILL.md`](../.claude/skills/science-grounding/SKILL.md) |
 | Evidence-grading reference. Grade each claim by the strength and fit of evidence. | [`references/rubric.md`](../.claude/skills/science-grounding/references/rubric.md) |
 | Dossier template. Use to record a decision, evidence, recommendation, and validation plan. | [`references/dossier-template.md`](../.claude/skills/science-grounding/references/dossier-template.md) |

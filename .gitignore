@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# UI screenshots from scripts/ui-shot.mjs
+.ui-shots/

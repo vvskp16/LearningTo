@@ -11,6 +11,7 @@
 - For product intent, start with [Product Vision and Strategy](docs/strategy/product-vision-and-strategy.md). Use the relevant requirements document for feature detail and the [roadmap](docs/strategy/product-roadmap.md) for sequencing and decision gates.
 - For evidence, follow the research links. Preserve each finding's evidence grade, population, and limits. Treat hypotheses, historical notes, and drafts according to their stated status.
 - For current behavior, check the relevant code and tests. When implementation differs from product intent, record the gap and the source for each.
+- For UI work in `apps/web` or `design/samples`, follow the [UI design loop skill](.claude/skills/ui-design-loop/SKILL.md): screenshot each change at phone and desktop width with `scripts/ui-shot.mjs` and review the images before reporting.
 
 ## Documentation rules
 
