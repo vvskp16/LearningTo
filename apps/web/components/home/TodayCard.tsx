@@ -144,7 +144,7 @@ export function TodayCard({
 /** With nothing due, the next concept is the primary action. */
 function UpNext({ next }: { next: Placed }) {
   return (
-    <div className="mt-5 flex flex-col gap-4 rounded-lg bg-sunk p-4 sm:flex-row sm:items-center">
+    <div className="mt-5 flex flex-col gap-4 rounded-lg bg-sunk p-4 @lg:flex-row @lg:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <span aria-hidden="true" className={`shrink-0 ${next.state.stageIndex === 0 ? "flex h-8 items-end overflow-hidden" : ""}`}>
           <Plant state={next.state} name={next.concept.title} seed={next.concept.id} size={44} framed={false} />

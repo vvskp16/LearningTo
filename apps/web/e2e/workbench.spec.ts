@@ -253,6 +253,10 @@ test("a new learner chooses their first skill on Today, and focus lands on what 
   await expect(page.getByRole("heading", { name: "Mental addition is planted" })).toBeFocused();
   await expect(page.getByRole("status").filter({ hasText: "Planted Mental addition." })).toBeAttached();
   await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Try a problem: Two-digit addition" })).toHaveAttribute("href", "/practice/add-two-digit-numbers");
+  const practice = page.getByRole("link", { name: "Try a problem: Two-digit addition" });
+  await expect(practice).toHaveAttribute("href", "/practice/add-two-digit-numbers");
+  const title = await page.getByRole("heading", { name: /Up next: Two-digit addition/ }).boundingBox();
+  const action = await practice.boundingBox();
+  expect(action!.y).toBeGreaterThan(title!.y + title!.height);
   expect(exceptions).toEqual([]);
 });
