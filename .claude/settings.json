@@ -20,6 +20,25 @@
     "cowork-plugin-management@synced": false,
     "customer-support@synced": false,
     "adobe-for-creativity@synced": false,
-    "github@synced": false
+    "github@synced": false,
+    "receipts@synced": false,
+    "session-report@synced": false,
+    "magicpath@synced": false,
+    "modern-web-guidance@synced": false,
+    "skimmable-docs@synced": false,
+    "learning-framework@synced": false,
+    "product-management@synced": false
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/hooks/ui-review-gate.sh\""
+          }
+        ]
+      }
+    ]
   }
 }

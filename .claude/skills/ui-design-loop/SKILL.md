@@ -1,30 +1,49 @@
 ---
 name: ui-design-loop
-description: Design and build LearningTo screens to a high visual standard by looking at the result, not guessing. Use for any change to apps/web UI, a new screen or component, a restyle, a "make it look better" request, or a mockup in design/samples. Pins the visual reference and tokens, builds one screen at a time, screenshots it at phone and desktop width with scripts/ui-shot.mjs, critiques the screenshots, and fixes the top issues before reporting.
+description: Orchestrate any LearningTo UI work in apps/web or design/samples - a fix, a new state or component, a restyle, a new screen, or a redesign. Picks the maintenance or redesign track, uses the product-designer, frontend-engineer and visual-reviewer agents, verifies the rendered result with scripts/ui-shot.mjs on seeded data, and records lasting decisions in docs/design/design-system.md.
 ---
 
 # UI design loop
 
 ## At a glance
 
-- **See before you report.** No UI change is finished until you have screenshotted it at 390px and 1280px and looked at both images.
-- **Aim at a reference.** Match the existing app, `design/samples/`, and `docs/design/valley-in-app.png` unless the user gives another target.
-- **Use the tokens.** Colours, type and spacing come from `apps/web/app/globals.css`. Propose a new token before inventing a value.
-- **One screen at a time.** Small scope gets real polish; ask before restyling several screens at once.
+- **Pick the track first.** Maintenance keeps the approved design system. Redesign may challenge it, but needs approved directions before code.
+- **The spec is the source of truth.** [`docs/design/design-system.md`](../../../docs/design/design-system.md) holds journeys, principles, tokens and decisions. Approved rules bind; Proposed rules wait for the founder.
+- **Nothing is done until the rendered result has been reviewed.** Use seeded screenshots, interaction states and the [review checklist](../../../docs/design/review-checklist.md).
+- **Separate roles for real changes.** The designer proposes, the engineer builds and the reviewer judges what rendered. The reviewer is never the one who built it.
+
+## Choose the track
+
+| Maintenance | Redesign |
+| --- | --- |
+| A bug, copy, a new state, a small feature on an existing screen, a defect from the spec | A new screen, or a change to a screen's structure, hierarchy or look |
+| Follow Approved rules exactly; fix Defects you touch; do not apply Proposed rules | Question any rule; every change becomes a Proposed decision until approved |
+| Steps 2, 5, 6, 7 (self-review is enough for a one-file change), 8 | All steps; get approval after step 4 |
+
+If a maintenance task turns out to need a structural change, stop and ask whether to switch tracks.
 
 ## Workflow
 
-1. **Brief.** Restate in one line: the screen, who uses it, their goal, the mood, and the one element that must stand out. Ask only if the goal is unclear. For learning claims in copy, use the science-grounding skill.
-2. **Reference.** Open the current screen first: run `bash scripts/dev.sh` in the background if nothing is on port 3000, then `node scripts/ui-shot.mjs <route>`. Look at the related mockup in `design/samples/` too.
-3. **Design guidance.** Load the `frontend-design` skill for layout, type and colour judgement. Use Figma tools only when the user gives a Figma link.
-4. **Build.** Change one screen. Reuse components in `apps/web/components/` and the `@theme` tokens (`bg-canvas`, `text-ink-2`, `font-display`, and so on). Keep the existing loading, error and empty states working.
-5. **Look.** Run `node scripts/ui-shot.mjs <route> [more routes]`. It writes PNGs to `.ui-shots/` and exits non-zero on page errors, failed requests, a stuck loading state or sideways scrolling. Read each PNG.
-6. **Critique.** Write the three biggest visual problems, checked in this order: hierarchy (one clear focal point), spacing rhythm and alignment, contrast and text size (body 16px, nothing under 13px), phone layout, and states (loading, empty, error).
-7. **Fix and repeat.** Fix those three, screenshot again, and stop when the remaining issues are minor. Two or three rounds is normal.
-8. **Report.** Show the user the final phone and desktop screenshots, say what changed in a line or two, and run `npm run typecheck` and `npm test` in `apps/web`.
+1. **Understand.** Name the learner, their state (new, growing, due, lapsed), the journey (J1–J5 in the spec) and the one thing the screen must make obvious. Ask only if the goal is unclear. Use the science-grounding skill for learning claims.
+2. **Inspect.** Run `bash scripts/review-stack.sh` in the background (web on `localhost:3100`, seeded throwaway data). Capture the current screen: `node scripts/ui-shot.mjs <routes> --seed=growing --states --label=before`. Read the spec's rules for this screen and look at the shots.
+3. **Explore** (redesign only). Ask the **product-designer** agent for three directions that differ in structure and in what the learner sees first, as mockups in `design/samples/<topic>/` with screenshots and trade-offs for learners.
+4. **Select** (redesign only). Present the directions to the founder with their screenshots and trade-offs, and recommend one. Do not build until one is approved. Record the choice as a decision in the spec.
+5. **Implement.** Give the **frontend-engineer** agent the approved direction, or do a maintenance change yourself, using the existing tokens and components. Keep business logic, API contracts and learning rules unchanged.
+6. **Test realistic scenarios.**
+   - `npm run typecheck` and `npm test` in `apps/web`.
+   - `node scripts/ui-shot.mjs <routes> --seed=<new|growing|lapsed> --states --label=after`. Fix every failure in `report.md`.
+   - `npm run test:e2e` when flows change. It includes the approved visual baselines; stop the review stack first, since they share `.next`.
+7. **Review independently.** Ask the **visual-reviewer** agent to review the affected routes and states, giving it the before label. For a one-file maintenance change, review the screenshots yourself against the checklist instead.
+8. **Resolve and repeat.** Fix every Blocker and Major finding, then capture and review again. Two or three rounds is normal. Stop when only Minor findings remain, and list them.
+9. **Record.**
+   - Add lasting decisions to the spec's decision table, and move Proposed rules to Approved once the founder approves them.
+   - After an approved visual change, refresh the baselines with `npm run test:visual:update` and commit them.
+   - Report to the user with the before and after screenshots (`node scripts/ui-compare.mjs`), the review findings and the test results.
 
 ## Notes
 
-- Use `http://localhost:3000`, not `127.0.0.1`: `next dev` blocks its dev assets for other origins, so the page never hydrates.
-- The browser tests in `apps/web/e2e` run a production build on port 3300; use them to confirm behaviour, and `ui-shot.mjs` to judge looks.
-- Never mark a UI task done from code alone.
+- Use `http://localhost:3100`, not `127.0.0.1`: `next dev` blocks its dev assets for other origins, so the page never hydrates.
+- `scripts/dev.sh` and `scripts/review-stack.sh` cannot run at the same time; both use `apps/web/.next`.
+- States are defined in `scripts/ui-states.mjs`. Add one when a screen gains a state worth reviewing. States that record answers run only with `--mutating`; restart the review stack to reset the seed.
+- Subagents cannot start other subagents, so this skill runs in the main session and calls each agent in turn.
+- Use Figma tools only when the user provides a Figma link.

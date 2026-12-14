@@ -5,6 +5,7 @@
 - **Screens.** The Next.js app shows the skill tree home, skill beds, practice, and unaided checks.
 - **Shared widgets.** Practice and checks render the registered A2UI catalog and send actions over the JSON command route.
 - **Verification.** Playwright runs the production web build and FastAPI with a temporary database and a local model double.
+- **Visual baselines.** `e2e/visual.spec.ts` compares approved screens with committed screenshots. Refresh them only after an approved visual change.
 
 Next.js app. Each concept you learn is a plant drawn from SVG shapes; it grows
 from unaided recall and shows fading recall as the FSRS curve falls.
@@ -40,7 +41,10 @@ npm run test:e2e
 
 The tests build and serve the production web app on port 3300, start FastAPI with a temporary database
 on port 3301, and run a local Chat Completions double on port 3302. No external model key is needed.
-Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use an installed Chromium. Screenshots and failure traces are
+Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use an installed Chromium. `npm run test:visual` runs only the
+visual baselines; `npm run test:visual:update` rewrites them after an approved change. For design review
+screenshots with seeded learners, use `scripts/review-stack.sh` and `scripts/ui-shot.mjs` (see the
+[UI design loop](../../.claude/skills/ui-design-loop/SKILL.md)). Screenshots and failure traces are
 written to `test-results/`.
 
 Both `/practice/[conceptId]` and `/check` use the same registered A2UI catalog for layout, prompts,

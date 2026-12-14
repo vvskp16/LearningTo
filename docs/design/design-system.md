@@ -1,0 +1,239 @@
+# LearningTo design system
+
+Status: living specification, v0.1. Approved items describe what the app does today and should keep. Proposed items await the founder's approval. Date: 2026-12-14.
+
+## At a glance
+
+- **Two kinds of rule.** **Approved** rules bind all UI work now. **Proposed** rules are recommendations: maintenance work must not apply them, and a redesign may adopt them only after approval. **Defect** marks something that breaks an approved rule; fix it when you touch that screen.
+- **Purpose.** Help self-directed adults build skills they can still use after time away. Every screen serves one of five journeys, and the unaided check is the moment that matters most.
+- **Feel.** Calm, competent and honest. Progress is earned, a lapse is forgiven, and nothing pressures the learner to keep a streak.
+- **Keep.** Plant illustrations that encode real learning state, one saffron primary action per screen, a separate help colour, Space Grotesk with IBM Plex Sans, the focus ring, and reduced-motion support.
+- **Improve (proposed).** One page width and canvas colour, a fixed type scale with 16 px body text, three radii and three elevations, disabled states that do not rely on opacity, and retiring generic treatments (monospace caps eyebrows, middle-dot strings, arrow-suffixed buttons).
+- **Known defects.** Home page width (78rem) does not match the header (72rem), so their left edges differ. Home uses a different canvas colour from every other screen. Several labels are 11–12 px.
+- **References.** For maintenance, the running app plus the approved baselines in `apps/web/e2e/visual.spec.ts-snapshots/`. Farm, orchard and valley studies are historical and are not design references.
+
+## How to use this spec
+
+| Work type | What the spec asks |
+| --- | --- |
+| **Maintenance** (a fix, a new state, copy, a small feature on an existing screen) | Follow **Approved** rules and existing components exactly. Fix a **Defect** on the screen you touch. Do not apply **Proposed** rules. |
+| **Redesign** (a new screen, or a deliberate change of a screen's structure or look) | Start from the journeys and principles. You may challenge any rule, including approved ones. Record each change as a decision below, marked Proposed until the founder approves it. |
+
+When this spec and the code disagree, the approved rule wins and the code is a defect. When the spec is silent, use the frontend-design skill's judgement and add the decision here.
+
+## Product, learners and journeys
+
+**Learner.** An adult learning on their own who wants to keep a checkable capability, such as naming notes on a staff or adding two-digit numbers in their head, weeks later ([product vision](../strategy/product-vision-and-strategy.md)).
+
+**Job.** "When I study something I want to use later, help me practise it, find out what I can still do without help, and know when to revisit it."
+
+| Journey | Screens | What must be obvious |
+| --- | --- | --- |
+| J1 First visit: find and plant a skill | `/`, `/skills/[id]` | What LearningTo does, and the one first step |
+| J2 Practise with help | `/practice/[concept]` | The problem, the choices, and that help is allowed and costs nothing |
+| J3 Return for an unaided check | `/` → `/check` | That checks are ready, what a check proves, and that it is one answer with no help |
+| J4 Come back after a lapse | `/`, `/check` | What faded, that nothing earned is lost, and the way back |
+| J5 Browse and understand progress | `/`, `/skills/[id]`, `/garden` | Where each capability stands and what to tend next |
+
+The **check** is the product's proof. Its success measure is 30-day unaided success, so any screen that leads to a due check should make returning easy, without false urgency.
+
+## Design principles
+
+1. **Honest growth.** Show only progress the learner earned, and keep practice with help visibly separate from unaided proof. *Evidence:* the [recall product](../strategy/2026-12-recall-product.md) separates assistance from evidence.
+2. **One next step.** Each screen has one primary action, chosen from the learner's state (new, growing, due, lapsed).
+3. **Quiet during the task.** Practice and checks remove decoration and keep attention on the problem. *Evidence:* [motivation notes](../science/notes/motivation_metaphor_load.md), cognitive load and seductive details.
+4. **Forgiving return.** Fading is shown gently and always paired with the way back. No streaks, no loss framing. *Evidence:* same notes, streaks and loss aversion.
+5. **The metaphor carries information.** Plants and the tree show real state (stage, health, due). Their value as a progress aid is a hypothesis under test, so they must never hide plain-language status.
+
+## Visual identity
+
+**Approved.**
+- Plants are drawn from shapes by `components/plant/engine.ts`, from the learner's real lifecycle state. They are the product's distinctive element.
+- Saffron (`action`) is reserved for the single primary action on a screen.
+- Help uses its own teal-blue (`help`, `help-bg`), so asking for help never looks like the main action.
+- Space Grotesk for display headings, IBM Plex Sans for everything else.
+
+**Proposed.**
+- **P1. Reconsider the deep-teal "deck" header.** The palette header comment says it was "carried over from TestAutopsy". The header is the strongest colour on every screen but says nothing about learning or growth. A redesign should test a quieter header that lets plants and the primary action lead.
+- **P2. Retire generic treatments, keep their information.** These would be replaced:
+  - monospace ALL-CAPS eyebrows ("PRACTICE · HELP ALLOWED")
+  - middle-dot meta strings ("1 skill · 3 topics · 12 concepts")
+  - arrows appended to buttons
+  - one card style for everything
+
+  The practice-versus-check mode label does a real job for honest growth, so it stays, in a stronger and more readable form.
+
+## Tokens
+
+Tokens live in `apps/web/app/globals.css` (`@theme`). Use Tailwind utilities generated from them (`bg-canvas`, `text-ink-2`, `font-display`). Add a token before inventing a value.
+
+### Colour (approved roles)
+
+| Token | Role |
+| --- | --- |
+| `canvas`, `surface`, `sunk` | Page background, raised panels, recessed areas (figures, inputs) |
+| `ink`, `ink-2`, `ink-3` | Primary, secondary and tertiary text. `ink-3` is the lightest allowed on `canvas` |
+| `rule`, `rule-strong` | Hairlines and dividers; control borders |
+| `deck`, `deck-2`, `deck-rule`, `on-deck`, `on-deck-2` | Header band and dark surfaces (see P1) |
+| `action`, `action-edge`, `on-action` | The one primary action |
+| `help`, `help-bg` | Help ladder and hints |
+| `link` | Text links |
+| `grow` | Earned growth and success |
+| `attn` | Needs attention: fading, errors the learner can fix |
+| `--leaf-*`, `--soil-*`, `--fruit-*`, … | Illustration only. Never use for UI controls or text |
+
+**Defect.** `app/tree.css` overrides `--color-canvas` (`#f4f6f1`) for home only; every other screen uses `#eef2f3`.
+
+**Proposed.**
+- **P3. One canvas colour across the app.** Chosen in the pilot.
+- **P4. Add semantic status tokens.** `success` (alias of `grow`), `warning` (alias of `attn`) and `danger` (new, for errors the learner cannot fix), each with a `*-bg` tint. Status must never be shown by colour alone.
+
+### Typography
+
+**Approved.**
+- Display font only for h1 and h2.
+- Body and UI text use IBM Plex Sans.
+- Monospace only for numbers that are compared (recall %, days, the garden link).
+
+**Measured today.**
+- Up to 12 sizes appear on one page (11 to 44 px).
+- `text-sm` (14 px) is the most common body size (61 uses).
+- `text-[11px]` appears 14 times.
+
+**Proposed.**
+- **P5. Fixed type scale.** Every size comes from this scale; no arbitrary `text-[Npx]`.
+
+| Role | Size / line height | Weight |
+| --- | --- | --- |
+| Caption (legends, metadata) | 13 / 18 | 400–500 |
+| Small (secondary UI) | 14 / 20 | 400–500 |
+| Body | 16 / 24 | 400 |
+| Lead | 18 / 28 | 400 |
+| Title (h3, card titles) | 20 / 28 | 600 |
+| Heading (h2) | 24 / 32 | display 700 |
+| Page title (h1) | 32 mobile, 40 desktop / 1.1 | display 700 |
+
+Nothing under 13 px. Body copy that a learner reads in full (problems, feedback, explanations) is 16 px.
+
+### Spacing (approved)
+
+- Tailwind's 4 px scale.
+- Use steps 1, 2, 3, 4, 6, 8, 12 and 16 (4 to 64 px). Today's code already concentrates on 1–6.
+- Related items sit 8–12 px apart, groups 24 px, sections 48–64 px.
+- No arbitrary spacing values.
+
+### Radius and elevation
+
+**Measured today.**
+- Radii: 4, 6, 8, 9, 14 px and full.
+- Seven distinct shadows.
+
+**Proposed.**
+- **P6. Three radii and three elevations.**
+  - Radii: `sm` 6 px (controls, chips), `md` 12 px (panels), `full` (pills, avatars).
+  - `flat`: border only, for panels on the canvas.
+  - `raised`: popovers, the search list and map labels.
+  - `overlay`: bottom sheets and dialogs.
+  - Hierarchy comes from size and spacing first, then elevation.
+
+## Layout and responsive behaviour
+
+**Approved.**
+- Mobile first.
+- Review widths: 390, 768, 1280 and 1440 px.
+- At 640 px the header nav joins the top row and home starts in Tree view.
+- Main content plus a 320–360 px side column is the pattern for home, practice and check.
+
+**Defect.** The header container is `max-w-6xl` (72rem) but home's `.tree-frame` is 78rem. At 1280 px the logo sits at x≈88 and the page title at x≈40. Header and page must share one left edge.
+
+**Proposed.**
+- **P7. One page container.** Add a `--page-max` token (72rem) with 16 px gutters (24 px from 640 px), used by the header and every page.
+- **P8. Grids by width.**
+  - 390 px: one column.
+  - 768 px: one column with a wider measure.
+  - 1024 px and up: main plus side column.
+  - Reading text never wider than about 70 characters.
+
+## Navigation and components
+
+**Approved components.**
+- `AppHeader`: two sections plus the Day/Night plant switch where plants are drawn.
+- Breadcrumbs.
+- `lib/ui.ts` buttons:
+  - `primary`: saffron, one per screen.
+  - `secondary`.
+  - `help`.
+  - `quiet` (text).
+- `Choices`: radio group with letter keys.
+- `HelpLadder`: smallest hint first.
+- `PlantCard`.
+- `TreeMap` and List view: one shared selection in `?at=`.
+- `TreeSearch`: combobox, `/` shortcut.
+- `Loading` and `Problem` (`components/app/States.tsx`).
+
+**Approved rules.**
+- Reuse these components before writing new ones.
+- No component library: the stack is Tailwind tokens plus local components.
+- Icons are simple custom SVG at 16 or 20 px with `aria-hidden`, next to a text label.
+
+**Proposed.**
+- **P9. Disabled controls stop using opacity alone.** They use `sunk` fill, `rule` border and `ink-3` text. "Check answer" at 45 % saffron still reads as an active button.
+
+## Feedback and states
+
+| State | Approved convention | Proposed change |
+| --- | --- | --- |
+| Loading | `Loading` with `role="status"` and a pulsing dot | Skeletons only where layout shift is visible |
+| Empty | Say why it is empty and when that changes; offer the next step ("Nothing to check yet… first check opens a day later") | — |
+| Error | `Problem` with `role="alert"`; say what to do next | Use `danger` for errors the learner cannot fix (P4) |
+| Success | Inline at the place of action. Growth is shown on the plant, in words and drawing | — |
+| Hover | Darken or tint the surface; never the only signal | — |
+| Focus | 3 px `deck` outline, 2 px offset, on every focusable element | Keep, even if P1 changes the header |
+| Disabled | `opacity-45` | P9 |
+| Selected / pressed | `aria-pressed` or `aria-current` plus a visible change other than colour | — |
+
+Feedback on an answer appears at the choices, not in a toast. Announcements use `role="status"` (polite) or `role="alert"` (needs action).
+
+## Accessibility (approved, WCAG 2.2 AA)
+
+- Contrast:
+  - 4.5:1 for text.
+  - 3:1 for large text, control borders and focus indicators.
+- Text sizes as in the type scale.
+- Targets 24 × 24 px minimum. The primary action on phones is at least 44 px tall.
+- Every control has an accessible name. Every page has one h1 and no skipped heading levels.
+- Full keyboard use, with visible focus and a logical tab order.
+- Plants and stages always have a text equivalent. Colour is never the only signal.
+- `prefers-reduced-motion` is respected (`useReducedMotion`).
+- `scripts/ui-shot.mjs` checks most of these mechanically (see the [review checklist](review-checklist.md)).
+
+## Illustration and motion
+
+**Approved.**
+- Illustration shows state: stage, health and due.
+- Plants are drawn in code, not from stock imagery or photos.
+- During a task, the only illustration is the concept's own plant beside the problem.
+- Motion explains a change (growth after an earned stage, a panel opening) and is skipped under reduced motion.
+- No looping or ambient animation.
+
+## Approved references
+
+- **The running app.** Capture it with `scripts/review-stack.sh` and `scripts/ui-shot.mjs --seed=growing`.
+- **Approved visual baselines.** `apps/web/e2e/visual.spec.ts-snapshots/` (garden and the empty check, at 390 and 1280 px).
+- **Recall-cycle flow.** [`design/samples/recall-cycle.html`](../../design/samples/recall-cycle.html) for the order of steps, not for visual style.
+- **Historical, not references.**
+  - [`design/samples/field.html`](../../design/samples/field.html)
+  - [`design/samples/orchard.html`](../../design/samples/orchard.html)
+  - [`valley-in-app.png`](valley-in-app.png)
+  - `apps/web/public/orchard-*`
+
+  They record the retired farm and orchard. Keep them for history; do not match them.
+
+## Decisions
+
+| Date | Decision | Status | Rationale |
+| --- | --- | --- | --- |
+| 2026-12-14 | Skill tree replaces the farm valley as home | Approved | [Skill tree home](2026-12-skill-tree-home.md) |
+| 2026-12-14 | Approved/Proposed/Defect labels; maintenance vs redesign rules | Approved | Lets small fixes stay consistent while a redesign can still question the system |
+| 2026-12-14 | P1–P9 above | Proposed | From the 2026-12-14 environment audit and screen measurements; awaiting the founder |
+| 2026-12-14 | Home is the pilot screen for the new design workflow | Proposed | It is seen on every visit and decides whether a learner starts a due check (J3, J4) |

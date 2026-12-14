@@ -11,7 +11,18 @@
 - For product intent, start with [Product Vision and Strategy](docs/strategy/product-vision-and-strategy.md). Use the relevant requirements document for feature detail and the [roadmap](docs/strategy/product-roadmap.md) for sequencing and decision gates.
 - For evidence, follow the research links. Preserve each finding's evidence grade, population, and limits. Treat hypotheses, historical notes, and drafts according to their stated status.
 - For current behavior, check the relevant code and tests. When implementation differs from product intent, record the gap and the source for each.
-- For UI work in `apps/web` or `design/samples`, follow the [UI design loop skill](.claude/skills/ui-design-loop/SKILL.md): screenshot each change at phone and desktop width with `scripts/ui-shot.mjs` and review the images before reporting.
+
+## Design and UI work
+
+- **Process.** For any change in `apps/web` or `design/samples`, follow the [UI design loop skill](.claude/skills/ui-design-loop/SKILL.md). It separates maintenance from redesign and requires a review of the rendered result before reporting.
+- **Priority when design guidance conflicts.**
+  1. The user's request for this task.
+  2. Approved rules in the [design system](docs/design/design-system.md). A redesign may propose changes, which wait for approval.
+  3. The UI design loop skill, for process.
+  4. The `frontend-design` skill, for visual judgement where the spec is silent and when exploring a redesign.
+  5. The `design` plugin's review skills (accessibility, critique, UX copy), as checklists.
+- **Not for this app's UI.** `brand-guidelines`, `theme-factory`, `canvas-design`, `algorithmic-art` and `web-artifacts-builder` style other artifacts, not LearningTo screens.
+- **Chat style stays in chat.** Formatting preferences for chat replies, such as visual-first answers, short labels and collapsed details, apply to replies only. They never shape product UI, copy or layout. Repository documents follow the documentation rules below.
 
 ## Documentation rules
 
