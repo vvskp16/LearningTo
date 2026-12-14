@@ -12,6 +12,7 @@ Status: implemented as a prototype for testing against the farm home. Date: 2026
 - **Recently opened skills are ringed on the tree.** The PDF deferred leaf recency badges. The user's brief asked for them, so the tree adds a light dashed ring. The test plan should check whether it helps or adds noise.
 - **Words shown to learners (fixed 2026-12-14).** Screens say Area › Skill › Topic › Concept, matching the skill bed and practice. Internally the levels are still area, subarea, topic and skill. A skill is the thing you plant, and a concept is the leaf you practise.
 - **Fixes from the 2026-12-14 UX review.** Phones can now plant from List view. The header wraps onto two rows. When zoomed in, the foliage shrinks so branches stay visible. Unstarted leaves are a paler green. Signs name their level, small links have 24 px targets, and an empty check says when the next one opens.
+- **Home layout redesign (2026-12-14).** What to do now is a dark Today card beside the tree on wide screens and above it on phones, replacing the full-width banner. It shows the plant it is about, such as the faintest due concept. The side column also holds Keep this garden and the demo clock, and no text is smaller than 13 px.
 - **Evidence status.** This design comes from a design review and code inspection. Gains in findability are hypotheses. The farm is gone, so the comparison below now uses a recorded baseline or a plain list.
 
 ![Skill tree overview for a returning learner](skill-tree-home.png)
@@ -23,7 +24,7 @@ Status: implemented as a prototype for testing against the farm home. Date: 2026
 | Catalog membership defines the hierarchy. Prerequisite edges stay in the skill bed. | Yes. Tree edges mean "belongs to", never "learn this first". |
 | Reveal one level at a time, with counts and breadcrumbs. | Yes. This addresses the risk that a large canopy recreates the scanning problem. |
 | Search across all four levels, with each result's type and path. | Yes. |
-| Due recall checks stay above the browser. | Yes. The banner reuses the existing priority: due checks, then the suggested skill, then the next check. |
+| Due recall checks stay above the browser. | Yes. The Today card reuses the existing priority: due checks, then the suggested skill, then the next check. On wide screens it sits at the top of the side column, level with the tree. |
 | List view with mobile parity and a bottom sheet for skill details. | Yes. |
 
 | Gap in the PDF | Resolution |
@@ -61,7 +62,14 @@ If a skill has no named areas, it has no topic level. For example, Mental additi
 - Unplanted skills say **Not started** and offer **Plant ‹skill›**. After planting, the page opens the suggested first skill, which offers **Try a problem**.
 - Planted skills show the earned stage, what earned it, a seven-step growth bar, and either "Recall check ready now · recall about N%" or the next check date.
 - Actions follow current eligibility. Due skills offer Take the check and Practise. Other skills offer Practise or Try a problem, plus Check early when allowed. Open in skill bed goes to `/skills/<id>?c=<concept>`.
-- The banner keeps saffron for its single primary action. Skill-level primary actions use the dark deck button.
+- The Today card keeps saffron for its single primary action. Skill-level primary actions use the dark deck button.
+
+### Page layout (redesigned 2026-12-14)
+
+- **Two columns on wide screens.** The tree takes the left column. The right column, 340 px wide, holds search above the Today card, then the group or skill panel, Recently opened, Keep this garden and the demo clock. Search and the Today card line up with the tree card's top.
+- **One dark block.** The Today card uses the header's deck colour with the saffron button, so it is the page's focal point. It names the plant it is about, with its stage drawing, for example "Note values · Faintest · withering, recall about 59%". A new learner sees a seed and the first skill to plant.
+- **Phones.** The order is title, search, Today card, browser, then the side panels. The map is shorter on phones (340–440 px), so the small tree is not lost in sky.
+- **Text size.** Labels, counts, legends, signs and search results are at least 13 px. Level labels are in sentence case, not all caps.
 
 ### Find and return
 
@@ -79,7 +87,7 @@ Below 640 px, the page starts in List view unless the learner chose Tree before.
 
 | State | Behavior |
 | --- | --- |
-| New learner | Show the full tree with unstarted leaves. The banner offers to plant the first catalog skill, and recents are hidden. |
+| New learner | Show the full tree with unstarted leaves. The Today card offers to plant the first catalog skill, and recents are hidden. |
 | Returning learner | Show due checks first, then Up next, then You're caught up with a calendar link. |
 | Stale link | Select All skills and explain the change. |
 | Load failure | Show the existing problem state with Try again. |

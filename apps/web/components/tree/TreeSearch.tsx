@@ -110,7 +110,7 @@ export function TreeSearch({
             ×
           </button>
         ) : (
-          <kbd aria-hidden="true" className="rounded border border-rule bg-sunk px-1.5 font-mono text-[11px] text-ink-3 [@media(pointer:coarse)]:hidden">/</kbd>
+          <kbd aria-hidden="true" className="rounded border border-rule bg-sunk px-1.5 font-mono text-[13px] text-ink-3 [@media(pointer:coarse)]:hidden">/</kbd>
         )}
       </div>
 
@@ -120,7 +120,7 @@ export function TreeSearch({
 
       {showing && (
         <div className="tree-search-pop">
-          <div className="flex items-center justify-between px-3 pb-1 pt-2 text-[11px] font-semibold text-ink-3">
+          <div className="flex items-center justify-between px-3 pb-1 pt-2 text-[13px] font-semibold text-ink-3">
             <span>Search results</span>
             <span>{hits.length} {hits.length === 1 ? "match" : "matches"}</span>
           </div>
@@ -145,9 +145,9 @@ export function TreeSearch({
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold">{hit.node.title}</span>
-                      <span className="block truncate text-[11px] text-ink-3">{hit.path || "All skills"}</span>
+                      <span className="block truncate text-[13px] text-ink-3">{hit.path || "All skills"}</span>
                     </span>
-                    <span className="rounded bg-sunk px-1.5 py-0.5 text-[10px] font-semibold text-ink-2">{KIND_LABEL[hit.node.kind]}</span>
+                    <span className="rounded bg-sunk px-1.5 py-0.5 text-[13px] font-medium text-ink-2">{KIND_LABEL[hit.node.kind]}</span>
                   </li>
                 );
               })}
@@ -161,7 +161,7 @@ export function TreeSearch({
               </div>
             </div>
           )}
-          <p className="hidden border-t border-rule px-3 py-1.5 text-[11px] text-ink-3 sm:block" aria-hidden="true">
+          <p className="hidden border-t border-rule px-3 py-1.5 text-[13px] text-ink-3 sm:block" aria-hidden="true">
             <kbd className="tree-kbd">↑</kbd> <kbd className="tree-kbd">↓</kbd> Move · <kbd className="tree-kbd">Enter</kbd> Show in tree · <kbd className="tree-kbd">Esc</kbd> Close
           </p>
         </div>

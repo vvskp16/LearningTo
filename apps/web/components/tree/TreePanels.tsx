@@ -47,8 +47,8 @@ export function NodeRows({
                 <span className="tree-row-icon text-grow"><BranchIcon size={15} /></span>
               )}
               <span className="min-w-0 flex-1 text-left">
-                <span className="block text-sm font-semibold leading-snug">{child.title}</span>
-                <span className={`block text-xs leading-snug ${leaf?.due ? "font-medium text-help" : "text-ink-3"}`}>
+                <span className="block text-[15px] font-semibold leading-snug">{child.title}</span>
+                <span className={`block text-[13px] leading-snug ${leaf?.due ? "font-medium text-help" : "text-ink-3"}`}>
                   {child.kind === "skill" ? leaf?.label : countLine(tree, id)}
                 </span>
               </span>
@@ -92,7 +92,7 @@ export function GroupPanel({
           <span aria-hidden="true">←</span> {parent.title}
         </button>
       )}
-      {!root && <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-3">{KIND_LABEL[node.kind]}</p>}
+      {!root && <p className="mt-2 text-[13px] font-medium text-ink-3">{KIND_LABEL[node.kind]}</p>}
       <h2 id="tree-panel-h" ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold leading-tight outline-none">
         {root ? "Browse areas" : node.title}
       </h2>
@@ -175,7 +175,7 @@ export function LeafDetail({
           ×
         </button>
       </div>
-      <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-ink-3">{parent.title} · Concept</p>
+      <p className="mt-1 text-[13px] font-medium text-ink-3">{parent.title} · Concept</p>
       <h2 id="tree-leaf-h" ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold leading-tight outline-none">{node.title}</h2>
       <p className="mt-1 text-sm text-ink-2">{node.summary}</p>
 
@@ -183,7 +183,7 @@ export function LeafDetail({
         <StageIcon stage={leaf.stage} health={leaf.health} size={34} />
         <div className="min-w-0">
           <p className="text-sm font-semibold">{leaf.stage ? STAGE_LABEL[leaf.stage] : "Not started"}</p>
-          <p className="text-xs text-ink-2">{leaf.earned}</p>
+          <p className="text-[13px] text-ink-2">{leaf.earned}</p>
         </div>
       </div>
       {leaf.state && (
@@ -223,7 +223,7 @@ export function LeafDetail({
           </>
         )}
       </div>
-      {!concept && <p className="mt-2 text-xs text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
+      {!concept && <p className="mt-2 text-[13px] text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
       {concept && (
         <Link href={`/skills/${skill.id}?c=${concept.id}`} className={btn.quiet + " mt-3 min-h-11 px-0 text-sm"}>
           Open in skill bed <span aria-hidden="true">→</span>
@@ -265,7 +265,7 @@ export function RecentPanel({
                 <span className="tree-row-icon"><StageIcon stage={leaf?.stage ?? null} health={leaf?.health ?? null} size={20} /></span>
                 <span className="min-w-0 flex-1 text-left">
                   <span className="block text-sm font-semibold leading-snug">{n.title}</span>
-                  <span className="block text-xs text-ink-3">{openedWhen(r.at, now)} · {parent.title}</span>
+                  <span className="block text-[13px] text-ink-3">{openedWhen(r.at, now)} · {parent.title}</span>
                 </span>
                 <span aria-hidden="true" className="text-ink-3">›</span>
               </button>

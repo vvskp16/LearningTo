@@ -15,7 +15,7 @@ import { localZone, useLearner } from "@/lib/api/learner";
 import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiGarden } from "@/lib/api/types";
 import { downloadCheckEvent } from "@/lib/calendar";
-import { HEALTH_LABEL } from "@/lib/plant/lifecycle";
+import { HEALTH_LABEL, STAGE_LABEL, type GrowthStage, type HealthBand } from "@/lib/plant/lifecycle";
 import { buildTree, countLine, KIND_LABEL, pathTo, progressByConcept, ROOT_ID } from "@/lib/tree/catalog";
 import { layoutTree } from "@/lib/tree/geometry";
 import { leafStatus, type LeafStatus } from "@/lib/tree/leaf";
@@ -215,30 +215,31 @@ export function SkillTreeHome() {
     <main className="tree-frame pb-12">
       <p className="sr-only" role="status" aria-live="polite">{announce}</p>
 
-      <div className="flex flex-col gap-4 pt-7 sm:flex-row sm:items-end sm:justify-between">
+      <div className="tree-top flex flex-col gap-4 pt-7 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="tree-title">Your skill tree</h1>
-          <p className="mt-1 text-sm text-ink-2">Explore what you can learn and pick up where you left off.</p>
+          <p className="mt-1.5 text-[15px] text-ink-2">Explore what you can learn and pick up where you left off.</p>
         </div>
         <TreeSearch tree={tree} leaves={leaves} onChoose={(id) => select(id, "search")} onBrowse={() => select(ROOT_ID, "search")} />
       </div>
 
-      <RecallBanner garden={garden} now={now} busy={busy} onPlant={plant} />
       {actionError && <Problem message={actionError} />}
       {notice && (
         <p role="status" className="mt-3 rounded-lg border border-rule bg-surface px-4 py-2 text-sm text-ink-2">{notice}</p>
       )}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section aria-label="Skill browser" className="tree-card flex min-w-0 flex-col overflow-hidden">
-          <div className="flex flex-wrap items-center gap-2 border-b border-rule/70 px-3 py-2">
+      <div className="tree-layout mt-6">
+        <TodayCard garden={garden} now={now} busy={busy} onPlant={plant} />
+
+        <section aria-label="Skill browser" className="tree-card tree-browser flex min-w-0 flex-col overflow-hidden">
+          <div className="flex flex-wrap items-center gap-2 border-b border-rule/70 px-4 py-2.5">
             <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
-              <ol className="flex flex-wrap items-center gap-1 text-xs">
+              <ol className="flex flex-wrap items-center gap-1 text-sm">
                 {crumbs.map((c, i) => (
                   <li key={c.id} className="flex items-center gap-1">
                     {i > 0 && <span aria-hidden="true" className="text-ink-3">›</span>}
                     {i === crumbs.length - 1 && !leafNode ? (
-                      <span aria-current="location" className="font-semibold text-ink">{c.title}</span>
+                      <span aria-current="location" className="px-1 font-semibold text-ink">{c.title}</span>
                     ) : (
                       <button type="button" className="inline-flex min-h-6 items-center rounded px-1 text-ink-2 hover:text-link hover:underline" onClick={() => select(c.id, "list")}>{c.title}</button>
                     )}
@@ -247,7 +248,7 @@ export function SkillTreeHome() {
                 {leafNode && (
                   <li className="flex items-center gap-1">
                     <span aria-hidden="true" className="text-ink-3">›</span>
-                    <span aria-current="location" className="font-semibold text-ink">{leafNode.title}</span>
+                    <span aria-current="location" className="px-1 font-semibold text-ink">{leafNode.title}</span>
                   </li>
                 )}
               </ol>
@@ -293,16 +294,16 @@ export function SkillTreeHome() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule/70 px-3 py-2 text-[11px] text-ink-3">
-            <span className="flex items-center gap-1"><BranchIcon size={12} /> Branch · group</span>
-            <span className="flex items-center gap-1"><StageIcon stage="sapling" health="lush" size={14} /> Leaf · concept</span>
-            <span className="flex items-center gap-1"><StageIcon stage={null} health={null} size={14} /> Not started</span>
-            {recent.length > 0 && <span className="flex items-center gap-1"><span className="tree-recent-key" aria-hidden="true" /> Recently opened</span>}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-rule/70 px-4 py-2.5 text-[13px] text-ink-3">
+            <span className="flex items-center gap-1.5"><BranchIcon size={13} /> Branch · group</span>
+            <span className="flex items-center gap-1.5"><StageIcon stage="sapling" health="lush" size={16} /> Leaf · concept</span>
+            <span className="flex items-center gap-1.5"><StageIcon stage={null} health={null} size={16} /> Not started</span>
+            {recent.length > 0 && <span className="flex items-center gap-1.5"><span className="tree-recent-key" aria-hidden="true" /> Recently opened</span>}
             <Link href="/garden" className="ml-auto inline-flex min-h-6 items-center font-semibold text-grow hover:underline">How plants grow</Link>
           </div>
         </section>
 
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="tree-side flex min-w-0 flex-col gap-4">
           {leafNode ? (
             <>
               <div className="tree-sheet-backdrop lg:hidden" aria-hidden="true" onClick={() => select(leafNode.parentId!, "list")} />
@@ -338,31 +339,32 @@ export function SkillTreeHome() {
             </div>
           )}
           <RecentPanel tree={tree} recent={recent.slice(0, SHOWN)} leaves={leaves} now={now} onSelect={(id) => select(id, "panel")} />
+          {started && <KeepGarden id={garden.learner.id} />}
+          {garden.time_travel && garden.beds.length > 0 && (
+            <details className="tree-card px-4 py-3">
+              <summary className="tree-disclosure">Demo clock</summary>
+              <p className="mt-1 text-sm text-ink-3">Skip forward to see how recall changes over time.</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {([[1, "1 day"], [7, "1 week"], [30, "1 month"], [120, "1 season"]] as const).map(([d, label]) => (
+                  <button key={label} type="button" className={btn.secondary + " px-3 text-sm"} disabled={busy} onClick={() => skip(d)}>
+                    Skip {label}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
         </div>
-      </div>
-
-      <div className="mt-8 space-y-4">
-        {started && <KeepGarden id={garden.learner.id} />}
-        {garden.time_travel && garden.beds.length > 0 && (
-          <details className="rounded-xl border border-rule bg-surface p-4">
-            <summary className="w-fit cursor-pointer font-medium text-ink-2">Demo clock</summary>
-            <p className="mt-2 text-sm text-ink-3">Skip forward to see how recall changes over time.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {([[1, "1 day"], [7, "1 week"], [30, "1 month"], [120, "1 season"]] as const).map(([d, label]) => (
-                <button key={label} type="button" className={btn.secondary} disabled={busy} onClick={() => skip(d)}>
-                  Skip {label}
-                </button>
-              ))}
-            </div>
-          </details>
-        )}
       </div>
     </main>
   );
 }
 
-/** What to do now, above the browser: due checks first, then the suggestion, then the next check. */
-function RecallBanner({ garden, now, busy, onPlant }: { garden: ApiGarden; now: number; busy: boolean; onPlant: (id: string) => void }) {
+/**
+ * What to do now: due checks first, then the suggestion, then the next check.
+ * It sits beside the tree on wide screens and above it on phones, and shows
+ * the plant it is about, so the action reads as part of the garden.
+ */
+function TodayCard({ garden, now, busy, onPlant }: { garden: ApiGarden; now: number; busy: boolean; onPlant: (id: string) => void }) {
   const due = garden.due.length;
   const all = garden.beds.flatMap((b) => b.concepts);
   const suggested = garden.beds.map((b) => b.concepts.find((c) => c.suggested)).find((c) => c !== undefined);
@@ -377,33 +379,44 @@ function RecallBanner({ garden, now, busy, onPlant }: { garden: ApiGarden; now: 
     .sort((a, b) => (a.s.recall ?? 1) - (b.s.recall ?? 1))[0];
   const starter = garden.beds.length === 0 ? garden.catalog.find((s) => !s.planted) : undefined;
 
+  const action = btn.primary + " tree-today-action min-h-11 w-full text-[15px] font-semibold";
   let title: string;
   let body: React.ReactNode;
-  let action: React.ReactNode = null;
+  let subject: { stage: GrowthStage | null; health: HealthBand | null; name: string; line: string } | null = null;
+  let cta: React.ReactNode = null;
   if (due > 0) {
     title = `${due} recall ${due === 1 ? "check" : "checks"} ready`;
-    body = faintest
-      ? `See what you can still recall on your own. Faintest: ${faintest.c.title}, ${HEALTH_LABEL[faintest.s.health].toLowerCase()}, about ${pct(faintest.s.recall)}.`
-      : "See what you can still recall on your own.";
-    action = <Link href="/check" className={btn.primary + " min-h-11 shrink-0 text-sm"}>Start checks <span aria-hidden="true">→</span></Link>;
+    body = "See what you can still recall on your own, without help.";
+    if (faintest) {
+      subject = {
+        stage: faintest.s.stage,
+        health: faintest.s.health,
+        name: faintest.c.title,
+        line: `Faintest · ${HEALTH_LABEL[faintest.s.health].toLowerCase()}, recall about ${pct(faintest.s.recall)}`,
+      };
+    }
+    cta = <Link href="/check" className={action}>Start checks <span aria-hidden="true">→</span></Link>;
   } else if (starter) {
     title = "Every concept starts as a seed";
     body = "Open any branch to look around, or plant a first skill to start growing.";
-    action = (
-      <button type="button" className={btn.primary + " min-h-11 shrink-0 text-sm"} disabled={busy} onClick={() => onPlant(starter.id)} aria-label={`Plant ${starter.title}`}>
+    subject = { stage: "seed", health: null, name: starter.title, line: `${starter.concepts} ${starter.concepts === 1 ? "concept" : "concepts"} to plant` };
+    cta = (
+      <button type="button" className={action} disabled={busy} onClick={() => onPlant(starter.id)} aria-label={`Plant ${starter.title}`}>
         {busy ? "Planting…" : `Plant ${starter.title}`} <span aria-hidden="true">→</span>
       </button>
     );
   } else if (suggested) {
+    const s = plantFor(suggested, now, garden.desired_retention);
     title = `Up next: ${suggested.title}`;
     body = nextDue ? `No checks due. Next check ${whenDue(nextDue, now)}.` : "Nothing is due. A good moment to grow something new.";
-    action = <Link href={`/practice/${suggested.id}`} className={btn.primary + " min-h-11 shrink-0 text-sm"}>Start practice <span aria-hidden="true">→</span></Link>;
+    subject = { stage: s.stage, health: suggested.memory ? s.health : null, name: suggested.title, line: STAGE_LABEL[s.stage] };
+    cta = <Link href={`/practice/${suggested.id}`} className={action}>Start practice <span aria-hidden="true">→</span></Link>;
   } else {
     title = "You’re caught up";
     body = nextDue ? (
       <>
         Next check {whenDue(nextDue, now)}.{" "}
-        <button type="button" className="inline-flex min-h-6 items-center font-medium text-link underline-offset-4 hover:underline" onClick={() => downloadCheckEvent(nextDue, now)}>
+        <button type="button" className="inline-flex min-h-6 items-center font-medium text-sky underline underline-offset-4 hover:text-on-deck" onClick={() => downloadCheckEvent(nextDue, now)}>
           Add it to my calendar
         </button>
       </>
@@ -412,18 +425,21 @@ function RecallBanner({ garden, now, busy, onPlant }: { garden: ApiGarden; now: 
     );
   }
   return (
-    <section aria-label="What to do now" className="tree-banner mt-5">
-      <span className="tree-banner-icon" aria-hidden="true">
-        <svg viewBox="0 0 20 20" width={18} height={18}>
-          <rect x={4} y={3} width={12} height={15} rx={2} stroke="currentColor" strokeWidth={1.6} fill="none" />
-          <path d="M7 3 V2 H13 V3 M7.5 10.5 L9.3 12.3 L12.8 8.5" stroke="currentColor" strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
-      <div className="tree-banner-text">
-        <p className="text-sm font-semibold leading-tight">{title}</p>
-        <p className="mt-0.5 text-xs text-ink-2">{body}</p>
-      </div>
-      {action}
+    <section aria-label="What to do now" className="tree-today">
+      <p className="font-display text-[1.6rem] font-bold leading-[1.1] tracking-[-0.01em]">{title}</p>
+      <p className="mt-2 text-[15px] leading-snug text-on-deck-2">{body}</p>
+      {subject && (
+        <div className="tree-today-subject">
+          <span className="tree-today-plant" aria-hidden="true">
+            <StageIcon stage={subject.stage} health={subject.health} size={30} />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate font-semibold text-on-deck">{subject.name}</span>
+            <span className="block text-[13px] text-on-deck-2">{subject.line}</span>
+          </span>
+        </div>
+      )}
+      {cta && <div className="mt-4">{cta}</div>}
     </section>
   );
 }
