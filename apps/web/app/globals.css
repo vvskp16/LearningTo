@@ -25,6 +25,9 @@
   --color-on-action: #1a1200;
   --color-grow: #2e6f55;
 
+  /* Small phones: below this, Today drops secondary words from list rows. */
+  --breakpoint-xs: 25rem;
+
   /* Captions, legends and metadata: the smallest text the app uses. */
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.125rem;

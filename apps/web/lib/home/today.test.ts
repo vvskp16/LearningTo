@@ -192,7 +192,7 @@ describe("welcomeBack", () => {
     expect(w.faded).toBe(3);
     expect(w.dormant).toBe(2);
     expect(welcomeLine(w)).toBe(
-      "You were away 9 weeks. 3 concepts faded, and 2 of them went dormant. Every stage you earned is kept, and one check with no help wakes each one.",
+      "You were away 9 weeks, and 3 concepts faded. Every stage you earned is kept, and one check brings each one back.",
     );
   });
 
@@ -204,7 +204,7 @@ describe("welcomeBack", () => {
 
   it("does not claim fading that did not happen", () => {
     expect(welcomeLine({ daysAway: 20, away: "3 weeks", faded: 0, dormant: 0 })).toBe(
-      "You were away 3 weeks. Nothing faded while you were away, and every stage you earned is kept.",
+      "You were away 3 weeks. Nothing faded, and every stage you earned is kept.",
     );
   });
 });

@@ -157,13 +157,13 @@ function Tile({
     <Link
       href={`/skills/${skillId}?c=${concept.id}`}
       onClick={() => onOpen(concept.id)}
-      className={`flex h-full flex-col items-center rounded-lg border px-2 pb-3 pt-1 text-center hover:bg-sunk ${
-        concept.due ? "border-help ring-1 ring-help" : "border-rule"
+      className={`flex h-full flex-col items-center rounded-lg border border-rule px-2 pb-3 pt-1 text-center ${
+        concept.due ? "bg-help-bg hover:brightness-[0.98]" : "bg-surface hover:bg-sunk"
       }`}
     >
-      {/* A seed sits at the soil line, so its tile shows only the bottom of the drawing. */}
-      <span aria-hidden="true" className={state.stageIndex === 0 ? "flex h-12 items-end overflow-hidden" : undefined}>
-        <Plant state={state} name={concept.title} seed={concept.id} size={72} framed={false} />
+      {/* Every plant sits in the same box, so soil lines and names line up across a row. */}
+      <span aria-hidden="true" className="flex h-21 items-end overflow-hidden">
+        <Plant state={state} name={concept.title} seed={concept.id} size={68} framed={false} />
       </span>
       <span className="mt-1 text-sm font-semibold leading-snug">{concept.title}</span>
       <span className="mt-0.5 text-caption text-ink-2">{stateWords(concept, state)}</span>

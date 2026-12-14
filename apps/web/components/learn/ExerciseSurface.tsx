@@ -34,7 +34,7 @@ const prompt = createComponentImplementation({
   const isCheck = props.mode === "check";
   return (
     <div className={`rounded-t-lg border-b border-rule px-5 py-4 md:px-6 ${isCheck ? "bg-deck text-on-deck" : ""}`}>
-      <p className={`font-mono text-[11px] uppercase tracking-wide ${isCheck ? "text-sky" : "text-ink-3"}`}>
+      <p className={`font-mono text-caption uppercase tracking-wide ${isCheck ? "text-sky" : "text-ink-3"}`}>
         {isCheck ? `Check · ${props.context} · no help` : "Practice · help allowed"}
       </p>
       <h1 className="mt-1 font-display text-2xl font-bold md:text-3xl">{props.text}</h1>

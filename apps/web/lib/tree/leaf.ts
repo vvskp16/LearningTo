@@ -1,14 +1,15 @@
 /** What a leaf shows: its existing growth stage, or that it has not started. */
 import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiConcept } from "@/lib/api/types";
-import { HEALTH_LABEL, STAGE_EARNED_BY, STAGE_LABEL, type GrowthStage, type HealthBand, type PlantState } from "@/lib/plant/lifecycle";
+import { STAGE_EARNED_BY, STAGE_LABEL, type GrowthStage, type HealthBand, type PlantState } from "@/lib/plant/lifecycle";
+import { statusPhrase } from "@/lib/plant/status";
 import { pct } from "@/lib/ui";
 
 export interface LeafStatus {
   /** Null until the learner plants the skill this leaf belongs to. */
   stage: GrowthStage | null;
   health: HealthBand | null;
-  /** Short text beside the leaf's name: "Blossom", "Seed · check due", "Not started". */
+  /** Short text beside the leaf's name, in the words Today uses: "Sapling, recall strong", "Seedling, check ready", "Not started". */
   label: string;
   /** What earned the stage, or how to begin. */
   earned: string;
@@ -34,11 +35,10 @@ export function leafStatus(concept: ApiConcept | undefined, now: number, target:
   const stage = STAGE_LABEL[state.stage];
   const m = concept.memory;
   const health = m ? state.health : null;
-  const faded = health && health !== "lush" ? ` · ${HEALTH_LABEL[health].toLowerCase()}` : "";
   return {
     stage: state.stage,
     health,
-    label: concept.due ? `${stage} · check due` : `${stage}${faded}`,
+    label: concept.due ? `${stage}, check ready` : statusPhrase(concept, state),
     earned: STAGE_EARNED_BY[state.stage],
     due: concept.due,
     checkLine: !m

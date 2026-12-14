@@ -8,13 +8,11 @@ import Link from "next/link";
 import { Plant } from "@/components/plant/Plant";
 import { whenDue } from "@/lib/api/plant";
 import { downloadCheckEvent } from "@/lib/calendar";
-import { HEALTH_WORDS, shortDate, welcomeLine, type Placed, type WelcomeBack } from "@/lib/home/today";
-import { STAGE_LABEL } from "@/lib/plant/lifecycle";
+import { shortDate, welcomeLine, type Placed, type WelcomeBack } from "@/lib/home/today";
+import { statusPhrase } from "@/lib/plant/status";
 import { btn } from "@/lib/ui";
 
 export const TODAY_HEADING_ID = "today-h";
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function HelpTag() {
   return (
@@ -45,32 +43,35 @@ export function TodayCard({
     <section aria-labelledby={TODAY_HEADING_ID} className="overflow-hidden rounded-xl border-2 border-deck bg-surface">
       <div className="p-4 sm:p-6">
         {welcome && (
-          <p className="mb-4 max-w-prose border-l-4 border-grow pl-3 text-ink-2 sm:mb-5 sm:pl-4">
+          <p className="mb-4 max-w-prose border-l-4 border-grow pl-3 text-pretty text-ink-2 sm:mb-5 sm:pl-4">
             <strong className="font-semibold text-ink">Welcome back.</strong> {welcomeLine(welcome)}
           </p>
         )}
 
         {n > 0 ? (
           <>
-            <h2 id={TODAY_HEADING_ID} tabIndex={-1} className="font-display text-2xl font-bold leading-tight outline-none sm:text-3xl">
+            <h2 id={TODAY_HEADING_ID} tabIndex={-1} className="font-display text-2xl font-bold leading-tight text-balance outline-none sm:text-3xl">
               {n === 1 ? "1 check is ready" : `${n} checks are ready`}
             </h2>
-            <p className="mt-2 max-w-prose text-ink-2">
-              A check is one new question with no help. It shows what you can still do on your own, and sets when the next check
-              comes.
+            <p className="mt-2 max-w-prose text-pretty text-ink-2">
+              {welcome
+                ? "Each check is one new question, with no help."
+                : "A check is one new question with no help. It shows what you can still do on your own, and sets when the next check comes."}
             </p>
             <ul className="mt-4 divide-y divide-rule border-y border-rule" aria-label="Ready for a check">
               {due.map((p) => (
                 <li key={p.concept.id} className="flex items-center gap-3 py-1.5">
                   <span aria-hidden="true" className="shrink-0">
-                    <Plant state={p.state} name={p.concept.title} seed={p.concept.id} size={44} framed={false} className="h-auto w-9 sm:w-11" />
+                    <Plant state={p.state} name={p.concept.title} seed={p.concept.id} size={44} framed={false} className="h-auto w-8 sm:w-11" />
                   </span>
                   <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-4">
                     <span className="block">
-                      <span className="font-semibold">{p.concept.title}</span> <span className="text-sm text-ink-2">in {p.skillTitle}</span>
+                      <span className="font-semibold">{p.concept.title}</span>{" "}
+                      {/* On small phones the skill name is left to screen readers, so the Start button stays on the first screen. */}
+                      <span className="text-sm text-ink-2 max-xs:sr-only">in {p.skillTitle}</span>
                     </span>
                     <span className="block text-sm text-ink-2 sm:text-right">
-                      {STAGE_LABEL[p.state.stage]}. {cap(HEALTH_WORDS[p.state.health])}
+                      {statusPhrase(p.concept, p.state)}
                     </span>
                   </span>
                 </li>
@@ -80,40 +81,40 @@ export function TodayCard({
               <Link href="/check" className={btn.primary + " min-h-11 text-base sm:px-6"}>
                 {n === 1 ? "Start the check" : `Start ${n} checks`}
               </Link>
-              <p className="text-sm text-ink-2">You can stop after any one. Practice with help stays open.</p>
+              <p className="text-sm text-pretty text-ink-2">You can stop after any one. Practice with help stays open.</p>
             </div>
           </>
         ) : planted ? (
           <>
-            <h2 id={TODAY_HEADING_ID} tabIndex={-1} className="font-display text-2xl font-bold leading-tight outline-none sm:text-3xl">
+            <h2 id={TODAY_HEADING_ID} tabIndex={-1} className="font-display text-2xl font-bold leading-tight text-balance outline-none sm:text-3xl">
               {planted.title} is planted
             </h2>
-            <p className="mt-2 max-w-prose text-ink-2">
+            <p className="mt-2 max-w-prose text-pretty text-ink-2">
               {planted.concepts === 1 ? "Its concept is a seed now." : `Its ${planted.concepts} concepts are seeds now.`} Start with the
               first one. Help is allowed, and nothing is marked against you.
             </p>
           </>
         ) : (
           <>
-            <h2 id={TODAY_HEADING_ID} tabIndex={-1} className="font-display text-2xl font-bold leading-tight outline-none sm:text-3xl">
+            <h2 id={TODAY_HEADING_ID} tabIndex={-1} className="font-display text-2xl font-bold leading-tight text-balance outline-none sm:text-3xl">
               Nothing to check today
             </h2>
             {nextAt !== null ? (
-              <p className="mt-2 max-w-prose text-ink-2">
+              <p className="mt-2 max-w-prose text-pretty text-ink-2">
                 The next check comes {whenDue(nextAt, now)}, {shortDate(nextAt)}.{" "}
                 <button type="button" className={btn.quiet + " px-0"} onClick={() => downloadCheckEvent(nextAt, now)}>
                   Add it to my calendar
                 </button>
               </p>
             ) : (
-              <p className="mt-2 max-w-prose text-ink-2">Solve a concept once and its first check opens a day later.</p>
+              <p className="mt-2 max-w-prose text-pretty text-ink-2">Solve a concept once and its first check opens a day later.</p>
             )}
           </>
         )}
 
         {n === 0 && next && <UpNext next={next} />}
         {n === 0 && !next && (
-          <p className="mt-4 max-w-prose text-ink-2">
+          <p className="mt-4 max-w-prose text-pretty text-ink-2">
             Practise any concept from its skill bed below, or plant another skill.
           </p>
         )}

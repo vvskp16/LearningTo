@@ -97,8 +97,10 @@ export function Workbench({ conceptId }: { conceptId: string }) {
   if (loadError) return (
     <Shell>
       <Problem message={loadError}>
-        {retryButton(true)}
-        <Link className={btn.secondary} href="/">Back to today</Link>
+        <div className="flex flex-wrap gap-3">
+          {retryButton(true)}
+          <Link className={btn.secondary} href="/">Back to today</Link>
+        </div>
       </Problem>
     </Shell>
   );

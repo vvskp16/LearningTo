@@ -7,6 +7,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { KIND_LABEL, searchTree, type SkillTree } from "@/lib/tree/catalog";
 import type { LeafStatus } from "@/lib/tree/leaf";
+import { STAGE_LABEL } from "@/lib/plant/lifecycle";
 import { BranchIcon, StageIcon } from "./StageGlyph";
 
 export function TreeSearch({
@@ -79,6 +80,8 @@ export function TreeSearch({
         choose(hits[active].node.id);
       }
     } else if (e.key === "Escape") {
+      // A search field clears itself on Escape; keep the query so ArrowDown reopens the same results.
+      e.preventDefault();
       if (showing) setOpen(false);
       else setQuery("");
     }
@@ -89,8 +92,9 @@ export function TreeSearch({
   return (
     <div ref={box} className="tree-search relative w-full sm:max-w-sm">
       <label htmlFor={`${listId}-input`} className="sr-only">{label}</label>
-      <div className="flex min-h-11 items-center gap-2 rounded-lg border border-rule-strong/60 bg-surface px-3 focus-within:border-deck focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-deck)_18%,transparent)]">
-        <svg viewBox="0 0 20 20" width={16} height={16} aria-hidden="true" className="shrink-0 text-ink-3">
+      {/* The input is the whole field, so its focus ring encloses the icon and the clear button too. */}
+      <div className="relative">
+        <svg viewBox="0 0 20 20" width={16} height={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3">
           <circle cx={8.5} cy={8.5} r={5.5} stroke="currentColor" strokeWidth={1.8} fill="none" />
           <path d="M13 13 L17 17" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" />
         </svg>
@@ -106,7 +110,7 @@ export function TreeSearch({
           autoComplete="off"
           spellCheck={false}
           placeholder={placeholder}
-          className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none focus-visible:outline-none placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden"
+          className="min-h-11 w-full rounded-lg border border-rule-strong/60 bg-surface py-2 pl-9 pr-11 text-sm placeholder:text-ink-3 focus:border-deck [&::-webkit-search-cancel-button]:hidden"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -117,11 +121,11 @@ export function TreeSearch({
           onKeyDown={onKeyDown}
         />
         {query ? (
-          <button type="button" aria-label="Clear search" className="grid size-7 place-items-center rounded text-ink-3 hover:bg-sunk" onClick={() => { setQuery(""); input.current?.focus(); }}>
+          <button type="button" aria-label="Clear search" className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded text-ink-3 hover:bg-sunk" onClick={() => { setQuery(""); input.current?.focus(); }}>
             ×
           </button>
         ) : (
-          <kbd aria-hidden="true" className="rounded border border-rule bg-sunk px-1.5 font-mono text-[13px] text-ink-3 [@media(pointer:coarse)]:hidden">/</kbd>
+          <kbd aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-rule bg-sunk px-1.5 font-mono text-[13px] text-ink-3 max-sm:hidden [@media(pointer:coarse)]:hidden">/</kbd>
         )}
       </div>
 
@@ -158,7 +162,10 @@ export function TreeSearch({
                       <span className="block truncate text-sm font-semibold">{hit.node.title}</span>
                       <span className="block truncate text-[13px] text-ink-3">{hit.path || "All skills"}</span>
                     </span>
-                    <span className="rounded bg-sunk px-1.5 py-0.5 text-[13px] font-medium text-ink-2">{KIND_LABEL[hit.node.kind]}</span>
+                    {/* A concept shows where it stands; groups say what kind of group they are. */}
+                    <span className={`shrink-0 rounded px-1.5 py-0.5 text-[13px] font-medium ${leaf?.due ? "bg-help-bg text-help" : "bg-sunk text-ink-2"}`}>
+                      {hit.node.kind !== "skill" ? KIND_LABEL[hit.node.kind] : leaf?.due ? "Check ready" : leaf?.stage ? STAGE_LABEL[leaf.stage] : "Not planted"}
+                    </span>
                   </li>
                 );
               })}
@@ -167,7 +174,7 @@ export function TreeSearch({
             <div id={`${listId}-list`} className="px-3 pb-3 pt-1 text-sm">
               <p className="text-ink-2">No matches for “{query.trim()}”.</p>
               <div className="mt-2 flex gap-2">
-                <button type="button" className="tree-chip-btn" onClick={() => { setQuery(""); input.current?.focus(); }}>Clear search</button>
+                <button type="button" className="tree-chip-btn" onClick={() => { setQuery(""); input.current?.focus(); }}>Start a new search</button>
                 <button type="button" className="tree-chip-btn" onClick={() => { setOpen(false); onBrowse(); }}>{browseLabel}</button>
               </div>
             </div>

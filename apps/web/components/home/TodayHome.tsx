@@ -5,12 +5,14 @@
  * gets a three-step first session and chooses their own first skill. The skill
  * tree is one link away at /tree.
  */
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppHeader } from "@/components/app/AppHeader";
 import { Loading, Problem } from "@/components/app/States";
 import { DemoClock } from "@/components/tree/DemoClock";
 import { KeepGarden } from "@/components/tree/KeepGarden";
+import { BranchIcon } from "@/components/tree/StageGlyph";
 import { TreeSearch } from "@/components/tree/TreeSearch";
 import { api, ApiError } from "@/lib/api/client";
 import { localZone, useLearner } from "@/lib/api/learner";
@@ -159,7 +161,23 @@ export function TodayHome() {
   const recentShown = recent.slice(0, SHOWN);
   const hasRecent = recentShown.some((r) => tree.byConcept.has(r.conceptId));
   const clock = garden.time_travel && !isNew;
-  const side = days.length > 0 || hasRecent || started || clock;
+  const side = !isNew && (days.length > 0 || hasRecent || started || clock);
+  const search = (
+    <TreeSearch
+      tree={tree}
+      leaves={leaves}
+      label="Find a skill"
+      placeholder="Find a skill, topic or concept"
+      enterHint="Open"
+      browseLabel="Browse the skill tree"
+      onChoose={(id) => {
+        const conceptId = tree.nodes.get(id)?.conceptId;
+        if (conceptId) opened(conceptId);
+        router.push(searchHref(tree, id, plantedIds));
+      }}
+      onBrowse={() => router.push("/tree")}
+    />
+  );
 
   return (
     <>
@@ -168,40 +186,44 @@ export function TodayHome() {
       <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <p className="sr-only" role="status" aria-live="polite">{announce}</p>
 
-        <div className="flex flex-col gap-4 pt-6 sm:flex-row sm:pt-7 sm:items-end sm:justify-between sm:gap-8">
-          <div className={`min-w-0 ${isNew ? "" : "flex flex-wrap items-baseline gap-x-3 sm:block"}`}>
-            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-              {isNew ? "Start a skill you can keep" : "Today"}
+        {isNew ? (
+          <div className="max-w-3xl pt-6 sm:pt-7">
+            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-balance sm:text-4xl">
+              Start a skill you can keep
             </h1>
-            {isNew ? (
-              <p className="mt-2 max-w-2xl text-lg text-ink-2">
-                Practise with help as much as you like. A day later, LearningTo asks one question without help, so you know what you
-                can really do.
-              </p>
-            ) : (
-              <p className="text-ink-2 sm:mt-1">{todayLine(now)}</p>
-            )}
+            <p className="mt-2 text-lg text-pretty text-ink-2">
+              Practise with help as much as you like. A day later, LearningTo asks one question without help, so you know what you
+              can really do.
+            </p>
           </div>
-          <TreeSearch
-            tree={tree}
-            leaves={leaves}
-            label="Find a skill"
-            placeholder="Find a skill, topic or concept"
-            enterHint="Open"
-            browseLabel="Browse the skill tree"
-            onChoose={(id) => {
-              const conceptId = tree.nodes.get(id)?.conceptId;
-              if (conceptId) opened(conceptId);
-              router.push(searchHref(tree, id, plantedIds));
-            }}
-            onBrowse={() => router.push("/tree")}
-          />
-        </div>
+        ) : (
+          <div className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-end sm:justify-between sm:gap-8 sm:pt-7">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 sm:block">
+              <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-balance sm:text-4xl">Today</h1>
+              <p className="text-ink-2 sm:mt-1">{todayLine(now)}</p>
+            </div>
+            {search}
+          </div>
+        )}
 
         {actionError && <Problem message={actionError} />}
 
-        <div className={`mt-6 grid gap-6 ${side ? "lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start" : "max-w-3xl"}`}>
-          <div className="flex min-w-0 flex-col gap-8">
+        <div className={`mt-6 grid gap-6 ${side || isNew ? "lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start" : "max-w-3xl"}`}>
+          {isNew && (
+            // First in reading order so phones get the search near the top; beside the first session on wide screens.
+            <section aria-labelledby="find-h" className="min-w-0 lg:col-start-2 lg:row-start-1 lg:rounded-xl lg:border lg:border-rule lg:bg-surface lg:p-4">
+              <h2 id="find-h" className="sr-only lg:not-sr-only lg:font-display lg:text-lg lg:font-bold">Find a skill</h2>
+              <p className="mb-3 hidden text-sm text-pretty text-ink-2 lg:mt-1 lg:block">
+                Search every area, skill, topic and concept. Or look around the whole catalog first.
+              </p>
+              {search}
+              <Link href="/tree" className={btn.quiet + " mt-1 min-h-11 px-0 text-sm"}>
+                <BranchIcon size={16} />
+                Browse the skill tree
+              </Link>
+            </section>
+          )}
+          <div className="flex min-w-0 flex-col gap-8 lg:col-start-1 lg:row-start-1">
             {isNew ? (
               <FirstSession skills={garden.catalog.filter((s) => !plantedIds.has(s.id))} busy={busy} onPlant={plant} />
             ) : (
@@ -220,7 +242,7 @@ export function TodayHome() {
                   now={now}
                   target={garden.desired_retention}
                   busy={busy}
-                  justPlanted={justPlanted}
+                  justPlanted={due.length > 0 ? justPlanted : null}
                   onPlant={plant}
                   onOpen={opened}
                 />
@@ -229,7 +251,7 @@ export function TodayHome() {
           </div>
 
           {side && (
-            <div className="flex min-w-0 flex-col gap-4">
+            <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1">
               <NextChecks days={days} />
               <RecentlyOpened recent={recentShown} placed={placed} tree={tree} now={now} onOpen={opened} />
               {started && <KeepGarden id={garden.learner.id} />}

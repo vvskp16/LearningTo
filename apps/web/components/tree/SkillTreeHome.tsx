@@ -16,7 +16,8 @@ import { localZone, useLearner } from "@/lib/api/learner";
 import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiGarden } from "@/lib/api/types";
 import { downloadCheckEvent } from "@/lib/calendar";
-import { HEALTH_LABEL, STAGE_LABEL, type GrowthStage, type HealthBand } from "@/lib/plant/lifecycle";
+import { STAGE_LABEL, type GrowthStage, type HealthBand } from "@/lib/plant/lifecycle";
+import { statusPhrase } from "@/lib/plant/status";
 import { buildTree, countLine, KIND_LABEL, pathTo, progressByConcept, ROOT_ID } from "@/lib/tree/catalog";
 import { layoutTree } from "@/lib/tree/geometry";
 import { leafStatus, type LeafStatus } from "@/lib/tree/leaf";
@@ -230,7 +231,7 @@ export function SkillTreeHome() {
       )}
 
       <div className="tree-layout mt-6">
-        <TodayCard garden={garden} now={now} busy={busy} onPlant={plant} />
+        <TodayCard garden={garden} now={now} />
 
         <section aria-label="Skill browser" className="tree-card tree-browser flex min-w-0 flex-col overflow-hidden">
           <div className="flex flex-wrap items-center gap-2 border-b border-rule/70 px-4 py-2.5">
@@ -353,7 +354,7 @@ export function SkillTreeHome() {
  * It sits beside the tree on wide screens and above it on phones, and shows
  * the plant it is about, so the action reads as part of the garden.
  */
-function TodayCard({ garden, now, busy, onPlant }: { garden: ApiGarden; now: number; busy: boolean; onPlant: (id: string) => void }) {
+function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
   const due = garden.due.length;
   const all = garden.beds.flatMap((b) => b.concepts);
   const suggested = garden.beds.map((b) => b.concepts.find((c) => c.suggested)).find((c) => c !== undefined);
@@ -381,19 +382,15 @@ function TodayCard({ garden, now, busy, onPlant }: { garden: ApiGarden; now: num
         stage: faintest.s.stage,
         health: faintest.s.health,
         name: faintest.c.title,
-        line: `Faintest · ${HEALTH_LABEL[faintest.s.health].toLowerCase()}, recall about ${pct(faintest.s.recall)}`,
+        line: `Most faded: ${statusPhrase(faintest.c, faintest.s)}`,
       };
     }
     cta = <Link href="/check" className={action}>Start checks <span aria-hidden="true">→</span></Link>;
   } else if (starter) {
-    title = "Every concept starts as a seed";
-    body = "Open any branch to look around, or plant a first skill to start growing.";
-    subject = { stage: "seed", health: null, name: starter.title, line: `${starter.concepts} ${starter.concepts === 1 ? "concept" : "concepts"} to plant` };
-    cta = (
-      <button type="button" className={action} disabled={busy} onClick={() => onPlant(starter.id)} aria-label={`Plant ${starter.title}`}>
-        {busy ? "Planting…" : `Plant ${starter.title}`} <span aria-hidden="true">→</span>
-      </button>
-    );
+    // The first skill is the learner's choice, made on Today; the tree only looks around.
+    title = "Choose your first skill";
+    body = "Today explains how a first session works and lets you pick a skill. Open any branch here to look around first.";
+    cta = <Link href="/" className={action}>Choose a skill to start</Link>;
   } else if (suggested) {
     const s = plantFor(suggested, now, garden.desired_retention);
     title = `Up next: ${suggested.title}`;

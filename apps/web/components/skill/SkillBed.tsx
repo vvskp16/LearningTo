@@ -11,13 +11,11 @@ import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiConcept, ApiPlot } from "@/lib/api/types";
 import {
   GROWTH_STAGES,
-  HEALTH_LABEL,
-  HEALTH_MEANING,
   STAGE_LABEL,
   nextGrowthStep,
   type PlantState,
 } from "@/lib/plant/lifecycle";
-import { STATUS_CLASS, plantStatus } from "@/lib/plant/status";
+import { STATUS_CLASS, healthPhrase, plantStatus } from "@/lib/plant/status";
 import { btn, pct } from "@/lib/ui";
 
 const TILE_W = 140;
@@ -71,9 +69,14 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
       <section className="border-t border-deck-rule bg-deck text-on-deck">
         <div className="mx-auto flex max-w-6xl flex-wrap items-end gap-6 px-6 pb-7 pt-6">
           <div className="min-w-0 flex-1">
-            <nav aria-label="Breadcrumb" className="text-sm text-on-deck-2">
-              <Link href={`/tree?at=s-${skillId}`} className="inline-flex min-h-6 items-center hover:underline">← Skill tree</Link>
-            </nav>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-on-deck-2">
+              <nav aria-label="Breadcrumb">
+                <Link href="/" className="inline-flex min-h-6 items-center hover:underline">← Today</Link>
+              </nav>
+              <Link href={`/tree?at=s-${skillId}`} className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-on-deck">
+                See it on the tree
+              </Link>
+            </div>
             <h1 className="mt-1 font-display text-3xl font-bold">{plot.skill.title}</h1>
             <p className="mt-1 text-on-deck-2">
               <span className="font-mono">{solved}</span> of <span className="font-mono">{plot.concepts.length}</span>{" "}
@@ -218,7 +221,8 @@ function Detail({
         {m ? (
           <div className="space-y-3">
             <p className="text-sm text-ink-2">
-              <span className="font-medium text-ink">{HEALTH_LABEL[state.health]}.</span> {HEALTH_MEANING[state.health]}
+              <span className="font-medium text-ink">{healthPhrase(state.health)}.</span>{" "}
+              {state.health === "dormant" ? "One check wakes it." : state.health === "lush" ? "Nothing to do yet." : "A check brings it back."}
             </p>
             <RecallGauge recall={state.recall} />
             <RootsGauge stabilityDays={m.stability_days} />

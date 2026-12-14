@@ -8,28 +8,13 @@
  */
 import { plantFor } from "@/lib/api/plant";
 import type { ApiConcept, ApiGarden, ApiPlot } from "@/lib/api/types";
-import { STAGE_LABEL, type HealthBand, type PlantState } from "@/lib/plant/lifecycle";
+import type { PlantState } from "@/lib/plant/lifecycle";
 import type { SkillTree } from "@/lib/tree/catalog";
 
 const DAY_MS = 86_400_000;
 
-/** Health in plain words, for lists and tiles. Fading is said gently, and dormant always names the roots. */
-export const HEALTH_WORDS: Record<HealthBand, string> = {
-  lush: "recall strong",
-  thirsty: "starting to fade",
-  wilting: "faded for a while",
-  withering: "faded a lot, roots hold",
-  dormant: "dormant, roots alive",
-};
-
-/** A concept's stage and health in words: "Sapling, recall strong", "Seed, not tried yet". */
-export function stateWords(concept: ApiConcept, state: PlantState): string {
-  const stage = STAGE_LABEL[state.stage];
-  if (concept.memory) return `${stage}, ${HEALTH_WORDS[state.health]}`;
-  if (state.stageIndex === 0) return concept.suggested ? "Seed, suggested next" : "Seed, not tried yet";
-  if (state.stageIndex === 1) return `${stage}, not solved yet`;
-  return `${stage}, no check yet`;
-}
+/** Kept here so Today's code reads in one place; the phrases live with the plant status. */
+export { HEALTH_WORDS, statusPhrase as stateWords } from "@/lib/plant/status";
 
 export interface Placed {
   concept: ApiConcept;
@@ -252,17 +237,13 @@ export function welcomeBack(garden: ApiGarden, now: number, minDays = 14): Welco
   return { daysAway, away, faded, dormant };
 }
 
-/** The welcome note's words. Says what faded only when something did. */
+/**
+ * The welcome note's words, after "Welcome back." Short, because the check card
+ * under it already says what a check is and lists each concept's state.
+ */
 export function welcomeLine(w: WelcomeBack): string {
-  const n = (k: number) => `${k} ${k === 1 ? "concept" : "concepts"}`;
-  if (w.faded === 0) return `You were away ${w.away}. Nothing faded while you were away, and every stage you earned is kept.`;
-  const what =
-    w.dormant === 0
-      ? `${n(w.faded)} faded.`
-      : w.dormant === w.faded
-        ? `${n(w.faded)} went dormant.`
-        : `${n(w.faded)} faded, and ${w.dormant} of them went dormant.`;
-  return `You were away ${w.away}. ${what} Every stage you earned is kept, and one check with no help wakes each one.`;
+  if (w.faded === 0) return `You were away ${w.away}. Nothing faded, and every stage you earned is kept.`;
+  return `You were away ${w.away}, and ${w.faded} ${w.faded === 1 ? "concept" : "concepts"} faded. Every stage you earned is kept, and one check brings each one back.`;
 }
 
 /**

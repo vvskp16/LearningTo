@@ -16,6 +16,10 @@ const STEPS = [
   ["Come back the next day for a check", "One question, no help. A concept's first check opens a day after you solve it."],
 ] as const;
 
+/** Not yet usable: a quiet, recessed button rather than faded saffron, so it never reads as the main action (P9). */
+const INACTIVE =
+  "inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-md border border-rule bg-sunk px-4 py-2.5 font-medium text-ink-3";
+
 export function FirstSession({
   skills,
   busy,
@@ -32,7 +36,7 @@ export function FirstSession({
   const blocked = !chosen || busy;
   return (
     <section aria-labelledby="first-h" className="tree-card p-4 sm:p-6">
-      <h2 id="first-h" className="font-display text-2xl font-bold">Your first session</h2>
+      <h2 id="first-h" className="font-display text-2xl font-bold text-balance">Your first session</h2>
       <ol className="mt-4 flex flex-col gap-3">
         {STEPS.map(([title, detail], i) => (
           <li key={title} className="flex gap-3">
@@ -102,7 +106,7 @@ export function FirstSession({
           aria-disabled={blocked}
           aria-describedby={`${uid}-note`}
           onClick={() => !blocked && onPlant(chosen.id)}
-          className={btn.primary + " min-h-11 text-base aria-disabled:cursor-not-allowed aria-disabled:opacity-45 sm:px-6"}
+          className={`min-h-11 text-base sm:px-6 ${chosen ? btn.primary + " aria-disabled:cursor-wait" : INACTIVE}`}
         >
           {busy && chosen ? `Planting ${chosen.title}…` : chosen ? `Plant ${chosen.title}` : "Plant this skill"}
         </button>

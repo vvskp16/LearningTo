@@ -126,8 +126,10 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
   if (learnerError) return <Shell><Problem message={learnerError} /></Shell>;
   if (rendered?.error) return (
     <Shell><Problem message={rendered.error}>
-      {retryButton}
-      <Link className={btn.secondary} href="/">Back to today</Link>
+      <div className="flex flex-wrap gap-3">
+        {retryButton}
+        <Link className={btn.secondary} href="/">Back to today</Link>
+      </div>
     </Problem></Shell>
   );
   if (!frame && problem) {
