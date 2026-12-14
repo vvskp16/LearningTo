@@ -8,7 +8,13 @@
 const focusRing = { name: "keyboard-focus", steps: [{ press: "Tab", times: 4 }] };
 
 export const STATES = {
+  // Today. Eight Tabs pass the header (logo, three links, Day, Night) and the search, and land on the
+  // first control of the main card: Start checks, Try a problem, or the first skill to choose.
   "/": [
+    { name: "search", steps: [{ role: "combobox", name: "Find a skill", do: "fill", value: "note" }] },
+    { name: "keyboard-focus", steps: [{ press: "Tab", times: 8 }] },
+  ],
+  "/tree": [
     { name: "list-view", steps: [{ role: "button", name: "List" }] },
     { name: "search", steps: [{ role: "combobox", name: "Search the skill tree", do: "fill", value: "note" }] },
     // Tree view names areas "… , Area"; List view (the phone default) does not, so match the start only.

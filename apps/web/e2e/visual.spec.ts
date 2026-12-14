@@ -9,6 +9,9 @@ import { expect, test } from "@playwright/test";
 const screens = [
   { name: "garden", path: "/garden", heading: "A concept grows only from what you remember" },
   { name: "check-empty", path: "/check", heading: "Nothing to check yet" },
+  // Home is Today. Each test starts a fresh learner, so it shows the new learner's first session.
+  { name: "today", path: "/", heading: "Start a skill you can keep" },
+  { name: "tree", path: "/tree", heading: "Your skill tree" },
 ];
 const widths = [390, 1280];
 

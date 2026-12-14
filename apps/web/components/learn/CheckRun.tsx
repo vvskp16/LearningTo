@@ -127,7 +127,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
   if (rendered?.error) return (
     <Shell><Problem message={rendered.error}>
       {retryButton}
-      <Link className={btn.secondary} href="/">Back to your skill tree</Link>
+      <Link className={btn.secondary} href="/">Back to today</Link>
     </Problem></Shell>
   );
   if (!frame && problem) {
@@ -150,7 +150,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
             {caughtUp && idle?.practice && (
               <Link className={btn.primary} href={`/practice/${idle.practice.id}`}>Practise {idle.practice.title}</Link>
             )}
-            <Link className={caughtUp && idle?.practice ? btn.secondary : btn.primary} href="/">Back to your skill tree</Link>
+            <Link className={caughtUp && idle?.practice ? btn.secondary : btn.primary} href="/">Back to today</Link>
           </div>
         </div>
       </Shell>
@@ -197,7 +197,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                     ) : nextNew ? (
                       <Link className={btn.primary} href={`/practice/${nextNew.id}`}>Learn something new: {nextNew.title}</Link>
                     ) : (
-                      <Link className={btn.primary} href="/">Back to your skill tree</Link>
+                      <Link className={btn.primary} href="/">Back to today</Link>
                     )
                   ) : (
                     <Link className={btn.primary} href={`/practice/${item.concept_id}`}>Practise it</Link>
@@ -207,7 +207,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                       Next check · {remaining} left
                     </button>
                   )}
-                  {(!result.correct || remaining > 0 || nextNew !== null) && <Link className={btn.secondary} href="/">Skill tree</Link>}
+                  {(!result.correct || remaining > 0 || nextNew !== null) && <Link className={btn.secondary} href="/">Today</Link>}
                 </div>
               </div>
             )}

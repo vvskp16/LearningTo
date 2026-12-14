@@ -18,12 +18,8 @@
   --tree-bark-on: #2f6b52;
   --tree-ground: #cbb791;
   --tree-grass: #8db27a;
-  /* Unstarted leaves are pale leaves, not white gaps in the crown. */
-  --tree-leaf-unstarted: #d3e7c9;
-  --tree-leaf-unstarted-line: #5f8f5b;
-  --tree-leaf-young: #a3d27f;
+  /* Unstarted leaves (--tree-leaf-unstarted, in globals.css) are pale leaves, not white gaps in the crown. */
   --tree-recent: #c47f12;
-  --tree-stage-bg: #f4eee2;
   min-height: 100vh;
   background: var(--color-canvas);
 }

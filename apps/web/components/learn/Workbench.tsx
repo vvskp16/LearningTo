@@ -98,7 +98,7 @@ export function Workbench({ conceptId }: { conceptId: string }) {
     <Shell>
       <Problem message={loadError}>
         {retryButton(true)}
-        <Link className={btn.secondary} href="/">Back to your skill tree</Link>
+        <Link className={btn.secondary} href="/">Back to today</Link>
       </Problem>
     </Shell>
   );
@@ -230,7 +230,7 @@ function Outcome({
         <Link className={btn.secondary} href={`/skills/${skillId}?c=${conceptId}`}>
           Back to the bed
         </Link>
-        <Link className={btn.quiet} href={`/?at=k-${conceptId}`}>View in skill tree</Link>
+        <Link className={btn.quiet} href={`/tree?at=k-${conceptId}`}>View in skill tree</Link>
       </div>
       {result.memory_started && dueAt !== null && (
         <button type="button" className={btn.quiet + " px-0 text-sm"} onClick={() => downloadCheckEvent(dueAt, now)}>

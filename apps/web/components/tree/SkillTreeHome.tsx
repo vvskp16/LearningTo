@@ -8,6 +8,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loading, Problem } from "@/components/app/States";
+import { DemoClock } from "@/components/tree/DemoClock";
 import { KeepGarden } from "@/components/tree/KeepGarden";
 import { useReducedMotion } from "@/components/plant/look";
 import { api, ApiError } from "@/lib/api/client";
@@ -340,19 +341,7 @@ export function SkillTreeHome() {
           )}
           <RecentPanel tree={tree} recent={recent.slice(0, SHOWN)} leaves={leaves} now={now} onSelect={(id) => select(id, "panel")} />
           {started && <KeepGarden id={garden.learner.id} />}
-          {garden.time_travel && garden.beds.length > 0 && (
-            <details className="tree-card px-4 py-3">
-              <summary className="tree-disclosure">Demo clock</summary>
-              <p className="mt-1 text-sm text-ink-3">Skip forward to see how recall changes over time.</p>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                {([[1, "1 day"], [7, "1 week"], [30, "1 month"], [120, "1 season"]] as const).map(([d, label]) => (
-                  <button key={label} type="button" className={btn.secondary + " px-3 text-sm"} disabled={busy} onClick={() => skip(d)}>
-                    Skip {label}
-                  </button>
-                ))}
-              </div>
-            </details>
-          )}
+          {garden.time_travel && garden.beds.length > 0 && <DemoClock busy={busy} onSkip={skip} />}
         </div>
       </div>
     </main>

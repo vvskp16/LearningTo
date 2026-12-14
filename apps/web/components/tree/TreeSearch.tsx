@@ -14,11 +14,22 @@ export function TreeSearch({
   leaves,
   onChoose,
   onBrowse,
+  label = "Search the skill tree",
+  placeholder = "What do you want to learn?",
+  enterHint = "Show in tree",
+  browseLabel = "Browse areas",
 }: {
   tree: SkillTree;
   leaves: Map<string, LeafStatus>;
   onChoose: (id: string) => void;
   onBrowse: () => void;
+  /** The field's accessible name. */
+  label?: string;
+  placeholder?: string;
+  /** What Enter does, in the keyboard hint under the results. */
+  enterHint?: string;
+  /** The way out when nothing matches. */
+  browseLabel?: string;
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -77,7 +88,7 @@ export function TreeSearch({
 
   return (
     <div ref={box} className="tree-search relative w-full sm:max-w-sm">
-      <label htmlFor={`${listId}-input`} className="sr-only">Search the skill tree</label>
+      <label htmlFor={`${listId}-input`} className="sr-only">{label}</label>
       <div className="flex min-h-11 items-center gap-2 rounded-lg border border-rule-strong/60 bg-surface px-3 focus-within:border-deck focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-deck)_18%,transparent)]">
         <svg viewBox="0 0 20 20" width={16} height={16} aria-hidden="true" className="shrink-0 text-ink-3">
           <circle cx={8.5} cy={8.5} r={5.5} stroke="currentColor" strokeWidth={1.8} fill="none" />
@@ -94,7 +105,7 @@ export function TreeSearch({
           aria-activedescendant={showing && hits[active] ? optionId(active) : undefined}
           autoComplete="off"
           spellCheck={false}
-          placeholder="What do you want to learn?"
+          placeholder={placeholder}
           className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none focus-visible:outline-none placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden"
           value={query}
           onChange={(e) => {
@@ -157,12 +168,12 @@ export function TreeSearch({
               <p className="text-ink-2">No matches for “{query.trim()}”.</p>
               <div className="mt-2 flex gap-2">
                 <button type="button" className="tree-chip-btn" onClick={() => { setQuery(""); input.current?.focus(); }}>Clear search</button>
-                <button type="button" className="tree-chip-btn" onClick={() => { setOpen(false); onBrowse(); }}>Browse areas</button>
+                <button type="button" className="tree-chip-btn" onClick={() => { setOpen(false); onBrowse(); }}>{browseLabel}</button>
               </div>
             </div>
           )}
           <p className="hidden border-t border-rule px-3 py-1.5 text-[13px] text-ink-3 sm:block" aria-hidden="true">
-            <kbd className="tree-kbd">↑</kbd> <kbd className="tree-kbd">↓</kbd> Move · <kbd className="tree-kbd">Enter</kbd> Show in tree · <kbd className="tree-kbd">Esc</kbd> Close
+            <kbd className="tree-kbd">↑</kbd> <kbd className="tree-kbd">↓</kbd> Move · <kbd className="tree-kbd">Enter</kbd> {enterHint} · <kbd className="tree-kbd">Esc</kbd> Close
           </p>
         </div>
       )}

@@ -24,9 +24,9 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   page.on("request", (request) => {
     if (new URL(request.url()).pathname.endsWith("/workbench")) agentRequests.push(request.method());
   });
-  await page.goto("/");
+  await page.goto("/tree");
   await expect(page.getByRole("heading", { name: "Your skill tree" })).toBeVisible();
-  // Find the skill from the home skill tree's search, then plant it from its branch.
+  // Find the skill from the skill tree's search, then plant it from its branch.
   await page.keyboard.press("/");
   await page.keyboard.type("mental add");
   await expect(page.getByRole("option", { selected: true })).toContainText("Mental addition");
@@ -103,8 +103,9 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   await page.screenshot({ path: info.outputPath("check-mobile.png"), fullPage: true, animations: "disabled" });
   const plot = await (await page.request.get(`/api/learners/${learner}/skills/mental-addition`)).json();
   expect(plot.concepts[0].memory.checks).toBe(1);
-  await page.getByRole("link", { name: "Back to your skill tree" }).click();
+  await page.getByRole("link", { name: "Back to today" }).click();
   await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
   expect(exceptions).toEqual([]);
   expect(agentRequests).toEqual([]);
 });
@@ -172,10 +173,10 @@ test("invalid catalog components show a recoverable error", async ({ page }) => 
   await expect(page.getByText(figure)).toBeVisible();
 });
 
-test("the home skill tree browses, searches, remembers the route and recovers from a stale link", async ({ page }) => {
+test("the skill tree browses, searches, remembers the route and recovers from a stale link", async ({ page }) => {
   const exceptions: string[] = [];
   page.on("pageerror", (error) => exceptions.push(error.message));
-  await page.goto("/");
+  await page.goto("/tree");
   const map = page.getByRole("group", { name: "Skill tree map" });
   await map.getByRole("button", { name: /^Music.*\s?, Area$/ }).click();
   await map.getByRole("button", { name: /^Read sheet music.*\s?, Skill$/ }).click();
@@ -203,7 +204,9 @@ test("the home skill tree browses, searches, remembers the route and recovers fr
   await page.getByRole("button", { name: "Browse areas" }).click();
   await expect(page.getByRole("heading", { name: "Browse areas" })).toBeFocused();
 
+  // A link from before the tree moved to /tree still lands on the tree.
   await page.goto("/?at=k-no-such-skill");
+  await expect(page).toHaveURL(/\/tree$/);
   await expect(page.getByText("That part of the tree isn’t available any more. Showing all skills.")).toBeVisible();
   expect(exceptions).toEqual([]);
 });
@@ -212,7 +215,7 @@ test("on a phone, List view can plant the skill on screen and nothing is due say
   const exceptions: string[] = [];
   page.on("pageerror", (error) => exceptions.push(error.message));
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/?at=s-mental-addition");
+  await page.goto("/tree?at=s-mental-addition");
   await expect(page.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Plant Mental addition" }).click();
   await expect(page.getByRole("heading", { name: "Two-digit addition" })).toBeVisible();
@@ -224,9 +227,27 @@ test("on a phone, List view can plant the skill on screen and nothing is due say
   expect(exceptions).toEqual([]);
 });
 
-test("the retired orchard link lands on the skill tree, and the nav no longer offers it", async ({ page }) => {
+test("the retired orchard link lands on Today, and the nav no longer offers it", async ({ page }) => {
   await page.goto("/orchard");
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { name: "Your skill tree" })).toBeVisible();
+  // A fresh test learner is new, so Today opens on the first session.
+  await expect(page.getByRole("heading", { level: 1, name: "Start a skill you can keep" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Skill tree" })).toHaveAttribute("href", "/tree");
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Orchard" })).toHaveCount(0);
+});
+
+test("a new learner chooses their first skill on Today, and focus lands on what was planted", async ({ page }) => {
+  const exceptions: string[] = [];
+  page.on("pageerror", (error) => exceptions.push(error.message));
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Start a skill you can keep" })).toBeVisible();
+  const plant = page.getByRole("button", { name: "Plant this skill" });
+  await expect(plant).toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("radio", { name: "Mental addition" }).check();
+  await page.getByRole("button", { name: "Plant Mental addition" }).click();
+  await expect(page.getByRole("heading", { name: "Mental addition is planted" })).toBeFocused();
+  await expect(page.getByRole("status").filter({ hasText: "Planted Mental addition." })).toBeAttached();
+  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Try a problem: Two-digit addition" })).toHaveAttribute("href", "/practice/add-two-digit-numbers");
+  expect(exceptions).toEqual([]);
 });

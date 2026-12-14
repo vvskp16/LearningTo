@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { LookSwitch } from "@/components/plant/LookSwitch";
 
-type Section = "tree" | "garden";
+type Section = "today" | "tree" | "garden";
 
 /**
- * The app bar. On phones the links take a second row, so every section stays one tap away.
+ * The app bar: Today, the skill tree and how plants grow. On phones the links take a second row,
+ * so every section stays one tap away.
  * The Day/Night switch only appears where plants are drawn (`plants`), so it never does nothing.
  */
 export function AppHeader({ current, plants = true }: { current?: Section; plants?: boolean }) {
@@ -27,7 +28,8 @@ export function AppHeader({ current, plants = true }: { current?: Section; plant
           <span className="font-display text-lg font-bold">LearningTo</span>
         </Link>
         <nav aria-label="Main" className="order-last -mx-2 flex w-full gap-1 text-sm sm:order-none sm:mx-0 sm:ml-auto sm:w-auto">
-          {link("/", "Skill tree", "tree")}
+          {link("/", "Today", "today")}
+          {link("/tree", "Skill tree", "tree")}
           {link("/garden", "How plants grow", "garden")}
         </nav>
         {plants && <LookSwitch className="ml-auto sm:ml-0" />}
