@@ -237,4 +237,4 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 | 2026-12-14 | Approved/Proposed/Defect labels; maintenance vs redesign rules | Approved | Lets small fixes stay consistent while a redesign can still question the system |
 | 2026-12-14 | P1–P9 above | Proposed | From the 2026-12-14 environment audit and screen measurements; awaiting the founder |
 | 2026-12-14 | Home is the pilot screen for the new design workflow | Proposed | It is seen on every visit and decides whether a learner starts a due check (J3, J4) |
-| 2026-12-14 | Home pilot direction: A, B or C | Awaiting the founder | [Pilot directions](../../design/samples/pilot-home/README.md). B and C would reopen the skill-tree-home decision |
+| 2026-12-14 | Home pilot direction: a mix of B (today first) and C (skill beds as "Your skills"); the tree moves to `/tree`, one link away | Approved | Founder chose the mix after the [pilot directions](../../design/samples/pilot-home/README.md). Supersedes the skill tree as home; the tree itself stays |
