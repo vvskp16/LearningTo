@@ -50,6 +50,8 @@ export interface Clump extends Pt {
   layer: "shade" | "back" | "light" | "front";
   /** The node whose part of the crown this clump belongs to, for dimming. */
   owner: string;
+  /** The crown clump a shade or highlight sits on, so both can shrink about the same centre. */
+  anchor?: Pt;
 }
 
 export interface Twig {
@@ -61,6 +63,8 @@ export interface Twig {
 export interface Speckle extends Pt {
   rot: number;
   owner: string;
+  /** Centre of the clump it sits on. */
+  anchor: Pt;
 }
 
 export interface TreeGeometry {
@@ -201,10 +205,12 @@ export function layoutTree(tree: SkillTree): TreeGeometry {
       clumps.push({ x: c.x + d.x * 8, y: c.y + d.y * 8, r: 56 + random() * 10, layer: "back", owner: n.id });
       clumps.push({ x: c.x - d.x * 26, y: c.y - d.y * 26, r: 36 + random() * 8, layer: "front", owner: n.id });
     } else {
-      clumps.push({ x: c.x, y: c.y, r: n.kind === "area" ? 70 : 86, layer: "back", owner: n.id });
+      // A group's own foliage grows with what it holds, so a one-concept area doesn't look as full as a big one.
+      const full = 0.55 + 0.45 * Math.min(1, Math.sqrt(n.leaves / 8));
+      clumps.push({ x: c.x, y: c.y, r: (n.kind === "area" ? 70 : 86) * full, layer: "back", owner: n.id });
       if (n.kind !== "area") {
         const { p: mid } = quad(p, ctrl, c, 0.55);
-        clumps.push({ x: mid.x, y: mid.y, r: 58 + random() * 12, layer: "back", owner: n.id });
+        clumps.push({ x: mid.x, y: mid.y, r: (58 + random() * 12) * full, layer: "back", owner: n.id });
       }
     }
   }
@@ -244,12 +250,13 @@ export function layoutTree(tree: SkillTree): TreeGeometry {
   const speckles: Speckle[] = [];
   for (const [i, c] of crown.entries()) {
     const random = rng(`${c.owner}:${i}`);
-    clumps.push({ x: c.x + c.r * 0.1, y: c.y + c.r * 0.16, r: c.r * 1.02, layer: "shade", owner: c.owner });
-    clumps.push({ x: c.x - c.r * 0.22, y: c.y - c.r * 0.26, r: c.r * 0.56, layer: "light", owner: c.owner });
+    const anchor = { x: c.x, y: c.y };
+    clumps.push({ x: c.x + c.r * 0.1, y: c.y + c.r * 0.16, r: c.r * 1.02, layer: "shade", owner: c.owner, anchor });
+    clumps.push({ x: c.x - c.r * 0.22, y: c.y - c.r * 0.26, r: c.r * 0.56, layer: "light", owner: c.owner, anchor });
     for (let j = 0; j < 4; j++) {
       const a = random() * Math.PI * 2;
       const d = Math.sqrt(random()) * c.r * 0.85;
-      speckles.push({ x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d, rot: random() * 360, owner: c.owner });
+      speckles.push({ x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d, rot: random() * 360, owner: c.owner, anchor });
     }
   }
 
@@ -368,4 +375,20 @@ export function separate(labels: LabelBox[], width: number, height: number, gap 
     if (!moved) break;
   }
   return out;
+}
+
+/**
+ * How much foliage shrinks at a zoom, so leaves stay leaf-sized on screen
+ * instead of swelling into blobs that hide the branches and signs. 1 at the
+ * whole-tree view, down to 0.3 when zoomed in far.
+ */
+export function foliageScale(k: number, wholeTreeK: number): number {
+  if (!(k > 0) || !(wholeTreeK > 0)) return 1;
+  return Math.min(1, Math.max(0.3, Math.pow(wholeTreeK / k, 0.7)));
+}
+
+/** A clump or speckle point pulled toward its anchor by the foliage scale. */
+export function shrinkToward(p: Pt, anchor: Pt | undefined, scale: number): Pt {
+  if (!anchor || scale === 1) return p;
+  return { x: anchor.x + (p.x - anchor.x) * scale, y: anchor.y + (p.y - anchor.y) * scale };
 }

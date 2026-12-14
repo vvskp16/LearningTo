@@ -9,6 +9,8 @@ Status: implemented as a prototype for testing against the farm home. Date: 2026
 - **Growth lives on leaves.** Each leaf shows its earned stage with the existing lifecycle. Groups show only counts of available content, never progress scores.
 - **One selection model.** The map, List view, breadcrumbs, search, recents and the side panel share one selected node, kept in `?at=`. Refresh, sharing and Back all work. Learner history never goes into the link.
 - **Recently opened skills are ringed on the tree.** The PDF deferred leaf recency badges. The user's brief asked for them, so the tree adds a light dashed ring. The test plan should check whether it helps or adds noise.
+- **Words shown to learners (fixed 2026-12-14).** Screens say Area › Skill › Topic › Concept, matching the skill bed and practice. Internally the levels are still area, subarea, topic and skill. A skill is the thing you plant, and a concept is the leaf you practise.
+- **Fixes from the 2026-12-14 UX review.** Phones can now plant from List view. The header wraps onto two rows and keeps the Orchard tab. When zoomed in, the foliage shrinks so branches stay visible. Unstarted leaves are a paler green. Signs name their level, small links have 24 px targets, and an empty check says when the next one opens. Whether the Orchard or the tree is home is still open.
 - **Evidence status.** This design comes from a design review and code inspection. Gains in findability are hypotheses until the comparison below is run.
 
 ![Skill tree overview for a returning learner](skill-tree-home.png)

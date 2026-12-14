@@ -37,7 +37,7 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   // Planting lands on the skill to start with, ready to try.
   await expect(page.getByRole("heading", { name: "Two-digit addition" })).toBeVisible();
   const initialResponse = page.waitForResponse(workbenchUrl);
-  await page.getByRole("link", { name: "Try a problem" }).click();
+  await page.getByRole("region", { name: "Two-digit addition" }).getByRole("link", { name: "Start practice" }).click();
   await expect(page.getByRole("heading", { name: "What is the sum?" })).toBeVisible();
   const initial = await initialResponse;
   expect(initial.headers()["content-type"]).toContain("application/json");
@@ -177,14 +177,14 @@ test("the home skill tree browses, searches, remembers the route and recovers fr
   page.on("pageerror", (error) => exceptions.push(error.message));
   await page.goto("/");
   const map = page.getByRole("group", { name: "Skill tree map" });
-  await map.getByRole("button", { name: /^Music, area/ }).click();
-  await map.getByRole("button", { name: /^Read sheet music, subarea/ }).click();
-  await map.getByRole("button", { name: /^The staff, topic/ }).click();
-  await expect(map.getByRole("button", { name: /^Treble clef notes, skill, Not started/ })).toBeVisible();
+  await map.getByRole("button", { name: /^Music.*\s?, Area$/ }).click();
+  await map.getByRole("button", { name: /^Read sheet music.*\s?, Skill$/ }).click();
+  await map.getByRole("button", { name: /^The staff.*\s?, Topic$/ }).click();
+  await expect(map.getByRole("button", { name: /^Treble clef notes Not started\s?, Concept$/ })).toBeVisible();
   const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
   await expect(crumbs).toContainText("All skills›Music›Read sheet music›The staff");
 
-  await map.getByRole("button", { name: /^Ledger lines, skill/ }).click();
+  await map.getByRole("button", { name: /^Ledger lines.*\s?, Concept$/ }).click();
   await expect(page.getByRole("heading", { name: "Ledger lines" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Plant Read sheet music" }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Recently opened" })).toBeVisible();
@@ -195,7 +195,7 @@ test("the home skill tree browses, searches, remembers the route and recovers fr
   await page.getByRole("button", { name: "List" }).click();
   await expect(page.getByRole("heading", { name: "The staff", level: 2 }).first()).toBeVisible();
   await crumbs.getByRole("button", { name: "Music", exact: true }).click();
-  await expect(page.getByRole("button", { name: /Read sheet music.*3 topics · 12 skills/ }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /Read sheet music.*3 topics · 12 concepts/ }).first()).toBeVisible();
 
   // No matches keeps the query and offers a way out.
   await page.getByRole("combobox").fill("xylophone");
@@ -205,5 +205,21 @@ test("the home skill tree browses, searches, remembers the route and recovers fr
 
   await page.goto("/?at=k-no-such-skill");
   await expect(page.getByText("That part of the tree isn’t available any more. Showing all skills.")).toBeVisible();
+  expect(exceptions).toEqual([]);
+});
+
+test("on a phone, List view can plant the skill on screen and nothing is due says when checks open", async ({ page }) => {
+  const exceptions: string[] = [];
+  page.on("pageerror", (error) => exceptions.push(error.message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?at=s-mental-addition");
+  await expect(page.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Plant Mental addition" }).click();
+  await expect(page.getByRole("heading", { name: "Two-digit addition" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.goto("/check");
+  await expect(page.getByRole("heading", { name: "Nothing to check yet" })).toBeVisible();
+  await expect(page.getByText("Solve a concept once and its first check opens a day later.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Practise Two-digit addition" })).toBeVisible();
   expect(exceptions).toEqual([]);
 });

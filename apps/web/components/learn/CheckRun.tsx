@@ -33,6 +33,8 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
   const pending = useRef(false);
   const started = useRef<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  // When nothing is due: when the next check opens, and something worth practising meanwhile.
+  const [idle, setIdle] = useState<{ now: number; next: number | null; practice: { id: string; title: string } | null } | null>(null);
 
   const refresh = useCallback(async (lid: string, item: ExerciseItem) => {
     const [plot, garden] = await Promise.all([api.plot(lid, item.skill_id), api.garden(lid)]);
@@ -43,6 +45,24 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
     const fresh = bed?.concepts.find((entry) => entry.id === bed.suggested);
     setNextNew(fresh ? { id: fresh.id, title: fresh.title } : null);
   }, []);
+
+  const loadIdle = useCallback(async (lid: string) => {
+    try {
+      const garden = await api.garden(lid);
+      const all = garden.beds.flatMap((bed) => bed.concepts);
+      const next = all.map((c) => c.memory?.due_at).filter((d): d is string => !!d).map(Date.parse).sort((a, b) => a - b)[0] ?? null;
+      const bed = garden.beds.find((entry) => entry.suggested);
+      const fresh = bed?.concepts.find((entry) => entry.id === bed.suggested);
+      setIdle({ now: Date.parse(garden.now), next, practice: fresh ? { id: fresh.id, title: fresh.title } : null });
+    } catch {
+      setIdle({ now: 0, next: null, practice: null });
+    }
+  }, []);
+
+  const caughtUpNow = !frame && problem?.code === "nothing-due";
+  useEffect(() => {
+    if (caughtUpNow && learnerId) void loadIdle(learnerId);
+  }, [caughtUpNow, learnerId, loadIdle]);
 
   const play = useCallback(async (
     lid: string, target: string | null, action?: ExerciseAction, resend?: ExerciseInterrupted["retry"],
@@ -124,9 +144,17 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
           <p className="mt-2 text-ink-2">
             {caughtUp ? "Every plant's recall is above the line. Checks come back as memories fade." : problem.message}
           </p>
+          {caughtUp && idle && (
+            <p className="mt-2 font-medium text-ink">
+              {idle.next ? `Next check opens ${whenDue(idle.next, idle.now)}.` : "Solve a concept once and its first check opens a day later."}
+            </p>
+          )}
           <div className="mt-5 flex flex-wrap gap-3">
             {retry && retryButton}
-            <Link className={btn.primary} href="/">Back to your skill tree</Link>
+            {caughtUp && idle?.practice && (
+              <Link className={btn.primary} href={`/practice/${idle.practice.id}`}>Practise {idle.practice.title}</Link>
+            )}
+            <Link className={caughtUp && idle?.practice ? btn.secondary : btn.primary} href="/">Back to your skill tree</Link>
           </div>
         </div>
       </Shell>

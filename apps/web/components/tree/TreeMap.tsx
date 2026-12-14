@@ -7,8 +7,8 @@
  * screen-reader users get the same choices as everyone else.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { countLine, pathTo, type SkillTree, type TreeNode } from "@/lib/tree/catalog";
-import { fitCamera, focusBox, separate, signAnchor, toScreen, type Camera, type TreeGeometry } from "@/lib/tree/geometry";
+import { countLine, KIND_LABEL, pathTo, type SkillTree, type TreeNode } from "@/lib/tree/catalog";
+import { fitCamera, focusBox, foliageScale, separate, shrinkToward, signAnchor, toScreen, type Camera, type Clump, type TreeGeometry } from "@/lib/tree/geometry";
 import type { LeafStatus } from "@/lib/tree/leaf";
 import { BranchIcon, StageIcon, StageMark } from "./StageGlyph";
 
@@ -71,6 +71,12 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     const root = focus.kind === "root";
     return fitCamera(focusBox(tree, geo, focus.id), size.w, size.h, root ? 24 : 64, root ? 1.2 : 2.4);
   }, [tree, geo, focus, size]);
+
+  // The whole-tree zoom, which foliage is drawn true to; closer views draw it smaller.
+  const wholeK = useMemo(
+    () => (size.w && size.h ? fitCamera(focusBox(tree, geo, tree.rootId), size.w, size.h, 24, 1.2).k : 0),
+    [tree, geo, size],
+  );
 
   const flyTo = useCallback(
     (to: Camera) => {
@@ -202,13 +208,18 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
       : focus.kind === "root"
         ? "Choose an area to explore"
         : focus.childIds.some((id) => tree.nodes.get(id)!.kind === "skill")
-          ? "Choose a skill to see its progress"
+          ? "Choose a concept to see its progress"
           : focus.kind === "area"
-            ? "Choose a subarea"
-            : "Choose a topic to see its skills";
+            ? "Choose a skill"
+            : "Choose a topic to see its concepts";
 
   const viewBox = cam && size.w ? `${cam.x - size.w / 2 / cam.k} ${cam.y - size.h / 2 / cam.k} ${size.w / cam.k} ${size.h / cam.k}` : "0 0 1 1";
   const dim = (owner: string) => (inFocus(owner) ? 1 : 0.38);
+  const leafy = cam ? foliageScale(cam.k, wholeK) : 1;
+  const clump = (c: Clump, i: number, fill: string) => {
+    const at = shrinkToward(c, c.anchor, leafy);
+    return <circle key={i} cx={at.x} cy={at.y} r={c.r * leafy} fill={fill} />;
+  };
   const recentSet = new Set(recent);
   // A leaf with a sign shows its stage on the sign; rings around it would only peek out.
   const signed = new Set(signs.map((s) => s.node.id));
@@ -246,15 +257,16 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         {/* Solid colours, so overlapping clumps merge into one crown. Dim parts are paler, not see-through. */}
         {(["shade", "back", "light"] as const).map((layer) => (
           <g key={layer}>
-            {geo.clumps.filter((c) => c.layer === layer).map((c, i) => (
-              <circle key={i} cx={c.x} cy={c.y} r={c.r} fill={`var(--tree-canopy-${layer}${inFocus(c.owner) ? "" : "-dim"})`} />
-            ))}
+            {geo.clumps.filter((c) => c.layer === layer).map((c, i) => clump(c, i, `var(--tree-canopy-${layer}${inFocus(c.owner) ? "" : "-dim"})`))}
           </g>
         ))}
         <g>
-          {geo.speckles.map((p, i) => (
-            <path key={i} d="M0 -7 C 4 -4 4 3 0 7 C -4 3 -4 -4 0 -7 Z" transform={`translate(${p.x} ${p.y}) rotate(${p.rot})`} fill={inFocus(p.owner) ? "var(--tree-speckle)" : "var(--tree-speckle-dim)"} />
-          ))}
+          {geo.speckles.map((p, i) => {
+            const at = shrinkToward(p, p.anchor, leafy);
+            return (
+              <path key={i} d="M0 -7 C 4 -4 4 3 0 7 C -4 3 -4 -4 0 -7 Z" transform={`translate(${at.x} ${at.y}) rotate(${p.rot}) scale(${Math.sqrt(leafy)})`} fill={inFocus(p.owner) ? "var(--tree-speckle)" : "var(--tree-speckle-dim)"} />
+            );
+          })}
         </g>
 
         <path d={geo.trunk} fill="url(#tree-bark)" />
@@ -273,9 +285,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         </g>
 
         <g>
-          {geo.clumps.filter((c) => c.layer === "front").map((c, i) => (
-            <circle key={i} cx={c.x} cy={c.y} r={c.r} fill={inFocus(c.owner) ? "var(--tree-canopy-front)" : "var(--tree-canopy-front-dim)"} />
-          ))}
+          {geo.clumps.filter((c) => c.layer === "front").map((c, i) => clump(c, i, inFocus(c.owner) ? "var(--tree-canopy-front)" : "var(--tree-canopy-front-dim)"))}
         </g>
 
         {[...tree.nodes.values()].filter((n) => n.kind === "skill").map((n) => {
@@ -314,7 +324,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
             <BranchIcon size={14} />
             <span>
               <span className="block text-[13px] font-semibold leading-tight">All skills</span>
-              <span className="block text-[11px] opacity-80">{root.leaves} skills</span>
+              <span className="block text-[11px] opacity-80">{root.leaves} concepts</span>
             </span>
           </span>
         );
@@ -326,7 +336,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         if (sign.role === "more") {
           return (
             <button key="more" type="button" className="tree-sign tree-sign-more" style={{ left: box.x, top: box.y, width: box.w }} onClick={() => onShowList(n.id)}>
-              {sign.more} more {n.childIds.some((id) => tree.nodes.get(id)!.kind === "skill") ? "skills" : "groups"} · list
+              {sign.more} more {n.childIds.some((id) => tree.nodes.get(id)!.kind === "skill") ? "concepts" : "groups"} · list
             </button>
           );
         }
@@ -344,7 +354,6 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
             className="tree-sign"
             data-role={sign.role}
             aria-current={current ? "true" : undefined}
-            aria-label={`${n.title}, ${n.kind === "skill" ? "skill" : n.kind}, ${sub}`}
             title={n.title}
             style={{ left: box.x, top: box.y, width: box.w }}
             onClick={() => onSelect(n.id)}
@@ -359,6 +368,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
             <span className="min-w-0 flex-1 text-left">
               <span className="block truncate text-[13px] font-semibold leading-tight">{n.title}</span>
               <span className="block truncate text-[11px] leading-tight text-ink-3">{sub}</span>
+              <span className="sr-only">, {KIND_LABEL[n.kind]}</span>
             </span>
             {n.kind !== "skill" && sign.role !== "focus" && <span aria-hidden="true" className="text-ink-3">›</span>}
           </button>

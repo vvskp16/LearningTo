@@ -1,32 +1,37 @@
 import Link from "next/link";
 import { LookSwitch } from "@/components/plant/LookSwitch";
 
-export function AppHeader({ current }: { current?: "tree" | "orchard" | "garden" }) {
-  const link = (href: string, label: string, key: "tree" | "orchard" | "garden", extra = "") => (
+type Section = "tree" | "orchard" | "garden";
+
+/**
+ * The app bar. On phones the links take a second row, so every section stays one tap away.
+ * The Day/Night switch only appears where plants are drawn (`plants`), so it never does nothing.
+ */
+export function AppHeader({ current, plants = true }: { current?: Section; plants?: boolean }) {
+  const link = (href: string, label: string, key: Section) => (
     <Link
       href={href}
       aria-current={current === key ? "page" : undefined}
-      className={`${extra} whitespace-nowrap rounded px-2 py-1 text-on-deck-2 hover:text-on-deck aria-[current=page]:text-on-deck aria-[current=page]:underline aria-[current=page]:decoration-action aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8`}
+      className="inline-flex min-h-9 items-center whitespace-nowrap rounded px-2 py-1 text-on-deck-2 hover:text-on-deck aria-[current=page]:text-on-deck aria-[current=page]:underline aria-[current=page]:decoration-action aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
     >
       {label}
     </Link>
   );
   return (
     <header className="bg-deck text-on-deck">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-6 py-3">
-        <Link href="/" className="flex items-center gap-3">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-3">
+        <Link href="/" className="flex min-h-9 items-center gap-3">
           <span className="grid size-7 place-items-center rounded bg-action font-display text-[13px] font-bold text-on-action">
             Lt
           </span>
-          <span className="hidden font-display text-lg font-bold sm:inline">LearningTo</span>
+          <span className="font-display text-lg font-bold">LearningTo</span>
         </Link>
-        <nav aria-label="Main" className="ml-auto flex gap-1 text-sm">
+        <nav aria-label="Main" className="order-last -mx-2 flex w-full gap-1 text-sm sm:order-none sm:mx-0 sm:ml-auto sm:w-auto">
           {link("/", "Skill tree", "tree")}
-          {/* The farm view stays reachable for comparison; on phones the tree is home. */}
-          {link("/orchard", "Orchard", "orchard", current === "orchard" ? "" : "hidden sm:inline")}
+          {link("/orchard", "Orchard", "orchard")}
           {link("/garden", "How plants grow", "garden")}
         </nav>
-        <LookSwitch />
+        {plants && <LookSwitch className="ml-auto sm:ml-0" />}
       </div>
     </header>
   );

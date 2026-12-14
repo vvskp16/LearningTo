@@ -97,7 +97,7 @@ export function GroupPanel({
         {root ? "Browse areas" : node.title}
       </h2>
       {root ? (
-        <p className="mt-1 text-sm text-ink-2">{countParts(tree, node.id).filter((p) => /area|skill/.test(p) && !/subarea/.test(p)).join(" and ")}</p>
+        <p className="mt-1 text-sm text-ink-2">{[countParts(tree, node.id)[0], countParts(tree, node.id).at(-1)].join(" and ")}</p>
       ) : (
         node.summary && <p className="mt-1 text-sm text-ink-2">{node.summary}</p>
       )}
@@ -107,24 +107,33 @@ export function GroupPanel({
         ))}
       </ul>
 
-      {skill && !skill.planted && (
-        <div className="mt-3 rounded-lg bg-sunk p-3">
-          <p className="text-sm text-ink-2">Not started. Planting adds its {skill.concepts} {skill.concepts === 1 ? "skill" : "skills"} as seeds.</p>
-          <button type="button" className={strongBtn + " mt-2"} disabled={busy} onClick={() => onPlant(skill.id)} aria-label={`Plant ${skill.title}`}>
-            {busy ? "Planting…" : "Plant this skill"} <span aria-hidden="true">→</span>
-          </button>
-        </div>
-      )}
-      {skill?.planted && (
-        <Link href={`/skills/${skill.id}`} className={btn.quiet + " mt-3 px-0 text-sm"}>
-          Open in skill bed <span aria-hidden="true">→</span>
-        </Link>
-      )}
+      {skill && <SkillAction skill={skill} busy={busy} onPlant={onPlant} />}
 
       <div className="mt-3 border-t border-rule/70">
         <NodeRows tree={tree} node={node} leaves={leaves} selectedId={selectedId} onSelect={onSelect} />
       </div>
     </section>
+  );
+}
+
+/** Plant a skill that isn't started yet, or open the bed of one that is. Shared by the side panel and the List view. */
+export function SkillAction({ skill, busy, onPlant }: { skill: ApiCatalogSkill; busy: boolean; onPlant: (skillId: string) => void }) {
+  if (skill.planted) {
+    return (
+      <Link href={`/skills/${skill.id}`} className={btn.quiet + " mt-3 min-h-11 px-0 text-sm"}>
+        Open in skill bed <span aria-hidden="true">→</span>
+      </Link>
+    );
+  }
+  return (
+    <div className="mt-3 rounded-lg bg-sunk p-3">
+      <p className="text-sm text-ink-2">
+        Not started. Planting adds {skill.concepts === 1 ? "its one concept as a seed" : `its ${skill.concepts} concepts as seeds`}.
+      </p>
+      <button type="button" className={strongBtn + " mt-2"} disabled={busy} onClick={() => onPlant(skill.id)}>
+        {busy ? "Planting…" : `Plant ${skill.title}`} <span aria-hidden="true">→</span>
+      </button>
+    </div>
   );
 }
 
@@ -166,7 +175,7 @@ export function LeafDetail({
           ×
         </button>
       </div>
-      <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-ink-3">{parent.title} · Skill</p>
+      <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-ink-3">{parent.title} · Concept</p>
       <h2 id="tree-leaf-h" ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold leading-tight outline-none">{node.title}</h2>
       <p className="mt-1 text-sm text-ink-2">{node.summary}</p>
 
@@ -197,7 +206,7 @@ export function LeafDetail({
 
       <div className="mt-3 flex flex-wrap gap-2">
         {!concept ? (
-          <button type="button" className={strongBtn} disabled={busy} onClick={() => onPlant(skill.id)} aria-label={`Plant ${skill.title}`}>
+          <button type="button" className={strongBtn} disabled={busy} onClick={() => onPlant(skill.id)}>
             {busy ? "Planting…" : `Plant ${skill.title}`} <span aria-hidden="true">→</span>
           </button>
         ) : concept.due ? (
@@ -207,16 +216,16 @@ export function LeafDetail({
           </>
         ) : (
           <>
-            <Link href={`/practice/${concept.id}`} className={strongBtn} onClick={onOpenAction}>{m ? "Practise" : "Try a problem"}</Link>
+            <Link href={`/practice/${concept.id}`} className={strongBtn} onClick={onOpenAction}>{m ? "Practise" : "Start practice"}</Link>
             {checkLater && (
               <Link href={`/check?concept=${concept.id}`} className={lightBtn} onClick={onOpenAction}>Check early</Link>
             )}
           </>
         )}
       </div>
-      {!concept && <p className="mt-2 text-xs text-ink-3">Planting adds every skill in {skill.title} as a seed. Nothing is lost by waiting.</p>}
+      {!concept && <p className="mt-2 text-xs text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
       {concept && (
-        <Link href={`/skills/${skill.id}?c=${concept.id}`} className={btn.quiet + " mt-3 px-0 text-sm"}>
+        <Link href={`/skills/${skill.id}?c=${concept.id}`} className={btn.quiet + " mt-3 min-h-11 px-0 text-sm"}>
           Open in skill bed <span aria-hidden="true">→</span>
         </Link>
       )}

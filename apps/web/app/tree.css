@@ -18,8 +18,9 @@
   --tree-bark-on: #2f6b52;
   --tree-ground: #cbb791;
   --tree-grass: #8db27a;
-  --tree-leaf-unstarted: #f1f4ee;
-  --tree-leaf-unstarted-line: #8fa28c;
+  /* Unstarted leaves are pale leaves, not white gaps in the crown. */
+  --tree-leaf-unstarted: #d3e7c9;
+  --tree-leaf-unstarted-line: #5f8f5b;
   --tree-leaf-young: #a3d27f;
   --tree-recent: #c47f12;
   --tree-stage-bg: #f4eee2;
@@ -60,6 +61,12 @@
   border-radius: 14px;
   background: #e3efe6;
   padding: 0.75rem 0.9rem;
+}
+/* The text keeps a readable width; on a phone the action drops below it at full width. */
+.tree-banner-text { flex: 1 1 15rem; min-width: 0; }
+@media (max-width: 639px) {
+  .tree-banner > a,
+  .tree-banner > button { width: 100%; justify-content: center; }
 }
 .tree-banner-icon {
   display: grid;

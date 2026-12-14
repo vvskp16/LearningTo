@@ -8,7 +8,7 @@ export type StatusTone = "due" | "start" | "quiet" | "plain";
 export function plantStatus(c: ApiConcept, s: PlantState): { text: string; tone: StatusTone } {
   if (c.due) return { text: "Check due", tone: "due" };
   if (!c.memory) {
-    if (c.attempts.length) return { text: "Tried", tone: "quiet" };
+    if (c.attempts.length) return { text: "Sprout", tone: "quiet" };
     if (!c.ready) return { text: "See prerequisites", tone: "quiet" };
     return c.suggested ? { text: "Start here", tone: "start" } : { text: "Ready", tone: "quiet" };
   }

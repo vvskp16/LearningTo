@@ -113,7 +113,7 @@ export function Workbench({ conceptId }: { conceptId: string }) {
   return (
     <Shell>
       <nav aria-label="Breadcrumb" className="text-sm text-ink-3">
-        <Link className="hover:underline" href={`/skills/${item.skill_id}?c=${item.concept_id}`}>
+        <Link className="inline-flex min-h-6 items-center hover:underline" href={`/skills/${item.skill_id}?c=${item.concept_id}`}>
           ← {item.concept_title}
         </Link>
       </nav>

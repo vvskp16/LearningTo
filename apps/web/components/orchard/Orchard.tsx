@@ -134,7 +134,7 @@ export function Orchard() {
         {due === 0 && nextDue && (
           <p className="mt-1 text-sm text-on-deck-2">
             Next check: {whenDue(nextDue, now)}.{" "}
-            <button type="button" className="font-medium text-sky underline-offset-4 hover:underline" onClick={() => downloadCheckEvent(nextDue, now)}>
+            <button type="button" className="inline-flex min-h-6 items-center font-medium text-sky underline-offset-4 hover:underline" onClick={() => downloadCheckEvent(nextDue, now)}>
               Add it to my calendar
             </button>
           </p>
@@ -168,8 +168,8 @@ export function Orchard() {
                   <p className="mt-1 text-sm text-on-deck-2">{starter.concepts} {starter.concepts === 1 ? "concept" : "concepts"} · {starter.summary}</p>
                 </div>
                 <button type="button" className={btn.primary + " min-h-11 shrink-0 rounded-full"}
-                  onClick={() => plant(starter.id)} disabled={busy} aria-label={`Plant ${starter.title}`}>
-                  {busy ? "Planting…" : "Plant this skill"} <span aria-hidden="true">→</span>
+                  onClick={() => plant(starter.id)} disabled={busy}>
+                  {busy ? "Planting…" : `Plant ${starter.title}`} <span aria-hidden="true">→</span>
                 </button>
               </div>
             )}
@@ -204,8 +204,8 @@ export function Orchard() {
                 <h3 className="mt-1 font-display text-2xl font-bold">{skill.title}</h3>
                 <p className="mt-2 text-ink-2">{skill.summary}</p>
                 <button type="button" className={btn.secondary + " mt-4 min-h-11"}
-                  onClick={() => plant(skill.id)} disabled={busy} aria-label={`Plant ${skill.title}`}>
-                  Plant skill <span aria-hidden="true">→</span>
+                  onClick={() => plant(skill.id)} disabled={busy}>
+                  Plant<span className="sr-only"> {skill.title}</span> <span aria-hidden="true">→</span>
                 </button>
               </li>
             ))}

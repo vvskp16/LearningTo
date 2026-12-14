@@ -1,11 +1,15 @@
 /**
  * The home skill tree: the catalog as a navigation hierarchy.
  *
+ *   kind     shown as   what it is                             from the API
  *   root     All skills
- *   area     a broad field (Music, Math)            the API's skill `domain`
- *   subarea  a skill the learner plants             the API's skill
- *   topic    a named part of that skill             the API's skill `areas`
- *   skill    one practisable capability (a leaf)    the API's concept
+ *   area     Area       a broad field (Music, Math)            the skill's `domain`
+ *   subarea  Skill      what the learner plants                the skill
+ *   topic    Topic      a named part of that skill             the skill's `areas`
+ *   skill    Concept    one practisable capability (a leaf)    the concept
+ *
+ * The internal kinds predate the wording; what people read follows the rest of
+ * the app, where you plant a skill and each concept grows as a plant.
  *
  * A subarea without named parts has no topic level: its skills hang from it.
  * Counts describe available content, not progress. Growth lives on leaves only.
@@ -49,9 +53,9 @@ export const ROOT_ID = "all";
 export const KIND_LABEL: Record<NodeKind, string> = {
   root: "All skills",
   area: "Area",
-  subarea: "Subarea",
+  subarea: "Skill",
   topic: "Topic",
-  skill: "Skill",
+  skill: "Concept",
 };
 
 const slug = (s: string) =>
@@ -146,13 +150,13 @@ export function countParts(tree: SkillTree, id: string): string[] {
   const c = countsUnder(tree, id);
   const parts: string[] = [];
   if (n.kind === "root") parts.push(plural(c.areas, "area"));
-  if (n.kind === "root" || n.kind === "area") parts.push(plural(c.subareas, "subarea"));
+  if (n.kind === "root" || n.kind === "area") parts.push(plural(c.subareas, "skill"));
   if (c.topics > 0) parts.push(plural(c.topics, "topic"));
-  parts.push(plural(c.skills, "skill"));
+  parts.push(plural(c.skills, "concept"));
   return parts;
 }
 
-/** One line under a group's name, e.g. "3 topics · 12 skills". */
+/** One line under a group's name, e.g. "3 topics · 12 concepts". */
 export function countLine(tree: SkillTree, id: string): string {
   const parts = countParts(tree, id);
   // The overview names areas in its heading; a row needs only what is directly useful.

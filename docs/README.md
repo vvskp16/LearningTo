@@ -19,7 +19,7 @@
 | Interactive learning architecture. Define what models generate, what widgets and engines own, and how exercises earn reliable evidence. | [`architecture/interactive-learning-architecture.md`](architecture/interactive-learning-architecture.md) |
 | Founding principles draft. Documents the original field metaphor, practice and proof distinction, and open founder decisions. | [`PRINCIPLES.md`](PRINCIPLES.md) |
 | Recall-cycle mockup. Try the unit-price flow through practice, delayed recall, application, and relearning. | [`design/samples/recall-cycle.html`](../design/samples/recall-cycle.html) |
-| Skill tree home. Review of the tree proposal and the implemented design: whole-tree drawing, one level of signs at a time, search, recents, mobile List view, and the test plan against the farm. | [`design/2026-12-skill-tree-home.md`](design/2026-12-skill-tree-home.md) |
+| Skill tree home. Review of the tree proposal and the implemented design: whole-tree drawing, one level of signs at a time, search, recents, mobile List view, learner wording (Area › Skill › Topic › Concept), the 2026-12-14 review fixes, and the test plan against the farm. | [`design/2026-12-skill-tree-home.md`](design/2026-12-skill-tree-home.md) |
 | Visual studies. Explore the field and orchard layouts and see the valley view in the app. | [`design/samples/field.html`](../design/samples/field.html), [`design/samples/orchard.html`](../design/samples/orchard.html), [`design/valley-in-app.png`](design/valley-in-app.png) |
 
 ## Research and evidence

@@ -24,7 +24,7 @@ export function leafStatus(concept: ApiConcept | undefined, now: number, target:
       stage: null,
       health: null,
       label: "Not started",
-      earned: "Plant this skill to start growing it.",
+      earned: "Plant its skill to start growing it.",
       due: false,
       checkLine: null,
       state: null,

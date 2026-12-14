@@ -164,7 +164,7 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
         <section className="mt-auto border-t border-rule px-5 py-3" aria-label="What happened">
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-medium text-ink-2">What happened</h4>
-            <button type="button" onClick={reset} className="text-sm text-link underline-offset-2 hover:underline">
+            <button type="button" onClick={reset} className="inline-flex min-h-6 items-center text-sm text-link underline-offset-2 hover:underline">
               Start over
             </button>
           </div>

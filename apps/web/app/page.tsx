@@ -5,7 +5,7 @@ import "./tree.css";
 export default function Home() {
   return (
     <div className="tree-shell">
-      <AppHeader current="tree" />
+      <AppHeader current="tree" plants={false} />
       <SkillTreeHome />
     </div>
   );

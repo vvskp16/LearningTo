@@ -10,8 +10,8 @@ const KEY = "learningto.plant-look";
 const listeners = new Set<() => void>();
 
 export const PLANT_LOOKS: { value: PlantLook; label: string }[] = [
-  { value: "journal", label: "Field journal" },
-  { value: "glasshouse", label: "Night glasshouse" },
+  { value: "journal", label: "Day" },
+  { value: "glasshouse", label: "Night" },
 ];
 
 function read(): PlantLook {

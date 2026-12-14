@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildTree, ROOT_ID } from "./catalog";
 import { DEMO_CATALOG } from "./fixtures";
-import { fitCamera, focusBox, layoutTree, separate, toScreen } from "./geometry";
+import { fitCamera, focusBox, foliageScale, layoutTree, separate, shrinkToward, toScreen } from "./geometry";
 
 const tree = buildTree(DEMO_CATALOG);
 const geo = layoutTree(tree);
@@ -68,5 +68,26 @@ describe("separate", () => {
     expect(Math.abs(a.y - b.y) >= 40 || Math.abs(a.x - b.x) >= 120).toBe(true);
     expect(c.x + c.w / 2).toBeLessThanOrEqual(800);
     expect(c.y - c.h / 2).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("foliage when zoomed", () => {
+  it("keeps foliage true at the whole-tree view and shrinks it, within limits, closer in", () => {
+    expect(foliageScale(0.5, 0.5)).toBe(1);
+    expect(foliageScale(0.3, 0.5)).toBe(1);
+    expect(foliageScale(1, 0.5)).toBeCloseTo(Math.pow(0.5, 0.7));
+    expect(foliageScale(50, 0.5)).toBe(0.3);
+    expect(foliageScale(0, 0.5)).toBe(1);
+  });
+
+  it("pulls highlights and leaf marks toward the clump they sit on", () => {
+    expect(shrinkToward({ x: 10, y: 20 }, { x: 0, y: 0 }, 0.5)).toEqual({ x: 5, y: 10 });
+    expect(shrinkToward({ x: 10, y: 20 }, undefined, 0.5)).toEqual({ x: 10, y: 20 });
+    for (const s of geo.speckles) expect(s.anchor).toBeDefined();
+  });
+
+  it("gives a one-concept area a smaller crown than a twelve-concept one", () => {
+    const own = (id: string) => geo.clumps.filter((c) => c.owner === id && c.layer === "back").reduce((m, c) => Math.max(m, c.r), 0);
+    expect(own("a-math")).toBeLessThan(own("a-music"));
   });
 });

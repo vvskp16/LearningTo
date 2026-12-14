@@ -258,7 +258,7 @@ export function Estate({ bed, now, target }: { bed: ApiPlot; now: number; target
             ← Whole orchard
           </button>
         ) : (
-          <p className="text-sm text-ink-3">Tap an area to look closer</p>
+          <p className="text-sm text-ink-3">Tap a topic to look closer</p>
         )}
       </div>
 
@@ -398,7 +398,7 @@ export function Estate({ bed, now, target }: { bed: ApiPlot; now: number; target
             </div>
           ) : (
             <div>
-              <h3 className="font-display text-lg font-bold">{infos.length === 1 ? "One area" : `${infos.length} areas`}</h3>
+              <h3 className="font-display text-lg font-bold">{infos.length === 1 ? "One topic" : `${infos.length} topics`}</h3>
               <p className="text-sm text-ink-3">{bed.skill.summary}</p>
               <ul className="mt-3 space-y-2">
                 {infos.map((info) => (

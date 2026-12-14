@@ -77,7 +77,7 @@ export function TreeSearch({
 
   return (
     <div ref={box} className="tree-search relative w-full sm:max-w-sm">
-      <label htmlFor={`${listId}-input`} className="sr-only">Search areas, subareas, topics or skills</label>
+      <label htmlFor={`${listId}-input`} className="sr-only">Search the skill tree</label>
       <div className="flex min-h-11 items-center gap-2 rounded-lg border border-rule-strong/60 bg-surface px-3 focus-within:border-deck focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-deck)_18%,transparent)]">
         <svg viewBox="0 0 20 20" width={16} height={16} aria-hidden="true" className="shrink-0 text-ink-3">
           <circle cx={8.5} cy={8.5} r={5.5} stroke="currentColor" strokeWidth={1.8} fill="none" />
@@ -94,7 +94,7 @@ export function TreeSearch({
           aria-activedescendant={showing && hits[active] ? optionId(active) : undefined}
           autoComplete="off"
           spellCheck={false}
-          placeholder="Search areas, subareas, topics or skills"
+          placeholder="What do you want to learn?"
           className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none focus-visible:outline-none placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden"
           value={query}
           onChange={(e) => {
@@ -110,7 +110,7 @@ export function TreeSearch({
             ×
           </button>
         ) : (
-          <kbd aria-hidden="true" className="rounded border border-rule bg-sunk px-1.5 font-mono text-[11px] text-ink-3">/</kbd>
+          <kbd aria-hidden="true" className="rounded border border-rule bg-sunk px-1.5 font-mono text-[11px] text-ink-3 [@media(pointer:coarse)]:hidden">/</kbd>
         )}
       </div>
 

@@ -33,10 +33,10 @@ describe("buildTree", () => {
 describe("counts", () => {
   it("counts groups by type and distinct skills underneath", () => {
     expect(countsUnder(tree, ROOT_ID)).toEqual({ areas: 2, subareas: 2, topics: 3, skills: 13 });
-    expect(countParts(tree, "a-music")).toEqual(["1 subarea", "3 topics", "12 skills"]);
-    expect(countLine(tree, "s-read-sheet-music")).toBe("3 topics · 12 skills");
-    expect(countLine(tree, "a-math")).toBe("1 subarea · 1 skill");
-    expect(countLine(tree, "t-read-sheet-music.rhythm")).toBe("5 skills");
+    expect(countParts(tree, "a-music")).toEqual(["1 skill", "3 topics", "12 concepts"]);
+    expect(countLine(tree, "s-read-sheet-music")).toBe("3 topics · 12 concepts");
+    expect(countLine(tree, "a-math")).toBe("1 skill · 1 concept");
+    expect(countLine(tree, "t-read-sheet-music.rhythm")).toBe("5 concepts");
   });
 });
 

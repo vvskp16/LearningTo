@@ -5,7 +5,7 @@ export const btn = {
   secondary:
     "inline-flex items-center justify-center gap-2 rounded-md border border-rule-strong bg-surface px-4 py-2.5 font-medium text-ink hover:bg-sunk disabled:cursor-not-allowed disabled:opacity-45",
   help: "inline-flex items-center justify-center gap-2 rounded-md border border-help bg-help-bg px-3.5 py-2 font-medium text-help hover:brightness-[0.98] disabled:cursor-not-allowed disabled:opacity-45",
-  quiet: "inline-flex items-center gap-1 rounded px-1 font-medium text-link underline-offset-4 hover:underline",
+  quiet: "inline-flex min-h-6 items-center gap-1 rounded px-1 font-medium text-link underline-offset-4 hover:underline",
 } as const;
 
 export const pct = (n: number | null) => (n === null ? "—" : `${Math.round(n * 100)}%`);

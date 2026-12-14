@@ -21,7 +21,7 @@ import { layoutTree } from "@/lib/tree/geometry";
 import { leafStatus, type LeafStatus } from "@/lib/tree/leaf";
 import { loadRecent, recordRecent, SHOWN, type RecentEntry } from "@/lib/tree/recent";
 import { btn, pct } from "@/lib/ui";
-import { GroupPanel, LeafDetail, NodeRows, RecentPanel } from "./TreePanels";
+import { GroupPanel, LeafDetail, NodeRows, RecentPanel, SkillAction } from "./TreePanels";
 import { TreeMap } from "./TreeMap";
 import { TreeSearch } from "./TreeSearch";
 import { BranchIcon, StageIcon } from "./StageGlyph";
@@ -240,7 +240,7 @@ export function SkillTreeHome() {
                     {i === crumbs.length - 1 && !leafNode ? (
                       <span aria-current="location" className="font-semibold text-ink">{c.title}</span>
                     ) : (
-                      <button type="button" className="rounded px-0.5 text-ink-2 hover:text-link hover:underline" onClick={() => select(c.id, "list")}>{c.title}</button>
+                      <button type="button" className="inline-flex min-h-6 items-center rounded px-1 text-ink-2 hover:text-link hover:underline" onClick={() => select(c.id, "list")}>{c.title}</button>
                     )}
                   </li>
                 ))}
@@ -281,6 +281,12 @@ export function SkillTreeHome() {
             <div className="tree-list px-4 pb-4 pt-3">
               <h2 className="font-display text-xl font-bold">{group.kind === "root" ? "All skills" : group.title}</h2>
               <p className="mt-1"><span className="tree-count">{countLine(tree, group.id)}</span></p>
+              {/* On wide screens the side panel carries this; in a phone's List view it is the only place. */}
+              {group.kind === "subarea" && catalogSkill(group.skillId) && (
+                <div className="lg:hidden">
+                  <SkillAction skill={catalogSkill(group.skillId)!} busy={busy} onPlant={plant} />
+                </div>
+              )}
               <div className="mt-2">
                 <NodeRows tree={tree} node={group} leaves={leaves} selectedId={selected.id} onSelect={(id) => select(id, "list")} />
               </div>
@@ -289,10 +295,10 @@ export function SkillTreeHome() {
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule/70 px-3 py-2 text-[11px] text-ink-3">
             <span className="flex items-center gap-1"><BranchIcon size={12} /> Branch · group</span>
-            <span className="flex items-center gap-1"><StageIcon stage="sapling" health="lush" size={14} /> Leaf · skill</span>
+            <span className="flex items-center gap-1"><StageIcon stage="sapling" health="lush" size={14} /> Leaf · concept</span>
             <span className="flex items-center gap-1"><StageIcon stage={null} health={null} size={14} /> Not started</span>
             {recent.length > 0 && <span className="flex items-center gap-1"><span className="tree-recent-key" aria-hidden="true" /> Recently opened</span>}
-            <Link href="/garden" className="ml-auto font-semibold text-grow hover:underline">How plants grow</Link>
+            <Link href="/garden" className="ml-auto inline-flex min-h-6 items-center font-semibold text-grow hover:underline">How plants grow</Link>
           </div>
         </section>
 
@@ -381,7 +387,7 @@ function RecallBanner({ garden, now, busy, onPlant }: { garden: ApiGarden; now: 
       : "See what you can still recall on your own.";
     action = <Link href="/check" className={btn.primary + " min-h-11 shrink-0 text-sm"}>Start checks <span aria-hidden="true">→</span></Link>;
   } else if (starter) {
-    title = "Every skill starts as a seed";
+    title = "Every concept starts as a seed";
     body = "Open any branch to look around, or plant a first skill to start growing.";
     action = (
       <button type="button" className={btn.primary + " min-h-11 shrink-0 text-sm"} disabled={busy} onClick={() => onPlant(starter.id)} aria-label={`Plant ${starter.title}`}>
@@ -397,7 +403,7 @@ function RecallBanner({ garden, now, busy, onPlant }: { garden: ApiGarden; now: 
     body = nextDue ? (
       <>
         Next check {whenDue(nextDue, now)}.{" "}
-        <button type="button" className="font-medium text-link underline-offset-4 hover:underline" onClick={() => downloadCheckEvent(nextDue, now)}>
+        <button type="button" className="inline-flex min-h-6 items-center font-medium text-link underline-offset-4 hover:underline" onClick={() => downloadCheckEvent(nextDue, now)}>
           Add it to my calendar
         </button>
       </>
@@ -413,7 +419,7 @@ function RecallBanner({ garden, now, busy, onPlant }: { garden: ApiGarden; now: 
           <path d="M7 3 V2 H13 V3 M7.5 10.5 L9.3 12.3 L12.8 8.5" stroke="currentColor" strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="tree-banner-text">
         <p className="text-sm font-semibold leading-tight">{title}</p>
         <p className="mt-0.5 text-xs text-ink-2">{body}</p>
       </div>

@@ -564,7 +564,7 @@ function ConceptPanel({
         ) : (
           <>
             <Link href={`/practice/${c.id}`} className={btn.secondary}>
-              {c.memory ? "Practise" : "Try a problem"}
+              {c.memory ? "Practise" : "Start practice"}
             </Link>
             {c.can_check && (
               <Link href={`/check?concept=${c.id}`} className={btn.secondary}>
