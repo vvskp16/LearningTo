@@ -13,5 +13,5 @@ Rules:
 - Tokens first: colours, type and spacing come from `@theme` in `apps/web/app/globals.css`. Add or change a token there instead of using an arbitrary value. Reuse `components/` and `lib/ui.ts` before writing new parts.
 - Keep loading, empty, error, success, hover, focus and disabled states working, with accessible names and a visible focus ring.
 - Do not change learning rules, API contracts or scheduling. If the design needs that, stop and say so.
-- Check your work before handing it over: `npm run typecheck`, `npm test` in `apps/web`, then `node scripts/ui-shot.mjs <routes> --seed=growing --states` against `bash scripts/review-stack.sh` and fix every failure in `report.md`. Look at the screenshots yourself.
+- Check your work before handing it over: `npm run typecheck`, `npm test` in `apps/web`, then `node scripts/ui-shot.mjs <routes> --seed=growing --states` against `bash scripts/review-stack.sh` and fix every failure in its `report@<seed>.md`. Look at the screenshots yourself.
 - Hand over a list of changed files, the routes and states affected, and the report path. The visual-reviewer judges the result, not you.

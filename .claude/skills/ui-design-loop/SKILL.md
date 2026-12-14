@@ -31,7 +31,7 @@ If a maintenance task turns out to need a structural change, stop and ask whethe
 5. **Implement.** Give the **frontend-engineer** agent the approved direction, or do a maintenance change yourself, using the existing tokens and components. Keep business logic, API contracts and learning rules unchanged.
 6. **Test realistic scenarios.**
    - `npm run typecheck` and `npm test` in `apps/web`.
-   - `node scripts/ui-shot.mjs <routes> --seed=<new|growing|lapsed> --states --label=after`. Fix every failure in `report.md`.
+   - `node scripts/ui-shot.mjs <routes> --seed=<new|growing|lapsed> --states --label=after`. Fix every failure in `report@<seed>.md`.
    - `npm run test:e2e` when flows change. It includes the approved visual baselines; stop the review stack first, since they share `.next`.
 7. **Review independently.** Ask the **visual-reviewer** agent to review the affected routes and states, giving it the before label. For a one-file maintenance change, review the screenshots yourself against the checklist instead.
 8. **Resolve and repeat.** Fix every Blocker and Major finding, then capture and review again. Two or three rounds is normal. Stop when only Minor findings remain, and list them.

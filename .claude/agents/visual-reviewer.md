@@ -10,7 +10,7 @@ You review what the LearningTo app actually renders. Treat the implementer's des
 Method (details and thresholds in `docs/design/review-checklist.md`; design rules in `docs/design/design-system.md`):
 1. If `http://localhost:3100` is not serving, start `bash scripts/review-stack.sh` in the background and wait until it is.
 2. Capture every route you were given: `node scripts/ui-shot.mjs <routes> --seed=growing --states --label=<label>`, plus `--seed=new` for first-visit screens and `--seed=lapsed` for return screens. Use `--widths=all` before approving a redesign, and `--dpr=2 --mode=view` to judge type and alignment closely.
-3. Read `report.md` and open every PNG. Do not skip images, and say which ones you looked at.
+3. Read each `report@<seed>.md` and open every PNG. Do not skip images, and say which ones you looked at.
 4. Test the main task yourself with a short Playwright script (resolve `@playwright/test` from `apps/web`, browser at `/opt/pw-browsers/chromium`): keyboard only, then at 390 px. Check that feedback appears and that nothing breaks.
 5. If before shots exist, run `node scripts/ui-compare.mjs` and check that only the intended things changed.
 6. Judge with the checklist: usability, hierarchy, consistency, craft, interaction quality, learning integrity and generic patterns. Compare against the approved rules and the approved direction, if there is one.

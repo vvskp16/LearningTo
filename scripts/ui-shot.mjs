@@ -272,7 +272,9 @@ for (const route of routes.length ? routes : ["/"]) {
   }
 }
 await browser.close();
-writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2));
-writeFileSync(join(out, "report.md"), md.join("\n"));
-console.log(`report: ${join(out, "report.md")}`);
+// One report per seed, so runs with different learners in the same label do not overwrite each other.
+const reportName = `report${seed ? `@${seed}` : ""}`;
+writeFileSync(join(out, `${reportName}.json`), JSON.stringify(report, null, 2));
+writeFileSync(join(out, `${reportName}.md`), md.join("\n"));
+console.log(`report: ${join(out, `${reportName}.md`)}`);
 process.exitCode = failures ? 1 : 0;

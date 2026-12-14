@@ -13,7 +13,7 @@ Status: active. Used by the visual-reviewer agent and by anyone reviewing a Lear
 
 1. Start the seeded stack: `bash scripts/review-stack.sh` (web on `localhost:3100`, throwaway data).
 2. Capture: `node scripts/ui-shot.mjs <routes> --seed=growing --states` and, for first-visit screens, `--seed=new`. Add `--seed=lapsed` for return-after-absence screens and `--widths=all` before approving a redesign.
-3. Read `report.md`, then look at every PNG. Use `--dpr=2 --mode=view` when judging type and alignment closely.
+3. Read `report@<seed>.md`, then look at every PNG. Use `--dpr=2 --mode=view` when judging type and alignment closely.
 4. For a change, compare with `node scripts/ui-compare.mjs --before=.ui-shots/before --after=.ui-shots/after`.
 5. Walk the main task with the keyboard and at phone width, using the states in `scripts/ui-states.mjs` or your own Playwright steps.
 

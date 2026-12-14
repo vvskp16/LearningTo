@@ -11,7 +11,8 @@ export const STATES = {
   "/": [
     { name: "list-view", steps: [{ role: "button", name: "List" }] },
     { name: "search", steps: [{ role: "combobox", name: "Search the skill tree", do: "fill", value: "note" }] },
-    { name: "area-open", steps: [{ role: "button", name: /^Music .*Area$/ }] },
+    // Tree view names areas "… , Area"; List view (the phone default) does not, so match the start only.
+    { name: "area-open", steps: [{ role: "button", name: /^Music\b/ }] },
     focusRing,
   ],
   "/practice/treble-notes": [
