@@ -28,12 +28,9 @@
 .branch-art {
   cursor: grab;
   touch-action: pan-y;
-  transition: transform 0.7s;
-  transform-origin: 50% 61%;
 }
 .branch-art:active {
   cursor: grabbing;
-  transition: transform 0.09s;
 }
 .orbit-control {
   width: 7%;
@@ -53,9 +50,7 @@
 .branch-name {
   border-radius: 4cqw;
   padding: 0.55cqw 1.25cqw;
-  transition:
-    top 0.55s,
-    left 0.55s;
+  white-space: nowrap;
 }
 .branch-name:hover {
   border-color: #92ead7;
@@ -183,9 +178,7 @@
     font-size: 2.6cqw;
     padding: 1cqw 1.4cqw;
   }
-  .branch-name.lit {
-    left: 29% !important;
-  }
+
   .branch-name small,
   .twig,
   .branch-award small {
@@ -216,5 +209,40 @@
   .branch-art,
   .branch-name {
     transition: none;
+  }
+}
+
+.branch-scene.turning :is(.twig, .branch-info, .branch-award),
+.branch-scene.off-axis :is(.twig, .branch-award) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.branch-scene.off-axis .mobile-topic {
+  display: block;
+  max-width: 100%;
+  background: #163b43;
+  color: white;
+}
+.branch-scene.off-axis .branch-info {
+  top: 66%;
+  left: 50%;
+}
+.branch-scene.off-axis .branch-info strong {
+  display: none;
+}
+.branch-name {
+  z-index: 1;
+}
+.branch-scene.turning .branch-name {
+  opacity: 0.8;
+}
+@container (max-width:550px) {
+  .branch-scene.off-axis .branch-info {
+    top: 57%;
+  }
+  .branch-name {
+    max-width: 44%;
+    white-space: normal;
   }
 }

@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApiGarden } from "@/lib/api/types";
-import { Canopy } from "./Canopy";
+import { TreeSettings, useTreeStyle } from "./TreeSettings";
+import { useCanopy } from "./useCanopy";
+import { wrap } from "./canopy-model";
 import "./branch-scene.css";
 
 const branches = ["C++ / Systems Programming", "Mental Math", "Rhythm & Music", "Everyday Logic"];
@@ -35,50 +37,28 @@ const positions = [
   [601, 518],
   [620, 494],
 ];
-const slots = [
-  [536, 452],
-  [491, 281],
-  [662, 227],
-  [814, 296],
-];
 const at = (x: number, y: number) => ({ left: (x - 295) / 6.9 + "%", top: (y - 65) / 5.56 + "%" });
 
 export function BranchScene({ garden }: { garden: ApiGarden }) {
   const [active, setActive] = useState(0);
   const [topic, setTopic] = useState<number | null>(null);
-  const [angle, setAngle] = useState(0);
-  const [zoom, setZoom] = useState(1);
-  const drag = useRef<number | null>(null);
-  const scene = useRef<HTMLDivElement>(null);
+  const [style, setStyle] = useTreeStyle();
+  const activate = useCallback((id: number) => {
+    setActive(id);
+    setTopic(null);
+  }, []);
+  const { scene, rotate } = useCanopy(garden, style, activate);
   const hover = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const skill = garden.catalog.find((s) => s.domain === ["", "Math", "Music", ""][active]);
   const plot = garden.beds.find((b) => b.skill.id === skill?.id);
   const topics = skill?.outline.map((c) => c.title) ?? examples[active];
   const concept = topic === null ? null : skill?.outline[topic];
   const practiced = plot?.concepts.filter((c) => c.memory).length ?? 0;
-  const select = (i: number) => {
+  const select = (id: number, reset = false) => {
     clearTimeout(hover.current);
-    setTopic(null);
-    setActive((i + 4) % 4);
+    rotate.current(wrap(id), reset);
   };
-
-  useEffect(() => {
-    const el = scene.current!;
-    const wheel = (event: WheelEvent) => {
-      if (event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
-      const next = Math.min(1.32, Math.max(0.8, zoom - event.deltaY * 0.001));
-      if (next !== zoom) {
-        event.preventDefault();
-        setZoom(next);
-      }
-    };
-    el.addEventListener("wheel", wheel, { passive: false });
-    return () => {
-      el.removeEventListener("wheel", wheel);
-      clearTimeout(hover.current);
-    };
-  }, [zoom]);
-
+  useEffect(() => () => clearTimeout(hover.current), []);
   return (
     <div className="branch-scene" ref={scene}>
       <svg className="orbit" viewBox="295 65 690 556" aria-hidden="true">
@@ -94,32 +74,19 @@ export function BranchScene({ garden }: { garden: ApiGarden }) {
           <path d="M614 584 Q770 585 877 530" opacity=".5" />
         </g>
       </svg>
-      <svg
+      <canvas
         className="branch-art"
-        viewBox="295 65 690 556"
-        aria-hidden="true"
-        style={{
-          transform: `perspective(145cqw) scale(${zoom}) rotateY(${angle}deg) rotate(${[0, -5, 3, 7][active]}deg)`,
+        tabIndex={0}
+        aria-label="Rotate skill tree with left and right arrow keys"
+        onPointerDown={() => clearTimeout(hover.current)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            e.preventDefault();
+            select(active + (e.key === "ArrowLeft" ? -1 : 1));
+          }
         }}
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          drag.current = e.clientX;
-        }}
-        onPointerMove={(e) => {
-          if (drag.current !== null) setAngle(Math.max(-64, Math.min(64, (e.clientX - drag.current) * 0.52)));
-        }}
-        onPointerUp={() => {
-          if (Math.abs(angle) > 16) select(active + Math.sign(angle));
-          drag.current = null;
-          setAngle(0);
-        }}
-        onPointerCancel={() => {
-          drag.current = null;
-          setAngle(0);
-        }}
-      >
-        <Canopy example={active === 0} />
-      </svg>
+      />
+      <TreeSettings style={style} onChange={setStyle} />
       {[-1, 1].map((dir) => (
         <button
           key={dir}
@@ -136,7 +103,7 @@ export function BranchScene({ garden }: { garden: ApiGarden }) {
             key={name}
             className={"branch-name" + (slot === 0 ? " lit" : "")}
             aria-pressed={!slot}
-            style={at(slots[slot][0], slots[slot][1])}
+
             onPointerMove={(e) => {
               if (slot && e.pointerType === "mouse") {
                 clearTimeout(hover.current);
@@ -226,8 +193,7 @@ export function BranchScene({ garden }: { garden: ApiGarden }) {
       <button
         className="branch-caption"
         onClick={() => {
-          select(0);
-          setZoom(1);
+          select(0, true);
         }}
         aria-label="Reset branch view"
       >

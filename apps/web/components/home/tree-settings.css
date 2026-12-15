@@ -1,0 +1,93 @@
+.branch-scene button.tree-customize {
+  z-index: 2;
+  top: 1%;
+  right: 1%;
+  transform: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  background: #12363fe6;
+  border: var(--line);
+  border-radius: 9px;
+  font: 500 13px/1.2 var(--font-sans);
+}
+.branch-scene button.tree-customize:is(:hover, [aria-expanded="true"]) {
+  background: #23535c;
+  border-color: #72d6bd;
+}
+.tree-settings {
+  position: absolute;
+  top: var(--edge);
+  left: var(--edge);
+  width: var(--panel);
+  z-index: 3;
+  padding: 14px;
+  background: #102f38;
+  border-radius: 12px;
+  border: 1px solid #44646d;
+  box-shadow: 0 8px 24px #03151c80;
+  font-size: 14px;
+  color: #d9eaee;
+  color-scheme: dark;
+}
+.tree-settings > div,
+.tree-settings label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tree-settings label {
+  margin-block: 12px;
+}
+.tree-settings select,
+.tree-settings button,
+.tree-settings input[type="color"] {
+  background: #1d4651;
+  border-radius: 7px;
+  padding: 5px 8px;
+  min-height: 34px;
+  border: var(--line);
+  cursor: pointer;
+}
+.tree-settings input[type="color"] {
+  width: 55px;
+  padding: 0 4px;
+}
+.tree-settings input[type="range"] {
+  width: 100%;
+  accent-color: #84e4ba;
+  height: 24px;
+  cursor: pointer;
+}
+.tree-settings span {
+  font-variant-numeric: tabular-nums;
+  color: #95e0ca;
+}
+.tree-settings > button {
+  width: 100%;
+}
+.tree-settings button:hover {
+  background: #305b66;
+}
+@media (max-width: 820px) {
+  .branch-scene button.tree-customize {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .tree-settings {
+    position: static;
+    width: min(92vw, 560px);
+  }
+  .th-stage:has(.tree-settings) .th-scene {
+    order: -1;
+  }
+  .th-stage:has(.tree-settings) .th-mission {
+    order: 1;
+  }
+  .th-stage:has(.tree-settings) .th-legend {
+    order: 2;
+  }
+}
