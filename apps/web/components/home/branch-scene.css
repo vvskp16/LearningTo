@@ -126,6 +126,11 @@
 
 .branch-name {
   z-index: 1;
+  transition:
+    opacity 150ms ease-out,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    color 180ms ease;
 }
 .branch-scene.turning .branch-name {
   opacity: 0.8;
@@ -165,7 +170,9 @@
     0 0 14px #fbc4726e;
 }
 .growth-tip span {
-  display: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease-out;
   position: absolute;
   right: 100%;
   padding: 0.35cqw 0.65cqw;
@@ -178,16 +185,27 @@
   line-height: 1.24;
 }
 .branch-scene:not(.turning, .off-axis) .focused-tip span {
-  display: block;
+  opacity: 1;
 }
 .branch-scene.turning .growth-tip {
   pointer-events: none;
 }
 @container (max-width:550px) {
-  .branch-scene:not(.turning, .off-axis) .focused-tip span {
+  .growth-tip span {
     display: none;
   }
 }
 .branch-scene .focused-tip {
   z-index: 2;
+}
+
+.branch-scene :is(.branch-name, .growth-tip) {
+  top: 0;
+  left: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .branch-name,
+  .growth-tip span {
+    transition: none;
+  }
 }
