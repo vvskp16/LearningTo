@@ -1,6 +1,7 @@
 .th-home {
-  --edge: 2.05vw;
-  --panel: clamp(218px, 20.8vw, 316px);
+  /* The stage keeps to the page width (72rem, 1.5rem gutters) so the panels line up with the header and title. */
+  --edge: 1.5rem;
+  --panel: clamp(218px, 20.8cqw, 316px);
   --line: 1px solid #98d8dc30;
   display: grid;
   grid-template-rows: 1fr 34px;
@@ -21,17 +22,21 @@
   font-weight: 600;
 }
 .th-home footer {
-  padding-inline: var(--edge);
+  padding-inline: max(var(--edge), calc((100% - 72rem) / 2 + 1.5rem));
   background: #0e3037a6;
   align-items: center;
 }
 .th-stage {
   position: relative;
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  container-type: inline-size;
   display: grid;
   place-items: center;
 }
 .th-scene {
-  width: min(900px, calc(100vw - 2 * (var(--edge) + var(--panel)) - 6px), calc((100svh - 94px) * 690 / 556));
+  width: min(900px, calc(100cqw - 2 * (var(--edge) + var(--panel)) - 6px), calc((100svh - 94px) * 690 / 556));
   aspect-ratio: 690/556;
   position: relative;
   container-type: inline-size;
@@ -93,7 +98,7 @@
 .th-legend li:nth-child(5) {
   --dot: #de4b4d;
 }
-.th-legend > div {
+.th-legend details > div {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -191,4 +196,26 @@
 }
 .th-legend li:nth-child(6) {
   --dot: #ec382a;
+}
+
+/* The marker key folds away on phones, where it would push the page down; wide screens always show it. */
+.th-legend summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: #f3f9f9;
+}
+@media (min-width: 821px) {
+  .th-legend summary {
+    display: none;
+  }
+}
+.th-legend summary::before {
+  content: "▸";
+  margin-right: 8px;
+}
+.th-legend details[open] > summary::before {
+  content: "▾";
 }

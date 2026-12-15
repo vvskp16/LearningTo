@@ -181,7 +181,7 @@ export function TodayHome() {
       <main className="pb-16">
         <p className="sr-only" role="status" aria-live="polite">{announce}</p>
 
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-6 pb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-8 sm:px-6 sm:pt-7">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-6 pb-6 sm:px-6 sm:pt-7 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
           {isNew ? (
             <div className="max-w-2xl">
               <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-balance sm:text-4xl">
@@ -192,26 +192,26 @@ export function TodayHome() {
               </p>
             </div>
           ) : (
-            <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 sm:block">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 lg:block">
               <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-balance sm:text-4xl">Today</h1>
-              <p className="text-ink-2 sm:mt-1">{todayLine(now)}</p>
+              <p className="text-ink-2 lg:mt-1">{todayLine(now)}</p>
             </div>
           )}
           {(isNew || due.length > 0) && (
-            <a href={isNew ? "#first-h" : `#${TODAY_HEADING_ID}`} className="inline-flex min-h-11 items-center self-start font-semibold text-link hover:underline lg:hidden">
+            <a href={isNew ? "#first-h" : `#${TODAY_HEADING_ID}`} className="inline-flex min-h-11 items-center self-start whitespace-nowrap font-semibold text-link hover:underline lg:hidden">
               {isNew ? "Choose your first skill" : due.length === 1 ? "1 check ready" : `${due.length} checks ready`} <span aria-hidden="true" className="ml-1">↓</span>
             </a>
           )}
           {search}
         </div>
 
-        <TreeHero garden={garden} due={due} next={next} />
+        <TreeHero garden={garden} due={due} next={next} welcome={welcomeBack(garden, now)} />
 
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           {actionError && <Problem message={actionError} />}
 
           {isNew ? (
-            <div className="mt-6 max-w-3xl">
+            <div className="mt-6">
               <FirstSession skills={garden.catalog.filter((s) => !plantedIds.has(s.id))} busy={busy} onPlant={plant} />
             </div>
           ) : (

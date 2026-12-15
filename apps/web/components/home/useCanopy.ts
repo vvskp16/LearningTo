@@ -38,10 +38,12 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
     }
     function paint() {
       const { labels: points, tips } = draw(state.yaw, state.zoom);
+      const placed = new Map<HTMLElement, { x: number; y: number }>();
       for (const tip of tips) {
         const el = buttons.get(tip.id);
         if (el) {
           position(el, tip.x / 690, tip.y / 556);
+          placed.set(el, { x: (tip.x / 690) * width, y: (tip.y / 556) * height });
         }
       }
       points.forEach((p, i) => {
@@ -55,9 +57,34 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
         "off-axis",
         Math.abs(state.yaw - turnTo(state.yaw, nearest(state.yaw))) > 0.15 || Math.abs(state.zoom - 1) > 0.09,
       );
+      if (!moving) separateLabels(placed);
       if (!moving && nearest(state.yaw) !== selected) {
         selected = nearest(state.yaw);
         activate(selected);
+      }
+    }
+    // Concept names sit to the left of their tips. Where two tips are close, push the lower name
+    // down until it clears the one above, so names never overlap.
+    function separateLabels(placed: Map<HTMLElement, { x: number; y: number }>) {
+      const boxes: { left: number; right: number; top: number; bottom: number }[] = [];
+      const shown = [...placed]
+        .filter(([el]) => el.classList.contains("focused-tip"))
+        .sort((a, b) => a[1].y - b[1].y);
+      for (const [el, at] of shown) {
+        const label = el.querySelector("span");
+        if (!label || !label.offsetWidth) continue;
+        const right = at.x - el.offsetWidth / 2;
+        // Keep the name inside the scene so it never runs under the legend panel; it wraps instead.
+        label.style.maxWidth = "";
+        if (label.offsetWidth > right - 2) label.style.maxWidth = `${Math.max(64, right - 2)}px`;
+        const box = { left: right - label.offsetWidth, right, top: at.y - label.offsetHeight / 2, bottom: 0 };
+        let shift = 0;
+        for (const b of boxes)
+          if (box.left < b.right && box.right > b.left && box.top + shift < b.bottom + 3) shift = b.bottom + 3 - box.top;
+        box.top += shift;
+        box.bottom = box.top + label.offsetHeight;
+        boxes.push(box);
+        label.style.translate = shift ? `0 ${shift}px` : "";
       }
     }
     function request() {

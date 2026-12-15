@@ -181,7 +181,7 @@
   font-size: max(13px, 1.53cqw);
   text-align: right;
   width: max-content;
-  max-width: 16cqw;
+  max-width: max(16cqw, 150px);
   line-height: 1.24;
 }
 .branch-scene:not(.turning, .off-axis) .focused-tip span {

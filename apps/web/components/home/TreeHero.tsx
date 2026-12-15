@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { useState } from "react";
 import type { ApiGarden } from "@/lib/api/types";
-import type { Placed } from "@/lib/home/today";
+import { welcomeLine, type Placed, type WelcomeBack } from "@/lib/home/today";
 import { useTreeStyle, type TreeStyle } from "./TreeSettings";
 import { BranchScene } from "./BranchScene";
 import "./tree-hero.css";
@@ -14,37 +15,42 @@ function MissionLink({ href, children }: { href: string; children: React.ReactNo
 }
 
 function Legend({ style }: { style: TreeStyle }) {
+  // Rendered only in the browser (Today waits for the learner's data), so the media query is safe here.
+  const [open, setOpen] = useState(() => !window.matchMedia("(max-width: 820px)").matches);
   return (
     <aside className="th-panel th-legend">
       <h2>Explore your skill tree</h2>
       <p>Each tip is one concept. Select it to see what earned its stage.</p>
-      <ul>
-        <li>Open tip · Not planted</li>
-        <li>Seed · Planted</li>
-        <li style={{ "--dot": style.leaf.color } as React.CSSProperties}>Leaf · Practised</li>
-        <li style={{ "--dot": style.flower.color } as React.CSSProperties}>Blossom · Recalled after a day</li>
-        <li>Green fruit · After a week</li>
-        <li style={{ "--dot": style.fruit.color } as React.CSSProperties}>Ripe fruit · After a month</li>
-      </ul>
-      <div>
-        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true">
-          <ellipse cx="20" cy="20" rx="6" ry="18" />
-          <ellipse cx="20" cy="20" rx="18" ry="6" />
-          <path d="M22 12L26 16L29 10M6 15L2 19L8 20" fill="currentColor" />
-        </svg>
-        <span>
-          <strong>Recall checks are unaided</strong>
-          <br />
-          Drag to rotate · Scroll to zoom
-        </span>
-      </div>
+      <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+        <summary>What the markers mean</summary>
+        <ul>
+          <li>Open tip · Not planted</li>
+          <li>Seed · Planted</li>
+          <li style={{ "--dot": style.leaf.color } as React.CSSProperties}>Leaf · Practised</li>
+          <li style={{ "--dot": style.flower.color } as React.CSSProperties}>Blossom · Recalled after a day</li>
+          <li>Green fruit · After a week</li>
+          <li style={{ "--dot": style.fruit.color } as React.CSSProperties}>Ripe fruit · After a month</li>
+        </ul>
+        <div>
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true">
+            <ellipse cx="20" cy="20" rx="6" ry="18" />
+            <ellipse cx="20" cy="20" rx="18" ry="6" />
+            <path d="M22 12L26 16L29 10M6 15L2 19L8 20" fill="currentColor" />
+          </svg>
+          <span>
+            <strong>Recall checks are unaided</strong>
+            <br />
+            Drag to rotate · Scroll to zoom
+          </span>
+        </div>
+      </details>
     </aside>
   );
 }
 
-type Props = { garden: ApiGarden; due: Placed[]; next: Placed | null };
+type Props = { garden: ApiGarden; due: Placed[]; next: Placed | null; welcome: WelcomeBack | null };
 
-export function TreeHero({ garden, due, next }: Props) {
+export function TreeHero({ garden, due, next, welcome }: Props) {
   const [style, setStyle] = useTreeStyle();
   const fresh = garden.beds.length === 0;
   const task = due[0] ?? next;
@@ -56,9 +62,11 @@ export function TreeHero({ garden, due, next }: Props) {
         <BranchScene garden={garden} style={style} setStyle={setStyle}>
           <aside className="th-panel th-mission" id="mission">
             <strong>Today’s mission: one thing to do</strong>
-            <h2>{due.length ? "Ready for a check" : fresh ? "Plant your first skill" : "All checks clear"}</h2>
+            <h2>{welcome ? "Welcome back" : due.length ? "Ready for a check" : fresh ? "Plant your first skill" : "All checks clear"}</h2>
             <p>
-              {due.length
+              {welcome
+                ? welcomeLine(welcome)
+                : due.length
                 ? "Try one new question on your own to see what you remember."
                 : fresh
                   ? "Choose a skill and try a concept with help. Come back tomorrow to try it on your own."

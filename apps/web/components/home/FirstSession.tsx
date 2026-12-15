@@ -37,6 +37,8 @@ export function FirstSession({
   return (
     <section aria-labelledby="first-h" className="tree-card p-4 sm:p-6">
       <h2 id="first-h" tabIndex={-1} className="font-display text-2xl font-bold text-balance">Your first session</h2>
+      {/* On wide screens the steps sit beside the choice, so the card uses the full width. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10">
       <ol className="mt-4 flex flex-col gap-3">
         {STEPS.map(([title, detail], i) => (
           <li key={title} className="flex gap-3">
@@ -59,7 +61,7 @@ export function FirstSession({
         ))}
       </ol>
 
-      <fieldset className="mt-6">
+      <fieldset className="mt-6 lg:mt-4">
         <legend className="font-semibold">Choose a skill</legend>
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
           {skills.map((s) => {
@@ -99,6 +101,7 @@ export function FirstSession({
           })}
         </div>
       </fieldset>
+      </div>
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
         <button
