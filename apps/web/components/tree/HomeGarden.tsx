@@ -218,17 +218,14 @@ function GardenSilhouette({ geometry, tree, leaves }: { geometry: TreeGeometry; 
         <path d={geometry.trunk} />
         {geometry.roots.map((d) => <path key={d} d={d} />)}
         {geometry.branches.map(({ id, d }) => <path key={id} d={d} />)}
-        {geometry.twigs.map(({ d }) => <path key={d} d={d} />)}
       </g>
-      {geometry.speckles.map(({ x, y, rot }, i) => (
-        <path key={i} transform={`translate(${x} ${y}) rotate(${rot})`} fill="var(--garden-foliage)" d="M0 16 Q-15 1 0-16 Q16 0 0 16Z" />
-      ))}
       {[...tree.byConcept].map(([conceptId, id]) => {
         const { x, y } = geometry.nodes.get(id)!;
         const leaf = leaves.get(conceptId);
+        if (!leaf?.stage) return null;
         return (
-          <g key={id} transform={`translate(${x} ${y}) scale(1.65)`}>
-            <StageMark stage={leaf?.stage ?? null} health={leaf?.health ?? null} />
+          <g key={id} data-concept={conceptId} data-stage={leaf.stage} transform={`translate(${x} ${y}) scale(1.65)`}>
+            <StageMark stage={leaf.stage} health={leaf.health} />
           </g>
         );
       })}

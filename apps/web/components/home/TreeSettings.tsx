@@ -120,14 +120,8 @@ export function TreeSettings({ style, onChange }: { style: TreeStyle; onChange: 
               <input type="color" value={current.color} onChange={(event) => update({ color: event.target.value })} />
             </label>
             {(["size", "amount"] as const).map((key) => {
-              const label =
-                key === "size"
-                  ? part === "branch"
-                    ? "Thickness"
-                    : "Size"
-                  : part === "branch"
-                    ? "Offshoot density"
-                    : "Density";
+              if (key === "amount" && part !== "branch") return null;
+              const label = key === "size" ? (part === "branch" ? "Thickness" : "Size") : "Offshoot density";
               const percent = Math.round(current[key] * 100) + "%";
               return (
                 <label key={key}>
@@ -145,6 +139,7 @@ export function TreeSettings({ style, onChange }: { style: TreeStyle; onChange: 
                 </label>
               );
             })}
+            <p>Only your practice and checks change what grows.</p>
             <button type="button" onClick={() => onChange(defaults)}>
               Reset all styles
             </button>

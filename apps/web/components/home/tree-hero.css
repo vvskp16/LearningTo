@@ -273,3 +273,23 @@
     padding: 12px;
   }
 }
+.th-legend ul {
+  display: grid;
+  gap: 0.45em;
+}
+.th-legend li:first-child::before {
+  background: none;
+  border: 1px solid #aac8cc;
+}
+.th-legend li:nth-child(2) {
+  --dot: #cd9559;
+}
+.th-legend li:nth-child(3) {
+  --dot: #47b98a;
+}
+.th-legend li:nth-child(5) {
+  --dot: #9bc657;
+}
+.th-legend li:nth-child(6) {
+  --dot: #ec382a;
+}

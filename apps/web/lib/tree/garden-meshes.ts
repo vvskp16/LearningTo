@@ -1,25 +1,16 @@
 import {
-  BufferGeometry, Color, DoubleSide, Euler, Float32BufferAttribute, Group, InstancedMesh,
-  Mesh, MeshStandardMaterial, Object3D, QuadraticBezierCurve3, SphereGeometry, TorusGeometry, Vector3,
+  BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group,
+  Mesh, MeshStandardMaterial, QuadraticBezierCurve3, SphereGeometry, TorusGeometry, Vector3,
 } from "three";
 import { pathTo, type SkillTree } from "./catalog";
-import { GARDEN_PALETTE, gardenCoordinates, ornament, partStyle, seeded, type GardenPalette, type PartOverride } from "./garden-art";
+import { GARDEN_PALETTE, gardenCoordinates, ornament, partStyle, seeded, type GardenPalette } from "./garden-art";
 import type { TreeGeometry } from "./geometry";
 import type { LeafStatus } from "./leaf";
-
-interface Leaf {
-  owner: string;
-  at: Vector3;
-  rotation: Euler;
-  size: number;
-  color: Color;
-}
 
 type PickMesh = Mesh<BufferGeometry, MeshStandardMaterial>;
 
 const bark = new Color("#875b42");
 const barkShadow = new Color("#3b2c2c");
-const farLeaf = new Color("#254e51");
 const up = new Vector3(0, 1, 0);
 
 /** A tapered, ridged tube with a shared centreline for bark, twigs and leaf placement. */
@@ -111,7 +102,6 @@ export function buildGardenMeshes(tree: SkillTree, geo: TreeGeometry, growth: Re
   const wood: PickMesh[] = [];
   const picks: PickMesh[] = [];
   const ornaments: Group[] = [];
-  const foliage: Leaf[] = [];
   const points = new Map([...gardenCoordinates(tree, geo)].map(([id, point]) => [id, new Vector3(...point)]));
   const sphere = new SphereGeometry(1, 16, 12);
   const apple = appleShape();
@@ -142,12 +132,8 @@ export function buildGardenMeshes(tree: SkillTree, geo: TreeGeometry, growth: Re
     addWood(tree.rootId, bend(new Vector3(0.1, 0.11, 0), tip.clone().multiplyScalar(0.45).setY(-0.11), tip), 0.15 - i * 0.009, 0.009);
   }
 
-  function addLeaf(id: string, at: Vector3, rotation: Euler, size: number, style: PartOverride & { color: string; scale: number }, shade: number) {
-    if (style.offset) at.add(new Vector3(...style.offset));
-    if (style.rotation) rotation.set(rotation.x + style.rotation[0], rotation.y + style.rotation[1], rotation.z + style.rotation[2]);
-    foliage.push({ owner: id, at, rotation, size: size * style.scale, color: new Color(style.color).multiplyScalar(shade) });
-  }
-
+  // Each planted concept owns a single selectable marker at its branch tip.
+  const leafMaterials = new Map<string, MeshStandardMaterial>();
   function addMilestone(id: string, at: Vector3, state: LeafStatus) {
     const kind = ornament(state.stage);
     if (!kind) return;
@@ -155,6 +141,8 @@ export function buildGardenMeshes(tree: SkillTree, geo: TreeGeometry, growth: Re
     const path = paths.get(id)!;
     const mark = new Group();
     mark.userData.nodeId = id;
+    mark.userData.conceptId = owner.conceptId;
+    mark.userData.stage = state.stage;
     mark.position.copy(at);
     mark.position.z += 0.11;
     const dot = (color: string, x: number, y: number, z: number, sx: number, sy: number, sz: number, rotation = 0, shape: BufferGeometry = sphere) => {
@@ -179,16 +167,24 @@ export function buildGardenMeshes(tree: SkillTree, geo: TreeGeometry, growth: Re
       const color = state.stage === "green-fruit" && style!.color === GARDEN_PALETTE.fruit.color ? "#a5c97d" : style!.color;
       dot(color, 0.022, -0.12, 0, 0.22, 0.245, 0.22, 0.1, apple);
       dot("#6e4d39", 0.015, 0.115, 0, 0.025, 0.085, 0.023, -0.3);
-      addLeaf(id, at.clone().add(new Vector3(0.02, 0.15, 0.13)), new Euler(0.2, 0.3, -0.9), 0.27, partStyle(path, "leaf", palette), 1.3);
     } else {
-      const count = state.stage === "sprout" ? 2 : state.stage === "seedling" ? 3 : 4;
-      for (let index = 0; index < count; index++) {
-        const direction = index % 2 ? 1 : -1;
-        const health = state.health && state.health !== "lush" ? 0.82 : 1.25;
-        addLeaf(id, at.clone().add(new Vector3(0, index * 0.055, 0.18)), new Euler(0.16 * index, 0.24 * direction, direction * (0.87 - index * 0.15)), 0.33 + count * 0.036, style!, health);
+      const size = state.stage === "sprout" ? 0.32 : state.stage === "seedling" ? 0.43 : 0.55;
+      const shade = state.health && state.health !== "lush" ? 0.82 : 1.25;
+      const color = new Color(style!.color).multiplyScalar(shade);
+      const key = color.getHexString();
+      let material = leafMaterials.get(key);
+      if (!material) {
+        material = new MeshStandardMaterial({ color, side: DoubleSide, vertexColors: true, roughness: 0.62 });
+        leafMaterials.set(key, material);
       }
+      const leaf = new Mesh(leafGeo, material);
+      leaf.scale.setScalar(size);
+      leaf.rotation.z = at.x < 0 ? 0.5 : -0.5;
+      leaf.userData.nodeId = id;
+      mark.add(leaf);
+      picks.push(leaf);
     }
-    if (style && kind !== "leaf") {
+    if (style) {
       mark.scale.setScalar(style.scale);
       if (style.offset) mark.position.add(new Vector3(...style.offset));
       if (style.rotation) mark.rotation.set(...style.rotation);
@@ -218,47 +214,14 @@ export function buildGardenMeshes(tree: SkillTree, geo: TreeGeometry, growth: Re
     const curve = bend(start, midpoint, at);
     addWood(node.id, curve, base, node.kind === "skill" ? 0.012 : width * 0.72, true);
 
-    const random = seeded(node.id);
-    const style = partStyle(paths.get(node.id)!, "leaf", palette);
-    const twigCount = node.kind === "skill" ? 3 : 2;
-    for (let twig = 0; twig < twigCount; twig++) {
-      const start = curve.getPoint(0.55 + twig / twigCount * 0.39);
-      const direction = twig % 2 === 0 ? -1 : 1;
-      const reach = 0.30 + random() * 0.34;
-      const tip = start.clone().add(new Vector3(direction * reach, 0.22 + random() * 0.38, (random() - 0.5) * 0.65));
-      const shoot = bend(start, start.clone().lerp(tip, 0.42).add(new Vector3(direction * 0.05, -0.08, 0)), tip);
-      addWood(node.id, shoot, node.kind === "skill" ? 0.024 : 0.035, 0.005);
-      for (let index = 0; index < 4; index++) {
-        const turn = index % 2 ? -1 : 1;
-        addLeaf(node.id, shoot.getPoint(0.35 + index * 0.21),
-          new Euler((random() - 0.5) * 1.4, (random() - 0.5) * 1.7, -direction * 0.63 + turn * (0.46 + random() * 0.83)),
-          0.24 + random() * 0.22, style, 0.57 + random() * 0.58);
-      }
-    }
     const state = node.conceptId ? growth.get(node.conceptId) : undefined;
     if (state) addMilestone(node.id, at, state);
   }
-
-  const leafMaterial = new MeshStandardMaterial({ side: DoubleSide, vertexColors: true, roughness: 0.62 });
-  const leaves = new InstancedMesh(leafGeo, leafMaterial, foliage.length);
-  const pose = new Object3D();
-  for (const [i, leaf] of foliage.entries()) {
-    pose.position.copy(leaf.at);
-    pose.rotation.copy(leaf.rotation);
-    pose.scale.setScalar(leaf.size);
-    pose.updateMatrix();
-    leaves.setMatrixAt(i, pose.matrix);
-  }
-  garden.add(leaves);
 
   const paint = (selected: string) => {
     const focusPath = paths.get(selected) ?? [];
     const lit = (id: string) => selected === tree.rootId || focusPath.includes(id) || paths.get(id)?.includes(selected);
     for (const mesh of wood) mesh.material.color.set(lit(mesh.userData.nodeId) ? selected === tree.rootId ? "#fff5e7" : "#ffd49d" : "#758c91");
-    foliage.forEach((leaf, i) => {
-      leaves.setColorAt(i, lit(leaf.owner) ? leaf.color : leaf.color.clone().lerp(farLeaf, 0.77));
-    });
-    if (leaves.instanceColor) leaves.instanceColor.needsUpdate = true;
     for (const mark of ornaments) mark.visible = lit(mark.userData.nodeId) || selected === tree.rootId;
   };
 
@@ -271,9 +234,8 @@ export function buildGardenMeshes(tree: SkillTree, geo: TreeGeometry, growth: Re
     sphere.dispose();
     apple.dispose();
     halo.dispose();
-    leaves.dispose();
+    for (const material of leafMaterials.values()) material.dispose();
     leafGeo.dispose();
-    leafMaterial.dispose();
   };
   return { garden, points, paint, dispose, picks };
 }

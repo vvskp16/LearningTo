@@ -2,33 +2,23 @@ import { useEffect, useMemo, useRef } from "react";
 import type { ApiGarden } from "@/lib/api/types";
 import { leafStatus } from "@/lib/tree/leaf";
 import { painter } from "./canopy-painter";
-import { nearest, turnTo, type Growth } from "./canopy-model";
+import { orbit, catalogBranches } from "./canopy-model";
 import type { TreeStyle } from "./TreeSettings";
 
-export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: number) => void) {
+export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: number, concept?: string) => void) {
   const scene = useRef<HTMLDivElement>(null);
   const view = useRef({ yaw: 0, zoom: 1 });
-  const rotate = useRef<(index: number, reset?: boolean) => void>(() => {});
-  const growth = useMemo<Growth>(() => {
-    const stages = (name: string) => {
-      const skill = garden.catalog.find((s) => s.domain === name);
-      return (
-        garden.beds
-          .find((b) => b.skill.id === skill?.id)
-          ?.concepts.map((c) => leafStatus(c, Date.parse(garden.now), garden.desired_retention).stage) ?? []
-      );
-    };
-    return [
-      Array.from({ length: 10 }, (_, i) => (i === 1 || i === 4 ? "ripe-fruit" : "blossom")),
-      stages("Math"),
-      stages("Music"),
-      [],
-    ];
-  }, [garden]);
+  const rotate = useRef<(index: number, reset?: boolean, concept?: string) => void>(() => {});
+  const growth = useMemo(() => catalogBranches(garden), [garden]);
   useEffect(() => {
-    const host = scene.current!,
+    if (!scene.current) return;
+    const host = scene.current,
       canvas = host.querySelector("canvas")!;
     const labels = Array.from(host.querySelectorAll<HTMLElement>(".branch-name"));
+    const { nearest, turnTo } = orbit(growth.length);
+    const buttons = new Map(
+      Array.from(host.querySelectorAll<HTMLElement>("[data-concept-id]")).map((el) => [el.dataset.conceptId, el]),
+    );
     const draw = painter(canvas, style, growth);
     const state = view.current;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -41,19 +31,18 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
       previous = 0,
       selected = nearest(state.yaw);
     function paint() {
-      const points = draw(state.yaw, state.zoom);
-      const narrow = canvas.clientWidth <= 550;
+      const { labels: points, tips } = draw(state.yaw, state.zoom);
+      for (const tip of tips) {
+        const el = buttons.get(tip.id);
+        if (el) {
+          el.style.left = tip.x / 6.9 + "%";
+          el.style.top = tip.y / 5.56 + "%";
+        }
+      }
       points.forEach((p, i) => {
         const el = labels[i];
-        // Guide near labels around the detail panel, including between quarter turns.
-        const x = Math.min(79, Math.max(21, p.x / 6.9));
-        const y = Math.min(70, Math.max(13, (p.y + Math.max(0, p.z - 102) * 0.8) / 5.56));
-        const bottom = narrow ? 26 : 35;
-        const skirt = Math.min(1, Math.max(0, (y - 41) / 12));
-        const right = Math.min(1, Math.max(0, (x - 50) / 20));
-        const lift = Math.min(1, Math.max(0, (x - 38) / 12));
-        el.style.left = x - Math.max(0, x - bottom) * skirt * (1 - right) + "%";
-        el.style.top = y - Math.max(0, y - (narrow ? 46 : 52)) * lift + "%";
+        el.style.left = Math.min(81, Math.max(19, p.x / 6.9)) + "%";
+        el.style.top = Math.min(74, Math.max(13, p.y / 5.56)) + "%";
       });
       canvas.dataset.yaw = String(state.yaw);
       const moving = pointer !== null || target !== null || velocity !== 0;
@@ -88,13 +77,13 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
       }
       paint();
     }
-    rotate.current = (index, reset) => {
+    rotate.current = (index, reset, concept) => {
       pointer = null;
       velocity = 0;
       target = turnTo(state.yaw, index);
       if (reset) state.zoom = 1;
       selected = index;
-      activate(index);
+      activate(index, concept);
       request();
     };
     function down(e: PointerEvent) {
@@ -158,5 +147,5 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
       canvas.removeEventListener("wheel", wheel);
     };
   }, [activate, style, growth]);
-  return { scene, rotate };
+  return { scene, rotate, branches: growth };
 }

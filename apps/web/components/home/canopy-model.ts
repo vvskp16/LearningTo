@@ -1,17 +1,64 @@
-import { seeded } from "@/lib/tree/garden-art";
+import { ornament, seeded } from "@/lib/tree/garden-art";
+import type { ApiGarden } from "@/lib/api/types";
+import { leafStatus } from "@/lib/tree/leaf";
+
 import type { TreeStyle } from "./TreeSettings";
 import type { GrowthStage } from "@/lib/plant/lifecycle";
 
-export const quarter = Math.PI / 2;
-export const wrap = (n: number) => ((n % 4) + 4) % 4;
-export const nearest = (yaw: number) => wrap(Math.round(yaw / quarter));
-export const turnTo = (yaw: number, index: number) =>
-  yaw + Math.atan2(Math.sin(index * quarter - yaw), Math.cos(index * quarter - yaw));
+export function orbit(count: number) {
+  const step = (Math.PI * 2) / Math.max(1, count);
+  const wrap = (n: number) => (count ? ((n % count) + count) % count : 0);
+  const nearest = (yaw: number) => wrap(Math.round(yaw / step));
+  const turnTo = (yaw: number, index: number) =>
+    yaw + Math.atan2(Math.sin(index * step - yaw), Math.cos(index * step - yaw));
+  return { step, wrap, nearest, turnTo };
+}
+
+// Only the API's individual concepts carry evidence. The outline fixes their
+// positions so a new attempt changes the part in place, never its identity.
+export function catalogBranches(garden: ApiGarden) {
+  const now = Date.parse(garden.now);
+  return garden.catalog.flatMap((skill) => {
+    const plot = garden.beds.find((b) => b.skill.id === skill.id);
+    const assigned = new Set<string>();
+    const groups = [
+      ...skill.areas,
+      { id: "", title: skill.title, summary: skill.summary, concepts: skill.outline.map((c) => c.id) },
+    ];
+    return groups.flatMap((group) => {
+      const nodes = skill.outline
+        .filter((c) => {
+          if (assigned.has(c.id) || !group.concepts.includes(c.id)) return false;
+          assigned.add(c.id);
+          return true;
+        })
+        .map((c) => ({
+          ...c,
+          status: leafStatus(
+            plot?.concepts.find((x) => x.id === c.id),
+            now,
+            garden.desired_retention,
+          ),
+        }));
+      return nodes.length
+        ? [{ id: skill.id + "/" + group.id, title: group.title, summary: group.summary, skill, planted: !!plot, nodes }]
+        : [];
+    });
+  });
+}
+export type Growth = ReturnType<typeof catalogBranches>;
 export type Point = { x: number; y: number; z: number };
 type Segment = { kind: "branch"; from: Point; to: Point; width: number; id: number };
-type Part = { kind: "leaf" | "flower" | "fruit"; from: Point; to: Point; width: number; id: number };
+type Part = {
+  kind: "leaf" | "flower" | "fruit" | "seed" | "empty";
+  conceptId: string;
+  stage: GrowthStage | null;
+  from: Point;
+  to: Point;
+  width: number;
+  id: number;
+};
 export type Piece = Segment | Part;
-export type Growth = (GrowthStage | null)[][];
 
 // Orthographic camera looking down into the crown. Y increases towards the roots.
 export function camera(yaw: number, zoom: number) {
@@ -23,15 +70,16 @@ export function camera(yaw: number, zoom: number) {
   };
 }
 
-function point(id: number, r: number, h: number, side = 0) {
-  const angle = -id * quarter - 0.48;
+function polar(angle: number, r: number, h: number, side = 0) {
   const x = Math.sin(angle),
     z = Math.cos(angle);
   return { x: x * r + z * side, y: h, z: z * r - x * side };
 }
-export const anchors = [0, 1, 2, 3].map((id) => point(id, 202, -20));
 
 export function buildCanopy(style: TreeStyle, growth: Growth) {
+  const { step } = orbit(growth.length);
+  const point = (id: number, r: number, h: number, side = 0) => polar(-id * step - 0.48, r, h, side);
+  const anchors = growth.map((_, id) => point(id, 192, -32));
   const pieces: Piece[] = [];
   function limb(id: number, a: Point, b: Point, end: Point, w: number, tip: number, steps = 8) {
     let from = a;
@@ -48,13 +96,13 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
     base = { x: -10, y: 155, z: 9 };
   limb(-1, foot, { x: 46, y: 199, z: -12 }, base, 42, 34, 16);
   limb(-1, base, { x: -44, y: 72, z: 20 }, point(0, 0, 16), 35, 29, 16);
-  for (let i = 0; i < 7; i++) limb(-1, foot, point((i * 4) / 7, 36, 241, -25), point((i * 4) / 7, 91, 264), 22, 1);
-  for (let id = 0; id < 4; id++) {
-    const rand = seeded("bough-" + id);
+  for (let i = 0; i < 7; i++)
+    limb(-1, foot, polar((i * Math.PI * 2) / 7, 36, 241, -25), polar((i * Math.PI * 2) / 7, 91, 264), 22, 1);
+  for (let id = 0; id < growth.length; id++) {
     const fork = point(id, 103, 5, -18);
     limb(id, point(id, 0, 18), point(id, 49, -14, 22), fork, 29, 15, 13);
     limb(id, fork, point(id, 150, 21, -23), point(id, 206, -22), 16, 6, 12);
-    const count = 4 + Math.round(style.branch.amount * 6);
+    const count = 3 + Math.round(style.branch.amount * 4);
     for (let j = 0; j < count; j++) {
       const r = seeded(`shoot-${id}-${j}`);
       const side = j % 2 === 0 ? 1 : -1;
@@ -68,42 +116,34 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
       for (let k = 0; k < 3; k++) {
         const tip = point(id, endR + 6 + r() * 14, h - 6 - r() * 26, spread + (k - 1) * 30);
         limb(id, end, point(id, endR, h - 13, spread + (k - 1) * 21), tip, 1.8, 0.7, 3);
-        for (let n = 0; n < 3; n++) {
-          const dx = r() * 48 - 24,
-            dy = r() * 37 - 28,
-            dz = r() * 42 - 21;
-          if (r() < style.leaf.amount * 0.55)
-            pieces.push({
-              kind: "leaf",
-              from: tip,
-              to: { x: tip.x + dx, y: tip.y + dy, z: tip.z + dz },
-              width: style.leaf.size * (10 + r() * 7),
-              id,
-            });
-        }
       }
     }
-    // Fruit and flowers belong to specific earned concepts, even on the far side.
-    growth[id].forEach((stage, i) => {
-      const kind = stage === "blossom" ? "flower" : stage?.endsWith("fruit") ? "fruit" : null;
-      if (!kind) return;
-      const angle = i * 2.4,
-        dist = 62 + rand() * 49;
-      const side = Math.sin(angle) * dist;
-      const tip =
-        id === 0 && kind === "fruit"
-          ? i === 1
-            ? point(id, 241, -65, -72)
-            : point(id, 255, 119, -49)
-          : point(id, 210 + Math.cos(angle) * 39, Math.cos(angle) * dist * 0.7, side);
-      const amount = style[kind].amount;
-      if (amount === 0 || (amount < 1 && ((i + 1) * 0.618) % 1 >= amount)) return;
-      limb(id, point(id, 206, -22), point(id, 236, tip.y * 0.3, side * 0.57), tip, 3, 1);
-      for (let n = 0; n < (amount > 1 && ((i + 1) * 0.618) % 1 < amount - 1 ? 2 : 1); n++) {
-        const to = { x: tip.x + n * 18, y: tip.y + (kind === "fruit" ? 14 : 0) + n * 9, z: tip.z };
-        pieces.push({ kind, id, from: tip, to, width: (kind === "fruit" ? 17 : 13) * style[kind].size });
-      }
+    const nodes = growth[id].nodes;
+    nodes.forEach(({ id: conceptId, status: { stage } }, i) => {
+      const kind = ornament(stage) ?? "empty";
+      // Fan the tips around the branch label. Keep a bare attachment point
+      // before planting, then replace that point with exactly one earned part.
+      const t = nodes.length === 1 ? 0.35 : i / (nodes.length - 1);
+      const side = -112 + 168 * t * t;
+      const tip = point(id, 231 + 22 * Math.sin(t * Math.PI), -100 + 161 * t, side);
+      limb(id, point(id, 202, -22), point(id, 217, tip.y * 0.37, side * 0.63), tip, 4, 1.6);
+      const width =
+        kind === "empty"
+          ? 5
+          : kind === "seed"
+            ? 10
+            : style[kind].size *
+              (kind === "leaf"
+                ? stage === "sprout"
+                  ? 13
+                  : stage === "seedling"
+                    ? 17
+                    : 21
+                : kind === "fruit"
+                  ? 18
+                  : 16);
+      pieces.push({ kind, conceptId, stage, from: tip, to: tip, width, id });
     });
   }
-  return pieces;
+  return { pieces, anchors };
 }

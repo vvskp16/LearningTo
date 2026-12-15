@@ -9,7 +9,7 @@ Status: living specification, v0.1. Approved items describe what the app does to
 - **Feel.** Calm, competent and honest. Progress is earned, a lapse is forgiven, and nothing pressures the learner to keep a streak.
 - **Keep.** Plant illustrations that encode real learning state, one saffron primary action per screen, a separate help colour, Space Grotesk with IBM Plex Sans, the focus ring, and reduced-motion support.
 - **Improve (proposed).** One page width and canvas colour, a fixed type scale with 16 px body text, three radii and three elevations, disabled states that do not rely on opacity, and retiring generic treatments (monospace caps eyebrows, middle-dot strings, arrow-suffixed buttons).
-- **Home is Today (approved).** A fully rotatable skill tree with saved appearance controls and today’s mission lead the page. My Progress jumps to the 3D progress tree, detailed actions and skill beds. The catalog map and List view live at `/tree`. See [Home: Today](#home-today-approved-2026-12-14).
+- **Home is Today (approved).** The rotating tree shows one earned stage per planted concept alongside today’s mission. My Progress jumps to the 3D progress tree, detailed actions and skill beds. The catalog map and List view live at `/tree`. See [Home: Today](#home-today-approved-2026-12-14).
 - **Known defects.** Home page width (78rem) does not match the header (72rem), so their left edges differ. Home uses a different canvas colour from every other screen. Several labels are 11–12 px.
 - **References.** For maintenance, the running app plus the approved baselines in `apps/web/e2e/visual.spec.ts-snapshots/`. Farm, orchard and valley studies are historical and are not design references.
 
@@ -185,8 +185,8 @@ Nothing under 13 px. Body copy that a learner reads in full (problems, feedback,
 The founder approved a mix of pilot directions B and C ([pilot directions](../../design/samples/pilot-home/README.md)). Code: `apps/web/components/home/`, helpers in `apps/web/lib/home/today.ts`.
 
 - **Opening view.** The supplied mockup guides the full-screen teal layout. The canvas projects a three-dimensional tree between the growth legend and the learner’s mission. Drag horizontally for a continuous turn. Hover or select a branch label to bring it forward. Arrow keys turn the focused canvas by one branch. Reduced motion disables inertia and animated focus.
-- **Tree appearance.** Customize adjusts branch thickness, offshoot density and the color, size and density of leaves, fruit and flowers. This browser stores the settings locally. Reset view returns to the initial angle and zoom. Reset all styles restores the palette and growth display without changing any learner records.
-- **Concepts.** On phones the panels follow the tree and a picker replaces the small concept labels. Music and math open catalog or planted concepts. C++ and Everyday Logic are labelled examples and never contribute to earned progress.
+- **Tree appearance.** Customize adjusts branch thickness, offshoot density, and the color and size of growth markers. Appearance preferences cannot add or remove progress. This browser stores the settings locally. Reset view returns to the initial angle and zoom. Reset all styles restores the palette and growth display without changing any learner records.
+- **Concepts.** On phones the panels follow the tree and a picker replaces the small concept labels. Branches come from catalog topics or a skill without topics. Each open tip represents an unplanted concept. Planting gives it one seed. Practice replaces that seed with a leaf. Unaided checks earn a blossom after a day, green fruit after a week and ripe fruit after a month. Selecting a marker shows the concept, its stage and the evidence required. Both Today trees use the same lifecycle.
 - **A living overview.** The 3D tree shows earned progress by area, skill, topic and concept. Learners can browse it with buttons or by selecting a branch in the scene. The [skill tree design](2026-12-skill-tree-home.md#3d-progress-tree-on-today) describes the fallback and appearance controls.
 - **Checks first in the action card.** When any check is due, the card lists each due concept with its plant, skill, and stage and health in words, plus one primary "Start N checks". A link above the tree takes phone users to the card. The next concept (help allowed) follows as an optional "Afterwards, if you like".
 - **Nothing due.** The card says so, names when the next check comes, and offers the next concept to practise.
@@ -251,6 +251,7 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 
 | Date | Decision | Status | Rationale |
 | --- | --- | --- | --- |
+| 2026-12-15 | Show one earned marker per planted concept in both Today trees | Approved | Every marker represents learner progress. Only branch structure may be decorative. |
 | 2026-12-14 | Start Today with the illustrated tree and mission | Implemented for review | Match the supplied mockup while keeping the existing progress and practice tools accessible below. |
 | 2026-12-14 | Skill tree replaces the farm valley as home | Superseded (tree kept at `/tree`) | [Skill tree home](2026-12-skill-tree-home.md) |
 | 2026-12-14 | Approved/Proposed/Defect labels; maintenance vs redesign rules | Approved | Lets small fixes stay consistent while a redesign can still question the system |

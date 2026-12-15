@@ -1,4 +1,4 @@
-import { anchors, buildCanopy, camera, type Growth } from "./canopy-model";
+import { buildCanopy, camera, type Growth } from "./canopy-model";
 import type { TreeStyle } from "./TreeSettings";
 
 // Cache the shaded botanical details once per palette, outside the frame loop.
@@ -73,7 +73,7 @@ function sprite(kind: "fruit" | "flower" | "leaf", color: string) {
 
 export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Growth) {
   const ctx = canvas.getContext("2d")!;
-  const pieces = buildCanopy(style, growth);
+  const { pieces, anchors } = buildCanopy(style, growth);
   const wood = document.createElement("canvas");
   wood.width = wood.height = 64;
   const bark = wood.getContext("2d")!;
@@ -87,6 +87,7 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
   bark.fillStyle = shade;
   bark.fillRect(0, 0, 64, 64);
   const art = {
+    green: sprite("fruit", "#9bc657"),
     leaf: sprite("leaf", style.leaf.color),
     fruit: sprite("fruit", style.fruit.color),
     flower: sprite("flower", style.flower.color),
@@ -108,6 +109,7 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
     const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 100);
     halo.addColorStop(0, "#ffc05555");
     halo.addColorStop(1, "#ffc05500");
+    const tips: { id: string; x: number; y: number }[] = [];
     for (const { p, a, b, depth } of projected) {
       const w = p.width * zoom;
       const light = p.id < 0 ? 0 : Math.max(0, (labels[p.id].z - 90) / 64);
@@ -139,21 +141,27 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
         }
       } else {
         ctx.save();
-        if (p.kind === "leaf") {
-          ctx.translate(a.x, a.y);
-          ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2);
-          const length = Math.min(34 * zoom, Math.hypot(b.y - a.y, b.x - a.x));
-          ctx.drawImage(art.leaf, -w, -length * 1.1, 2 * w, length * 1.24);
+        tips.push({ id: p.conceptId, x: b.x, y: b.y });
+        ctx.translate(b.x, b.y);
+        if (p.kind === "empty" || p.kind === "seed") {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, w * 0.75, w, 0.55, 0, 2 * Math.PI);
+          ctx.fillStyle = p.kind === "seed" ? "#bc7535" : "#15353b";
+          ctx.fill();
+          ctx.strokeStyle = p.kind === "seed" ? "#ffe9ae" : "#93bec3";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
         } else {
-          ctx.translate(b.x, b.y);
           ctx.scale(w / 40, w / 40);
+          if (p.kind === "leaf") ctx.rotate(p.id % 2 ? 0.65 : -0.65);
           ctx.fillStyle = halo;
           ctx.fillRect(-100, -100, 200, 200);
-          ctx.drawImage(art[p.kind], -56, -56, 112, 112);
+          const sprite = p.stage === "green-fruit" ? art.green : art[p.kind];
+          ctx.drawImage(sprite, -56, -56, 112, 112);
         }
         ctx.restore();
       }
     }
-    return labels;
+    return { labels, tips };
   };
 }
