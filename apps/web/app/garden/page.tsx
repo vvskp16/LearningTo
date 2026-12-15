@@ -56,6 +56,7 @@ export default function GardenExplainer() {
             Practice waters the soil. Recalling it on your own, days later, is what makes it grow. When recall fades, the
             plant shows it slowly, and one check brings it back.
           </p>
+          <p className="mt-3 max-w-2xl text-on-deck-2">The pilot covers reading sheet music and mental addition.</p>
         </div>
       </header>
 
@@ -63,7 +64,7 @@ export default function GardenExplainer() {
       <section aria-labelledby="life-h" className="border-b border-rule bg-surface">
         <div className="mx-auto max-w-6xl px-6 py-10">
           <h2 id="life-h" className="font-display text-2xl font-bold">From seed to ripe fruit</h2>
-          <p className="mt-1 text-ink-3">Each stage is earned by one thing you did. Growth is never taken away.</p>
+          <p className="mt-1 text-ink-3">Each stage is earned by one thing you did. Growth is never taken away. Ripe fruit records a check that held after a month; it does not guarantee you will never forget.</p>
           {/* On phones this row scrolls sideways, so it takes focus and arrow keys like any scroller. */}
           <ol tabIndex={0} aria-label="The seven growth stages" className="mt-8 -mx-6 flex snap-x gap-2 overflow-x-auto px-6 pb-2 focus-visible:outline-2 focus-visible:outline-action md:mx-0 md:grid md:grid-cols-7 md:overflow-visible md:px-0">
             {stages.map(({ stage, state }, i) => (

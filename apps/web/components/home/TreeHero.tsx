@@ -5,6 +5,14 @@ import { useTreeStyle, type TreeStyle } from "./TreeSettings";
 import { BranchScene } from "./BranchScene";
 import "./tree-hero.css";
 
+function MissionLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return href.startsWith("#") ? (
+    <a href={href} className="th-action">{children}</a>
+  ) : (
+    <Link href={href} className="th-action">{children}</Link>
+  );
+}
+
 function Legend({ style }: { style: TreeStyle }) {
   return (
     <aside className="th-panel th-legend">
@@ -64,7 +72,8 @@ export function TreeHero({ garden, due, next }: Props) {
                   ? "Read sheet music or practise mental addition."
                   : "Explore your skill beds."}
             </p>
-            <Link href={href} className="th-action">
+            {/* An in-page target needs a plain anchor so focus moves with the scroll; Link leaves focus in the hero. */}
+            <MissionLink href={href}>
               {due.length
                 ? due.length === 1 ? "Start the check" : `Start ${due.length} checks`
                 : next
@@ -72,7 +81,7 @@ export function TreeHero({ garden, due, next }: Props) {
                   : fresh
                     ? "Choose a skill"
                     : "View my skills"}
-            </Link>
+            </MissionLink>
           </aside>
         </BranchScene>
       </div>
@@ -81,7 +90,7 @@ export function TreeHero({ garden, due, next }: Props) {
           <b>⟳ &nbsp;Hover to focus a branch</b> &nbsp;·&nbsp; Drag to explore &nbsp;·&nbsp; Scroll to zoom
         </span>
         <span>
-          <b>The Core Loop</b> &nbsp; Plant → Try &amp; Learn → Return &amp; Check → Relearn or Extend
+          <b>How it works:</b> plant, practise with help, come back for a check, then relearn or go further
         </span>
       </footer>
     </section>

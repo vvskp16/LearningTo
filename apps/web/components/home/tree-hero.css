@@ -106,13 +106,9 @@
 }
 .th-mission > strong {
   display: block;
-  text-transform: uppercase;
   color: #efc880;
   font-size: 1em;
   margin-bottom: 0.6em;
-}
-.th-mission h2 {
-  text-transform: uppercase;
 }
 .th-mission p + p {
   margin-top: 0.76em;
@@ -164,6 +160,7 @@
     order: 1;
   }
   .th-home footer {
+    display: none;
     padding-block: 12px;
     text-align: center;
     justify-content: center;
