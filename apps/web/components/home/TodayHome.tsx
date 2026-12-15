@@ -7,7 +7,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppHeader } from "@/components/app/AppHeader";
 import { Loading, Problem } from "@/components/app/States";
 import { DemoClock } from "@/components/tree/DemoClock";
-import { HomeGarden } from "@/components/tree/HomeGarden";
 import { KeepGarden } from "@/components/tree/KeepGarden";
 import { TreeSearch } from "@/components/tree/TreeSearch";
 import { api, ApiError } from "@/lib/api/client";
@@ -212,26 +211,21 @@ export function TodayHome() {
           {actionError && <Problem message={actionError} />}
 
           {isNew ? (
-            // A first visit gets the skill choice at full width: in the side column the cards were squeezed.
-            <div className="mt-6 flex flex-col gap-6">
-              <div className="max-w-3xl">
-                <FirstSession skills={garden.catalog.filter((s) => !plantedIds.has(s.id))} busy={busy} onPlant={plant} />
-              </div>
-              <HomeGarden garden={garden} tree={tree} leaves={leaves} recent={recent} next={next?.concept.id} onOpen={opened} />
+            <div className="mt-6 max-w-3xl">
+              <FirstSession skills={garden.catalog.filter((s) => !plantedIds.has(s.id))} busy={busy} onPlant={plant} />
             </div>
           ) : (
             <>
               <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-                <HomeGarden garden={garden} tree={tree} leaves={leaves} recent={recent} next={next?.concept.id} onOpen={opened} />
+                <TodayCard
+                  due={due}
+                  next={next}
+                  nextAt={nextCheckAt(garden)}
+                  welcome={welcomeBack(garden, now)}
+                  planted={justPlot && due.length === 0 ? { title: justPlot.skill.title, concepts: justPlot.concepts.length } : null}
+                  now={now}
+                />
                 <div className="flex min-w-0 flex-col gap-4">
-                  <TodayCard
-                    due={due}
-                    next={next}
-                    nextAt={nextCheckAt(garden)}
-                    welcome={welcomeBack(garden, now)}
-                    planted={justPlot && due.length === 0 ? { title: justPlot.skill.title, concepts: justPlot.concepts.length } : null}
-                    now={now}
-                  />
                   <NextChecks days={days} />
                   {hasRecent && <RecentlyOpened recent={recentShown} placed={placed} tree={tree} now={now} onOpen={opened} />}
                   {started && <KeepGarden id={garden.learner.id} />}

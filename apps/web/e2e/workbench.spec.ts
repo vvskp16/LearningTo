@@ -106,11 +106,10 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   await page.getByRole("link", { name: "Back to today" }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
-  const garden = page.getByRole("region", { name: "Your skill tree" });
-  await expect(garden.getByText("1 recalled later", { exact: true })).toBeVisible();
-  await garden.getByRole("button", { name: /^Math.*1\/1 practised/ }).click();
-  await garden.getByRole("button", { name: /^Mental addition.*1\/1 practised/ }).click();
-  await expect(garden.getByRole("button", { name: /Two-digit addition.*Green fruit/ })).toBeVisible();
+  const tree = page.getByRole("region", { name: "Interactive skill tree" });
+  await tree.getByRole("button", { name: /^Mental addition/ }).click();
+  await expect(tree.getByRole("button", { name: /^Mental addition/, pressed: true })).toBeVisible();
+  await expect(tree.getByRole("button", { name: /^Two-digit addition · Green fruit/ })).toBeVisible();
   expect(exceptions).toEqual([]);
   expect(agentRequests).toEqual([]);
 });
@@ -257,6 +256,7 @@ test("a new learner chooses their first skill on Today, and focus lands on what 
   await expect(practice).toHaveAttribute("href", "/practice/add-two-digit-numbers");
   const title = await page.getByRole("heading", { name: /Up next: Two-digit addition/ }).boundingBox();
   const action = await practice.boundingBox();
-  expect(action!.y).toBeGreaterThan(title!.y + title!.height);
+  // The action sits beside the title on a wide card and below it on a narrow one, never on top of it.
+  expect(action!.y >= title!.y + title!.height || action!.x >= title!.x + title!.width).toBe(true);
   expect(exceptions).toEqual([]);
 });

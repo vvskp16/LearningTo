@@ -22,7 +22,7 @@
 | Design system. Living spec for journeys, accessibility, components and the rotating Today tree with one growth marker per planted concept. Approved rules bind now; Proposed rules await approval. | [`design/design-system.md`](design/design-system.md) |
 | UI review checklist. What scripts check automatically, what a reviewer judges, and how to report findings by severity. | [`design/review-checklist.md`](design/review-checklist.md) |
 | Home baseline review. The visual reviewer's findings on the current home before the pilot: hidden learning state, no lapse or first-visit framing, and keyboard defects in the phone sheet. | [`design/2026-12-home-baseline-review.md`](design/2026-12-home-baseline-review.md) |
-| Skill trees. The 3D progress tree on Today, appearance controls, and the detailed catalog map and List view at `/tree`. | [`design/2026-12-skill-tree-home.md`](design/2026-12-skill-tree-home.md) |
+| Skill trees. The one rotating tree on Today, its appearance controls, and the detailed catalog map and List view at `/tree`. | [`design/2026-12-skill-tree-home.md`](design/2026-12-skill-tree-home.md) |
 | Home pilot directions. Three home screens (A tree first, B today first, C skill beds first) with learner trade-offs; the founder approved a mix of B and C, now the Today home. | [`design/samples/pilot-home/README.md`](../design/samples/pilot-home/README.md) |
 | Visual studies (historical, not design references). Field and orchard layout studies and the retired valley view. The app now uses the skill tree. | [`design/samples/field.html`](../design/samples/field.html), [`design/samples/orchard.html`](../design/samples/orchard.html), [`design/valley-in-app.png`](design/valley-in-app.png) |
 
