@@ -1,0 +1,88 @@
+/* Shared styles for the "simplest interface" mockups. Tokens copied from apps/web/app/globals.css.
+   Applies Proposed rules P1 (quiet header), P2, P3, P5, P6, P7 and P9 so they can be judged together. */
+:root {
+  --canvas: #eef2f3; --surface: #fff; --sunk: #f6f8f9;
+  --rule: #c5d1d4; --rule-strong: #66797e;
+  --ink: #132a30; --ink-2: #3f565c; --ink-3: #5a6f75;
+  --link: #0a6577; --help: #165d72; --help-bg: #e6f4f8;
+  --attn: #8a5200; --attn-bg: #fdf3e3;
+  --action: #f5a524; --action-edge: #8a5200; --on-action: #1a1200;
+  --grow: #2e6f55; --grow-bg: #e7f3ec; --deck: #0e2f36;
+  --leaf: #4f9a6e; --seed: #b9874f; --blossom: #e7a2b8; --fruit: #8dbb3c; --ripe: #d4553a;
+  --page-max: 72rem; --r-sm: 6px; --r-md: 12px;
+  --display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 16px/24px var(--sans); }
+a { color: var(--link); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--deck); outline-offset: 2px; }
+h1, h2 { font-family: var(--display); font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: 32px; line-height: 1.1; }
+h2 { font-size: 24px; line-height: 32px; }
+h3 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0; }
+p { margin: 0; }
+.small { font-size: 14px; line-height: 20px; }
+.caption { font-size: 13px; line-height: 18px; color: var(--ink-3); }
+.muted { color: var(--ink-2); }
+.lead { font-size: 18px; line-height: 28px; color: var(--ink-2); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Page and header: one container, one left edge (P7). Quiet header (P1). */
+.wrap { max-width: var(--page-max); margin: 0 auto; padding: 0 16px; }
+.top { background: var(--surface); border-bottom: 1px solid var(--rule); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 8px; font: 700 18px/1 var(--display); color: var(--ink); text-decoration: none; }
+.brand svg { width: 24px; height: 24px; }
+.tabs { display: flex; gap: 4px; }
+.tabs a { padding: 8px 12px; min-height: 40px; display: inline-flex; align-items: center; border-radius: var(--r-sm); color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: 15px; }
+.tabs a[aria-current="page"] { color: var(--ink); background: var(--sunk); box-shadow: inset 0 -3px 0 var(--grow); }
+main { padding: 24px 0 64px; }
+.foot { border-top: 1px solid var(--rule); padding: 16px 0 32px; }
+@media (min-width: 640px) { .wrap { padding: 0 24px; } main { padding-top: 40px; } h1 { font-size: 40px; } }
+
+/* Surfaces (P6: flat, raised, overlay) */
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-md); padding: 20px; }
+@media (min-width: 640px) { .panel { padding: 28px; } }
+
+/* Buttons (P2: no arrows; P9: disabled without opacity) */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: var(--r-sm); border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink); font: 600 16px/1 var(--sans); text-decoration: none; cursor: pointer; }
+.btn-primary { background: var(--action); border-color: var(--action-edge); color: var(--on-action); }
+.btn-primary:hover { background: #e8971a; }
+.btn-help { background: var(--help-bg); border-color: var(--help); color: var(--help); }
+.btn-quiet { border-color: transparent; background: transparent; color: var(--link); text-decoration: underline; padding: 0 8px; }
+.btn[disabled], .btn[aria-disabled="true"] { background: var(--sunk); border-color: var(--rule); color: var(--ink-3); cursor: not-allowed; }
+.btn-block { width: 100%; }
+
+/* Mode label: practice vs check stays, in readable form (P2) */
+.mode { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+.mode-check { background: var(--deck); color: #f4f7f7; }
+.mode-help { background: var(--help-bg); color: var(--help); }
+.tag { display: inline-block; font-size: 13px; line-height: 18px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.tag-ready { color: var(--attn); background: var(--attn-bg); }
+.tag-held { color: var(--grow); background: var(--grow-bg); }
+
+/* Stage glyph: one vocabulary everywhere (Seed, Leaf, Blossom, Green fruit, Ripe fruit) */
+.glyph { width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--sunk); border: 1px solid var(--rule); display: grid; place-items: center; }
+.glyph svg { width: 20px; height: 20px; }
+
+/* Rows */
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--rule); }
+.rows li:first-child { border-top: 0; }
+.rows .grow-1 { flex: 1; min-width: 0; }
+
+/* Radio cards for choosing a skill */
+.choice { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border: 1px solid var(--rule-strong); border-radius: var(--r-md); background: var(--surface); cursor: pointer; }
+.choice + .choice { margin-top: 12px; }
+.choice input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--deck); }
+.choice:has(input:checked) { border: 2px solid var(--deck); padding: 15px; background: var(--sunk); }
+
+.stack > * + * { margin-top: var(--gap, 16px); }
+
+/* Review-only state switcher: not part of the design */
+.review-bar { position: fixed; right: 8px; bottom: 8px; z-index: 50; background: #fff; border: 1px dashed #999; border-radius: 6px; padding: 4px 6px; font: 12px/1.4 ui-monospace, monospace; color: #555; }
+.review-bar a { color: #555; margin: 0 2px; }
+.review-bar a[aria-current] { font-weight: 700; color: #000; }
+[hidden] { display: none !important; }

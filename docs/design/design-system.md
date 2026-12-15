@@ -11,6 +11,7 @@ Status: living specification, v0.1. Approved items describe what the app does to
 - **Improve (proposed).** One page width and canvas colour, a fixed type scale with 16 px body text, three radii and three elevations, disabled states that do not rely on opacity, and retiring generic treatments (monospace caps eyebrows, middle-dot strings, arrow-suffixed buttons).
 - **Home is Today (approved).** The rotating tree shows one earned stage per planted concept alongside today’s mission. My Progress jumps to the 3D progress tree, detailed actions and skill beds. The catalog map and List view live at `/tree`. See [Home: Today](#home-today-approved-2026-12-14).
 - **Known defects.** Home page width (78rem) does not match the header (72rem), so their left edges differ. Home uses a different canvas colour from every other screen. Several labels are 11–12 px.
+- **Simplest interface (proposed).** Two tabs, one action per learner state, and a focus-mode session. Direction B is recommended and awaits approval: [simplest directions](../../design/samples/simplest/README.md).
 - **References.** For maintenance, the running app plus the approved baselines in `apps/web/e2e/visual.spec.ts-snapshots/`. Farm, orchard and valley studies are historical and are not design references.
 
 ## How to use this spec
@@ -251,6 +252,7 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 
 | Date | Decision | Status | Rationale |
 | --- | --- | --- | --- |
+| 2026-12-15 | Simplest interface: Today and Progress as the only tabs, one primary action per learner state, a focus-mode session with an end summary, and one stage vocabulary. Direction B (the action plus a static tree) is recommended; the 3D tree would move to Progress | Proposed | [Simplest interface directions](../../design/samples/simplest/README.md). The phone home is ~5,600 px with three start controls and 66 controls; B cuts it to ~1,050 px with one |
 | 2026-12-15 | Show one earned marker per planted concept in both Today trees | Approved | Every marker represents learner progress. Only branch structure may be decorative. |
 | 2026-12-14 | Start Today with the illustrated tree and mission | Implemented for review | Match the supplied mockup while keeping the existing progress and practice tools accessible below. |
 | 2026-12-14 | Skill tree replaces the farm valley as home | Superseded (tree kept at `/tree`) | [Skill tree home](2026-12-skill-tree-home.md) |

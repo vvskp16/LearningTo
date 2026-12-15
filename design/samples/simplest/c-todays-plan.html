@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction C: today's plan | LearningTo simplest interface</title>
+<link rel="stylesheet" href="simplest.css">
+</head>
+<body data-states="new due lapsed caught-up">
+<a class="visually-hidden" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11" stroke="#2e6f55" stroke-width="2" stroke-linecap="round"/><path d="M12 12C12 7 8 4 3 4c0 5 4 8 9 8zM12 10c0-4 3-7 9-7 0 4-3 7-9 7z" fill="#4f9a6e"/></svg>LearningTo</a>
+  <nav class="tabs" aria-label="Main"><a href="#" aria-current="page">Today</a><a href="progress.html">Progress</a></nav>
+</div></header>
+<main id="main"><div class="wrap">
+
+<style>
+ .c-grid { display:grid; gap:24px; }
+ @media (min-width:1024px) { .c-grid { grid-template-columns: minmax(0,1.5fr) minmax(300px,1fr); align-items:start; } }
+ .c-sticky { position: sticky; bottom: 0; background: var(--surface); border-top: 1px solid var(--rule); padding: 12px 16px; margin: 0 -16px; }
+ @media (min-width:640px) { .c-sticky { position: static; border: 0; padding: 0; margin: 0; background: none; } }
+</style>
+<p class="caption">Tuesday 15 December</p>
+<div class="c-grid" style="margin-top:12px">
+  <section class="panel stack" aria-labelledby="h-plan">
+    <div data-state-only="due"><h1 id="h-plan">Today's plan</h1><p class="lead" style="margin-top:8px">About 4 minutes. Checks first, while your memory is fresh from the gap.</p></div>
+    <div data-state-only="lapsed"><h1>Welcome back</h1><p class="lead" style="margin-top:8px">9 weeks away. Everything you earned is kept. Here is a short plan to pick up again.</p></div>
+    <div data-state-only="caught-up"><h1>Today's plan</h1><p class="lead" style="margin-top:8px">No checks today. Your next one is Thursday.</p></div>
+    <div data-state-only="new"><h1>Your first plan</h1><p class="lead" style="margin-top:8px">Choose a skill. Your plan will hold one concept to practise with help.</p></div>
+
+    <ol class="rows" data-state-only="due" aria-label="Plan">
+      <li><span data-glyph="leaf"></span><span class="grow-1"><strong>Two-digit addition</strong><br><span class="small" style="font-weight:600;color:var(--ink)">Check, no help</span><span class="small muted"> in Mental addition</span></span></li>
+      <li><span data-glyph="leaf"></span><span class="grow-1"><strong>Note values</strong><br><span class="small" style="font-weight:600;color:var(--ink)">Check, no help</span><span class="small muted"> in Read sheet music</span></span></li>
+      <li><span data-glyph="blossom"></span><span class="grow-1"><strong>Bass clef notes</strong><br><span class="small" style="font-weight:600;color:var(--ink)">Check, no help</span><span class="small muted"> in Read sheet music</span></span></li>
+      <li><span data-glyph="open"></span><span class="grow-1"><strong>Intervals</strong> <span class="caption">optional</span><br><span class="small" style="font-weight:600;color:var(--help)">Practice, help allowed</span><span class="small muted"> in Read sheet music</span></span></li>
+    </ol>
+    <ol class="rows" data-state-only="lapsed" aria-label="Plan">
+      <li><span data-glyph="blossom"></span><span class="grow-1"><strong>Bass clef notes</strong><br><span class="small" style="font-weight:600;color:var(--ink)">Check, no help</span><span class="small muted"> in Read sheet music</span></span></li>
+      <li><span data-glyph="leaf"></span><span class="grow-1"><strong>Note values</strong><br><span class="small" style="font-weight:600;color:var(--ink)">Check, no help</span><span class="small muted"> in Read sheet music</span></span></li>
+      <li><span data-glyph="green"></span><span class="grow-1"><strong>Lines and spaces</strong><br><span class="small" style="font-weight:600;color:var(--ink)">Check, no help</span><span class="small muted"> in Read sheet music</span></span></li>
+      <li><span data-glyph="leaf"></span><span class="grow-1"><strong>Two-digit addition</strong><br><span class="small" style="font-weight:600;color:var(--ink)">Check, no help</span><span class="small muted"> in Mental addition</span></span></li>
+    </ol>
+    <ol class="rows" data-state-only="caught-up" aria-label="Plan">
+      <li><span data-glyph="open"></span><span class="grow-1"><strong>Intervals</strong><br><span class="small" style="font-weight:600;color:var(--help)">Practice, help allowed</span><span class="small muted"> in Read sheet music</span></span></li>
+    </ol>
+    <form data-skill-choice data-state-only="new" class="stack">
+      <fieldset style="border:0;margin:0;padding:0">
+        <legend class="visually-hidden">Choose a skill</legend>
+        <label class="choice"><input type="radio" name="skill" value="Read sheet music"><span><strong>Read sheet music</strong><br><span class="small muted">Name notes, rhythms and keys.</span></span></label>
+        <label class="choice"><input type="radio" name="skill" value="Mental addition"><span><strong>Mental addition</strong><br><span class="small muted">Add two-digit numbers in your head.</span></span></label>
+      </fieldset>
+      <div class="c-sticky"><button class="btn btn-primary btn-block" data-start aria-disabled="true" type="submit">Choose a skill to start</button>
+      <p class="caption" data-hint hidden role="status" style="margin-top:8px">Pick one of the two skills first.</p></div>
+    </form>
+
+    <div class="c-sticky" data-state-only="due"><a class="btn btn-primary btn-block" href="session.html#question">Start plan</a></div>
+    <div class="c-sticky" data-state-only="lapsed"><a class="btn btn-primary btn-block" href="session.html#question">Start plan</a></div>
+    <div class="c-sticky" data-state-only="caught-up"><a class="btn btn-primary btn-block" href="session.html#practice">Start practice</a></div>
+    <p class="small" data-state-only="due lapsed caught-up"><a href="#">Change plan</a> <span class="muted">to drop an item or add practice.</span></p>
+  </section>
+
+  <section class="panel stack" aria-labelledby="h-soon" data-state-only="due lapsed caught-up">
+    <h2 id="h-soon">Coming up</h2>
+    <ul class="rows">
+      <li><span class="grow-1"><strong>Thursday</strong><br><span class="small muted">Ledger lines</span></span></li>
+      <li><span class="grow-1"><strong>Next Tuesday</strong><br><span class="small muted">Treble clef notes</span></span></li>
+      <li><span class="grow-1"><strong>Next Friday</strong><br><span class="small muted">Lines and spaces</span></span></li>
+    </ul>
+  </section>
+</div>
+</div></main>
+<footer class="foot"><div class="wrap caption">
+  <a href="#">How LearningTo works</a> · <a href="#">Save your progress</a>
+</div></footer>
+<script src="simplest.js"></script>
+</body>
+</html>

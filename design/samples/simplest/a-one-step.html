@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction A: one next step | LearningTo simplest interface</title>
+<link rel="stylesheet" href="simplest.css">
+</head>
+<body data-states="new due lapsed caught-up">
+<a class="visually-hidden" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11" stroke="#2e6f55" stroke-width="2" stroke-linecap="round"/><path d="M12 12C12 7 8 4 3 4c0 5 4 8 9 8zM12 10c0-4 3-7 9-7 0 4-3 7-9 7z" fill="#4f9a6e"/></svg>LearningTo</a>
+  <nav class="tabs" aria-label="Main"><a href="#" aria-current="page">Today</a><a href="progress.html">Progress</a></nav>
+</div></header>
+<main id="main"><div class="wrap">
+
+<div style="max-width:560px;margin:0 auto;--gap:24px" class="stack">
+  <p class="caption">Tuesday 15 December</p>
+  <div class="panel">
+<section data-state-only="new" class="stack" aria-labelledby="h-new">
+  <h1 id="h-new">Learn a skill you can keep</h1>
+  <p class="lead">Practise with help today. Come back tomorrow and see what you can do on your own.</p>
+  <form data-skill-choice class="stack" style="--gap:20px">
+    <fieldset style="border:0;margin:0;padding:0">
+      <legend class="small muted" style="margin-bottom:12px">Choose one to start. You can add more later.</legend>
+      <label class="choice"><input type="radio" name="skill" value="Read sheet music"><span><strong>Read sheet music</strong><br><span class="small muted">Name notes, rhythms and keys. 12 short concepts.</span></span></label>
+      <label class="choice"><input type="radio" name="skill" value="Mental addition"><span><strong>Mental addition</strong><br><span class="small muted">Add two-digit numbers in your head.</span></span></label>
+    </fieldset>
+    <div>
+      <button class="btn btn-primary btn-block" data-start aria-disabled="true" type="submit">Choose a skill to start</button>
+      <p class="caption" data-hint hidden role="status" style="margin-top:8px">Pick one of the two skills first.</p>
+    </div>
+  </form>
+</section>
+<section data-state-only="due" class="stack" aria-labelledby="h-due">
+  <h1 id="h-due">3 checks are ready</h1>
+  <p class="lead">About 2 minutes. One answer each, without help. That is what makes it count.</p>
+  <a class="btn btn-primary btn-block" href="session.html#question">Start 3 checks</a>
+  <p class="small muted">Afterwards, if you like: <a href="session.html#practice">practise Intervals</a> with help.</p>
+</section>
+<section data-state-only="lapsed" class="stack" aria-labelledby="h-lapsed">
+  <h1 id="h-lapsed">Welcome back</h1>
+  <p class="lead">It has been 9 weeks. Everything you earned is kept. 4 quick checks show what is still there.</p>
+  <a class="btn btn-primary btn-block" href="session.html#question">Start 4 checks</a>
+  <p class="small muted">If something slipped, you get a short refresher right after. Nothing is taken away.</p>
+</section>
+<section data-state-only="caught-up" class="stack" aria-labelledby="h-done">
+  <h1 id="h-done">You are done for today</h1>
+  <p class="lead">Your next check is on Thursday: Ledger lines.</p>
+  <a class="btn btn-primary btn-block" href="session.html#practice">Practise something new</a>
+  <p class="small muted">Up next is Intervals, in Read sheet music. Help is allowed.</p>
+</section></div>
+  <p data-state-only="due lapsed caught-up" class="small muted" style="text-align:center">See all your skills in <a href="progress.html">Progress</a>.</p>
+</div>
+</div></main>
+<footer class="foot"><div class="wrap caption">
+  <a href="#">How LearningTo works</a> · <a href="#">Save your progress</a>
+</div></footer>
+<script src="simplest.js"></script>
+</body>
+</html>

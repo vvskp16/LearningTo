@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progress | LearningTo simplest interface</title>
+<link rel="stylesheet" href="simplest.css">
+</head>
+<body data-states="growing">
+<a class="visually-hidden" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11" stroke="#2e6f55" stroke-width="2" stroke-linecap="round"/><path d="M12 12C12 7 8 4 3 4c0 5 4 8 9 8zM12 10c0-4 3-7 9-7 0 4-3 7-9 7z" fill="#4f9a6e"/></svg>LearningTo</a>
+  <nav class="tabs" aria-label="Main"><a href="#">Today</a><a href="progress.html" aria-current="page">Progress</a></nav>
+</div></header>
+<main id="main"><div class="wrap">
+
+<style>
+ .p-grid { display:grid; gap:24px; }
+ @media (min-width:1024px) { .p-grid { grid-template-columns: minmax(300px,1fr) minmax(0,1.6fr); align-items:start; } }
+ details > summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between; gap:12px; align-items:center; padding: 12px 0; min-height:48px; }
+ details > summary::-webkit-details-marker { display:none; }
+ details > summary::after { content:"Show"; color: var(--link); font-size:14px; text-decoration: underline; }
+ details[open] > summary::after { content:"Hide"; }
+ details + details { border-top: 1px solid var(--rule); }
+</style>
+<h1>Progress</h1>
+<p class="lead" style="margin-top:8px">What you have earned, and what is next. Only checks without help grow blossoms and fruit.</p>
+<div class="p-grid" style="margin-top:24px">
+  <section class="panel stack" aria-labelledby="h-tree"><h2 id="h-tree">Your tree</h2><svg viewBox="0 0 220 170" role="img" aria-label="Your tree: 5 concepts with leaves, 3 with blossoms, 2 with green fruit" style="width:100%;max-width:260px;display:block;margin:0 auto">
+  <path d="M110 165 C108 130 112 110 110 80" stroke="#8a5a3b" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M110 110 C90 100 70 95 45 70 M110 95 C130 85 155 80 178 58 M110 82 C104 60 100 45 92 22 M110 82 C118 62 128 46 140 26 M110 125 C135 120 160 118 190 104 M110 120 C85 118 60 118 30 108" stroke="#8a5a3b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g><circle cx="45" cy="70" r="7" fill="#8dbb3c"/><circle cx="178" cy="58" r="7" fill="#8dbb3c"/>
+  <circle cx="92" cy="22" r="6" fill="#e7a2b8"/><circle cx="140" cy="26" r="6" fill="#e7a2b8"/><circle cx="190" cy="104" r="6" fill="#e7a2b8"/>
+  <ellipse cx="30" cy="108" rx="7" ry="4" fill="#4f9a6e"/><ellipse cx="62" cy="86" rx="7" ry="4" fill="#4f9a6e"/><ellipse cx="160" cy="118" rx="7" ry="4" fill="#4f9a6e"/><ellipse cx="124" cy="52" rx="7" ry="4" fill="#4f9a6e"/><ellipse cx="150" cy="70" rx="7" ry="4" fill="#4f9a6e"/>
+  <circle cx="75" cy="40" r="4" fill="none" stroke="#66797e" stroke-dasharray="2 2"/><circle cx="200" cy="80" r="4" fill="none" stroke="#66797e" stroke-dasharray="2 2"/></g>
+</svg>
+    <p class="caption" style="text-align:center">Drag to turn the full 3D tree. <a href="#">Open it</a></p></section>
+  <div class="stack" style="--gap:24px">
+    <section class="panel" aria-labelledby="h-music">
+      <h2 id="h-music">Read sheet music</h2>
+      <p class="small muted" style="margin-top:4px">5 of 12 concepts growing. 2 checks ready.</p>
+      <details open><summary><h3>The staff</h3></summary><ul class="rows">
+        <li><span data-glyph="green"></span><span class="grow-1"><strong>Lines and spaces</strong><br><span class="small muted">Green fruit. Next check next Friday.</span></span></li>
+        <li><span data-glyph="green"></span><span class="grow-1"><strong>Treble clef notes</strong><br><span class="small muted">Green fruit. Next check next Tuesday.</span></span></li>
+        <li><span data-glyph="blossom"></span><span class="grow-1"><strong>Bass clef notes</strong> <span class="tag tag-ready">Check ready</span><br><span class="small muted">Blossom. Recalled after a day.</span></span></li>
+        <li><span data-glyph="leaf"></span><span class="grow-1"><strong>Ledger lines</strong><br><span class="small muted">Leaf. Next check Thursday.</span></span></li>
+      </ul></details>
+      <details><summary><h3>Rhythm</h3></summary><ul class="rows"><li><span data-glyph="leaf"></span><span class="grow-1"><strong>Note values</strong> <span class="tag tag-ready">Check ready</span><br><span class="small muted">Leaf. Practised with help.</span></span></li></ul></details>
+      <details><summary><h3>Sharps and keys</h3></summary><ul class="rows"><li><span data-glyph="open"></span><span class="grow-1"><strong>Intervals</strong><br><span class="small muted">Not started. Suggested next.</span></span></li></ul></details>
+    </section>
+    <section class="panel" aria-labelledby="h-math">
+      <h2 id="h-math">Mental addition</h2>
+      <p class="small muted" style="margin-top:4px">1 of 1 concept growing. 1 check ready.</p>
+      <ul class="rows" style="margin-top:8px"><li><span data-glyph="leaf"></span><span class="grow-1"><strong>Two-digit addition</strong> <span class="tag tag-ready">Check ready</span><br><span class="small muted">Leaf. Practised with help.</span></span></li></ul>
+    </section>
+    <a class="btn" href="#">Add a skill</a>
+  </div>
+</div>
+</div></main>
+<footer class="foot"><div class="wrap caption">
+  <a href="#">How LearningTo works</a> · <a href="#">Save your progress</a>
+</div></footer>
+<script src="simplest.js"></script>
+</body>
+</html>
