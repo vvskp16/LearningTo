@@ -48,17 +48,17 @@ export function catalogBranches(garden: ApiGarden) {
 }
 export type Growth = ReturnType<typeof catalogBranches>;
 export type Point = { x: number; y: number; z: number };
-type Segment = { kind: "branch"; from: Point; to: Point; width: number; id: number };
+type Limb = { kind: "branch"; rings: { center: Point; radius: number }[]; sides: number };
+
 type Part = {
   kind: "leaf" | "flower" | "fruit" | "seed" | "empty";
   conceptId: string;
   stage: GrowthStage | null;
-  from: Point;
   to: Point;
+  direction: Point;
   width: number;
-  id: number;
 };
-export type Piece = Segment | Part;
+export type Piece = Limb | Part;
 
 // Orthographic camera looking down into the crown. Y increases towards the roots.
 export function camera(yaw: number, zoom: number) {
@@ -76,74 +76,125 @@ function polar(angle: number, r: number, h: number, side = 0) {
   return { x: x * r + z * side, y: h, z: z * r - x * side };
 }
 
+type Curve = [Point, Point, Point, Point];
+
+// Cubic curves give each branch a tangent where it grows out of its parent.
+function along([a, b, c, d]: Curve, t: number): Point {
+  const u = 1 - t;
+  const coordinate = (axis: keyof Point) =>
+    u ** 3 * a[axis] + 3 * u ** 2 * t * b[axis] + 3 * u * t ** 2 * c[axis] + t ** 3 * d[axis];
+  return { x: coordinate("x"), y: coordinate("y"), z: coordinate("z") };
+}
+
 export function buildCanopy(style: TreeStyle, growth: Growth) {
   const { step } = orbit(growth.length);
-  const point = (id: number, r: number, h: number, side = 0) => polar(-id * step - 0.48, r, h, side);
-  const anchors = growth.map((_, id) => point(id, 192, -32));
+  const point = (id: number, radius: number, height: number, side = 0) =>
+    polar(-id * step - 0.48, radius, height, side);
+  const anchors: Point[] = [];
   const pieces: Piece[] = [];
-  function limb(id: number, a: Point, b: Point, end: Point, w: number, tip: number, steps = 8) {
-    let from = a;
-    for (let i = 1; i <= steps; i++) {
-      const t = i / steps,
-        u = 1 - t;
-      const axis = (k: keyof Point) => u * u * a[k] + 2 * u * t * b[k] + t * t * end[k];
-      const to = { x: axis("x"), y: axis("y"), z: axis("z") };
-      pieces.push({ kind: "branch", from, to, width: style.branch.size * (w * u + tip * t), id });
-      from = to;
-    }
-  }
-  const foot = { x: 0, y: 239, z: 0 },
-    base = { x: -10, y: 155, z: 9 };
-  limb(-1, foot, { x: 46, y: 199, z: -12 }, base, 42, 34, 16);
-  limb(-1, base, { x: -44, y: 72, z: 20 }, point(0, 0, 16), 35, 29, 16);
-  for (let i = 0; i < 7; i++)
-    limb(-1, foot, polar((i * Math.PI * 2) / 7, 36, 241, -25), polar((i * Math.PI * 2) / 7, 91, 264), 22, 1);
-  for (let id = 0; id < growth.length; id++) {
-    const fork = point(id, 103, 5, -18);
-    limb(id, point(id, 0, 18), point(id, 49, -14, 22), fork, 29, 15, 13);
-    limb(id, fork, point(id, 150, 21, -23), point(id, 206, -22), 16, 6, 12);
-    const count = 3 + Math.round(style.branch.amount * 4);
-    for (let j = 0; j < count; j++) {
-      const r = seeded(`shoot-${id}-${j}`);
-      const side = j % 2 === 0 ? 1 : -1;
-      const radius = j < 4 ? 205 : 105 + r() * 90;
-      const start = radius === 205 ? point(id, 206, -22) : fork;
-      const spread = side * (32 + r() * 68);
-      const endR = Math.min(253, radius + 28 + r() * 56);
-      const h = -13 - r() * 58 + (j % 3 === 0 ? 102 : 0);
-      const end = point(id, endR, h, spread);
-      limb(id, start, point(id, radius + 23, h * 0.26, spread * 0.35 - 18), end, 5.3, 1.4);
-      for (let k = 0; k < 3; k++) {
-        const tip = point(id, endR + 6 + r() * 14, h - 6 - r() * 26, spread + (k - 1) * 30);
-        limb(id, end, point(id, endR, h - 13, spread + (k - 1) * 21), tip, 1.8, 0.7, 3);
+
+  function limb(id: number, curve: Curve, base: number, tip: number, count: number) {
+    const rings = Array.from({ length: count + 2 }, (_, index) => {
+      if (index === 0) {
+        const baseCap = id === -1 && base >= 20 ? { ...curve[0], y: curve[0].y + 13 } : curve[0];
+        return { center: baseCap, radius: 0.07 };
       }
+      const t = (index - 1) / count || 0.001;
+      const flare = Math.exp(-18 * t) * base * 0.08;
+      const radius = (tip + (base - tip) * (1 - t) ** 0.87 + flare) * style.branch.size;
+      // Side branches start inside their parent. The first visible ring grows
+      // out of the wood instead of exposing a cut plane at the junction.
+      const emergence = id === -1 && base >= 20 ? 1 : Math.min(1, 0.35 + t * count * 0.44);
+      return { center: along(curve, t), radius: radius * emergence };
+    });
+    pieces.push({ kind: "branch", rings, sides: base >= 11 ? 18 : base >= 3 ? 10 : 6 });
+  }
+
+  const foot = { x: -7, y: 242, z: 0 };
+  const trunk: Curve = [foot, { x: 39, y: 171, z: -29 }, { x: -44, y: 74, z: 16 }, { x: 0, y: -11, z: -9 }];
+  limb(-1, trunk, 25, 0.4, 33);
+  for (let index = 0; index < 6; index++) {
+    const angle = index * 1.02 + 0.35;
+    const length = [68, 46, 82, 53, 45, 61][index];
+    limb(
+      -1,
+      [along(trunk, 0.14), polar(angle, 29, 234), polar(angle, length * 0.72, 247), polar(angle, length, 253)],
+      10,
+      0.4,
+      10,
+    );
+  }
+
+  growth.forEach((branch, id) => {
+    const random = seeded(branch.id);
+    const forkHeight = 0.47 + (0.4 * id) / Math.max(1, growth.length - 1);
+    const leaderTip = point(id, 247, -73 + 30 * random(), -30 + 46 * random());
+    const leader: Curve = [
+      along(trunk, forkHeight),
+      point(id, 48, along(trunk, forkHeight).y - 36, -16 + 31 * random()),
+      point(id, 164, 14 - 62 * random(), -43 + 59 * random()),
+      leaderTip,
+    ];
+    anchors.push(along(leader, 0.78));
+    limb(id, leader, 15 - (6 * id) / Math.max(1, growth.length - 1), 0.9, 22);
+
+    // Spare twigs give the woody scaffold some asymmetry without implying growth.
+    const twigCount = Math.round(style.branch.amount * 4);
+    for (let index = 0; index < twigCount; index++) {
+      const side = (index % 2 ? 1 : -1) * (24 + random() * 51);
+      const start = along(leader, 0.46 + (index * 0.41) / Math.max(1, twigCount));
+      const middle = point(id, 163 + 54 * random(), start.y - 20 - 23 * random(), side * 0.75);
+      const end = point(id, 217 + 42 * random(), middle.y - 19 - 27 * random(), side);
+      const shoot: Curve = [
+        start,
+        { x: (start.x + middle.x) / 2, y: start.y - 15, z: (start.z + middle.z) / 2 },
+        middle,
+        end,
+      ];
+      limb(id, shoot, 2.8, 0.42, 11);
+      const fork = along(shoot, 0.59);
+      limb(
+        id,
+        [fork, along(shoot, 0.74), point(id, 225, fork.y - 27, side * 1.18), point(id, 238, fork.y - 41, side * 1.43)],
+        1.3,
+        0.35,
+        7,
+      );
     }
-    const nodes = growth[id].nodes;
-    nodes.forEach(({ id: conceptId, status: { stage } }, i) => {
+
+    branch.nodes.forEach(({ id: conceptId, status: { stage } }, index) => {
       const kind = ornament(stage) ?? "empty";
-      // Fan the tips around the branch label. Keep a bare attachment point
-      // before planting, then replace that point with exactly one earned part.
-      const t = nodes.length === 1 ? 0.35 : i / (nodes.length - 1);
+      const t = branch.nodes.length === 1 ? 0.4 : index / (branch.nodes.length - 1);
       const side = -112 + 168 * t * t;
-      const tip = point(id, 231 + 22 * Math.sin(t * Math.PI), -100 + 161 * t, side);
-      limb(id, point(id, 202, -22), point(id, 217, tip.y * 0.37, side * 0.63), tip, 4, 1.6);
+      const tip = point(id, 230 + 22 * Math.sin(t * Math.PI), -95 + 157 * t, side);
+      const shootRise = index % 2 === 0 ? 16 : -22;
+      const start = along(leader, 0.55 + t * 0.35);
+      const towardTip = point(id, 210, tip.y * 0.78 + start.y * 0.22 + shootRise, side * 0.77);
+      limb(id, [start, along(leader, 0.63 + t * 0.32), towardTip, tip], 3.7 - t * 0.8, 0.68, 15);
       const width =
         kind === "empty"
           ? 5
           : kind === "seed"
-            ? 10
+            ? 9
             : style[kind].size *
               (kind === "leaf"
                 ? stage === "sprout"
-                  ? 13
+                  ? 12
                   : stage === "seedling"
-                    ? 17
-                    : 21
+                    ? 16
+                    : 19
                 : kind === "fruit"
-                  ? 18
-                  : 16);
-      pieces.push({ kind, conceptId, stage, from: tip, to: tip, width, id });
+                  ? 14
+                  : 15);
+      pieces.push({
+        kind,
+        conceptId,
+        stage,
+        to: tip,
+        width,
+        direction: { x: tip.x - towardTip.x, y: tip.y - towardTip.y, z: tip.z - towardTip.z },
+      });
     });
-  }
+  });
   return { pieces, anchors };
 }

@@ -1,0 +1,53 @@
+import type { Piece, Point } from "./canopy-model";
+
+type Vertex = { position: Point; light: number };
+export type BarkFace = readonly [Vertex, Vertex, Vertex, Vertex];
+
+const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y + a.z * b.z;
+const cross = (a: Point, b: Point): Point => ({
+  x: a.y * b.z - a.z * b.y,
+  y: a.z * b.x - a.x * b.z,
+  z: a.x * b.y - a.y * b.x,
+});
+function unit(p: Point): Point {
+  const length = Math.hypot(p.x, p.y, p.z) || 1;
+  return { x: p.x / length, y: p.y / length, z: p.z / length };
+}
+const lightDirection = unit({ x: -0.48, y: -0.8, z: 0.35 });
+
+/** A connected tube with lengthwise ridges. Carry the same cross-section frame
+ * down the curve so ridges continue through bends and taper with the wood. */
+export function barkFaces(limb: Extract<Piece, { kind: "branch" }>): BarkFace[] {
+  const { rings, sides } = limb;
+  let across = { x: 0, y: 0, z: 1 };
+  const contours = rings.map(({ center, radius }, index) => {
+    const next = rings[Math.min(index + 1, rings.length - 1)].center;
+    const previous = rings[Math.max(index - 1, 0)].center;
+    const tangent = unit({ x: next.x - previous.x, y: next.y - previous.y, z: next.z - previous.z });
+    const vertical = unit(cross(tangent, across));
+    across = unit(cross(vertical, tangent));
+    return Array.from({ length: sides }, (_, side) => {
+      const angle = (side * 2 * Math.PI) / sides;
+      const a = Math.cos(angle);
+      const b = Math.sin(angle);
+      const normal = {
+        x: a * across.x + b * vertical.x,
+        y: a * across.y + b * vertical.y,
+        z: a * across.z + b * vertical.z,
+      };
+      const phase = 7 * angle + index * 0.06;
+      const ridge = 0.045 * Math.sin(phase) + 0.035 * Math.cos(4 * angle + index * 0.03);
+      const r = radius * (1 + ridge);
+      return {
+        position: { x: center.x + r * normal.x, y: center.y + r * normal.y, z: center.z + r * normal.z },
+        light: 0.55 + 0.54 * Math.max(0, dot(normal, lightDirection)) + ridge * 0.8,
+      };
+    });
+  });
+  return contours.slice(1).flatMap((ring, index) =>
+    ring.map((vertex, side): BarkFace => {
+      const other = (side + 1) % sides;
+      return [contours[index][side], contours[index][other], ring[other], vertex];
+    }),
+  );
+}
