@@ -4,7 +4,7 @@
   user-select: none;
   color: #f1ffff;
   font:
-    500 1.62cqw/1.22 var(--font-plex-sans),
+    500 max(13px, 1.62cqw)/1.22 var(--font-plex-sans),
     sans-serif;
 }
 .branch-scene > * {
@@ -46,6 +46,7 @@
   box-shadow: 0 0.6cqw 2cqw #00121788;
 }
 .branch-name {
+  min-height: 28px;
   border-radius: 4cqw;
   padding: 0.55cqw 1.25cqw;
   white-space: nowrap;
@@ -65,7 +66,7 @@
   padding: 0.75cqw 1.3cqw;
 }
 .branch-scene small {
-  font-size: 1.34cqw;
+  font-size: max(13px, 1.34cqw);
   font-weight: 400;
   display: block;
   text-transform: none;
@@ -84,7 +85,7 @@
   width: 100%;
 }
 .th-sidebar .branch-info {
-  font-size: max(12px, 1em);
+  font-size: max(13px, 1em);
   line-height: 1.45;
 }
 .branch-info a {
@@ -120,8 +121,10 @@
   left: 50%;
   top: 97.5%;
   color: #c5dce0;
-  font-size: 1.58cqw;
+  font-size: max(13px, 1.58cqw);
   white-space: nowrap;
+  min-height: 28px;
+  padding-inline: 8px;
 }
 
 .branch-name {
@@ -138,7 +141,7 @@
 @container (max-width:550px) {
   .branch-name {
     min-height: 24px;
-    font-size: 2.6cqw;
+    font-size: max(13px, 2.6cqw);
     padding: 1cqw 1.4cqw;
     max-width: 38%;
     white-space: normal;
@@ -148,7 +151,7 @@
   }
   .branch-caption {
     top: 98%;
-    font-size: 2.7cqw;
+    font-size: max(13px, 2.7cqw);
   }
 }
 .branch-info p + p {
@@ -178,7 +181,7 @@
   padding: 0.35cqw 0.65cqw;
   border-radius: 0.65cqw;
   background: #081e25cf;
-  font-size: 1.53cqw;
+  font-size: max(13px, 1.53cqw);
   text-align: right;
   width: max-content;
   max-width: 16cqw;

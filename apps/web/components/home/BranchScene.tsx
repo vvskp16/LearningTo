@@ -107,6 +107,8 @@ export function BranchScene({
                 data-concept-id={node.id}
                 data-stage={node.status.stage ?? "unplanted"}
                 className={"growth-tip" + (i === active ? " focused-tip" : "")}
+                // Only the branch in front is in the Tab order; the arrows and labels reach the others.
+                tabIndex={i === active ? undefined : -1}
                 aria-pressed={topic === node.id}
                 aria-label={node.title + " · " + node.status.label}
                 title={node.title + " · " + node.status.label}

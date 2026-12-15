@@ -178,13 +178,11 @@ export function TodayHome() {
   return (
     <>
       {/* The Day/Night switch only shows once plants are drawn here, so it never does nothing. */}
-      <TreeHero garden={garden} due={due} next={next} />
-      <div id="progress" />
       <AppHeader current="today" plants={!isNew} />
-      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+      <main className="pb-16">
         <p className="sr-only" role="status" aria-live="polite">{announce}</p>
 
-        <div className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-end sm:justify-between sm:gap-8 sm:pt-7">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-6 pb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-8 sm:px-6 sm:pt-7">
           {isNew ? (
             <div className="max-w-2xl">
               <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-balance sm:text-4xl">
@@ -208,45 +206,53 @@ export function TodayHome() {
           {search}
         </div>
 
-        {actionError && <Problem message={actionError} />}
+        <TreeHero garden={garden} due={due} next={next} />
 
-        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <HomeGarden garden={garden} tree={tree} leaves={leaves} recent={recent} next={next?.concept.id} onOpen={opened} />
-          <div className="flex min-w-0 flex-col gap-4">
-            {isNew ? (
-              <FirstSession skills={garden.catalog.filter((s) => !plantedIds.has(s.id))} busy={busy} onPlant={plant} />
-            ) : (
-              <>
-                <TodayCard
-                  due={due}
-                  next={next}
-                  nextAt={nextCheckAt(garden)}
-                  welcome={welcomeBack(garden, now)}
-                  planted={justPlot && due.length === 0 ? { title: justPlot.skill.title, concepts: justPlot.concepts.length } : null}
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          {actionError && <Problem message={actionError} />}
+
+          {isNew ? (
+            // A first visit gets the skill choice at full width: in the side column the cards were squeezed.
+            <div className="mt-6 flex flex-col gap-6">
+              <div className="max-w-3xl">
+                <FirstSession skills={garden.catalog.filter((s) => !plantedIds.has(s.id))} busy={busy} onPlant={plant} />
+              </div>
+              <HomeGarden garden={garden} tree={tree} leaves={leaves} recent={recent} next={next?.concept.id} onOpen={opened} />
+            </div>
+          ) : (
+            <>
+              <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+                <HomeGarden garden={garden} tree={tree} leaves={leaves} recent={recent} next={next?.concept.id} onOpen={opened} />
+                <div className="flex min-w-0 flex-col gap-4">
+                  <TodayCard
+                    due={due}
+                    next={next}
+                    nextAt={nextCheckAt(garden)}
+                    welcome={welcomeBack(garden, now)}
+                    planted={justPlot && due.length === 0 ? { title: justPlot.skill.title, concepts: justPlot.concepts.length } : null}
+                    now={now}
+                  />
+                  <NextChecks days={days} />
+                  {hasRecent && <RecentlyOpened recent={recentShown} placed={placed} tree={tree} now={now} onOpen={opened} />}
+                  {started && <KeepGarden id={garden.learner.id} />}
+                  {clock && <DemoClock busy={busy} onSkip={skip} />}
+                </div>
+              </div>
+              <div className="mt-8">
+                <SkillBeds
+                  beds={garden.beds}
+                  catalog={garden.catalog}
                   now={now}
+                  target={garden.desired_retention}
+                  busy={busy}
+                  justPlanted={due.length > 0 ? justPlanted : null}
+                  onPlant={plant}
+                  onOpen={opened}
                 />
-                <NextChecks days={days} />
-                {hasRecent && <RecentlyOpened recent={recentShown} placed={placed} tree={tree} now={now} onOpen={opened} />}
-                {started && <KeepGarden id={garden.learner.id} />}
-                {clock && <DemoClock busy={busy} onSkip={skip} />}
-              </>
-            )}
-          </div>
+              </div>
+            </>
+          )}
         </div>
-        {!isNew && (
-          <div className="mt-8">
-            <SkillBeds
-              beds={garden.beds}
-              catalog={garden.catalog}
-              now={now}
-              target={garden.desired_retention}
-              busy={busy}
-              justPlanted={due.length > 0 ? justPlanted : null}
-              onPlant={plant}
-              onOpen={opened}
-            />
-          </div>
-        )}
       </main>
     </>
   );
