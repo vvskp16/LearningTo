@@ -101,6 +101,11 @@ function fromSketch([x, y, depth]: SketchPoint): Point {
   return { x: x - 345, y: (y - 276 - depth * cameraTilt) / cameraRise, z: depth };
 }
 
+// The sketch gives the trunk its character; pull it near plumb so the tree
+// stands upright, keeping a slight sway and no backward lean that would read
+// as a tilt once the tree turns.
+const plumb = ([x, y, depth]: SketchPoint): SketchPoint => [345 + (x - 345) * 0.22, y, depth * 0.25];
+
 type CrownLimb = {
   trunk: number;
   join: number;
@@ -232,12 +237,12 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
       const collar = Math.min(1, 0.45 + t * count * 0.4);
       rings.push(ring(along(curve, t), collar * (tip + (base - tip) * (1 - t) ** 1.07)));
     }
-    pieces.push({ kind: "branch", rings, sides: base >= 10 ? 18 : base >= 3 ? 10 : 6 });
+    pieces.push({ kind: "branch", rings, sides: base >= 10 ? 24 : base >= 3 ? 10 : 6 });
   }
 
-  const trunk = trunkSketch.map((section) => section.map(fromSketch) as Curve);
+  const trunk = trunkSketch.map((section) => section.map((p) => fromSketch(plumb(p))) as Curve);
   const trunkRadii = [16, 19, 15, 8, 0.4];
-  const trunkRings = [ring(fromSketch([334, 509, 5]), 3)];
+  const trunkRings = [ring(fromSketch(plumb([334, 509, 5])), 3)];
   for (const [index, section] of trunk.entries()) {
     for (let sample = index === 0 ? 0 : 1; sample <= 18; sample++) {
       const t = sample / 18;
@@ -246,7 +251,7 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
       trunkRings.push(ring(along(section, t), radius));
     }
   }
-  pieces.push({ kind: "branch", rings: trunkRings, sides: 22 });
+  pieces.push({ kind: "branch", rings: trunkRings, sides: 34 });
 
   const root = along(trunk[0], 0.16);
   const roots: readonly (readonly [SketchPoint, SketchPoint, SketchPoint])[] = [

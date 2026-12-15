@@ -21,10 +21,11 @@ export function StageMark({ stage, health }: { stage: GrowthStage | null; health
     return <path d={LEAF} fill="var(--tree-leaf-unstarted)" stroke="var(--tree-leaf-unstarted-line)" strokeWidth={1.2} strokeDasharray="2.4 1.8" />;
   }
   if (stage === "seed") {
+    // Planted: a small, still-folded leaf bud on a short stem, so it reads as the leaf to come.
     return (
-      <g>
-        <ellipse cx={0} cy={1} rx={5} ry={7} fill="var(--seed)" stroke="var(--seed-line)" strokeWidth={1.2} transform="rotate(18)" />
-        <path d="M-1 -4 Q 1 0 -1 5" stroke="var(--seed-line)" strokeWidth={0.9} fill="none" transform="rotate(18)" />
+      <g stroke="var(--stem)" strokeWidth={1.1}>
+        <path d="M0 9 L0 2" fill="none" />
+        <path d="M0 -7 C 3.4 -4 3.6 0 0 3 C -3.6 0 -3.4 -4 0 -7 Z" fill="var(--tree-leaf-young)" />
       </g>
     );
   }

@@ -16,7 +16,7 @@ import "./home-garden.css";
 
 const GardenScene = dynamic(() => import("./GardenScene").then((module) => module.GardenScene), { ssr: false });
 const STAGES = [
-  ["seed", "Seed"], ["sprout", "Practice"], ["blossom", "Recalled later"], ["ripe-fruit", "Recall held"],
+  ["seed", "Planted"], ["sprout", "Practice"], ["blossom", "Recalled later"], ["ripe-fruit", "Recall held"],
 ] as const;
 const PARTS: BotanicalPart[] = ["leaf", "flower", "fruit"];
 const PALETTE_KEY = "learningto.treePalette";

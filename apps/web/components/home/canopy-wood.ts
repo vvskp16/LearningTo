@@ -1,6 +1,6 @@
 import type { Piece, Point } from "./canopy-model";
 
-type Vertex = { position: Point; light: number };
+type Vertex = { position: Point; light: number; tone: number };
 export type BarkFace = readonly [Vertex, Vertex, Vertex, Vertex];
 
 const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y + a.z * b.z;
@@ -15,10 +15,23 @@ function unit(p: Point): Point {
 }
 const lightDirection = unit({ x: -0.48, y: -0.8, z: 0.35 });
 
-/** A connected tube with lengthwise ridges. Carry the same cross-section frame
- * down the curve so ridges continue through bends and taper with the wood. */
+/** Repeatable noise in [0, 1) for a pair of integers. */
+function hash(a: number, b: number) {
+  const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+/**
+ * A connected tube with fissured bark. Carry the same cross-section frame down
+ * the curve so fissures continue through bends and taper with the wood.
+ * `tone` runs from 0 (a weathered plate) to 1 (the bottom of a fissure).
+ */
 export function barkFaces(limb: Extract<Piece, { kind: "branch" }>): BarkFace[] {
   const { rings, sides } = limb;
+  const thick = rings.reduce((most, ring) => Math.max(most, ring.radius), 0);
+  // Thin twigs stay smooth; old wood is deeply furrowed.
+  const furrow = Math.min(1, Math.max(0, (thick - 2) / 10));
+  const seed = Math.round(rings[0].center.x * 13 + rings[0].center.z * 7 + sides);
   let across = { x: 0, y: 0, z: 1 };
   const contours = rings.map(({ center, radius }, index) => {
     const next = rings[Math.min(index + 1, rings.length - 1)].center;
@@ -35,12 +48,19 @@ export function barkFaces(limb: Extract<Piece, { kind: "branch" }>): BarkFace[] 
         y: a * across.y + b * vertical.y,
         z: a * across.z + b * vertical.z,
       };
-      const phase = 7 * angle + index * 0.06;
-      const ridge = 0.045 * Math.sin(phase) + 0.035 * Math.cos(4 * angle + index * 0.03);
+      // Each fissure follows one line down the wood, fading out and back in
+      // along its length so the broad plates between fissures join into a net.
+      const fade = Math.min(1, Math.max(0, Math.sin(index * 0.07 + hash(seed + side, 1) * 6.3) * 1.6 + 0.5));
+      const groove = hash(seed + side, 3) < 0.38 ? fade : 0;
+      const ridge = 0.02 * Math.sin(7 * angle + index * 0.06) - furrow * 0.06 * groove;
       const r = radius * (1 + ridge);
+      // Wood is a little shaded where a limb leaves its parent.
+      const collar = Math.min(1, 0.86 + index * 0.035);
+      const weather = Math.sin(index * 0.13 + side * 2.1) * Math.sin(index * 0.041 + side) * 0.05;
       return {
         position: { x: center.x + r * normal.x, y: center.y + r * normal.y, z: center.z + r * normal.z },
-        light: 0.55 + 0.54 * Math.max(0, dot(normal, lightDirection)) + ridge * 0.8,
+        light: (0.55 + 0.54 * Math.max(0, dot(normal, lightDirection)) + weather) * collar,
+        tone: furrow * groove,
       };
     });
   });

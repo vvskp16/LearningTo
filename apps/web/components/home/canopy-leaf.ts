@@ -1,7 +1,8 @@
 import { seeded } from "@/lib/tree/garden-art";
 import type { Point } from "./canopy-model";
 
-type Leaf = { base: Point; direction: Point; size: number; color: string; seed: string };
+/** `narrow` below 1 draws a slim, still-folded bud instead of an open blade. */
+type Leaf = { base: Point; direction: Point; size: number; color: string; seed: string; narrow?: number };
 
 function along(p: Point, axis: Point, distance: number): Point {
   return { x: p.x + distance * axis.x, y: p.y + distance * axis.y, z: p.z + distance * axis.z };
@@ -25,7 +26,7 @@ function tint(color: string, gain: number, light = 0) {
 
 export function drawCanopyLeaf(
   ctx: CanvasRenderingContext2D,
-  { base, direction, size, color, seed }: Leaf,
+  { base, direction, size, color, seed, narrow = 1 }: Leaf,
   project: (p: Point) => Point,
 ) {
   // The petiole follows the twig. The blade turns up towards daylight and
@@ -44,7 +45,7 @@ export function drawCanopyLeaf(
   const across = unit(along(horizontal, cross(horizontal, spine), (random() - 0.5) * 0.68));
   const normal = cross(across, spine);
   const length = size * (1.7 + random() * 0.38);
-  const width = length * (0.235 + random() * 0.065);
+  const width = length * (0.235 + random() * 0.065) * narrow;
   const curve = length * (random() - 0.5) * 0.16;
   const arch = length * (0.08 + random() * 0.1);
   const twist = (random() - 0.5) * 0.48;
@@ -52,7 +53,9 @@ export function drawCanopyLeaf(
   // t runs from the stalk to the tip, s from one margin to the other.
   const surface = (t: number, s: number) => {
     const bow = 4 * t * (1 - t);
-    const span = width * (1 - t) * (2.1 * Math.sqrt(t) + 0.7 * t);
+    // A finely toothed margin: each tooth leans towards the tip.
+    const tooth = Math.abs(s) > 0.99 ? 1 - 0.07 * ((t * 13) % 1) : 1;
+    const span = width * (1 - t) * (2.1 * Math.sqrt(t) + 0.7 * t) * tooth;
     const ridge = along(along(root, spine, t * length), across, bow * curve + s * span);
     return project(along(ridge, normal, arch * bow + span * (s * twist * (t - 0.5) - 0.22 * s * s)));
   };

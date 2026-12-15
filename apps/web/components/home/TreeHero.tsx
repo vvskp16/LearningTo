@@ -61,32 +61,36 @@ function HeroHeader({ count }: { count: number }) {
   );
 }
 
+const LEAF = "M0 -8C5 -5 6 2 0 8C-6 2 -5 -5 0 -8Z";
+const APPLE = "M0 -5C-2 -8 -9 -7 -8 0C-7 6 -3 8 0 7C3 8 7 6 8 0C9 -7 2 -8 0 -5Z";
+
+/** One drawing per stage, matching the markers on the tree, so a glance at the key is enough. */
 function Legend({ style }: { style: TreeStyle }) {
+  const keys: [string, React.ReactNode][] = [
+    ["Not planted", <circle key="o" r="5" fill="#15353b" stroke="#93bec3" strokeWidth="1.4" />],
+    ["Planted", <path key="b" d={LEAF} fill="#c6e38e" transform="scale(0.55 0.85)" />],
+    ["Practised", <path key="l" d={LEAF} fill={style.leaf.color} />],
+    [
+      "Recalled",
+      <g key="f" fill={style.flower.color}>
+        {[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cy="-4.4" rx="3" ry="4.2" transform={`rotate(${r})`} />)}
+        <circle r="2" fill="#f0b52e" />
+      </g>,
+    ],
+    ["Held a week", <path key="g" d={APPLE} fill="#9bc657" />],
+    ["Held a month", <path key="r" d={APPLE} fill={style.fruit.color} />],
+  ];
   return (
-    <aside className="th-panel th-legend">
-      <h2>Explore Your 3D Skill Tree</h2>
-      <p>Each tip is one concept. Select it to see what earned its stage.</p>
-      <ul>
-        <li>Open tip · Not planted</li>
-        <li>Seed · Planted</li>
-        <li style={{ "--dot": style.leaf.color } as React.CSSProperties}>Leaf · Practised</li>
-        <li style={{ "--dot": style.flower.color } as React.CSSProperties}>Blossom · Recalled after a day</li>
-        <li>Green fruit · After a week</li>
-        <li style={{ "--dot": style.fruit.color } as React.CSSProperties}>Ripe fruit · After a month</li>
-      </ul>
-      <div>
-        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true">
-          <ellipse cx="20" cy="20" rx="6" ry="18" />
-          <ellipse cx="20" cy="20" rx="18" ry="6" />
-          <path d="M22 12L26 16L29 10M6 15L2 19L8 20" fill="currentColor" />
-        </svg>
-        <span>
-          <strong>Recall checks are unaided</strong>
-          <br />
-          Drag to rotate · Scroll to zoom
-        </span>
-      </div>
-    </aside>
+    <ul className="th-legend" aria-label="What each marker means">
+      {keys.map(([label, glyph]) => (
+        <li key={label}>
+          <svg width="18" height="18" viewBox="-9 -9 18 18" aria-hidden="true">
+            {glyph}
+          </svg>
+          {label}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -134,9 +138,6 @@ export function TreeHero({ garden, due, next }: Props) {
         </BranchScene>
       </div>
       <footer>
-        <span>
-          <b>⟳ &nbsp;Hover to focus a branch</b> &nbsp;·&nbsp; Drag to explore &nbsp;·&nbsp; Scroll to zoom
-        </span>
         <span>
           <b>The Core Loop</b> &nbsp; Plant → Try &amp; Learn → Return &amp; Check → Relearn or Extend
         </span>
