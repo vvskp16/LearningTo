@@ -230,53 +230,63 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
   }
 
   function limb(curve: Curve, base: number, tip: number, count: number) {
-    const rings = [ring(curve[0], 0.08)];
+    // Start inside the parent with nearly full width, so no flat end face shows at the fork.
+    const rings: { center: Point; radius: number }[] = [];
     for (let index = 0; index <= count; index++) {
       const t = index / count || 0.001;
-      // The base widens within the parent before the limb emerges.
-      const collar = Math.min(1, 0.45 + t * count * 0.4);
+      const collar = Math.min(1, 0.82 + t * count * 0.09);
       rings.push(ring(along(curve, t), collar * (tip + (base - tip) * (1 - t) ** 1.07)));
     }
     pieces.push({ kind: "branch", rings, sides: base >= 10 ? 24 : base >= 3 ? 10 : 6 });
   }
 
   const trunk = trunkSketch.map((section) => section.map((p) => fromSketch(plumb(p))) as Curve);
-  const trunkRadii = [16, 19, 15, 8, 0.4];
-  const trunkRings = [ring(fromSketch(plumb([334, 509, 5])), 3)];
+  const trunkRadii = [17, 17, 14, 8, 1.6];
+  // The trunk widens into a root flare where it meets the ground.
+  const trunkRings = [ring(fromSketch(plumb([334, 512, 5])), 27)];
   for (const [index, section] of trunk.entries()) {
     for (let sample = index === 0 ? 0 : 1; sample <= 18; sample++) {
       const t = sample / 18;
-      const flare = index === 0 ? 9 * Math.sin(Math.PI * t) : 0;
+      const flare = index === 0 ? 11 * (1 - t) ** 2.2 : 0;
       const radius = trunkRadii[index] * (1 - t) + trunkRadii[index + 1] * t + flare;
       trunkRings.push(ring(along(section, t), radius));
     }
   }
   pieces.push({ kind: "branch", rings: trunkRings, sides: 34 });
+  // The leader ends in a small fork rather than a bare spike.
+  const crownTip = trunk[3][3];
+  const leaderFork = along(trunk[3], 0.78);
+  for (const side of [-1, 1]) {
+    const end = { x: crownTip.x + side * 20, y: crownTip.y - 14, z: crownTip.z + side * 8 };
+    limb([leaderFork, along(trunk[3], 0.9), { x: end.x - side * 8, y: end.y + 10, z: end.z }, end], 2.2, 0.3, 10);
+  }
 
-  const root = along(trunk[0], 0.16);
+  // Buttress roots leave the foot of the trunk and spread low along the ground.
+  // Roots further back sit a little higher on screen, as the ground recedes.
+  const root = along(trunk[0], 0.04);
   const roots: readonly (readonly [SketchPoint, SketchPoint, SketchPoint])[] = [
     [
-      [332, 478, 17],
-      [306, 486, 29],
-      [298, 524, 36],
+      [326, 503, 14],
+      [298, 512, 24],
+      [258, 521, 30],
     ],
     [
-      [353, 475, 18],
-      [388, 468, 8],
-      [393, 514, 7],
+      [364, 503, 12],
+      [394, 510, 16],
+      [434, 518, 18],
     ],
     [
-      [328, 477, -24],
-      [297, 474, -38],
-      [249, 501, -58],
+      [330, 500, -18],
+      [302, 501, -34],
+      [266, 503, -50],
     ],
     [
-      [352, 474, -12],
-      [372, 475, -49],
-      [409, 488, -65],
+      [360, 500, -14],
+      [388, 500, -38],
+      [420, 502, -56],
     ],
   ];
-  roots.forEach((sweep) => limb([root, ...sweep.map(fromSketch)] as Curve, 12, 0.3, 16));
+  roots.forEach((sweep) => limb([root, ...sweep.map(fromSketch)] as Curve, 13, 0.6, 16));
 
   if (style.branch.amount >= 0.5) {
     const base = along(trunk[0], 0.72);

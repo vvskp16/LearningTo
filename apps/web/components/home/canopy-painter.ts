@@ -138,6 +138,47 @@ function sprite(kind: "fruit" | "flower", color: string) {
   return image;
 }
 
+/** A slim, still-folded leaf bud on a short stem, pointing up, with a light rim so it shows on dark teal. */
+function budSprite() {
+  const image = document.createElement("canvas");
+  image.width = 64;
+  image.height = 72;
+  const ctx = image.getContext("2d")!;
+  ctx.translate(32, 0);
+  ctx.strokeStyle = "#8a7a4a";
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(0, 70);
+  ctx.quadraticCurveTo(-2, 62, 0, 52);
+  ctx.stroke();
+  const shape = () => {
+    ctx.beginPath();
+    ctx.moveTo(0, 4);
+    ctx.bezierCurveTo(15, 18, 15, 40, 0, 54);
+    ctx.bezierCurveTo(-15, 40, -15, 18, 0, 4);
+  };
+  const body = ctx.createLinearGradient(-14, 0, 14, 0);
+  body.addColorStop(0, "#a8cf6e");
+  body.addColorStop(0.45, "#d6efa0");
+  body.addColorStop(1, "#86b35a");
+  ctx.fillStyle = body;
+  shape();
+  ctx.fill();
+  ctx.strokeStyle = "#eef9cf";
+  ctx.lineWidth = 2.4;
+  shape();
+  ctx.stroke();
+  // The fold down the middle where the bud will open.
+  ctx.strokeStyle = "#6f9a46";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(1, 10);
+  ctx.quadraticCurveTo(4, 30, 1, 50);
+  ctx.stroke();
+  return image;
+}
+
 export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Growth) {
   const ctx = canvas.getContext("2d")!;
   const { pieces, anchors } = buildCanopy(style, growth);
@@ -202,6 +243,7 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
     green: sprite("fruit", "#9bc657"),
     fruit: sprite("fruit", style.fruit.color),
     flower: sprite("flower", style.flower.color),
+    bud: budSprite(),
   };
   const groundAt = pieces.find((piece) => piece.kind === "branch")!.rings[0].center;
   return (yaw: number, zoom: number) => {
@@ -265,18 +307,34 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
       const { marker, base } = face;
       const size = marker.width * zoom;
       const center = marker.kind === "fruit" ? project(face.center) : base;
-      if (marker.kind === "leaf" || marker.kind === "seed") {
+      if (marker.kind === "seed") {
         // A planted concept shows a small, pale bud that opens into a leaf with practice.
-        const bud = marker.kind === "seed";
+        // It always faces the viewer and never draws smaller than a readable size.
+        const toward = project({
+          x: marker.to.x + marker.direction.x,
+          y: marker.to.y + marker.direction.y,
+          z: marker.to.z + marker.direction.z,
+        });
+        const angle = Math.atan2(toward.y - base.y, toward.x - base.x) + Math.PI / 2;
+        const height = Math.max(size * 1.9, 15);
+        ctx.save();
+        ctx.translate(base.x, base.y);
+        ctx.rotate(angle);
+        ctx.drawImage(art.bud, -height * 0.5, -height, height, height * 1.12);
+        ctx.restore();
+        const tip = { x: base.x + Math.sin(angle) * height * 0.55, y: base.y - Math.cos(angle) * height * 0.55 };
+        tips.push({ id: marker.conceptId, x: tip.x, y: tip.y });
+        continue;
+      }
+      if (marker.kind === "leaf") {
         const blade = drawCanopyLeaf(
           ctx,
           {
             base: marker.to,
             direction: marker.direction,
-            size: bud ? marker.width * 1.05 : marker.width,
-            color: bud ? "#c6e38e" : style.leaf.color,
+            size: marker.width,
+            color: style.leaf.color,
             seed: marker.conceptId,
-            narrow: bud ? 0.62 : 1,
           },
           project,
         );

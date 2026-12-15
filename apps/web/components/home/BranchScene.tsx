@@ -6,6 +6,9 @@ import { TreeSettings, type TreeStyle } from "./TreeSettings";
 import { useCanopy } from "./useCanopy";
 import { orbit } from "./canopy-model";
 import { STAGE_LABEL } from "@/lib/plant/lifecycle";
+
+/** The tree draws the "seed" stage as a bud, so its key and words say Planted. */
+const plantedWords = (label: string) => label.replace(/^Seed\b/, "Planted");
 import "./branch-scene.css";
 
 const at = (x: number, y: number) => ({ left: (x - 295) / 6.9 + "%", top: (y - 65) / 5.56 + "%" });
@@ -108,8 +111,8 @@ export function BranchScene({
                 data-stage={node.status.stage ?? "unplanted"}
                 className={"growth-tip" + (i === active ? " focused-tip" : "")}
                 aria-pressed={topic === node.id}
-                aria-label={node.title + " · " + node.status.label}
-                title={node.title + " · " + node.status.label}
+                aria-label={node.title + " · " + plantedWords(node.status.label)}
+                title={node.title + " · " + plantedWords(node.status.label)}
                 onClick={() => select(i, false, node.id)}
               >
                 <span>{node.title}</span>
@@ -147,7 +150,7 @@ export function BranchScene({
           {concept ? (
             <>
               <p className="stage-line">
-                {stage ? STAGE_LABEL[stage] : "Not planted"} · {concept.status.earned}
+                {stage ? plantedWords(STAGE_LABEL[stage]) : "Not planted"} · {concept.status.earned}
               </p>
               <p>{concept.status.checkLine ?? concept.summary}</p>
             </>
@@ -160,7 +163,7 @@ export function BranchScene({
               <p>
                 {planted
                   ? "Select a growth marker to see how you earned it."
-                  : "Plant this skill to start with one seed per concept."}
+                  : "Plant this skill to start growing its concepts."}
               </p>
             </>
           )}

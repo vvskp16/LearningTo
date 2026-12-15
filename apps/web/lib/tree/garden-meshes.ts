@@ -82,13 +82,33 @@ function addTimber(out: Mesher, curve: Curve<Vector3>, base: number, tip: number
       }
     }
   }
-  // Close the tip so thin twigs never show a hollow end.
+  // Round off the tip, so no flat collar shows where a limb continues from it.
   const tipCenter = curve.getPointAt(1);
-  const capIndex = out.vertices.length / 3;
-  out.vertices.push(tipCenter.x, tipCenter.y, tipCenter.z);
+  const tangent = curve.getTangentAt(1);
+  const tipRadius = tip;
   color.copy(barkPlate).lerp(barkFissure, 0.2);
+  let last = offset + steps * sides;
+  for (const lift of [0.5, 0.85]) {
+    const ringStart = out.vertices.length / 3;
+    const r = tipRadius * Math.cos(Math.asin(lift));
+    const center = tipCenter.clone().addScaledVector(tangent, tipRadius * lift);
+    for (let side = 0; side < sides; side++) {
+      const angle = side / sides * Math.PI * 2 + twist;
+      point.copy(center)
+        .addScaledVector(frame.normals[steps], Math.cos(angle) * r)
+        .addScaledVector(frame.binormals[steps], Math.sin(angle) * r);
+      out.vertices.push(point.x, point.y, point.z);
+      out.colors.push(color.r, color.g, color.b);
+      const a = last + side;
+      const b = last + (side + 1) % sides;
+      out.indices.push(a, b, ringStart + side, b, ringStart + (side + 1) % sides, ringStart + side);
+    }
+    last = ringStart;
+  }
+  const capIndex = out.vertices.length / 3;
+  const apex = tipCenter.clone().addScaledVector(tangent, tipRadius);
+  out.vertices.push(apex.x, apex.y, apex.z);
   out.colors.push(color.r, color.g, color.b);
-  const last = offset + steps * sides;
   for (let side = 0; side < sides; side++) out.indices.push(last + side, last + (side + 1) % sides, capIndex);
 }
 
@@ -308,17 +328,20 @@ export function buildGardenMeshes(tree: SkillTree, geo: TreeGeometry, growth: Re
   const root = points.get(tree.rootId)!;
   const trunk = new Mesher();
   // The trunk stands upright, with only a slight natural sway.
-  addTimber(trunk, gnarl(bend(new Vector3(root.x, -0.3, root.z), new Vector3(root.x - 0.05, 1.1, root.z), root), tree.rootId, 0.012), 0.39, 0.23, tree.rootId, 0.4);
+  // It runs a little past the crown fork and narrows to the limbs' width, so they grow out of it.
+  const crownTop = root.clone().add(new Vector3(0, 0.12, 0));
+  addTimber(trunk, gnarl(bend(new Vector3(root.x, -0.3, root.z), new Vector3(root.x - 0.05, 1.1, root.z), crownTop), tree.rootId, 0.012), 0.38, 0.24, tree.rootId, 0.45);
   addWood(tree.rootId, trunk, true);
   // Buttress roots leave the flared base, run along the ground and dive into it.
   const roots = new Mesher();
   for (let i = 0; i < 7; i++) {
     const angle = i * Math.PI * 2 / 7 + 0.35;
-    const reach = 0.7 + i % 3 * 0.22;
-    const tip = new Vector3(Math.cos(angle) * reach, -0.62, Math.sin(angle) * reach * 0.7);
-    const start = new Vector3(Math.cos(angle) * 0.1, 0.12, Math.sin(angle) * 0.08);
-    const knee = new Vector3(Math.cos(angle) * reach * 0.62, -0.24, Math.sin(angle) * reach * 0.45);
-    addTimber(roots, gnarl(bend(start, knee, tip), `root${i}`, 0.04), 0.2 - i * 0.01, 0.025, `root${i}`);
+    const reach = 1.05 + i % 3 * 0.3;
+    const tip = new Vector3(Math.cos(angle) * reach, -0.6, Math.sin(angle) * reach * 0.72);
+    const start = new Vector3(Math.cos(angle) * 0.1, 0.18, Math.sin(angle) * 0.08);
+    // Run outward along the ground first, then dip into it.
+    const knee = new Vector3(Math.cos(angle) * reach * 0.7, -0.42, Math.sin(angle) * reach * 0.5);
+    addTimber(roots, gnarl(bend(start, knee, tip), `root${i}`, 0.04), 0.21 - i * 0.01, 0.02, `root${i}`);
   }
   addWood(tree.rootId, roots);
   garden.add(groundShadow());

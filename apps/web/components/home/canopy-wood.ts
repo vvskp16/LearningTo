@@ -50,8 +50,10 @@ export function barkFaces(limb: Extract<Piece, { kind: "branch" }>): BarkFace[] 
       };
       // Each fissure follows one line down the wood, fading out and back in
       // along its length so the broad plates between fissures join into a net.
-      const fade = Math.min(1, Math.max(0, Math.sin(index * 0.07 + hash(seed + side, 1) * 6.3) * 1.6 + 0.5));
-      const groove = hash(seed + side, 3) < 0.38 ? fade : 0;
+      const pace = 0.06 + hash(seed + side, 2) * 0.12;
+      const fade = Math.min(1, Math.max(0, Math.sin(index * pace + hash(seed + side, 1) * 6.3) * 1.8 + 0.2));
+      // Uneven spacing: some fissures sit side by side, others leave wide plates.
+      const groove = hash(seed + side, 3) < 0.3 + 0.25 * Math.sin(side * 0.9 + seed) ** 2 ? fade : 0;
       const ridge = 0.02 * Math.sin(7 * angle + index * 0.06) - furrow * 0.06 * groove;
       const r = radius * (1 + ridge);
       // Wood is a little shaded where a limb leaves its parent.

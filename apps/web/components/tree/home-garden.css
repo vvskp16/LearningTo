@@ -79,6 +79,11 @@
 [data-renderer="3d"] .home-garden-canvas { opacity: 1; pointer-events: auto; }
 [data-renderer="3d"] .home-garden-silhouette { visibility: hidden; }
 
+/* On phones the view buttons get their own strip, so they never cover the roots. */
+@media (max-width: 640px) {
+  .home-garden-canvas { bottom: 3.75rem; height: auto; }
+}
+
 .home-garden-view {
   position: absolute;
   right: 0.75rem;
