@@ -60,13 +60,20 @@ type Part = {
 };
 export type Piece = Limb | Part;
 
+const cameraTilt = 0.27;
+const cameraRise = Math.sqrt(1 - cameraTilt ** 2);
+
 // Orthographic camera looking down into the crown. Y increases towards the roots.
 export function camera(yaw: number, zoom: number) {
   const c = Math.cos(yaw),
     s = Math.sin(yaw);
   return (p: Point) => {
     const z = p.z * c - p.x * s;
-    return { x: 345 + zoom * (p.x * c + p.z * s), y: 276 + zoom * (p.y * 0.76 + z * 0.65), z: z * 0.76 - p.y * 0.65 };
+    return {
+      x: 345 + zoom * (p.x * c + p.z * s),
+      y: 276 + zoom * (p.y * cameraRise + z * cameraTilt),
+      z: z * cameraRise - p.y * cameraTilt,
+    };
   };
 }
 
@@ -86,6 +93,126 @@ function along([a, b, c, d]: Curve, t: number): Point {
   return { x: coordinate("x"), y: coordinate("y"), z: coordinate("z") };
 }
 
+type SketchPoint = readonly [x: number, y: number, depth: number];
+
+// Lay out the silhouette in the opening view and give each bend its own depth.
+// Inverting camera(0, 1) keeps these control points in the orbiting wood mesh.
+function fromSketch([x, y, depth]: SketchPoint): Point {
+  return { x: x - 345, y: (y - 276 - depth * cameraTilt) / cameraRise, z: depth };
+}
+
+type CrownLimb = {
+  trunk: number;
+  join: number;
+  sweep: readonly [SketchPoint, SketchPoint, SketchPoint];
+  label: number | SketchPoint;
+  radius: number;
+  // Guide the smaller shoots around the outside of the crown.
+  tips: readonly [SketchPoint, SketchPoint, SketchPoint];
+  conceptTips?: readonly SketchPoint[];
+};
+
+const trunkSketch: readonly (readonly [SketchPoint, SketchPoint, SketchPoint, SketchPoint])[] = [
+  [
+    [335, 499, 5],
+    [327, 461, -11],
+    [369, 436, -10],
+    [357, 387, 3],
+  ],
+  [
+    [357, 387, 3],
+    [345, 338, 16],
+    [310, 324, 22],
+    [331, 268, 12],
+  ],
+  [
+    [331, 268, 12],
+    [350, 216, 3],
+    [319, 195, -17],
+    [356, 143, -56],
+  ],
+  [
+    [356, 143, -56],
+    [381, 107, -83],
+    [366, 91, -105],
+    [382, 48, -126],
+  ],
+];
+
+const crown: readonly CrownLimb[] = [
+  {
+    trunk: 1,
+    join: 0.84,
+    sweep: [
+      [311, 324, 78],
+      [260, 351, 137],
+      [210, 447, 165],
+    ],
+    label: 0.44,
+    radius: 12,
+    tips: [
+      [154, 319, 144],
+      [128, 393, 171],
+      [247, 481, 172],
+    ],
+  },
+  {
+    trunk: 2,
+    join: 0.29,
+    sweep: [
+      [289, 200, -40],
+      [190, 245, -90],
+      [152, 143, -139],
+    ],
+    label: 0.62,
+    radius: 13,
+    tips: [
+      [112, 201, -176],
+      [158, 139, -151],
+      [220, 115, -96],
+    ],
+  },
+  {
+    trunk: 3,
+    join: 0.13,
+    sweep: [
+      [384, 106, -73],
+      [448, 129, -137],
+      [439, 70, -172],
+    ],
+    label: [380, 76, -49],
+    radius: 8,
+    tips: [
+      [352, 79, -220],
+      [390, 55, -143],
+      [475, 75, -153],
+    ],
+    conceptTips: [
+      [320, 92, -161],
+      [360, 51, -202],
+      [410, 45, -132],
+      [458, 63, -123],
+      [498, 100, -194],
+    ],
+  },
+  {
+    trunk: 1,
+    join: 0.91,
+    sweep: [
+      [376, 192, 17],
+      [480, 238, 72],
+      [548, 171, 133],
+    ],
+    label: [485, 218, 73],
+    radius: 15,
+    tips: [
+      [548, 141, 95],
+      [585, 180, 119],
+      [567, 247, 173],
+    ],
+  },
+];
+
 export function buildCanopy(style: TreeStyle, growth: Growth) {
   const { step } = orbit(growth.length);
   const point = (id: number, radius: number, height: number, side = 0) =>
@@ -93,84 +220,149 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
   const anchors: Point[] = [];
   const pieces: Piece[] = [];
 
-  function limb(id: number, curve: Curve, base: number, tip: number, count: number) {
-    const rings = Array.from({ length: count + 2 }, (_, index) => {
-      if (index === 0) {
-        const baseCap = id === -1 && base >= 20 ? { ...curve[0], y: curve[0].y + 13 } : curve[0];
-        return { center: baseCap, radius: 0.07 };
-      }
-      const t = (index - 1) / count || 0.001;
-      const flare = Math.exp(-18 * t) * base * 0.08;
-      const radius = (tip + (base - tip) * (1 - t) ** 0.87 + flare) * style.branch.size;
-      // Side branches start inside their parent. The first visible ring grows
-      // out of the wood instead of exposing a cut plane at the junction.
-      const emergence = id === -1 && base >= 20 ? 1 : Math.min(1, 0.35 + t * count * 0.44);
-      return { center: along(curve, t), radius: radius * emergence };
-    });
-    pieces.push({ kind: "branch", rings, sides: base >= 11 ? 18 : base >= 3 ? 10 : 6 });
+  function ring(center: Point, radius: number) {
+    return { center, radius: radius * style.branch.size };
   }
 
-  const foot = { x: -7, y: 242, z: 0 };
-  const trunk: Curve = [foot, { x: 39, y: 171, z: -29 }, { x: -44, y: 74, z: 16 }, { x: 0, y: -11, z: -9 }];
-  limb(-1, trunk, 25, 0.4, 33);
-  for (let index = 0; index < 6; index++) {
-    const angle = index * 1.02 + 0.35;
-    const length = [68, 46, 82, 53, 45, 61][index];
-    limb(
-      -1,
-      [along(trunk, 0.14), polar(angle, 29, 234), polar(angle, length * 0.72, 247), polar(angle, length, 253)],
-      10,
-      0.4,
-      10,
-    );
+  function limb(curve: Curve, base: number, tip: number, count: number) {
+    const rings = [ring(curve[0], 0.08)];
+    for (let index = 0; index <= count; index++) {
+      const t = index / count || 0.001;
+      // The base widens within the parent before the limb emerges.
+      const collar = Math.min(1, 0.45 + t * count * 0.4);
+      rings.push(ring(along(curve, t), collar * (tip + (base - tip) * (1 - t) ** 1.07)));
+    }
+    pieces.push({ kind: "branch", rings, sides: base >= 10 ? 18 : base >= 3 ? 10 : 6 });
   }
 
+  const trunk = trunkSketch.map((section) => section.map(fromSketch) as Curve);
+  const trunkRadii = [16, 19, 15, 8, 0.4];
+  const trunkRings = [ring(fromSketch([334, 509, 5]), 3)];
+  for (const [index, section] of trunk.entries()) {
+    for (let sample = index === 0 ? 0 : 1; sample <= 18; sample++) {
+      const t = sample / 18;
+      const flare = index === 0 ? 9 * Math.sin(Math.PI * t) : 0;
+      const radius = trunkRadii[index] * (1 - t) + trunkRadii[index + 1] * t + flare;
+      trunkRings.push(ring(along(section, t), radius));
+    }
+  }
+  pieces.push({ kind: "branch", rings: trunkRings, sides: 22 });
+
+  const root = along(trunk[0], 0.16);
+  const roots: readonly (readonly [SketchPoint, SketchPoint, SketchPoint])[] = [
+    [
+      [332, 478, 17],
+      [306, 486, 29],
+      [298, 524, 36],
+    ],
+    [
+      [353, 475, 18],
+      [388, 468, 8],
+      [393, 514, 7],
+    ],
+    [
+      [328, 477, -24],
+      [297, 474, -38],
+      [249, 501, -58],
+    ],
+    [
+      [352, 474, -12],
+      [372, 475, -49],
+      [409, 488, -65],
+    ],
+  ];
+  roots.forEach((sweep) => limb([root, ...sweep.map(fromSketch)] as Curve, 12, 0.3, 16));
+
+  if (style.branch.amount >= 0.5) {
+    const base = along(trunk[0], 0.72);
+    const lowerLimb = [
+      base,
+      fromSketch([377, 398, -44]),
+      fromSketch([459, 383, -116]),
+      fromSketch([516, 446, -157]),
+    ] as Curve;
+    limb(lowerLimb, 9.6, 0.5, 27);
+    const fork = along(lowerLimb, 0.66);
+    limb([fork, along(lowerLimb, 0.8), fromSketch([474, 438, -152]), fromSketch([440, 454, -153])], 3.2, 0.4, 19);
+    const tip = along(lowerLimb, 0.87);
+    limb([tip, along(lowerLimb, 0.94), fromSketch([522, 419, -155]), fromSketch([545, 438, -136])], 2.4, 0.35, 17);
+  }
+
+  // The opening crown has four hand-shaped limbs. Additional catalog layouts
+  // use the same rising sweep, distributed around the trunk.
   growth.forEach((branch, id) => {
+    const shape = growth.length === crown.length ? crown[id] : undefined;
     const random = seeded(branch.id);
-    const forkHeight = 0.47 + (0.4 * id) / Math.max(1, growth.length - 1);
-    const leaderTip = point(id, 247, -73 + 30 * random(), -30 + 46 * random());
-    const leader: Curve = [
-      along(trunk, forkHeight),
-      point(id, 48, along(trunk, forkHeight).y - 36, -16 + 31 * random()),
-      point(id, 164, 14 - 62 * random(), -43 + 59 * random()),
-      leaderTip,
-    ];
-    anchors.push(along(leader, 0.78));
-    limb(id, leader, 15 - (6 * id) / Math.max(1, growth.length - 1), 0.9, 22);
+    const fork = shape
+      ? along(trunk[shape.trunk], shape.join)
+      : along(trunk[1 + (id % 2)], 0.2 + (0.64 * id) / growth.length);
+    const leader: Curve = shape
+      ? ([fork, ...shape.sweep.map(fromSketch)] as Curve)
+      : [fork, point(id, 43, fork.y - 49, -26), point(id, 209, -17, 24), point(id, 256, -91, -1)];
+    const label = shape?.label ?? 0.68;
+    anchors.push(typeof label === "number" ? along(leader, label) : fromSketch(label));
+    limb(leader, shape?.radius ?? 12, 0.55, 32);
 
-    // Spare twigs give the woody scaffold some asymmetry without implying growth.
-    const twigCount = Math.round(style.branch.amount * 4);
+    function shoot(tangentAt: number, tip: Point, radius: number, bend: number) {
+      const base = along(leader, tangentAt);
+      const parentTangent = along(leader, tangentAt + 0.17);
+      const shoulder = {
+        x: base.x + 0.38 * (tip.x - base.x) + bend,
+        y: base.y + 0.64 * (tip.y - base.y),
+        z: base.z + 0.64 * (tip.z - base.z),
+      };
+      const curve: Curve = [base, parentTangent, shoulder, tip];
+      limb(curve, radius, 0.39, 19);
+      return curve;
+    }
+
+    // Bare forks add detail to the silhouette without adding stage markers.
+    const twigCount = Math.round(style.branch.amount * 3);
     for (let index = 0; index < twigCount; index++) {
-      const side = (index % 2 ? 1 : -1) * (24 + random() * 51);
-      const start = along(leader, 0.46 + (index * 0.41) / Math.max(1, twigCount));
-      const middle = point(id, 163 + 54 * random(), start.y - 20 - 23 * random(), side * 0.75);
-      const end = point(id, 217 + 42 * random(), middle.y - 19 - 27 * random(), side);
-      const shoot: Curve = [
-        start,
-        { x: (start.x + middle.x) / 2, y: start.y - 15, z: (start.z + middle.z) / 2 },
-        middle,
-        end,
-      ];
-      limb(id, shoot, 2.8, 0.42, 11);
-      const fork = along(shoot, 0.59);
+      const fraction = (index + 0.5) / twigCount;
+      const profile = shape?.tips[index % 3];
+      const variation = index % 2 ? -1 : 1;
+      const tip = profile
+        ? fromSketch([
+            profile[0] + variation * (22 + random() * 12),
+            profile[1] - 11 - random() * 17,
+            profile[2] + variation * 24,
+          ])
+        : point(id, 190 + random() * 78, -75 - random() * 42, variation * (35 + random() * 37));
+      const twig = shoot(0.25 + fraction * 0.51, tip, 3.2 - fraction, variation * 21);
+      const joint = along(twig, 0.59);
+      const secondaryTip = { x: tip.x + variation * 22, y: tip.y - 16, z: tip.z - variation * 15 };
       limb(
-        id,
-        [fork, along(shoot, 0.74), point(id, 225, fork.y - 27, side * 1.18), point(id, 238, fork.y - 41, side * 1.43)],
-        1.3,
-        0.35,
-        7,
+        [
+          joint,
+          along(twig, 0.78),
+          { x: secondaryTip.x - variation * 8, y: secondaryTip.y + 18, z: secondaryTip.z },
+          secondaryTip,
+        ],
+        1.25,
+        0.26,
+        10,
       );
     }
 
     branch.nodes.forEach(({ id: conceptId, status: { stage } }, index) => {
       const kind = ornament(stage) ?? "empty";
       const t = branch.nodes.length === 1 ? 0.4 : index / (branch.nodes.length - 1);
-      const side = -112 + 168 * t * t;
-      const tip = point(id, 230 + 22 * Math.sin(t * Math.PI), -95 + 157 * t, side);
-      const shootRise = index % 2 === 0 ? 16 : -22;
-      const start = along(leader, 0.55 + t * 0.35);
-      const towardTip = point(id, 210, tip.y * 0.78 + start.y * 0.22 + shootRise, side * 0.77);
-      limb(id, [start, along(leader, 0.63 + t * 0.32), towardTip, tip], 3.7 - t * 0.8, 0.68, 15);
+      const position = t * 2;
+      const start = Math.min(1, Math.floor(position));
+      const blend = position - start;
+      const placed = shape?.conceptTips?.length === branch.nodes.length ? shape.conceptTips[index] : undefined;
+      const tip = placed
+        ? fromSketch(placed)
+        : shape
+          ? fromSketch([
+              shape.tips[start][0] * (1 - blend) + shape.tips[start + 1][0] * blend + (index % 2 ? -13 : 0),
+              shape.tips[start][1] * (1 - blend) + shape.tips[start + 1][1] * blend + (index % 2 ? 13 : 0),
+              shape.tips[start][2] * (1 - blend) + shape.tips[start + 1][2] * blend,
+            ])
+          : point(id, 230 + 22 * Math.sin(t * Math.PI), -95 + 157 * t, -112 + 168 * t * t);
+      const curve = shoot(0.32 + t * 0.45, tip, 3.6 - t * 0.75, index % 2 ? 19 : -17);
+      const previous = curve[2];
       const width =
         kind === "empty"
           ? 5
@@ -192,7 +384,7 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
         stage,
         to: tip,
         width,
-        direction: { x: tip.x - towardTip.x, y: tip.y - towardTip.y, z: tip.z - towardTip.z },
+        direction: { x: tip.x - previous.x, y: tip.y - previous.y, z: tip.z - previous.z },
       });
     });
   });
