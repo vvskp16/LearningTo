@@ -30,6 +30,7 @@ import { leafStatus, type LeafStatus } from "@/lib/tree/leaf";
 import { loadRecent, recordRecent, SHOWN, type RecentEntry } from "@/lib/tree/recent";
 import { btn } from "@/lib/ui";
 import { FirstSession } from "./FirstSession";
+import { TreeHero } from "./TreeHero";
 import { bedHeadingId, SkillBeds } from "./SkillBeds";
 import { NextChecks, RecentlyOpened } from "./SidePanels";
 import { TODAY_HEADING_ID, TodayCard } from "./TodayCard";
@@ -177,6 +178,8 @@ export function TodayHome() {
   return (
     <>
       {/* The Day/Night switch only shows once plants are drawn here, so it never does nothing. */}
+      <TreeHero garden={garden} due={due} next={next} />
+      <div id="progress" />
       <AppHeader current="today" plants={!isNew} />
       <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <p className="sr-only" role="status" aria-live="polite">{announce}</p>
