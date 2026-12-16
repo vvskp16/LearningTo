@@ -68,7 +68,7 @@ export function layoutLabels({ plants, areas, obstacles, soft = [], safe }: { pl
   // side with a small nudge up or down, or (when asked) above or below. A label with no clear spot is hidden, and shows
   // on hover and focus.
   const DYS = [0, -14, 14, -28, 28];
-  const FAR_DYS = [...DYS, -44, 44, -60, 60, -76, 76];
+  const FAR_DYS = [...DYS, -44, 44];
   const order = [...plants].sort((p, q) => Number(!!p.optional) - Number(!!q.optional) || (p.priority ?? 0) - (q.priority ?? 0) || p.y - q.y || p.x - q.x);
   for (const p of order) {
     if (p.textW <= 0) {
@@ -118,6 +118,7 @@ export function layoutLabels({ plants, areas, obstacles, soft = [], safe }: { pl
         let hit = 0;
         for (const c of circles.values()) hit += overlap(r, c);
         for (const o of placed) hit += overlap(r, o);
+        for (const o of soft) hit += overlap(r, o);
         const score = outside(r, safe) * 6 + (Math.abs(dx) + Math.abs(dy)) * 0.4 + hit * 4;
         if (score < best.score) best = { x: a.x + dx, y: a.y + dy, score, hit };
       }

@@ -483,7 +483,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         const at = toScreen(cam, size.w, size.h, { x: 0, y: -60 });
         return { id, x: at.x, y: at.y, ...none };
       }
-      if (s.look === "pill") return { id, x: base.x, y: pillTop, ...none, hidden: base.y - 30 > size.h - 40 };
+      if (s.look === "pill") return { id, x: base.x, y: pillTop, ...none, hidden: base.y - 30 > size.h - 40 || (phone && selected.kind === "skill") };
       const f = info.get(id)!;
       if (s.look === "area") {
         const a = out.areas.get(id)!;
