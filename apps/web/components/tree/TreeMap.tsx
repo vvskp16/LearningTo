@@ -434,7 +434,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     // Signs sit in the free part of the scene: under the top bar, right of the card, above the controls.
     const free = boxes.filter((b) => !("fixed" in b && b.fixed));
     const pill = boxes.find((b) => "fixed" in b && b.fixed);
-    const region = { l: inset.l, t: top, w: size.w - inset.l, h: (pill ? pill.y - 8 : size.h - (phone ? 10 : 70)) - top };
+    const region = { l: inset.l, t: top, w: size.w - inset.l, h: size.h - (phone ? 10 : 24) - top - (pill && !phone ? 0 : 0) };
     const moved = separate(
       free.map((b) => ({ id: b.id, x: b.x - region.l, y: b.y - region.t, w: b.w, h: b.h })),
       region.w,
