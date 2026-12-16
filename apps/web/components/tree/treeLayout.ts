@@ -66,7 +66,8 @@ export function layoutLabels({ plants, areas, obstacles, safe }: { plants: Plant
   // full label has no clear spot and the plant may drop its status line, the name alone is tried; a label that is
   // still blocked and optional goes to the screen reader only.
   const DYS = [0, -14, 14, -28, 28];
-  const order = [...plants].sort((p, q) => p.y - q.y || p.x - q.x);
+  // Labels that must show go first, so optional ones give way to them.
+  const order = [...plants].sort((p, q) => Number(!!p.optional) - Number(!!q.optional) || p.y - q.y || p.x - q.x);
   const labelRects: Rect[] = [];
   for (const p of order) {
     if (p.textW <= 0) {
