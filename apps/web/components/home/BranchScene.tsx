@@ -4,16 +4,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApiGarden } from "@/lib/api/types";
 import { checksReady, heroStageWord } from "@/lib/home/mission";
-import { StageIcon } from "@/components/tree/StageGlyph";
-import { TRIED_NOT_SOLVED, stageName } from "@/lib/plant/stage-words";
+import { PlantArt } from "@/components/tree/PlantArt";
+import { FADED, STAGE_PICTURE, TRIED_NOT_SOLVED, stageName } from "@/lib/plant/stage-words";
 import { ornament } from "@/lib/tree/garden-art";
 import { conceptLinks, linkNames } from "@/lib/tree/concept-links";
 import { TreeSettings, type TreeStyle } from "./TreeSettings";
 import { useCanopy } from "./useCanopy";
 import { orbit } from "./canopy-model";
 import "./branch-scene.css";
-
-const at = (x: number, y: number) => ({ left: (x - 295) / 6.9 + "%", top: (y - 65) / 5.56 + "%" });
 
 /** Arrow keys move through a group of buttons that takes one Tab stop. Returns the new index, or null. */
 function roving(key: string, index: number, count: number): number | null {
@@ -27,6 +25,16 @@ function roving(key: string, index: number, count: number): number | null {
 /** The stage word, except a concept with only misses so far, which is "Tried, not solved yet" (TRIED_NOT_SOLVED). */
 const stageText = (s: { stage: Parameters<typeof heroStageWord>[0]; state: { stageIndex: number } | null }) =>
   s.state?.stageIndex === 1 ? TRIED_NOT_SOLVED : heroStageWord(s.stage);
+
+/** Recall has dulled: the plant is drawn faded and its name says so. Same rule as the stage glyphs elsewhere. */
+const isFaded = (health: string | null) => health === "withering" || health === "dormant" || health === "wilting" || health === "thirsty";
+
+/** The line under a plant's name: its picture and what it proves ("Blossom · Recalled"), or "Faded · Check ready" when a check is due. */
+function labelLine(s: Parameters<typeof stageText>[0] & { health: string | null; due: boolean }) {
+  if (!s.stage) return "Not planted";
+  const picture = isFaded(s.health) ? FADED : s.state?.stageIndex === 1 ? "Sprout" : STAGE_PICTURE[s.stage];
+  return picture + " · " + (s.due ? "Check ready" : stageText(s));
+}
 
 /** The marker's size setting from Customize: leaves, flowers and fruit scale their glyph; seeds and rings keep their size. */
 function markerScale(stage: Parameters<typeof ornament>[0], style: TreeStyle) {
@@ -70,7 +78,7 @@ export function BranchScene({
     setActive(index);
     setTopic(concept);
   }, []);
-  const { scene, rotate, branches } = useCanopy(garden, style, activate, focusConcept);
+  const { scene, rotate, branches, lit, redraw } = useCanopy(garden, style, activate, focusConcept);
   const info = useRef<HTMLDivElement>(null);
   const hover = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const select = (index: number, reset = false, concept?: string) => {
@@ -94,6 +102,11 @@ export function BranchScene({
       if ((event.nativeEvent as PointerEvent).pointerType === "touch") card.focus({ preventScroll: true });
     });
   };
+  // The lit path leads from the foot of the trunk to the selected concept, or to the branch's name.
+  useEffect(() => {
+    lit.current = branches.length ? { branch: active, concept: topic } : null;
+    redraw.current();
+  }, [active, topic, branches, lit, redraw]);
   const branch = branches[active] ?? branches[0];
   if (!branch) return <p>No skills available yet.</p>;
   const { nodes, skill, planted } = branch;
@@ -113,19 +126,7 @@ export function BranchScene({
       {lead}
       <div className="th-scene">
         <div className="branch-scene" ref={scene}>
-          <svg className="orbit" viewBox="295 65 690 556" aria-hidden="true">
-            <defs>
-              <marker id="tip" markerWidth="5" markerHeight="5" refX="3" refY="2" orient="auto-start-reverse">
-                <path d="M0 0L4 2L0 4Z" fill="#accbd0" />
-              </marker>
-            </defs>
-            <g stroke="#accbd0" strokeWidth="6" fill="none" opacity=".39" markerEnd="url(#tip)">
-              <path d="M355 328Q241 412 350 500" markerStart="url(#tip)" />
-              <path d="M929 328Q1041 420 915 512" />
-              <path d="M517 262 Q631 235 740 255" opacity=".3" />
-              <path d="M614 584 Q770 585 877 530" opacity=".5" />
-            </g>
-          </svg>
+          <div className="atmosphere" aria-hidden="true" />
           <canvas
             className="branch-art"
             tabIndex={0}
@@ -138,17 +139,7 @@ export function BranchScene({
               }
             }}
           />
-          {[-1, 1].map((dir) => (
-            <button
-              key={dir}
-              type="button"
-              tabIndex={-1}
-              className="orbit-control"
-              style={at(dir < 0 ? 321 : 959, 415)}
-              onClick={() => select(active + dir)}
-              aria-hidden="true"
-            />
-          ))}
+          <p className="skill-pill">{skill.title}</p>
           <div className="tip-layer" role="group" aria-label="Branches">
             {branches.map((item, i) => (
               <button
@@ -188,7 +179,8 @@ export function BranchScene({
                 data-branch={i}
                 data-stage={node.status.stage ?? "unplanted"}
                 data-due={node.status.due || undefined}
-                data-label={(i === active && (topic === node.id || node.status.due)) || undefined}
+                data-label={i === active || undefined}
+                data-front={i === active || undefined}
                 tabIndex={node.id === tipStop ? 0 : -1}
                 className="growth-tip"
                 aria-pressed={topic === node.id}
@@ -208,13 +200,10 @@ export function BranchScene({
                   focusIn(`[data-concept-id="${next.node.id}"]`);
                 }}
               >
-                <StageIcon stage={node.status.stage} health={node.status.health} />
+                <PlantArt stage={node.status.stage} faded={isFaded(node.status.health)} size={64} detail="full" />
                 <span>
                   <b>{node.title}</b>
-                  <small>
-                    {stageText(node.status)}
-                    {node.status.due && " · Check ready"}
-                  </small>
+                  <small>{labelLine({ ...node.status, health: node.status.health })}</small>
                 </span>
               </button>
             ))}

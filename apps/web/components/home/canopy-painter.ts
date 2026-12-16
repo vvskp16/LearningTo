@@ -1,33 +1,94 @@
 import { barkFaces } from "./canopy-wood";
-import { buildCanopy, camera, type Growth, type Piece, type Point } from "./canopy-model";
+import { buildCanopy, camera, type Growth, type Leaf, type Piece, type Point } from "./canopy-model";
 import type { TreeStyle } from "./TreeSettings";
+
+/** What the lit path leads to: a concept's tip, or (with no concept) the branch's name. */
+export type Lit = { branch: number; concept?: string } | null;
+
+/** Leaf tints: mint, deep green and teal, translucent, as in the approved tree-look mockup. */
+const LEAF_TINTS: readonly (readonly [string, string])[] = [
+  ["#4c9a72", "#25634b"],
+  ["#3f8666", "#1d5440"],
+  ["#4a8f86", "#25606a"],
+];
+const LEAF_W = 28;
+const LEAF_H = 16;
+
+/** One leaf drawing per tint, made once at twice the size, so drawing hundreds of leaves is a cheap image copy. */
+function leafSprites(): CanvasImageSource[] {
+  return LEAF_TINTS.map(([light, dark]) => {
+    const sprite = document.createElement("canvas");
+    sprite.width = LEAF_W * 3;
+    sprite.height = LEAF_H * 3;
+    const g = sprite.getContext("2d")!;
+    g.scale(3, 3);
+    const fill = g.createLinearGradient(0, 0, LEAF_W, LEAF_H);
+    fill.addColorStop(0, light);
+    fill.addColorStop(1, dark);
+    g.fillStyle = fill;
+    g.beginPath();
+    g.moveTo(0.5, LEAF_H / 2);
+    g.bezierCurveTo(7, 0.5, 19, 0.5, LEAF_W - 0.5, LEAF_H / 2);
+    g.bezierCurveTo(19, LEAF_H - 0.5, 7, LEAF_H - 0.5, 0.5, LEAF_H / 2);
+    g.fill();
+    g.strokeStyle = "rgba(190,225,200,.45)";
+    g.lineWidth = 0.7;
+    g.beginPath();
+    g.moveTo(1.5, LEAF_H / 2);
+    g.lineTo(LEAF_W - 4, LEAF_H / 2);
+    g.stroke();
+    return sprite;
+  });
+}
 
 export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Growth) {
   const ctx = canvas.getContext("2d")!;
-  const { pieces, anchors } = buildCanopy(style, growth);
-  // Weathered plates fade towards grey; fissures are deep and slightly cool.
+  const { pieces, anchors, anchorDirs, foliage, paths, branchPaths } = buildCanopy(style, growth);
+  const sprites = leafSprites();
+  // Wood runs from a dark, cool base to a warm highlight. Weathered plates fade towards grey; fissures are deep.
   const channels = (color: string) => [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16));
   const bark = channels(style.branch.color);
   const weathered = channels("#8c7f72");
-  const fissure = channels("#2b201b");
+  const fissure = channels("#4a3226");
+  const rimTint = [104, 188, 194];
   const TONES = 5;
-  const shades = Array.from({ length: TONES }, (_, tone) => {
+  const RIMS = 5;
+  const plates = Array.from({ length: TONES }, (_, tone) => {
     const deep = tone / (TONES - 1);
-    const base = bark.map((channel, i) => {
+    return bark.map((channel, i) => {
       const plate = channel * 0.72 + weathered[i] * 0.28;
       return plate * (1 - deep) + fissure[i] * deep;
     });
-    return Array.from(
-      { length: 96 },
-      (_, index) =>
-        "rgb(" + base.map((channel, i) => Math.min(255, Math.round((channel * index) / 75 + (i === 2 ? 5 : 2)))).join(",") + ")",
-    );
   });
+  const shades = new Map<number, string>();
+  const shade = (tone: number, light: number, rim: number) => {
+    const key = (tone * 96 + light) * RIMS + rim;
+    let color = shades.get(key);
+    if (!color) {
+      const l = light / 75;
+      const mix = (rim / (RIMS - 1)) * 0.5;
+      // Highlights drift warm; shadows stay a little cool.
+      const warm = Math.max(0, l - 0.8) * 80;
+      color =
+        "rgb(" +
+        plates[tone]
+          .map((channel, i) => {
+            const lit = channel * l * 1.3 + (i === 0 ? warm : i === 1 ? warm * 0.55 : i === 2 ? -warm * 0.2 + 6 : 0) + (i === 2 ? 4 : 2);
+            return Math.max(0, Math.min(255, Math.round(lit * (1 - mix) + rimTint[i] * l * mix)));
+          })
+          .join(",") +
+        ")";
+      shades.set(key, color);
+    }
+    return color;
+  };
   // Compile shared vertices and immutable shading once. Faces keep direct
   // references to the projection slots, so the hot loop needs no map lookups.
   const positions: Point[] = [];
   const screen: Point[] = [];
-  const wood: { a: Point; b: Point; c: Point; d: Point; color: string; depth: number }[] = [];
+  type Wood = { a: Point; b: Point; c: Point; d: Point; color: string; depth: number };
+  type Foliage = { leaf: Leaf; depth: number; x: number; y: number; angle: number; length: number };
+  const wood: Wood[] = [];
   const markers: { marker: Exclude<Piece, { kind: "branch" }>; base: Point; center: Point; depth: number }[] = [];
   for (const piece of pieces) {
     if (piece.kind !== "branch") {
@@ -49,39 +110,78 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
     for (const [a, b, c, d] of barkFaces(piece)) {
       const light = (a.light + b.light + c.light + d.light) / 4;
       const tone = (a.tone + b.tone + c.tone + d.tone) / 4;
-      const color = shades[Math.min(shades.length - 1, Math.round(tone * (shades.length - 1)))][Math.min(95, Math.round(light * 75))];
-      wood.push({
-        a: slot(a.position),
-        b: slot(b.position),
-        c: slot(c.position),
-        d: slot(d.position),
-        color,
-        depth: 0,
-      });
+      const rim = (a.rim + b.rim + c.rim + d.rim) / 4;
+      const color = shade(
+        Math.min(TONES - 1, Math.round(tone * 0.6 * (TONES - 1))),
+        Math.min(95, Math.round(light * 75)),
+        Math.min(RIMS - 1, Math.round(rim * (RIMS - 1))),
+      );
+      wood.push({ a: slot(a.position), b: slot(b.position), c: slot(c.position), d: slot(d.position), color, depth: 0 });
     }
   }
-  const faces: ((typeof wood)[number] | (typeof markers)[number])[] = [];
+  const leaves: Foliage[] = foliage.map((leaf) => ({ leaf, depth: 0, x: 0, y: 0, angle: 0, length: 0 }));
+  const faces: (Wood | (typeof markers)[number] | Foliage)[] = [];
   const byDepth = (a: { depth: number }, b: { depth: number }) => a.depth - b.depth;
   const groundAt = pieces.find((piece) => piece.kind === "branch")!.rings[0].center;
-  return (yaw: number, zoom: number) => {
+
+  function litPath(project: ReturnType<typeof camera>, lit: Exclude<Lit, null>, scale: number, zoom: number) {
+    const path = (lit.concept && paths.get(lit.concept)) || branchPaths[lit.branch];
+    if (!path || path.length < 2) return;
+    const points = path.map(project);
+    const first = points[0];
+    const last = points[points.length - 1];
+    const gradient = ctx.createLinearGradient(first.x, first.y, last.x, last.y);
+    gradient.addColorStop(0, "#ffcf8a");
+    gradient.addColorStop(0.5, "#c9f6d0");
+    gradient.addColorStop(1, "#7ff5ee");
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(first.x, first.y);
+    for (const p of points.slice(1)) ctx.lineTo(p.x, p.y);
+    ctx.save();
+    // Static glow: a wide soft stroke, then a bright core.
+    ctx.shadowColor = "rgba(110, 240, 225, 0.95)";
+    ctx.shadowBlur = 16 * scale;
+    ctx.strokeStyle = gradient;
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 10 * zoom;
+    ctx.stroke();
+    ctx.shadowBlur = 6 * scale;
+    ctx.globalAlpha = 0.9;
+    ctx.lineWidth = 3.4 * zoom;
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.strokeStyle = "rgba(240, 255, 250, 0.92)";
+    ctx.lineWidth = 1.6 * zoom;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  return (yaw: number, zoom: number, lit: Lit = null) => {
     const project = camera(yaw, zoom);
     const scale = canvas.width / 690;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, 690, 556);
     ctx.lineJoin = "round";
     const labels = anchors.map(project);
+    const heading = anchorDirs.map((p, i) => {
+      const to = project(p);
+      return Math.atan2(to.y - labels[i].y, to.x - labels[i].x);
+    });
     // A soft contact shadow where the roots meet the ground.
     const ground = project(groundAt);
     ctx.save();
     ctx.translate(ground.x, ground.y + 6 * zoom);
     ctx.scale(1, 0.2);
-    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 130 * zoom);
-    shadow.addColorStop(0, "rgba(2, 14, 16, 0.5)");
-    shadow.addColorStop(0.55, "rgba(2, 14, 16, 0.2)");
+    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 170 * zoom);
+    shadow.addColorStop(0, "rgba(2, 14, 16, 0.6)");
+    shadow.addColorStop(0.55, "rgba(2, 14, 16, 0.25)");
     shadow.addColorStop(1, "rgba(2, 14, 16, 0)");
     ctx.fillStyle = shadow;
     ctx.beginPath();
-    ctx.arc(0, 0, 130 * zoom, 0, 2 * Math.PI);
+    ctx.arc(0, 0, 170 * zoom, 0, 2 * Math.PI);
     ctx.fill();
     ctx.restore();
     const tips: { id: string; x: number; y: number }[] = [];
@@ -104,10 +204,27 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
       face.depth = face.base.z + 1.4;
       faces[count++] = face;
     }
+    for (const item of leaves) {
+      const { leaf } = item;
+      const at = project(leaf.at);
+      const end = project({ x: leaf.at.x + leaf.dir.x * leaf.size, y: leaf.at.y + leaf.dir.y * leaf.size, z: leaf.at.z + leaf.dir.z * leaf.size });
+      item.x = at.x;
+      item.y = at.y;
+      item.angle = Math.atan2(end.y - at.y, end.x - at.x);
+      item.length = Math.max(leaf.size * zoom * 0.42, Math.hypot(end.x - at.x, end.y - at.y));
+      item.depth = -1e6 + at.z;
+      faces[count++] = item;
+    }
     faces.length = count;
     faces.sort(byDepth);
+    let drawingLeaves = false;
     for (const face of faces) {
       if ("color" in face) {
+        if (drawingLeaves) {
+          ctx.globalAlpha = 1;
+          ctx.setTransform(scale, 0, 0, scale, 0, 0);
+          drawingLeaves = false;
+        }
         const { a, b, c, d, color } = face;
         ctx.fillStyle = ctx.strokeStyle = color;
         ctx.lineWidth = 0.46;
@@ -121,12 +238,33 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
         ctx.stroke();
         continue;
       }
-      // The marker itself is the stage glyph on its button (BranchScene), so the canvas only
+      if ("leaf" in face) {
+        const { leaf, x, y, angle, length } = face;
+        const cos = Math.cos(angle),
+          sin = Math.sin(angle);
+        const along = length / LEAF_W;
+        const across = (leaf.size * zoom * 0.92) / LEAF_W;
+        ctx.setTransform(scale * cos * along, scale * sin * along, -scale * sin * across, scale * cos * across, scale * x, scale * y);
+        // Leaves at the back of the crown sit dimmer, as the far boughs do in the mockup.
+        drawingLeaves = true;
+        ctx.globalAlpha = 1;
+        ctx.drawImage(sprites[leaf.tint], 0, -LEAF_H / 2, LEAF_W, LEAF_H);
+        continue;
+      }
+      if (drawingLeaves) {
+        ctx.globalAlpha = 1;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        drawingLeaves = false;
+      }
+      // The marker itself is the plant drawing on its button (BranchScene), so the canvas only
       // places it: at the twig's end, or under it for fruit that hangs.
       const { marker, base } = face;
       const at = marker.kind === "fruit" ? project(face.center) : base;
       tips.push({ id: marker.conceptId, x: at.x, y: at.y });
     }
-    return { labels, tips };
+    ctx.globalAlpha = 1;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    if (lit) litPath(project, lit, scale, zoom);
+    return { labels, tips, heading };
   };
 }

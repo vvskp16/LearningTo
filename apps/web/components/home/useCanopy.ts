@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { ApiGarden } from "@/lib/api/types";
-import { painter } from "./canopy-painter";
+import { painter, type Lit } from "./canopy-painter";
 import { orbit, catalogBranches } from "./canopy-model";
 import type { TreeStyle } from "./TreeSettings";
 
 /** Space between a marker and its name: the selection ring (3.5px) and a little air. Matches `--ring-gap` in branch-scene.css. */
-const RING_GAP = 6;
+const RING_GAP = 10;
 
 export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: number, concept?: string) => void, focusConcept?: string) {
   const scene = useRef<HTMLDivElement>(null);
   const view = useRef({ yaw: 0, zoom: 1 });
   const started = useRef(false);
+  /** The selection the lit path leads to, and a way to redraw when it changes. */
+  const lit = useRef<Lit>(null);
+  const redraw = useRef<() => void>(() => {});
   const rotate = useRef<(index: number, reset?: boolean, concept?: string) => void>(() => {});
   const growth = useMemo(() => catalogBranches(garden), [garden]);
   // The tree opens on the mission's branch, else the first planted one, so it never starts on a skill the learner has not planted.
@@ -50,14 +53,14 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
     let previous = performance.now();
     let focus: { start: number; goal: number; velocity: number; time: number } | null = null;
 
-    function position(element: HTMLElement, x: number, y: number) {
-      element.style.transform = `translate3d(${x * width}px, ${y * height}px, 0) translate(-50%, -50%)`;
+    function position(element: HTMLElement, x: number, y: number, turn = 0) {
+      element.style.transform = `translate3d(${x * width}px, ${y * height}px, 0) translate(-50%, -50%)${turn ? ` rotate(${turn.toFixed(1)}deg)` : ""}`;
     }
     type Box = { l: number; t: number; r: number; b: number };
     const hits = (a: Box, b: Box) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
     const around = (x: number, y: number, w: number, h: number, pad = 0): Box => ({ l: x - w - pad, t: y - h - pad, r: x + w + pad, b: y + h + pad });
     function paint() {
-      const { labels: points, tips } = draw(state.yaw, state.zoom);
+      const { labels: points, tips, heading } = draw(state.yaw, state.zoom, lit.current);
       // Measure everything first, then move things, so each frame lays out once.
       const box = host.getBoundingClientRect();
       const barRect = bar && bar.offsetWidth > 0 ? bar.getBoundingClientRect() : null;
@@ -65,11 +68,16 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
       const obstacles: Box[] = barRect
         ? [{ l: barRect.left - box.left - 24, t: barRect.top - box.top - 8, r: barRect.right - box.left + 24, b: barRect.bottom - box.top + 8 }]
         : [];
+      const pill = host.querySelector<HTMLElement>(".skill-pill");
+      if (pill) {
+        const r = pill.getBoundingClientRect();
+        obstacles.push({ l: r.left - box.left - 6, t: r.top - box.top - 6, r: r.right - box.left + 6, b: r.bottom - box.top + 6 });
+      }
       const marker = (buttons.values().next().value as HTMLElement | undefined)?.offsetWidth ?? 0;
       const sizes = labels.map((el) => ({ w: el.offsetWidth / 2, h: el.offsetHeight / 2, lit: el.classList.contains("lit") }));
       const named = tips.flatMap((tip) => {
         const el = buttons.get(tip.id);
-        const text = el?.firstElementChild as HTMLElement | null;
+        const text = el?.querySelector("span") ?? null;
         return el && text && el.dataset.label ? [{ el, tip, w: text.offsetWidth, h: text.offsetHeight }] : [];
       });
 
@@ -87,7 +95,8 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
 
       // A marker's name sits beside it: to the left, or to the right when the left is taken or off the stage.
       // The selected concept is placed first, then the rest.
-      named.sort((p, q) => Number(q.el.getAttribute("aria-pressed") === "true") - Number(p.el.getAttribute("aria-pressed") === "true"));
+      const rank = (el: HTMLElement) => (el.getAttribute("aria-pressed") === "true" ? 2 : 0) + (el.dataset.due ? 1 : 0);
+      named.sort((p, q) => rank(q.el) - rank(p.el));
       for (const { el, tip, w, h } of named) {
         const x = tip.x / 690 * width;
         const y = tip.y / 556 * height;
@@ -95,8 +104,13 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
         const gap = marker / 2 + RING_GAP;
         const left = { l: x - gap - w, t: y - h / 2, r: x - gap, b: y + h / 2 };
         const right = { l: x + gap, t: y - h / 2, r: x + gap + w, b: y + h / 2 };
-        const side = free(left, tip.id) || !free(right, tip.id) ? "l" : "r";
+        const fits = free(left, tip.id) ? "l" : free(right, tip.id) ? "r" : "";
+        // Where neither side is clear (a phone), the name waits for a tap or focus; the selection always says its name.
+        const crowded = !fits && rank(el) < 2;
+        const side = fits || "l";
         if (el.dataset.side !== side) el.dataset.side = side;
+        if (crowded) el.dataset.crowded = "";
+        else delete el.dataset.crowded;
         obstacles.push(side === "l" ? left : right);
       }
 
@@ -109,7 +123,7 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
         const y0 = Math.min(0.74, Math.max(0.13, p.y / 556)) * height;
         const stepY = h * 2 + 6;
         const tries: [number, number][] = [[0, 0]];
-        for (let k = 1; k <= 4; k++) tries.push([0, -k * stepY], [0, k * stepY], [-k * 36, 0], [k * 36, 0]);
+        for (let k = 1; k <= 8; k++) tries.push([0, -k * stepY], [0, k * stepY], [-k * 36, 0], [k * 36, 0], [-k * 30, -k * stepY], [k * 30, -k * stepY], [-k * 30, k * stepY], [k * 30, k * stepY]);
         let at = { x: x0, y: y0 };
         for (const [dx, dy] of tries) {
           const x = Math.min(width - w, Math.max(w, x0 + dx));
@@ -120,7 +134,11 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
           }
         }
         obstacles.push(around(at.x, at.y, w, h, 2));
-        position(labels[i], at.x / width, at.y / height);
+        // Each area name lies along its bough, never steeper than a gentle slope.
+        let turn = (heading[i] * 180) / Math.PI;
+        if (turn > 90) turn -= 180;
+        if (turn < -90) turn += 180;
+        position(labels[i], at.x / width, at.y / height, Math.max(-24, Math.min(24, turn)));
       }
       canvas.dataset.yaw = String(state.yaw);
       const moving = pointer !== null || focus !== null || rotationVelocity !== 0 || state.zoom !== zoomTarget;
@@ -134,6 +152,7 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
         activate(selected);
       }
     }
+    redraw.current = paint;
     function request() {
       if (!frame) frame = requestAnimationFrame(tick);
     }
@@ -261,5 +280,5 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
       canvas.removeEventListener("wheel", wheel);
     };
   }, [activate, style, growth]);
-  return { scene, rotate, branches: growth };
+  return { scene, rotate, branches: growth, lit, redraw };
 }
