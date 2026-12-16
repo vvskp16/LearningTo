@@ -266,7 +266,7 @@
   translate: var(--nx, 0px) calc(-50% + var(--ny, 0px));
   line-height: 1.2;
   /* Clear of the halo's ring: the gap is --ring-gap plus the plant's glow. */
-  margin-right: var(--ring-gap, 12px);
+  margin-right: var(--gap, 12px);
   /* No pill: white and a dark outline, so the name reads over bark and leaves. */
   text-shadow:
     0 0 2px #031015,
@@ -328,7 +328,7 @@
   right: auto;
   left: 100%;
   margin-right: 0;
-  margin-left: var(--ring-gap, 12px);
+  margin-left: var(--gap, 12px);
   text-align: left;
 }
 .branch-scene.turning .growth-tip {
@@ -359,10 +359,10 @@
   }
   .growth-tip span {
     max-width: 36cqw;
-    margin-right: 8px;
+    margin-right: var(--gap, 8px);
   }
   .growth-tip[data-side="r"] span {
-    margin-left: 8px;
+    margin-left: var(--gap, 8px);
   }
   .growth-tip b {
     font-size: var(--text-caption);

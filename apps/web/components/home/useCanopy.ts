@@ -102,7 +102,9 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
         const el = buttons.get(tip.id);
         if (el) position(el, tip.x / 690, tip.y / 556);
       }
-      const markers = spots.map((s) => ({ id: s.id, box: around(s.x * width, s.y * height, marker / 2, marker / 2, 2) }));
+      // A ready check's saffron ring reaches past the plant, so the ring is what labels keep clear of.
+      const ringOf = (id: string) => (buttons.get(id)?.dataset.due !== undefined ? marker * 0.06 + 4 : 0);
+      const markers = spots.map((s) => ({ id: s.id, box: around(s.x * width, s.y * height, marker / 2 + ringOf(s.id), marker / 2 + ringOf(s.id), 2) }));
       // The skill pill stays at the foot of the trunk but slides aside so no plant sits under it.
       if (pill) {
         const pw = pill.offsetWidth / 2 + 6,
@@ -135,19 +137,25 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
         const x = (tip.x / 690) * width;
         const y = (tip.y / 556) * height;
         // The name starts past the selection ring and the plant's glow (the CSS margin), not at the marker's edge.
-        const gap = marker / 2 + (narrow ? 8 : RING_GAP) + extra;
+        // 8 to 12 px clear of the plant, of its saffron ring, or of the selected plant's halo ring.
+        const ring = el.getAttribute("aria-pressed") === "true" ? marker * 0.46 : ringOf(tip.id);
+        const clearance = ring + (narrow ? 8 : RING_GAP) + extra;
+        const gap = marker / 2 + clearance;
+        el.style.setProperty("--gap", clearance.toFixed(1) + "px");
         const boxFor = (side: string, bw: number, bh: number, dy: number): Box =>
           side === "l" ? { l: x - gap - bw, t: y - bh / 2 + dy, r: x - gap, b: y + bh / 2 + dy } : { l: x + gap, t: y - bh / 2 + dy, r: x + gap + bw, b: y + bh / 2 + dy };
         // Flip left or right, nudge up or down, and drop the status line only when nothing else fits.
         let pick: { side: string; box: Box; dy: number; short: boolean; nx: number } | null = null;
         // Stay beside the plant: name-only before any nudge, and never further than a plant's half height.
-        const reach = marker * 0.4;
+        const reach = marker * (narrow ? 0.7 : 0.4);
         // The selected plant keeps its status line: its own lit path arrives from one side, so that path does not count against it.
         const chosenOne = rank(el) >= 2;
         const clearOf = (box: Box) => (chosenOne ? !obstacles.some((o) => !pathBoxes.includes(o) && hits(box, o)) && box.l >= 0 && box.r <= width && !markers.some((m) => m.id !== tip.id && hits(box, m.box)) : free(box, tip.id));
-        const order = chosenOne
-          ? ([[w, h, false, 0], [w, h, false, 1], [sw, sh, true, 0], [sw, sh, true, 1]] as const)
-          : ([[w, h, false, 0], [sw, sh, true, 0], [w, h, false, 1], [sw, sh, true, 1]] as const);
+        // From 1024 px up every shown label carries its status line; below that a name alone is allowed.
+        const wide = innerWidth >= 1024;
+        const full = [[w, h, false, 0], [w, h, false, 1]] as const;
+        const nameOnly = wide ? [] : ([[sw, sh, true, 0], [sw, sh, true, 1]] as const);
+        const order = chosenOne ? [full[0], full[1], ...nameOnly] : [full[0], ...nameOnly.slice(0, 1), full[1], ...nameOnly.slice(1)];
         search: for (const [bw, bh, short, nudge] of order) {
           for (const dy of nudge ? [-bh * 0.5, bh * 0.5, -bh * 0.9, bh * 0.9].filter((d) => Math.abs(d) <= reach) : [0]) {
             for (const side of ["l", "r"]) {
@@ -187,6 +195,11 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
       // other area names. A name with no clear stretch shrinks, then goes quiet (still a focusable button).
       const order = points.map((_, i) => i).sort((i, j) => Number(sizes[j].lit) - Number(sizes[i].lit));
       for (const i of order) {
+        // An area named like the skill pill is not drawn twice; its button stays for keyboard and screen readers.
+        if (labels[i].dataset.same !== undefined) {
+          labels[i].dataset.quiet = "";
+          continue;
+        }
         const { w, h, lit: isLit } = sizes[i];
         const nominal = { x: (points[i].x / 690) * width, y: (points[i].y / 556) * height };
         const spots = tracks[i]

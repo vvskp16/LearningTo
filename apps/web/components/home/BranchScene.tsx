@@ -149,6 +149,7 @@ export function BranchScene({
                 tabIndex={i === active ? 0 : -1}
                 className={"branch-name" + (i === active ? " lit" : "")}
                 aria-pressed={i === active}
+                data-same={item.title === item.skill.title || undefined}
                 onPointerMove={(e) => {
                   if (i !== active && e.pointerType === "mouse" && !scene.current?.classList.contains("turning")) {
                     clearTimeout(hover.current);
