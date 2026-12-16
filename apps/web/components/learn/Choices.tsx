@@ -26,7 +26,7 @@ export function Choices({
           <label
             key={c.id}
             className={[
-              "flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border-2 bg-surface px-4 py-3 text-lg transition-colors",
+              "flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border-2 bg-surface px-4 py-2 text-lg transition-colors sm:min-h-14 sm:py-3",
               "has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-deck",
               right
                 ? "border-grow bg-[color-mix(in_oklab,var(--color-grow)_8%,white)]"

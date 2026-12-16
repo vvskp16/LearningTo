@@ -39,9 +39,29 @@ function createOnce(): Promise<string> {
   return creating;
 }
 
-// Read the address bar once per page load, even when effects run twice.
+// Read the address bar once per page load, even when effects run twice. Recovery
+// clears it, so a linked garden that has since vanished is not adopted again.
 let adopting: Promise<string | null> | null = null;
 const adoptOnce = () => (adopting ??= adoptLinked());
+
+/** The id kept in this browser, if it is one the API accepts. A malformed id is dropped. */
+export function savedLearner(): string | null {
+  const saved = localStorage.getItem(KEY);
+  if (saved === null || ID.test(saved)) return saved;
+  localStorage.removeItem(KEY);
+  return null;
+}
+
+/** The garden to open: a garden link in the address bar, else the one kept here. */
+export async function startingLearner(): Promise<string | null> {
+  return (await adoptOnce()) ?? savedLearner();
+}
+
+/** Forget the garden kept here, and any garden link already adopted, before starting a new one. */
+export function forgetLearner(): void {
+  localStorage.removeItem(KEY);
+  adopting = null;
+}
 
 /** Take a garden link from the address bar, if it names a garden that exists. */
 async function adoptLinked(): Promise<string | null> {
@@ -75,9 +95,8 @@ export function useLearner(): { learnerId: string | null; error: string | null; 
   useEffect(() => {
     let live = true;
     void (async () => {
-      const linked = await adoptOnce();
+      const saved = await startingLearner();
       if (!live) return;
-      const saved = linked ?? localStorage.getItem(KEY);
       if (saved) setLearnerId(saved);
       else void create();
     })();
@@ -87,7 +106,7 @@ export function useLearner(): { learnerId: string | null; error: string | null; 
   }, [create]);
 
   const reset = useCallback(() => {
-    localStorage.removeItem(KEY);
+    forgetLearner();
     setLearnerId(null);
     void create();
   }, [create]);
@@ -95,7 +114,31 @@ export function useLearner(): { learnerId: string | null; error: string | null; 
   return { learnerId, error, reset };
 }
 
-/** If the saved learner vanished (fresh database), start a new one. */
+// The API's answer for an unknown learner: a "learner-not-found" code where it
+// sends one (the Workbench stream), else this 404 detail (main.py learner_or_404).
+const LEARNER_NOT_FOUND = "learner-not-found";
+const NO_SUCH_LEARNER = "No such learner.";
+
+/**
+ * True when the API says this learner does not exist (fresh database), so the
+ * caller should start a new one. Only the API's own answer counts: a plain
+ * route 404 from a mismatched deploy or a proxy keeps the garden kept here.
+ * A 422 counts only when the id kept here is malformed, since the API then
+ * rejects the learner path itself.
+ */
 export function isMissingLearner(e: unknown): boolean {
-  return e instanceof ApiError && e.status === 404 && e.code === null;
+  if (!(e instanceof ApiError)) return false;
+  if (e.code === LEARNER_NOT_FOUND) return true;
+  if (e.code !== null) return false;
+  if (e.status === 404) return e.message === NO_SUCH_LEARNER;
+  return e.status === 422 && keptIdIsMalformed();
+}
+
+function keptIdIsMalformed(): boolean {
+  try {
+    const kept = localStorage.getItem(KEY);
+    return kept !== null && !ID.test(kept);
+  } catch {
+    return false;
+  }
 }

@@ -12,16 +12,16 @@
 | Topic and takeaway | File |
 | --- | --- |
 | Product vision and requirements. Practice builds capability, and delayed unaided performance supplies evidence for orchard milestones. | [`strategy/product-vision-and-strategy.md`](strategy/product-vision-and-strategy.md) |
-| Roadmap and decision gates. Choose one real use case before instrumenting a pilot and testing 30-day outcomes or added personalization. | [`strategy/product-roadmap.md`](strategy/product-roadmap.md) |
-| Recall cycle and UX. Walk through planting, supported practice, delayed checks, recovery after a miss, and application, with a record of the demo's measurement gaps. | [`strategy/2026-12-recall-product.md`](strategy/2026-12-recall-product.md) |
+| Roadmap and decision gates. Choose one real use case before instrumenting a pilot and testing 30-day outcomes or added personalization; the demo already records exposure gaps and unseen checks. | [`strategy/product-roadmap.md`](strategy/product-roadmap.md) |
+| Recall cycle and UX. Walk through planting, supported practice, delayed checks, recovery after a miss, and application, with the demo's current evidence rules and remaining gaps. | [`strategy/2026-12-recall-product.md`](strategy/2026-12-recall-product.md) |
 | Adaptive coaching requirements. Suggest one attainable task, fade help with independent success, and let learners opt into a bounded stretch. | [`strategy/adaptive-coaching-prd.md`](strategy/adaptive-coaching-prd.md) |
 | Deterministic design. Share the learning rules and widget catalog, version skill structures, and serve content within the limits of its verifier. | [`strategy/2026-12-deterministic-ground.md`](strategy/2026-12-deterministic-ground.md) |
-| Interactive learning architecture. Define what models generate, what widgets and engines own, and how exercises earn reliable evidence. | [`architecture/interactive-learning-architecture.md`](architecture/interactive-learning-architecture.md) |
+| Interactive learning architecture. Define what models generate, what widgets and engines own, and how exercises earn reliable evidence, with what the demo verifies today. | [`architecture/interactive-learning-architecture.md`](architecture/interactive-learning-architecture.md) |
 | Founding principles draft. Documents the original field metaphor, practice and proof distinction, and open founder decisions. | [`PRINCIPLES.md`](PRINCIPLES.md) |
 | Recall-cycle mockup. Try the unit-price flow through practice, delayed recall, application, and relearning. | [`design/samples/recall-cycle.html`](../design/samples/recall-cycle.html) |
-| Design system. Living spec for journeys, accessibility, components and the rotating Today tree with one growth marker per planted concept. Approved rules bind now; Proposed rules await approval. | [`design/design-system.md`](design/design-system.md) |
+| Design system. Living spec for journeys, accessibility, components and Today: one header, a state-aware mission (relearn a missed check first) and one rotating tree with one growth marker per planted concept and a ring where a check is ready. Approved rules bind now; Proposed rules await approval. | [`design/design-system.md`](design/design-system.md) |
 | UI review checklist. What scripts check automatically, what a reviewer judges, and how to report findings by severity. | [`design/review-checklist.md`](design/review-checklist.md) |
-| Home baseline review. The visual reviewer's findings on the current home before the pilot: hidden learning state, no lapse or first-visit framing, and keyboard defects in the phone sheet. | [`design/2026-12-home-baseline-review.md`](design/2026-12-home-baseline-review.md) |
+| Home baseline review. The visual reviewer's findings on the home before the pilot: hidden learning state and no lapse or first-visit framing are open; the phone-sheet, focus and planting defects are fixed on `/tree`. | [`design/2026-12-home-baseline-review.md`](design/2026-12-home-baseline-review.md) |
 | Skill trees. The 3D progress tree on Today, appearance controls, and the detailed catalog map and List view at `/tree`. | [`design/2026-12-skill-tree-home.md`](design/2026-12-skill-tree-home.md) |
 | Home pilot directions. Three home screens (A tree first, B today first, C skill beds first) with learner trade-offs; the founder approved a mix of B and C, now the Today home. | [`design/samples/pilot-home/README.md`](../design/samples/pilot-home/README.md) |
 | Visual studies (historical, not design references). Field and orchard layout studies and the retired valley view. The app now uses the skill tree. | [`design/samples/field.html`](../design/samples/field.html), [`design/samples/orchard.html`](../design/samples/orchard.html), [`design/valley-in-app.png`](design/valley-in-app.png) |
@@ -54,9 +54,9 @@
 | Topic and takeaway | File |
 | --- | --- |
 | Local setup. Start the FastAPI and Next.js apps and walk through planting and checking a capability. | [`README.md`](../README.md) |
-| API, deployment, and protocols. Configure GPT-6 Luna for verified practice ranking, use A2UI for exercise surfaces, and use AG-UI for clients that need live agent events. | [`apps/api/README.md`](../apps/api/README.md) |
+| API, deployment, and protocols. Configure GPT-6 Luna for verified practice ranking, use A2UI for exercise surfaces, use AG-UI for clients that need live agent events, and read the evidence audit route for pilot analysis. | [`apps/api/README.md`](../apps/api/README.md) |
 | Web screens and end-to-end setup. Practice and check share a widget catalog, and the browser tests run both apps against a local model double. | [`apps/web/README.md`](../apps/web/README.md) |
-| Learning rules and scheduling. Inspect the domain services for serving tasks, recording attempts, and computing the next check. | [`services/loop.py`](../apps/api/learningto_api/services/loop.py), [`fsrs.py`](../apps/api/learningto_api/fsrs.py) |
+| Learning rules and scheduling. Inspect the domain services for serving tasks, recording attempts, computing the next check, and auditing the evidence record. | [`services/loop.py`](../apps/api/learningto_api/services/loop.py), [`services/evidence.py`](../apps/api/learningto_api/services/evidence.py), [`fsrs.py`](../apps/api/learningto_api/fsrs.py) |
 | Workbench implementation. Inspect the command handler and client renderer for protocol, replay, and widget behavior. | [`services/workbench.py`](../apps/api/learningto_api/services/workbench.py), [`ExerciseSurface.tsx`](../apps/web/components/learn/ExerciseSurface.tsx) |
 | End-to-end behavior. Read the executable scenarios for the supported practice and recall flows. | [`workbench.spec.ts`](../apps/web/e2e/workbench.spec.ts) |
 

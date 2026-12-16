@@ -22,6 +22,13 @@ export interface Attempt {
   at: number;
   kind: AttemptKind;
   outcome: Outcome;
+  /**
+   * Days since the last relevant exposure to this concept, as the server
+   * measured it. When absent, the time since the previous attempt stands in.
+   */
+  gapDays?: number | null;
+  /** False when the problem was one the learner had already seen. Absent means unknown, treated as fresh. */
+  fresh?: boolean | null;
 }
 
 export interface ConceptEvidence {
@@ -73,7 +80,7 @@ export interface PlantState {
   recall: number | null;
   /** Long-term memory strength in days; drawn as roots. */
   stabilityDays: number;
-  /** Unaided checks passed a day or more after first solving it. */
+  /** Qualifying passes: unseen checks answered alone a day or more after the last exposure. */
   checksPassed: number;
   /** Epoch ms when a check is due, or null before the concept is first solved. */
   dueAt: number | null;
@@ -81,12 +88,76 @@ export interface PlantState {
   lastRecallAt: number | null;
 }
 
-/** A check only counts once a day or more has passed since the first solve. */
+/** A check only counts once a day or more has passed since the last exposure. */
 export const MIN_CHECK_GAP_DAYS = 1;
 const FRUIT_GAP_DAYS = 7;
 const RIPE_GAP_DAYS = 30;
+const RIPE_DISTINCT_DATES = 3;
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+
+/**
+ * Days between attempt `i` and the last relevant exposure before it.
+ * Uses the server's `gapDays` when it sent one; otherwise falls back to the time
+ * since the previous attempt of any kind (older API responses, the garden lab).
+ * `attempts` must be one concept's attempts in time order. Null when unknown.
+ */
+export function gapDaysFor(attempts: readonly Attempt[], i: number): number | null {
+  const attempt = attempts[i];
+  if (!attempt) return null;
+  if (typeof attempt.gapDays === "number") return attempt.gapDays;
+  const previous = attempts[i - 1];
+  return previous ? (attempt.at - previous.at) / DAY_MS : null;
+}
+
+/** The learner's local calendar date, so two checks on one day count as one date. */
+function localDate(t: number): string {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+export interface QualifyingPass {
+  /** Position of the attempt in the time-ordered list it came from. */
+  index: number;
+  gap: number;
+  /** The learner's local calendar date of the check. */
+  date: string;
+}
+
+/**
+ * Checks answered alone, correct, on an unseen problem, a day or more after the last exposure.
+ * `attempts` must be one concept's attempts in time order.
+ */
+export function qualifyingPasses(attempts: readonly Attempt[]): QualifyingPass[] {
+  const passes: QualifyingPass[] = [];
+  attempts.forEach((a, i) => {
+    if (a.kind !== "check" || a.outcome !== "alone" || a.fresh === false) return;
+    const gap = gapDaysFor(attempts, i);
+    if (gap === null || gap < MIN_CHECK_GAP_DAYS) return;
+    passes.push({ index: i, gap, date: localDate(a.at) });
+  });
+  return passes;
+}
+
+/** The stages only qualifying passes can earn. */
+export type CheckStage = "blossom" | "green-fruit" | "ripe-fruit";
+
+/**
+ * The highest stage these qualifying passes earn, or null when there are none.
+ * Recalled (blossom) needs one pass. Held a week (green fruit) needs a pass a week or more
+ * after its exposure, following an earlier pass on another date. Held a month (ripe fruit)
+ * needs a pass a month or more after its exposure and passes on three dates.
+ */
+export function stageFromPasses(passes: readonly QualifyingPass[]): CheckStage | null {
+  if (passes.length === 0) return null;
+  const heldMonth =
+    passes.some((p) => p.gap >= RIPE_GAP_DAYS) && new Set(passes.map((p) => p.date)).size >= RIPE_DISTINCT_DATES;
+  if (heldMonth) return "ripe-fruit";
+  const firstPassDate = passes[0].date;
+  // A week's hold only counts after an earlier pass on another date.
+  const heldWeek = passes.some((p, i) => i > 0 && p.date !== firstPassDate && p.gap >= FRUIT_GAP_DAYS);
+  return heldWeek ? "green-fruit" : "blossom";
+}
 
 export function derivePlant(
   evidence: ConceptEvidence,
@@ -98,26 +169,15 @@ export function derivePlant(
   const firstSolve = attempts.find((a) => a.outcome !== "not-yet");
   const firstSolveAt = firstSolve?.at ?? null;
 
-  const qualifyingCheck = (a: Attempt) =>
-    a.kind === "check" &&
-    firstSolveAt !== null &&
-    (a.at - firstSolveAt) / DAY_MS >= MIN_CHECK_GAP_DAYS;
+  // ---- Growth: earned from qualifying passes, never lost
+  const passes = qualifyingPasses(attempts);
+  const checkStage = stageFromPasses(passes);
 
-  // A check with help cannot happen in the product; if one arrives it is not a recall.
-  const passedChecks = attempts.filter((a) => qualifyingCheck(a) && a.outcome === "alone");
-
-  // ---- Growth: earned, never lost
   let stageIndex = 0;
   if (attempts.length > 0) stageIndex = 1;
   if (firstSolve) stageIndex = 2;
   if (attempts.some((a) => a.kind === "practice" && a.outcome === "alone")) stageIndex = 3;
-  if (passedChecks.length > 0) stageIndex = 4;
-  const longestHold = passedChecks.reduce(
-    (max, a) => Math.max(max, (a.at - (firstSolveAt ?? a.at)) / DAY_MS),
-    0,
-  );
-  if (passedChecks.length > 0 && longestHold >= FRUIT_GAP_DAYS) stageIndex = 5;
-  if (passedChecks.length > 0 && longestHold >= RIPE_GAP_DAYS) stageIndex = 6;
+  if (checkStage) stageIndex = GROWTH_STAGES.indexOf(checkStage);
 
   // ---- Health: predicted recall today
   if (firstSolveAt === null) {
@@ -134,8 +194,11 @@ export function derivePlant(
     };
   }
 
+  // Memory strength still reads every check a day or more after the first solve, passed or missed.
+  const countsForMemory = (a: Attempt) =>
+    a.kind === "check" && (a.at - firstSolveAt) / DAY_MS >= MIN_CHECK_GAP_DAYS;
   const recallEvents: RecallEvent[] = attempts
-    .filter((a) => a.at >= firstSolveAt && (a.outcome === "alone" || qualifyingCheck(a)))
+    .filter((a) => a.at >= firstSolveAt && (a.outcome === "alone" || countsForMemory(a)))
     .map((a) => ({ at: a.at, recalled: a.outcome === "alone" }));
 
   const stabilityDays =
@@ -154,7 +217,7 @@ export function derivePlant(
     vitality: clamp01((recall - (targetRecall - 0.5)) / 0.5),
     recall,
     stabilityDays,
-    checksPassed: passedChecks.length,
+    checksPassed: passes.length,
     dueAt: memory?.dueAt ?? lastRecallAt + daysUntilRecall(targetRecall, stabilityDays) * DAY_MS,
     lastRecallAt,
   };

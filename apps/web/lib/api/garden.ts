@@ -33,3 +33,38 @@ export function normalizeGarden(raw: ApiGarden): ApiGarden {
   });
   return { ...raw, beds: raw.beds ?? [], catalog };
 }
+
+/**
+ * The catalog skill a concept belongs to. Practice uses it to ask before planting a skill the
+ * learner hasn't chosen. Null when the catalog doesn't list the concept (an older API, or a bad link).
+ */
+export function skillForConcept(
+  garden: ApiGarden,
+  conceptId: string,
+): { skill: ApiCatalogSkill; concept: ApiCatalogSkill["outline"][number] } | null {
+  for (const skill of garden.catalog) {
+    const concept = skill.outline.find((c) => c.id === conceptId);
+    if (concept) return { skill, concept };
+  }
+  return null;
+}
+
+/** Why there's no check to take right now, so the empty state can say something true for this learner. */
+export type CheckIdle =
+  | { kind: "unplanted" }
+  | { kind: "unstarted"; practice: { id: string; title: string } | null }
+  | { kind: "waiting"; next: number; practice: { id: string; title: string } | null };
+
+export function checkIdle(garden: ApiGarden): CheckIdle {
+  if (garden.beds.length === 0) return { kind: "unplanted" };
+  const bed = garden.beds.find((b) => b.suggested);
+  const fresh = bed?.concepts.find((c) => c.id === bed.suggested);
+  const practice = fresh ? { id: fresh.id, title: fresh.title } : null;
+  const next = garden.beds
+    .flatMap((b) => b.concepts)
+    .map((c) => c.memory?.due_at)
+    .filter((d): d is string => !!d)
+    .map(Date.parse)
+    .sort((a, b) => a - b)[0];
+  return next === undefined ? { kind: "unstarted", practice } : { kind: "waiting", next, practice };
+}

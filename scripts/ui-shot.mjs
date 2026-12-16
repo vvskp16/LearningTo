@@ -237,7 +237,10 @@ for (const route of routes.length ? routes : ["/"]) {
       if (entry.keyboard.noRing.length) entry.issues.push(`${entry.keyboard.noRing.length} focus stop(s) without a visible focus indicator`);
       writeFileSync(join(out, `${name}.aria.yml`), entry.aria);
     }
-    const states = flag("states") ? (STATES[route.replace(/\?.*$/, "")] ?? []).filter((s) => !s.mutates || flag("mutating")) : [];
+    // A state can name the seeds it applies to: a new learner's /practice and /check show no problem to act on.
+    const states = flag("states")
+      ? (STATES[route.replace(/\?.*$/, "")] ?? []).filter((s) => (!s.mutates || flag("mutating")) && (!s.seeds || s.seeds.includes(seed)))
+      : [];
     for (const state of states) {
       const fresh = await open(route, width);
       try {

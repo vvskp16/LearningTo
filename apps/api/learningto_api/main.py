@@ -28,7 +28,7 @@ from . import db
 from .config import get_settings
 from .content.catalog import SKILLS, find_concept, get_skill
 from .models import Learner, WorkbenchRun
-from .services import loop, practice_planner, workbench
+from .services import evidence, loop, practice_planner, workbench
 
 logger = logging.getLogger(__name__)
 workbench_commands = TypeAdapter(workbench.Command)
@@ -92,6 +92,11 @@ class PracticeBody(BaseModel):
 
 class CheckBody(BaseModel):
     concept_id: str | None = None
+
+
+class HelpBody(BaseModel):
+    # The rung count the learner's screen showed. A repeated or stale request opens nothing more.
+    opened: int = Field(ge=0, le=3, strict=True)
 
 
 class AnswerBody(BaseModel):
@@ -169,6 +174,19 @@ def get_garden(learner_id: str, session: SessionDep, now: NowDep) -> dict[str, A
     return loop.garden(session, learner, loop.learner_now(learner, now))
 
 
+@app.get("/api/learners/{learner_id}/evidence")
+def get_evidence(
+    learner_id: Annotated[str, Path(pattern=r"^[0-9a-f]{32}$")],
+    response: Response,
+    session: SessionDep,
+    now: NowDep,
+) -> dict[str, Any]:
+    """Read-only audit of every closed check and each concept's record, for the pilot analysis."""
+    learner = learner_or_404(session, learner_id)
+    response.headers["Cache-Control"] = "no-store"
+    return evidence.learner_evidence(session, learner, loop.learner_now(learner, now))
+
+
 @app.post("/api/learners/{learner_id}/beds", status_code=201)
 def plant(learner_id: str, body: PlantBody, session: SessionDep, now: NowDep) -> dict[str, Any]:
     learner = lock_learner(session, learner_id)
@@ -211,9 +229,13 @@ def get_item(learner_id: str, item_id: str, session: SessionDep) -> dict[str, An
 
 
 @app.post("/api/learners/{learner_id}/items/{item_id}/help")
-def help_rung(learner_id: str, item_id: str, session: SessionDep) -> dict[str, Any]:
+def help_rung(
+    learner_id: str, item_id: str, body: HelpBody, session: SessionDep, now: NowDep
+) -> dict[str, Any]:
     learner = lock_learner(session, learner_id)
-    item = loop.open_help(session, learner, item_id)
+    item = loop.open_help(
+        session, learner, item_id, loop.learner_now(learner, now), expected_rung=body.opened
+    )
     session.commit()
     return item
 

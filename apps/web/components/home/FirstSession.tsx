@@ -13,7 +13,7 @@ import { btn } from "@/lib/ui";
 const STEPS = [
   ["Choose a skill", "Each one is a few concepts you practise one at a time."],
   ["Try its first concept, with help", "Hints are free. Nothing is marked against you."],
-  ["Come back the next day for a check", "One question, no help. A concept's first check opens a day after you solve it."],
+  ["Come back the next day for a check", "One question, no help. A concept's first check opens a day after you last practise it."],
 ] as const;
 
 /** Not yet usable: a quiet, recessed button rather than faded saffron, so it never reads as the main action (P9). */
@@ -35,8 +35,8 @@ export function FirstSession({
   const chosen = skills.find((s) => s.id === choice) ?? null;
   const blocked = !chosen || busy;
   return (
-    <section aria-labelledby="first-h" className="tree-card p-4 sm:p-6">
-      <h2 id="first-h" tabIndex={-1} className="font-display text-2xl font-bold text-balance">Your first session</h2>
+    <section aria-labelledby="first-h" className="tree-card @container p-4 sm:p-6">
+      <h2 id="first-h" tabIndex={-1} className="scroll-mt-6 font-display text-2xl font-bold text-balance">Your first session</h2>
       <ol className="mt-4 flex flex-col gap-3">
         {STEPS.map(([title, detail], i) => (
           <li key={title} className="flex gap-3">
@@ -61,7 +61,7 @@ export function FirstSession({
 
       <fieldset className="mt-6">
         <legend className="font-semibold">Choose a skill</legend>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+        <div className="mt-2 grid gap-3 @md:grid-cols-2">
           {skills.map((s) => {
             const topics = s.areas.length;
             return (
@@ -100,13 +100,13 @@ export function FirstSession({
         </div>
       </fieldset>
 
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+      <div className="mt-5 flex flex-col gap-3 @md:flex-row @md:items-center @md:gap-5">
         <button
           type="button"
           aria-disabled={blocked}
           aria-describedby={`${uid}-note`}
           onClick={() => !blocked && onPlant(chosen.id)}
-          className={`min-h-11 text-base sm:px-6 ${chosen ? btn.primary + " aria-disabled:cursor-wait" : INACTIVE}`}
+          className={`min-h-11 text-base @md:shrink-0 @md:px-6 ${chosen ? btn.primary + " aria-disabled:cursor-wait" : INACTIVE}`}
         >
           {busy && chosen ? `Planting ${chosen.title}…` : chosen ? `Plant ${chosen.title}` : "Plant this skill"}
         </button>

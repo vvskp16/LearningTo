@@ -68,6 +68,25 @@ class Interaction(CommandModel):
 
 Command = Annotated[Practice | Check | Interaction, Field(discriminator="operation")]
 
+# The exact result and item keys apps/web/lib/api/workbench.ts accepts. Its schema is strict, so any
+# other key the learning loop adds to its REST views must stay out of Workbench state. The web takes
+# `fresh` only as a boolean and `gap_days` as a number or null, and both only matter for checks.
+RESULT_KEYS = (
+    "correct", "resolved", "outcome", "why", "memory_started", "wrong_tries", "help_used", "solution",
+    "answer_id", "stability_before", "stability_after", "next_due_at", "next", "fresh", "gap_days",
+)
+ITEM_KEYS = ("id", "skill_id", "concept_id", "concept_title", "purpose", "resolved")
+CHECK_ITEM_KEYS = ("fresh", "gap_days")
+
+
+def _state_item(item: dict[str, Any]) -> dict[str, Any]:
+    state = {key: item[key] for key in ITEM_KEYS}
+    if item["purpose"] == "check":
+        state.update({key: item[key] for key in CHECK_ITEM_KEYS})
+    if state.get("fresh", False) is None:
+        del state["fresh"]
+    return state
+
 
 def _action(name: str, context: dict[str, Any]) -> dict[str, Any]:
     return {"event": {"name": name, "context": context}}
@@ -123,7 +142,7 @@ def _interaction(session: Session, learner: Learner, command: Interaction, now: 
     if isinstance(action, HelpAction):
         if action.surfaceId != f"help-{item_id}" or action.sourceComponentId != "root":
             raise loop.LoopError("This help action is invalid.", "invalid-action")
-        return loop.open_help(session, learner, item_id, expected_rung=action.context.opened), None
+        return loop.open_help(session, learner, item_id, now, expected_rung=action.context.opened), None
 
     if action.surfaceId != f"exercise-{item_id}" or action.sourceComponentId != "choices":
         raise loop.LoopError("This answer action is invalid.", "invalid-action")
@@ -134,7 +153,9 @@ def _interaction(session: Session, learner: Learner, command: Interaction, now: 
     item = result.pop("item")
     if result["correct"]:
         result["answer_id"] = choice_id
-    return item, result
+    return item, {key: result[key] for key in RESULT_KEYS if key in result and not (
+        key == "fresh" and result[key] is None
+    )}
 
 
 def execute(
@@ -152,8 +173,6 @@ def execute(
         Attempt.item_id == item["id"], ~Attempt.correct, Attempt.choice_id != loop.DONT_KNOW,
     )))) if isinstance(command, Interaction) else []
     return jsonable_encoder({
-        "state": {"item": {key: item[key] for key in (
-            "id", "skill_id", "concept_id", "concept_title", "purpose", "resolved",
-        )}, "result": result, "ruledOut": ruled_out},
+        "state": {"item": _state_item(item), "result": result, "ruledOut": ruled_out},
         "messages": _exercise(item, ruled_out, result.get("answer_id") if result else None),
     })

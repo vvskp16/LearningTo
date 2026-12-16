@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("focusing a moving branch keeps it selected and opens a real concept", async ({ page }) => {
   await page.goto("/");
-  const home = page.getByRole("region", { name: "Interactive skill tree" });
+  // The hero: today's mission beside the 3D tree.
+  const home = page.locator(".th-home");
   await home.getByRole("button", { name: /Sharps and keys/ }).click();
   await expect(home.locator(".branch-scene")).not.toHaveClass(/turning/);
   const music = home.getByRole("button", { name: /The staff/ });

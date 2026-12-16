@@ -14,19 +14,30 @@ Rules this module enforces:
     a day after the last review, so "due tomorrow" means tomorrow morning.
   * Only checks move memory strength. A check is help-free, uses a problem the
     learner has not seen for that concept when one exists, and is allowed only
-    a day or more after the last review.
+    a day or more after the last relevant exposure: a practice answer, a hint,
+    or a check's revealed answer. Each exposure also keeps the concept off the
+    due list until a day after it. Each check records its actual gap and
+    whether its problem was fresh. When every problem has been seen the check
+    still runs and still schedules, but is marked not fresh, so it earns no
+    milestone.
   * One answer per check. Re-rolling is blocked: an open check is handed back.
+    An exposure after a check was served voids it: it is closed ungraded and
+    the next check uses a new problem.
+  * A retry replays its original decision: sending an item's resolving answer
+    again, or a wrong answer already ruled out, returns the same result and
+    records nothing. A different answer to a finished item is refused.
 """
 
 from __future__ import annotations
 
 import random
 import secrets
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from fastapi.encoders import jsonable_encoder
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -41,7 +52,11 @@ DAY = timedelta(days=1)
 MIN_CHECK_GAP = DAY
 DONT_KNOW = "dont-know"
 SEED_TRIES = 80
+# Checks search harder for a surface the learner has not seen before settling for the oldest one.
+CHECK_SEED_TRIES = 400
 PRACTICE_AVOID_RECENT = 3
+# Result keys holding times, stored as ISO strings in a kept decision.
+DECISION_TIMES = ("next_due_at",)
 # Wrong picks after which a correct answer counts as found by elimination, not solved.
 ELIMINATION_TRIES = 2
 
@@ -92,6 +107,11 @@ def valid_zone(name: str) -> bool:
     return True
 
 
+def last_exposure(memory: Memory) -> datetime:
+    """When the learner last practised or saw the answer; older rows fall back to the last review."""
+    return memory.last_exposure_at or memory.last_review_at
+
+
 def due_on_their_day(raw_due: datetime, last_review: datetime, tz: str | None) -> datetime:
     """Move a scheduled check to the start of the learner's day it lands on.
 
@@ -132,6 +152,8 @@ class ConceptState:
     attempts: list[Attempt]
     memory: Memory | None
     planted_at: datetime
+    # Whether each check attempt's problem was fresh, by item id.
+    fresh: dict[str, bool | None] = field(default_factory=dict)
 
     def recall(self, now: datetime) -> float | None:
         if self.memory is None:
@@ -139,7 +161,7 @@ class ConceptState:
         return retrievability(_days(now - self.memory.last_recall_at), self.memory.stability)
 
     def can_check(self, now: datetime) -> bool:
-        return self.memory is not None and now - self.memory.last_review_at >= MIN_CHECK_GAP
+        return self.memory is not None and now - last_exposure(self.memory) >= MIN_CHECK_GAP
 
     def is_due(self, now: datetime) -> bool:
         return self.memory is not None and self.can_check(now) and now >= self.memory.due_at
@@ -154,7 +176,16 @@ class ConceptState:
             "col": self.spec.col,
             "row": self.spec.row,
             "planted_at": self.planted_at,
-            "attempts": [{"at": a.at, "kind": a.kind, "outcome": a.outcome} for a in self.attempts],
+            "attempts": [
+                {
+                    "at": a.at,
+                    "kind": a.kind,
+                    "outcome": a.outcome,
+                    "gap_days": a.gap_days,
+                    "fresh": self.fresh.get(a.item_id) if a.kind == "check" else None,
+                }
+                for a in self.attempts
+            ],
             "memory": None
             if m is None
             else {
@@ -163,6 +194,7 @@ class ConceptState:
                 "first_solved_at": m.first_solved_at,
                 "last_review_at": m.last_review_at,
                 "last_recall_at": m.last_recall_at,
+                "last_exposure_at": last_exposure(m),
                 "due_at": m.due_at,
                 "checks": m.checks,
                 "lapses": m.lapses,
@@ -193,7 +225,14 @@ def concept_states(
     by_concept: dict[str, list[Attempt]] = {i: [] for i in ids}
     for a in attempts:
         by_concept[a.concept_id].append(a)
-    return [ConceptState(c, by_concept[c.id], memories.get(c.id), planted_at) for c in skill.concepts]
+    check_items = {a.item_id for a in attempts if a.kind == "check"}
+    fresh: dict[str, bool | None] = {}
+    if check_items:
+        rows = session.execute(select(ServedItem.id, ServedItem.fresh).where(ServedItem.id.in_(check_items)))
+        fresh = dict(rows.tuples().all())
+    return [
+        ConceptState(c, by_concept[c.id], memories.get(c.id), planted_at, fresh) for c in skill.concepts
+    ]
 
 
 def skill_plot(session: Session, learner: Learner, skill: SkillSpec, now: datetime) -> dict[str, Any]:
@@ -285,13 +324,13 @@ def _served(session: Session, learner: Learner, concept_id: str) -> list[ServedI
 
 def pick_item(
     spec: ConceptSpec, avoid: set[str], last_seen: dict[str, datetime], rng: random.Random | None = None,
-    *, preferred_seed: int | None = None,
+    *, preferred_seed: int | None = None, tries: int = SEED_TRIES,
 ) -> Item:
     """A verified item whose surface is not in `avoid`; else the least recently seen one."""
     rng = rng or random.Random(secrets.randbits(32))
     now_floor = min(last_seen.values(), default=None) or datetime.min.replace(tzinfo=UTC)
     best: Item | None = None
-    for attempt in range(SEED_TRIES):
+    for attempt in range(tries):
         seed = preferred_seed if attempt == 0 and preferred_seed is not None else rng.randrange(2**31)
         try:
             item = generate_verified(spec, seed)
@@ -323,9 +362,13 @@ def _serve(
         last_seen.setdefault(s.surface, s.served_at)
     if purpose == "check":
         avoid = set(last_seen)  # an unseen sibling whenever one exists
+        tries = CHECK_SEED_TRIES
     else:
         avoid = {s.surface for s in history[:PRACTICE_AVOID_RECENT]}
-    item = pick_item(spec, avoid, last_seen, rng, preferred_seed=preferred_seed)
+        # Never practise the problem an open check is waiting on.
+        avoid |= {s.surface for s in history if s.purpose == "check" and s.resolved_at is None}
+        tries = SEED_TRIES
+    item = pick_item(spec, avoid, last_seen, rng, preferred_seed=preferred_seed, tries=tries)
     served = ServedItem(
         learner_id=learner.id,
         concept_id=spec.id,
@@ -334,6 +377,8 @@ def _serve(
         purpose=purpose,
         snapshot=item.snapshot(),
         served_at=now,
+        # False only when the bank is exhausted: the check still schedules but earns no milestone.
+        fresh=item.surface not in avoid if purpose == "check" else None,
     )
     session.add(served)
     session.flush()
@@ -345,7 +390,7 @@ def _rebuild(served: ServedItem) -> Item:
     return Item.from_snapshot(served.snapshot)
 
 
-def item_view(served: ServedItem, item: Item) -> dict[str, Any]:
+def item_view(served: ServedItem, item: Item, gap_days: float | None = None) -> dict[str, Any]:
     view = item.public()
     found = find_concept(served.concept_id)
     view.update(
@@ -359,9 +404,36 @@ def item_view(served: ServedItem, item: Item) -> dict[str, Any]:
             "help": [_rung(r) for r in item.help[: served.help_rung]] if served.purpose == "practice" else [],
             "resolved": served.resolved_at is not None,
             "outcome": served.outcome,
+            # Checks only: an unseen problem, and days from the last exposure to when it was served.
+            "fresh": served.fresh,
+            "gap_days": gap_days,
         }
     )
     return view
+
+
+def _view(session: Session, served: ServedItem, item: Item | None = None) -> dict[str, Any]:
+    return item_view(served, item or _rebuild(served), _check_gap(session, served))
+
+
+def _check_gap(session: Session, served: ServedItem) -> float | None:
+    if served.purpose != "check" or served.outcome == "void":
+        return None
+    if served.resolved_at is not None:
+        return session.scalar(select(Attempt.gap_days).where(Attempt.item_id == served.id).limit(1))
+    memory = _memory(session, served.learner_id, served.concept_id)
+    return None if memory is None else _days(served.served_at - last_exposure(memory))
+
+
+def _memory(session: Session, learner_id: str, concept_id: str) -> Memory | None:
+    return session.scalar(
+        select(Memory).where(Memory.learner_id == learner_id, Memory.concept_id == concept_id)
+    )
+
+
+def _void(served: ServedItem, now: datetime) -> None:
+    """Close a check ungraded: no attempt, no memory change. The next check serves a new problem."""
+    served.resolved_at, served.outcome, served.decision = now, "void", None
 
 
 def _rung(rung: Any) -> dict[str, Any]:
@@ -378,7 +450,7 @@ def start_practice(
     skill, spec = found
     _bed_for_concept(session, learner, skill, now)
     served = _serve(session, learner, spec, "practice", now, rng, preferred_seed=preferred_seed)
-    return item_view(served, _rebuild(served))
+    return _view(session, served)
 
 
 def start_check(
@@ -397,9 +469,7 @@ def start_check(
     if found is None:
         raise NotFound("No such concept.", "concept-not-found")
     spec = found[1]
-    memory = session.scalar(
-        select(Memory).where(Memory.learner_id == learner.id, Memory.concept_id == concept_id)
-    )
+    memory = _memory(session, learner.id, concept_id)
     if memory is None:
         raise Conflict("Solve this concept once before it can be checked.", "not-started")
     open_check = session.scalar(
@@ -410,12 +480,19 @@ def start_check(
             ServedItem.resolved_at.is_(None),
         )
     )
+    if open_check is not None and open_check.served_at <= last_exposure(memory):
+        # Practised or shown the answer since it was served (rows from before exposures voided checks).
+        _void(open_check, now)
+        open_check = None
+    # The gap comes first: an open check is handed back only while it still measures a clean gap.
+    if now - last_exposure(memory) < MIN_CHECK_GAP:
+        raise Conflict(
+            "A check counts only a day or more after you last practised or saw the answer.", "too-soon"
+        )
     if open_check is not None:
-        return item_view(open_check, _rebuild(open_check))
-    if now - memory.last_review_at < MIN_CHECK_GAP:
-        raise Conflict("A check counts only a day or more after the last one. Practise instead.", "too-soon")
+        return _view(session, open_check)
     served = _serve(session, learner, spec, "check", now, rng)
-    return item_view(served, _rebuild(served))
+    return _view(session, served)
 
 
 def _load(session: Session, learner: Learner, item_id: str) -> ServedItem:
@@ -427,20 +504,26 @@ def _load(session: Session, learner: Learner, item_id: str) -> ServedItem:
 
 def get_item(session: Session, learner: Learner, item_id: str) -> dict[str, Any]:
     served = _load(session, learner, item_id)
-    return item_view(served, _rebuild(served))
+    return _view(session, served)
 
 
 def open_help(
-    session: Session, learner: Learner, item_id: str, *, expected_rung: int | None = None,
+    session: Session, learner: Learner, item_id: str, now: datetime, *, expected_rung: int | None = None,
 ) -> dict[str, Any]:
     served = _load(session, learner, item_id)
     if served.purpose == "check":
         raise Conflict("Checks are unaided. Answer, or choose “I don't know yet”.", "check-no-help")
     item = _rebuild(served)
+    if served.resolved_at is not None:
+        # Nothing new is shown on a finished problem, so nothing is recorded.
+        return item_view(served, item)
+    # A stale or repeated request (the learner had seen a different rung count) opens nothing new.
     same_rung = expected_rung is None or served.help_rung == expected_rung
-    if served.resolved_at is None and same_rung and served.help_rung < len(item.help):
+    if same_rung and served.help_rung < len(item.help):
         served.help_rung += 1
-        session.flush()
+    # Looking at help on an open problem is a relevant exposure even when no new rung opens.
+    _record_exposure(session, learner, served.concept_id, now)
+    session.flush()
     return item_view(served, item)
 
 
@@ -451,28 +534,28 @@ def submit_answer(
     session: Session, learner: Learner, item_id: str, choice_id: str, now: datetime
 ) -> dict[str, Any]:
     served = _load(session, learner, item_id)
-    if served.resolved_at is not None:
-        raise Conflict("This problem is already finished.", "already-resolved")
     item = _rebuild(served)
+    if served.resolved_at is not None:
+        return _replay(session, served, item, choice_id)
     valid = {c.id for c in item.choices}
     if choice_id not in valid and not (choice_id == DONT_KNOW and served.purpose == "check"):
         raise LoopError("Pick one of the choices.", "bad-choice")
-    correct = choice_id == item.answer_id
+    correct = item.accepts(choice_id)
 
     if served.purpose == "check":
         return _resolve_check(session, learner, served, item, choice_id, correct, now)
 
     if not correct:
+        chosen = next(c for c in item.choices if c.id == choice_id)
+        wrong = {"correct": False, "resolved": False, "why": chosen.why}
+        if _already_ruled_out(session, served, choice_id):
+            # A re-sent wrong answer replays its decision: it is not a second wrong try.
+            return {**wrong, "item": item_view(served, item)}
         served.wrong_tries += 1
         _record(session, served, "not-yet", choice_id, False, now)
+        _record_exposure(session, learner, served.concept_id, now)
         session.flush()
-        chosen = next(c for c in item.choices if c.id == choice_id)
-        return {
-            "correct": False,
-            "resolved": False,
-            "why": chosen.why,
-            "item": item_view(served, item),
-        }
+        return {**wrong, "item": item_view(served, item)}
 
     if served.wrong_tries >= ELIMINATION_TRIES:
         outcome = "not-yet"  # found by ruling choices out: shows nothing yet
@@ -483,8 +566,8 @@ def submit_answer(
     served.resolved_at, served.outcome = now, outcome
     _record(session, served, outcome, choice_id, True, now)
     started = outcome != "not-yet" and _start_memory(session, learner, served.concept_id, outcome, now)
-    session.flush()
-    return {
+    _record_exposure(session, learner, served.concept_id, now)
+    result = {
         "correct": True,
         "resolved": True,
         "outcome": outcome,
@@ -493,12 +576,54 @@ def submit_answer(
         "help_used": served.help_rung > 0,
         "solution": _rung(item.help[-1]),
         "next": "another" if outcome == "alone" else "similar",
-        "item": item_view(served, item),
     }
+    return _decide(session, served, item, choice_id, result)
+
+
+def _decide(
+    session: Session, served: ServedItem, item: Item, choice_id: str, result: dict[str, Any]
+) -> dict[str, Any]:
+    """Keep the resolving decision so a retry of the same answer replays it exactly."""
+    served.decision = {"choice_id": choice_id, "result": jsonable_encoder(result)}
+    session.flush()
+    return {**result, "item": _view(session, served, item)}
+
+
+def _replay(session: Session, served: ServedItem, item: Item, choice_id: str) -> dict[str, Any]:
+    if served.outcome == "void":
+        raise Conflict(
+            "This check was closed because you practised or saw the answer after it opened. "
+            "Start a new check.",
+            "check-void",
+        )
+    decision = served.decision
+    if decision is None or decision.get("choice_id") != choice_id:
+        # A different answer is not a retry: the first committed response stands.
+        raise Conflict("This problem is already finished.", "already-resolved")
+    result = dict(decision["result"])
+    for key in DECISION_TIMES:
+        if isinstance(result.get(key), str):
+            # Back to a datetime, so each transport renders it exactly as it did the first time.
+            result[key] = datetime.fromisoformat(result[key])
+    return {**result, "item": _view(session, served, item)}
+
+
+def _already_ruled_out(session: Session, served: ServedItem, choice_id: str) -> bool:
+    return session.scalar(
+        select(Attempt.id).where(
+            Attempt.item_id == served.id, Attempt.choice_id == choice_id, ~Attempt.correct
+        ).limit(1)
+    ) is not None
 
 
 def _record(
-    session: Session, served: ServedItem, outcome: str, choice_id: str, correct: bool, now: datetime
+    session: Session,
+    served: ServedItem,
+    outcome: str,
+    choice_id: str,
+    correct: bool,
+    now: datetime,
+    gap_days: float | None = None,
 ) -> None:
     session.add(
         Attempt(
@@ -511,15 +636,37 @@ def _record(
             correct=correct,
             help_rung=served.help_rung,
             at=now,
+            gap_days=gap_days,
         )
     )
 
 
+def _record_exposure(session: Session, learner: Learner, concept_id: str, now: datetime) -> None:
+    """A practice answer, hint or answer reveal restarts the evidence gap for a started concept.
+
+    The concept also leaves the due list until a day after the exposure. Scheduler maths still
+    runs from the last review.
+    """
+    # A check served before this exposure no longer measures an unaided gap: void it.
+    for stale in session.scalars(
+        select(ServedItem).where(
+            ServedItem.learner_id == learner.id,
+            ServedItem.concept_id == concept_id,
+            ServedItem.purpose == "check",
+            ServedItem.resolved_at.is_(None),
+            ServedItem.served_at <= now,
+        )
+    ):
+        _void(stale, now)
+    memory = _memory(session, learner.id, concept_id)
+    if memory is None:
+        return
+    memory.last_exposure_at = max(last_exposure(memory), now)
+    memory.due_at = max(memory.due_at, memory.last_exposure_at + MIN_CHECK_GAP)
+
+
 def _start_memory(session: Session, learner: Learner, concept_id: str, outcome: str, now: datetime) -> bool:
-    exists = session.scalar(
-        select(Memory).where(Memory.learner_id == learner.id, Memory.concept_id == concept_id)
-    )
-    if exists is not None:
+    if _memory(session, learner.id, concept_id) is not None:
         return False
     sched = scheduler()
     first = sched.first(Rating.GOOD if outcome == "alone" else Rating.HARD)
@@ -532,6 +679,7 @@ def _start_memory(session: Session, learner: Learner, concept_id: str, outcome: 
             first_solved_at=now,
             last_review_at=now,
             last_recall_at=now,
+            last_exposure_at=now,
             due_at=due_on_their_day(sched.due_at(first, now), now, learner.timezone),
             checks=0,
             lapses=0,
@@ -549,14 +697,18 @@ def _resolve_check(
     correct: bool,
     now: datetime,
 ) -> dict[str, Any]:
-    memory = session.scalar(
-        select(Memory).where(Memory.learner_id == learner.id, Memory.concept_id == served.concept_id)
-    )
+    memory = _memory(session, learner.id, served.concept_id)
     if memory is None:  # cannot happen: checks need a memory to start
         raise Conflict("Solve this concept once before it can be checked.", "not-started")
+    if served.served_at <= last_exposure(memory):
+        # Exposed since it was served (rows from before exposures voided checks): grade nothing.
+        _void(served, now)
+        return _replay(session, served, item, choice_id)
     outcome = "alone" if correct else "not-yet"
     served.resolved_at, served.outcome = now, outcome
-    _record(session, served, outcome, choice_id, correct, now)
+    # The gap this check measured: from the last exposure before it to when it was served.
+    gap_days = _days(served.served_at - last_exposure(memory))
+    _record(session, served, outcome, choice_id, correct, now, gap_days)
 
     sched = scheduler()
     before = memory.stability
@@ -572,9 +724,10 @@ def _resolve_check(
         memory.last_recall_at = now
     else:
         memory.lapses += 1
-    session.flush()
+    # The worked answer is shown with every resolved check.
+    _record_exposure(session, learner, served.concept_id, now)
     chosen = next((c for c in item.choices if c.id == choice_id), None)
-    return {
+    result = {
         "correct": correct,
         "resolved": True,
         "outcome": outcome,
@@ -584,6 +737,9 @@ def _resolve_check(
         "stability_before": before,
         "stability_after": memory.stability,
         "next_due_at": memory.due_at,
+        "gap_days": gap_days,
+        # False when the bank was exhausted: the schedule moved, but this is no milestone evidence.
+        "fresh": served.fresh,
         "next": "another-check" if correct else "practise",
-        "item": item_view(served, item),
     }
+    return _decide(session, served, item, choice_id, result)

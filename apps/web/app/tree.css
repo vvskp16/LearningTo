@@ -1,6 +1,5 @@
-/* Home: the skill tree. */
+/* The skill tree (/tree). Today (/) imports this file too, for .tree-card. */
 .tree-shell {
-  --color-canvas: #f4f6f1;
   --tree-sky-top: #e9f1e6;
   --tree-sky-bottom: #f8f9f4;
   --tree-canopy-shade: #6fa36c;
@@ -20,13 +19,14 @@
   --tree-grass: #8db27a;
   /* Unstarted leaves (--tree-leaf-unstarted, in globals.css) are pale leaves, not white gaps in the crown. */
   --tree-recent: #c47f12;
+  /* The page uses the app's one canvas colour from globals.css. */
   min-height: 100vh;
-  background: var(--color-canvas);
 }
 
+/* The header's container (max-w-6xl with the same gutters), so the logo and the page title share a left edge. */
 .tree-frame {
   margin-inline: auto;
-  max-width: 78rem;
+  max-width: var(--container-6xl, 72rem);
   padding-inline: 1rem;
 }
 @media (min-width: 640px) {

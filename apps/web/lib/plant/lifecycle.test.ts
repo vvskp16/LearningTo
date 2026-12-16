@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { derivePlant, healthFor, nextGrowthStep, type Attempt } from "./lifecycle";
+import { derivePlant, gapDaysFor, healthFor, nextGrowthStep, type Attempt } from "./lifecycle";
 import { DAY_MS, daysUntilRecall, estimateStability, retrievability } from "./recall";
 
 const T0 = Date.UTC(2026, 11, 1);
@@ -32,15 +32,84 @@ describe("growth", () => {
       [{ at: day(0) + 60_000, kind: "practice", outcome: "with-help" }, "seedling"],
       [{ at: day(0) + 120_000, kind: "practice", outcome: "alone" }, "sapling"],
       [{ at: day(1.5), kind: "check", outcome: "alone" }, "blossom"],
-      [{ at: day(8), kind: "check", outcome: "alone" }, "green-fruit"],
-      [{ at: day(31), kind: "check", outcome: "alone" }, "ripe-fruit"],
+      [{ at: day(9), kind: "check", outcome: "alone" }, "green-fruit"],
+      [{ at: day(40), kind: "check", outcome: "alone" }, "ripe-fruit"],
     ];
     const done: Attempt[] = [];
     for (const [attempt, stage] of steps) {
       done.push(attempt);
       expect(plant(done, attempt.at).stage).toBe(stage);
     }
-    expect(plant(done, day(31)).checksPassed).toBe(3);
+    expect(plant(done, day(40)).checksPassed).toBe(3);
+  });
+
+  const solved: Attempt = { at: day(0), kind: "practice", outcome: "alone" };
+  const check = (at: number, extra: Partial<Attempt> = {}): Attempt => ({ at, kind: "check", outcome: "alone", ...extra });
+
+  it("gives one pass a week after practice a blossom, not fruit", () => {
+    const s = plant([solved, check(day(7))], day(7));
+    expect(s.stage).toBe("blossom");
+    expect(s.checksPassed).toBe(1);
+  });
+
+  it("sets green fruit from a week's hold after an earlier pass on another date", () => {
+    const s = plant([solved, check(day(1)), check(day(9))], day(9));
+    expect(s.stage).toBe("green-fruit");
+    expect(s.checksPassed).toBe(2);
+  });
+
+  it("does not set fruit from two passes on the same date", () => {
+    // Local noon and evening, so the date is the same in any time zone.
+    const morning = new Date(2026, 11, 10, 11).getTime();
+    const evening = new Date(2026, 11, 10, 18).getTime();
+    const s = plant(
+      [
+        { at: new Date(2026, 11, 1, 11).getTime(), kind: "practice", outcome: "alone" },
+        check(morning, { gapDays: 9 }),
+        check(evening, { gapDays: 9 }),
+      ],
+      evening,
+    );
+    expect(s.stage).toBe("blossom");
+    expect(s.checksPassed).toBe(2);
+  });
+
+  it("does not count a pass on a problem already seen", () => {
+    const s = plant([solved, check(day(2), { fresh: false })], day(2));
+    expect(s.stage).toBe("sapling");
+    expect(s.checksPassed).toBe(0);
+  });
+
+  it("measures the hold from the last practice, not the first solve", () => {
+    const s = plant(
+      [solved, check(day(1)), { at: day(6), kind: "practice", outcome: "alone" }, check(day(7))],
+      day(7),
+    );
+    expect(s.stage).toBe("blossom");
+    expect(s.checksPassed).toBe(2);
+  });
+
+  it("uses the server's gap when it sends one", () => {
+    // The server knows of an exposure the attempts don't show, so the hold is short.
+    const s = plant([solved, check(day(1)), check(day(9), { gapDays: 2 })], day(9));
+    expect(s.stage).toBe("blossom");
+    const unseen = plant([solved, check(day(1)), check(day(1.5), { gapDays: 0.5 })], day(1.5));
+    expect(unseen.checksPassed).toBe(1);
+  });
+
+  it("falls back to the time since the previous attempt for older responses", () => {
+    const attempts = [solved, { at: day(3), kind: "practice", outcome: "with-help" } as Attempt, check(day(5))];
+    expect(gapDaysFor(attempts, 0)).toBeNull();
+    expect(gapDaysFor(attempts, 2)).toBeCloseTo(2, 9);
+    expect(gapDaysFor([solved, check(day(5), { gapDays: 4 })], 1)).toBe(4);
+    expect(gapDaysFor([solved, check(day(5), { gapDays: null })], 1)).toBeCloseTo(5, 9);
+  });
+
+  it("ripens only with a month's hold and passes on three dates", () => {
+    expect(plant([solved, check(day(31))], day(31)).stage).toBe("blossom");
+    expect(plant([solved, check(day(1)), check(day(32))], day(32)).stage).toBe("green-fruit");
+    expect(plant([solved, check(day(1)), check(day(9)), check(day(40))], day(40)).stage).toBe("ripe-fruit");
+    expect(plant([solved, check(day(1)), check(day(9)), check(day(20))], day(20)).stage).toBe("green-fruit");
   });
 
   it("ignores a check taken less than a day after first solving", () => {
@@ -65,6 +134,15 @@ describe("growth", () => {
       day(9),
     );
     expect(s.stage).toBe("blossom");
+  });
+
+  it("keeps fruit after a late miss", () => {
+    const s = plant(
+      [solved, check(day(1)), check(day(9)), { at: day(60), kind: "check", outcome: "not-yet" }],
+      day(60),
+    );
+    expect(s.stage).toBe("green-fruit");
+    expect(s.checksPassed).toBe(2);
   });
 
   it("names the next step", () => {
@@ -103,7 +181,8 @@ describe("health", () => {
     expect(plant(learned, later).health).toBe("dormant");
     const revived = plant([...learned, { at: later, kind: "check", outcome: "alone" }], later);
     expect(revived.health).toBe("lush");
-    expect(revived.stage).toBe("ripe-fruit");
+    // A month's hold, but passes on only two dates: fruit, not yet ripe.
+    expect(revived.stage).toBe("green-fruit");
   });
 
   it("uses bands relative to the target", () => {

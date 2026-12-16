@@ -19,7 +19,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 # One concept history step: (concept id, days ago, how it went).
-# "alone" = right first time without help, "help" = opened one rung of help first, "tried" = one wrong try first.
+# "alone" = right first time without help, "help" = opened one rung of help first,
+# "tried" = one wrong try first.
 History = list[tuple[str, float, str]]
 
 SCENARIOS: dict[str, dict] = {
@@ -68,7 +69,7 @@ def seed(session, loop, Learner, scenario: dict, now: datetime) -> str:
         else:
             item = loop.start_practice(session, learner, concept_id, t, rng)
             if how == "help":
-                loop.open_help(session, learner, item["id"])
+                loop.open_help(session, learner, item["id"], t)
         served = loop._load(session, learner, item["id"])
         answer = loop._rebuild(served).answer_id
         if how == "tried":
@@ -82,7 +83,8 @@ def seed(session, loop, Learner, scenario: dict, now: datetime) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=3311)
-    parser.add_argument("--ids", default=str(Path(__file__).resolve().parents[3] / ".ui-shots" / "learners.json"))
+    default_ids = Path(__file__).resolve().parents[3] / ".ui-shots" / "learners.json"
+    parser.add_argument("--ids", default=str(default_ids))
     args = parser.parse_args()
 
     with TemporaryDirectory(prefix="learningto-review-") as directory:

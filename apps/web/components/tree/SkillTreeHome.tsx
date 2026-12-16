@@ -6,13 +6,13 @@
  * stays in this browser and never goes into the link.
  */
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Loading, Problem } from "@/components/app/States";
 import { DemoClock } from "@/components/tree/DemoClock";
 import { KeepGarden } from "@/components/tree/KeepGarden";
 import { useReducedMotion } from "@/components/plant/look";
-import { api, ApiError } from "@/lib/api/client";
-import { localZone, useLearner } from "@/lib/api/learner";
+import { api } from "@/lib/api/client";
+import { isMissingLearner, localZone, useLearner } from "@/lib/api/learner";
 import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiGarden } from "@/lib/api/types";
 import { downloadCheckEvent } from "@/lib/calendar";
@@ -29,8 +29,51 @@ import { TreeSearch } from "./TreeSearch";
 import { BranchIcon, StageIcon } from "./StageGlyph";
 
 type View = "tree" | "list";
+type How = "map" | "panel" | "search" | "list";
 const VIEW_KEY = "learningto.treeView";
 const PARAM = "at";
+/** Below this width a skill's details open as a modal bottom sheet; above it they sit in the side column. */
+const NARROW = "(max-width: 1023px)";
+
+function isNarrow() {
+  return window.matchMedia(NARROW).matches;
+}
+function useNarrow(): boolean {
+  return useSyncExternalStore(
+    (fn) => {
+      const mq = window.matchMedia(NARROW);
+      mq.addEventListener("change", fn);
+      return () => mq.removeEventListener("change", fn);
+    },
+    isNarrow,
+    () => false,
+  );
+}
+
+/**
+ * Makes everything outside `keep` inert (unfocusable, hidden from assistive
+ * technology, not clickable) and returns a function that undoes it. The
+ * sheet's backdrop stays clickable, and live regions stay reachable so
+ * announcements made from inside the sheet are heard.
+ */
+function inertOutside(keep: HTMLElement): () => void {
+  const changed: HTMLElement[] = [];
+  for (let el: HTMLElement | null = keep; el && el !== document.body; el = el.parentElement) {
+    for (const sib of Array.from(el.parentElement?.children ?? [])) {
+      if (sib === el || !(sib instanceof HTMLElement) || sib.inert) continue;
+      if (sib.matches("script, style, next-route-announcer, [data-sheet-backdrop], [aria-live], [role=status], [role=alert]")) continue;
+      sib.inert = true;
+      changed.push(sib);
+    }
+  }
+  return () => changed.forEach((el) => (el.inert = false));
+}
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function visible(el: HTMLElement | null): el is HTMLElement {
+  return !!el && el.getClientRects().length > 0;
+}
 
 function readAt(): string {
   return new URL(window.location.href).searchParams.get(PARAM) ?? ROOT_ID;
@@ -49,8 +92,16 @@ export function SkillTreeHome() {
   const [announce, setAnnounce] = useState("");
   const [mapFocus, setMapFocus] = useState(0);
   const reducedMotion = useReducedMotion();
+  const narrow = useNarrow();
+  // Where focus goes after a selection renders: the new level's heading, the sheet, or back to what opened the sheet.
   const panelHeading = useRef<HTMLHeadingElement>(null);
-  const focusPanel = useRef(false);
+  const listHeading = useRef<HTMLHeadingElement>(null);
+  const leafHeading = useRef<HTMLHeadingElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const focusAfter = useRef<How | null>(null);
+  const [focusTick, setFocusTick] = useState(0);
+  const sheetOpenRef = useRef(false);
 
   const load = useCallback(
     async (lid: string) => {
@@ -61,7 +112,7 @@ export function SkillTreeHome() {
         const tz = localZone();
         if (g.learner.timezone !== tz) void api.setTimezone(lid, tz).catch(() => {});
       } catch (e) {
-        if (e instanceof ApiError && e.status === 404) reset();
+        if (isMissingLearner(e)) reset();
         else setError(e instanceof Error ? e.message : "Something went wrong.");
       }
     },
@@ -123,9 +174,14 @@ export function SkillTreeHome() {
   }, [tree]);
 
   const select = useCallback(
-    (id: string, how: "map" | "panel" | "search" | "list" = "panel") => {
+    (id: string, how: How = "panel") => {
       if (!tree || !tree.nodes.has(id)) return;
       const node = tree.nodes.get(id)!;
+      // Remember what opened the phone sheet, so closing it can hand focus back.
+      if (node.kind === "skill" && isNarrow() && !sheetOpenRef.current) {
+        const active = document.activeElement;
+        opener.current = active instanceof HTMLElement && active !== document.body ? active : null;
+      }
       setNotice(null);
       setSelectedId(id);
       const url = new URL(window.location.href);
@@ -135,18 +191,75 @@ export function SkillTreeHome() {
       if (node.kind === "skill" && learnerId && node.conceptId) setRecent(recordRecent(learnerId, node.conceptId, now));
       setAnnounce(node.kind === "skill" ? `${node.title}. ${leaves.get(node.conceptId!)?.label ?? ""}` : `${node.title}. ${KIND_LABEL[node.kind]}. ${countLine(tree, id)}.`);
       if (how === "map") setMapFocus((t) => t + 1);
-      // Search and recent rows hand focus to the destination, as the tree changes around it.
-      focusPanel.current = how === "search" || how === "panel";
+      // Every other way of choosing hands focus to the new level's heading, as the content changes around it.
+      focusAfter.current = how;
+      setFocusTick((t) => t + 1);
     },
     [tree, learnerId, now, leaves],
   );
 
+  const leafSelected = tree?.nodes.get(selectedId)?.kind === "skill";
+  const sheetOpen = leafSelected && narrow;
+
+  // While the phone sheet is open the rest of the page is inert, so Tab and screen readers stay inside it.
   useEffect(() => {
-    if (focusPanel.current) {
-      focusPanel.current = false;
-      panelHeading.current?.focus({ preventScroll: window.matchMedia("(min-width: 1024px)").matches });
+    sheetOpenRef.current = sheetOpen;
+    if (!sheetOpen || !sheetRef.current) return;
+    return inertOutside(sheetRef.current);
+  }, [sheetOpen]);
+
+  const prevSheet = useRef(false);
+  const prevSelected = useRef(selectedId);
+  useEffect(() => {
+    const how = focusAfter.current;
+    focusAfter.current = null;
+    const wasSheet = prevSheet.current;
+    const moved = prevSelected.current !== selectedId;
+    prevSheet.current = sheetOpen;
+    prevSelected.current = selectedId;
+    const wide = !isNarrow();
+
+    if (sheetOpen) {
+      // Opening the sheet by any route (a row, a marker, search, Back or a link) puts focus on its heading.
+      if (!wasSheet || how) leafHeading.current?.focus({ preventScroll: true });
+      return;
     }
-  }, [selectedId]);
+    if (wasSheet && (moved || how)) {
+      // Closing it returns focus to the row or marker that opened it.
+      const back = opener.current;
+      opener.current = null;
+      if (back?.isConnected && !back.closest("[inert]") && visible(back)) {
+        back.focus();
+        return;
+      }
+    }
+    if (!how || how === "map") return;
+    if (leafSelected) {
+      leafHeading.current?.focus({ preventScroll: wide });
+      return;
+    }
+    // The heading of the level the learner was working in: the list's own, or the side panel's.
+    const first = how === "list" || (how !== "panel" && view === "list") ? listHeading.current : panelHeading.current;
+    const other = first === listHeading.current ? panelHeading.current : listHeading.current;
+    (visible(first) ? first : visible(other) ? other : null)?.focus({ preventScroll: wide });
+  }, [focusTick, selectedId, sheetOpen, leafSelected, view]);
+
+  // A modal sheet keeps Tab inside it, wrapping from the last control to the first.
+  const trapTab = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!sheetOpen || e.key !== "Tab" || !sheetRef.current) return;
+    const items = Array.from(sheetRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(visible);
+    if (items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || active === leafHeading.current)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
 
   // Escape closes a skill's details and returns to its group, as the close button does.
   useEffect(() => {
@@ -174,6 +287,9 @@ export function SkillTreeHome() {
       const first = plot.suggested ?? plot.concepts[0]?.id;
       const id = first ? tree.byConcept.get(first) : undefined;
       select(id ?? `s-${skillId}`, "search");
+      // Replaces the selection's own announcement, which would repeat the old "Not started".
+      const n = plot.concepts.length;
+      setAnnounce(`Planted ${plot.skill.title}: ${n} ${n === 1 ? "concept is now a seed" : "concepts are now seeds"}.`);
     } catch (e) {
       setActionError(e instanceof Error ? e.message : "Couldn't plant that skill. Try again.");
     } finally {
@@ -225,7 +341,7 @@ export function SkillTreeHome() {
         <TreeSearch tree={tree} leaves={leaves} onChoose={(id) => select(id, "search")} onBrowse={() => select(ROOT_ID, "search")} />
       </div>
 
-      {actionError && <Problem message={actionError} />}
+      {actionError && !sheetOpen && <Problem message={actionError} />}
       {notice && (
         <p role="status" className="mt-3 rounded-lg border border-rule bg-surface px-4 py-2 text-sm text-ink-2">{notice}</p>
       )}
@@ -282,7 +398,7 @@ export function SkillTreeHome() {
             />
           ) : (
             <div className="tree-list px-4 pb-4 pt-3">
-              <h2 className="font-display text-xl font-bold">{group.kind === "root" ? "All skills" : group.title}</h2>
+              <h2 ref={listHeading} tabIndex={-1} className="font-display text-xl font-bold outline-none">{group.kind === "root" ? "All skills" : group.title}</h2>
               <p className="mt-1"><span className="tree-count">{countLine(tree, group.id)}</span></p>
               {/* On wide screens the side panel carries this; in a phone's List view it is the only place. */}
               {group.kind === "subarea" && catalogSkill(group.skillId) && (
@@ -308,8 +424,16 @@ export function SkillTreeHome() {
         <div className="tree-side flex min-w-0 flex-col gap-4">
           {leafNode ? (
             <>
-              <div className="tree-sheet-backdrop lg:hidden" aria-hidden="true" onClick={() => select(leafNode.parentId!, "list")} />
-              <div className="tree-sheet">
+              <div className="tree-sheet-backdrop lg:hidden" data-sheet-backdrop aria-hidden="true" onClick={() => select(leafNode.parentId!, "panel")} />
+              <div
+                ref={sheetRef}
+                className="tree-sheet"
+                role={sheetOpen ? "dialog" : undefined}
+                aria-modal={sheetOpen ? true : undefined}
+                aria-labelledby={sheetOpen ? "tree-leaf-h" : undefined}
+                onKeyDown={trapTab}
+              >
+                {sheetOpen && actionError && <Problem message={actionError} />}
                 <LeafDetail
                   tree={tree}
                   node={leafNode}
@@ -321,7 +445,7 @@ export function SkillTreeHome() {
                   onClose={() => select(leafNode.parentId!, "panel")}
                   onPlant={plant}
                   onOpenAction={() => learnerId && recordRecent(learnerId, leafNode.conceptId!, now)}
-                  headingRef={panelHeading}
+                  headingRef={leafHeading}
                 />
               </div>
             </>

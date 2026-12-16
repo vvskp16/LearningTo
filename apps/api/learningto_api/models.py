@@ -65,7 +65,14 @@ class ServedItem(Base):
     help_rung: Mapped[int] = mapped_column(Integer, default=0)  # highest rung opened, 0 = none
     wrong_tries: Mapped[int] = mapped_column(Integer, default=0)
     resolved_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
-    outcome: Mapped[str | None] = mapped_column(String(16), nullable=True)  # alone | with-help | not-yet
+    # alone | with-help | not-yet, or void: a check cancelled by a later exposure, never graded.
+    outcome: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    # Checks only: True when the learner had not seen this surface for the concept before. False when
+    # the item bank was exhausted and a seen surface was reused. Null for practice.
+    fresh: Mapped[bool | None] = mapped_column(nullable=True)
+    # The result returned when the item was resolved, replayed when the same answer is sent again.
+    # {"choice_id": ..., "result": {...}}. Null for unresolved, voided and pre-0005 items.
+    decision: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
 
 
 class WorkbenchRun(Base):
@@ -95,6 +102,8 @@ class Attempt(Base):
     correct: Mapped[bool] = mapped_column()
     help_rung: Mapped[int] = mapped_column(Integer, default=0)
     at: Mapped[datetime] = mapped_column(UTCDateTime())
+    # Checks only: days from the last relevant exposure to when the check was served.
+    gap_days: Mapped[float | None] = mapped_column(Float, nullable=True)
 
 
 class Memory(Base):
@@ -112,6 +121,9 @@ class Memory(Base):
     last_review_at: Mapped[datetime] = mapped_column(UTCDateTime())
     # Last time it was recalled unaided (first solve counts). Drives the plant's health.
     last_recall_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    # Last practice answer, hint or answer reveal. A check counts only a day or more after it.
+    # Null on rows written before revision 0004: read it as `last_exposure_at or last_review_at`.
+    last_exposure_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     due_at: Mapped[datetime] = mapped_column(UTCDateTime())
     checks: Mapped[int] = mapped_column(Integer, default=0)
     lapses: Mapped[int] = mapped_column(Integer, default=0)

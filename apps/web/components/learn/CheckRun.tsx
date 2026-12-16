@@ -4,13 +4,15 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loading, Problem } from "@/components/app/States";
 import { api, ApiError } from "@/lib/api/client";
+import { checkIdle, type CheckIdle } from "@/lib/api/garden";
 import { isMissingLearner, useLearner } from "@/lib/api/learner";
 import { whenDue } from "@/lib/api/plant";
-import type { ApiConcept } from "@/lib/api/types";
+import type { ApiConcept, ApiGarden } from "@/lib/api/types";
 import { ExerciseInterrupted, runExercise, type ExerciseAction, type ExerciseFrame, type ExerciseItem } from "@/lib/api/workbench";
 import { btn } from "@/lib/ui";
 import { ExerciseSurface, useExerciseSurfaces } from "./ExerciseSurface";
 import { PlantCard } from "./PlantCard";
+import { reducedMotion, reveal } from "./reveal";
 
 export function CheckRun({ conceptId }: { conceptId: string | null }) {
   const { learnerId, error: learnerError, reset } = useLearner();
@@ -32,8 +34,11 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
   const pending = useRef(false);
   const started = useRef<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
-  // When nothing is due: when the next check opens, and something worth practising meanwhile.
-  const [idle, setIdle] = useState<{ now: number; next: number | null; practice: { id: string; title: string } | null } | null>(null);
+  // When nothing is due: why, when the next check opens, and something worth practising meanwhile.
+  const [idle, setIdle] = useState<(CheckIdle & { now: number }) | null>(null);
+  // A check asked for too soon after practice, or closed because the learner practised while it was open.
+  const [soon, setSoon] = useState<Soon | null>(null);
+  const shownConcept = useRef<string | null>(null);
 
   const refresh = useCallback(async (lid: string, item: ExerciseItem) => {
     const [plot, garden] = await Promise.all([api.plot(lid, item.skill_id), api.garden(lid)]);
@@ -45,48 +50,88 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
     setNextNew(fresh ? { id: fresh.id, title: fresh.title } : null);
   }, []);
 
-  const loadIdle = useCallback(async (lid: string) => {
+  const showIdle = useCallback((garden: ApiGarden) => {
+    setFrame(null);
+    setIdle({ ...checkIdle(garden), now: Date.parse(garden.now) });
+  }, []);
+
+  const showSoon = useCallback(async (lid: string, target: string | null, voided: boolean) => {
+    setFrame(null);
     try {
       const garden = await api.garden(lid);
-      const all = garden.beds.flatMap((bed) => bed.concepts);
-      const next = all.map((c) => c.memory?.due_at).filter((d): d is string => !!d).map(Date.parse).sort((a, b) => a - b)[0] ?? null;
-      const bed = garden.beds.find((entry) => entry.suggested);
-      const fresh = bed?.concepts.find((entry) => entry.id === bed.suggested);
-      setIdle({ now: Date.parse(garden.now), next, practice: fresh ? { id: fresh.id, title: fresh.title } : null });
+      const found = garden.beds.flatMap((bed) => bed.concepts).find((c) => c.id === target);
+      const exposed = found?.memory?.last_exposure_at;
+      setSoon({
+        title: found?.title ?? null,
+        opens: exposed ? Date.parse(exposed) + 86_400_000 : null,
+        now: Date.parse(garden.now),
+        due: garden.due.length,
+        voided,
+      });
     } catch {
-      setIdle({ now: 0, next: null, practice: null });
+      setSoon({ title: null, opens: null, now: 0, due: 0, voided });
     }
   }, []);
 
-  const caughtUpNow = !frame && problem?.code === "nothing-due";
-  useEffect(() => {
-    if (caughtUpNow && learnerId) void loadIdle(learnerId);
-  }, [caughtUpNow, learnerId, loadIdle]);
-
   const play = useCallback(async (
-    lid: string, target: string | null, action?: ExerciseAction, resend?: ExerciseInterrupted["retry"],
-  ) => {
+    lid: string, target: string | null, action?: ExerciseAction, resend?: ExerciseInterrupted["retry"], voided = false,
+  ): Promise<void> => {
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
     setProblem(undefined);
+    let restart: string | null = null;
     try {
+      if (!action && !resend && target === null) {
+        // Ask for a check only when one is due, so an empty visit is an empty state, not a refused request.
+        const garden = await api.garden(lid);
+        if (garden.due.length === 0) {
+          showIdle(garden);
+          return;
+        }
+      }
+      if (voided && target !== null) {
+        // The closed check's concept was just practised, so a new check would be refused as too soon.
+        const garden = await api.garden(lid);
+        const found = garden.beds.flatMap((bed) => bed.concepts).find((c) => c.id === target);
+        if (found && !found.can_check) {
+          await showSoon(lid, target, true);
+          return;
+        }
+      }
       const next = await (resend?.() ?? runExercise(lid, action ? { operation: "action", ...action } : {
         operation: "check", conceptId: target,
       }));
+      // Read the session's counts before showing the problem, so "Check 1 of 3" never flickers.
+      await refresh(lid, next.item);
+      setIdle(null);
+      setSoon(null);
+      shownConcept.current = next.item.concept_id;
       setFrame(next);
       if (action && next.result?.resolved) {
         setDone((count) => count + 1);
         if (next.result.correct) setPulseKey((key) => key + 1);
       }
-      if (!action) window.scrollTo({ top: 0, behavior: "smooth" });
-      await refresh(lid, next.item);
+      if (!action) window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
     } catch (cause) {
       if (isMissingLearner(cause)) {
         setFrame(null);
         reset();
+      } else if (action && cause instanceof ApiError && cause.code === "check-void") {
+        // Practice or help closed this check after it opened. Quietly ask for a fresh one for the same
+        // concept; that usually says it's too soon, which gets its own honest state.
+        restart = shownConcept.current;
+      } else if (!action && cause instanceof ApiError && cause.code === "too-soon") {
+        await showSoon(lid, target, voided);
+      } else if (!action && cause instanceof ApiError && cause.code === "nothing-due") {
+        // The last due check went elsewhere (another tab): show the empty state quietly.
+        try {
+          showIdle(await api.garden(lid));
+        } catch {
+          setFrame(null);
+          setIdle({ kind: "unstarted", practice: null, now: 0 });
+        }
       } else {
-        if (!action && cause instanceof ApiError && cause.code === "nothing-due") setFrame(null);
         setProblem({
           message: cause instanceof Error ? cause.message : "Something went wrong.",
           code: cause instanceof ApiError ? cause.code : null,
@@ -99,7 +144,8 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
       pending.current = false;
       setBusy(false);
     }
-  }, [refresh, reset]);
+    if (restart) await play(lid, restart, undefined, undefined, true);
+  }, [refresh, reset, showIdle, showSoon]);
 
   useEffect(() => {
     if (learnerId && started.current !== learnerId) {
@@ -113,7 +159,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
   });
 
   useEffect(() => {
-    if (rendered?.surfaces && rendered.frame.result?.resolved) resultRef.current?.focus();
+    if (rendered?.surfaces && rendered.frame.result?.resolved) reveal(resultRef.current);
   }, [rendered]);
 
   const retryButton = (
@@ -132,27 +178,22 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
       </div>
     </Problem></Shell>
   );
+  if (!frame && idle) return <Shell><Idle idle={idle} done={done} /></Shell>;
+  if (!frame && soon) return (
+    <Shell>
+      <TooSoon soon={soon} busy={busy} onNext={() => learnerId && play(learnerId, null)} />
+    </Shell>
+  );
   if (!frame && problem) {
-    const caughtUp = problem.code === "nothing-due";
     const retry = !!problem.resend || problem.code === "invalid-exercise";
     return (
       <Shell>
-        <div className="my-10 rounded-lg border border-rule bg-surface p-6">
-          <h1 className="font-display text-2xl font-bold">{caughtUp ? (done ? "All caught up" : "Nothing to check yet") : "Not now"}</h1>
-          <p className="mt-2 text-ink-2">
-            {caughtUp ? "Every plant's recall is above the line. Checks come back as memories fade." : problem.message}
-          </p>
-          {caughtUp && idle && (
-            <p className="mt-2 font-medium text-ink">
-              {idle.next ? `Next check opens ${whenDue(idle.next, idle.now)}.` : "Solve a concept once and its first check opens a day later."}
-            </p>
-          )}
+        <div className="my-10 max-w-2xl rounded-lg border border-rule bg-surface p-6">
+          <h1 className="font-display text-2xl font-bold">Not now</h1>
+          <p className="mt-2 text-ink-2">{problem.message}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             {retry && retryButton}
-            {caughtUp && idle?.practice && (
-              <Link className={btn.primary} href={`/practice/${idle.practice.id}`}>Practise {idle.practice.title}</Link>
-            )}
-            <Link className={caughtUp && idle?.practice ? btn.secondary : btn.primary} href="/">Back to today</Link>
+            <Link className={btn.primary} href="/">Back to today</Link>
           </div>
         </div>
       </Shell>
@@ -161,12 +202,20 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
   if (!rendered?.surfaces) return <Shell><Loading label="Finding a problem you haven't seen" /></Shell>;
 
   const { item, result } = rendered.frame;
+  const position = result?.resolved ? `${done} of ${done + remaining}` : `${done + 1} of ${done + 1 + remaining}`;
+  // A check normally uses a problem the learner hasn't seen; when it can't, say so before they answer.
+  const seenBefore = item.fresh === false;
   return (
     <Shell>
       <div className="mt-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="rounded-lg border border-rule bg-surface">
-          <ExerciseSurface busy={busy || !!problem?.resend} surface={rendered.surfaces.main} />
-          {(result || problem) && <div className="space-y-4 px-5 pb-5 md:px-6">
+          <ExerciseSurface busy={busy || !!problem?.resend} surface={rendered.surfaces.main} position={position}
+            feedback={seenBefore && !result ? (
+              <p className="rounded-md border-l-[3px] border-rule-strong bg-sunk px-3 py-2 text-sm text-ink-2">
+                You&apos;ve seen this problem before, so it can update your schedule but won&apos;t earn a stage.
+              </p>
+            ) : undefined} />
+          {(result || problem) && <div className="space-y-4 px-4 pb-5 sm:px-5 md:px-6">
             {result && (
               <div
                 ref={resultRef}
@@ -175,12 +224,12 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                 className={`space-y-3 rounded-lg border-2 p-4 outline-none ${result.correct ? "border-grow" : "border-attn"}`}
               >
                 <p className={`font-display text-xl font-bold ${result.correct ? "text-grow" : "text-attn"}`}>
-                  {result.correct ? "It held." : "Not yet. That's worth knowing."}
+                  {result.correct ? "It held." : "Not yet. Everything you earned is kept."}
                 </p>
                 <p className="text-ink-2">
                   {result.correct
-                    ? `You recalled it with no help. Memory strength went from ${days(result.stability_before)} to ${days(result.stability_after)}, so the next check is ${whenDue(Date.parse(result.next_due_at!), now)}.${remaining === 0 ? " That's every check for now." : ""}`
-                    : `${result.why ? result.why + " " : ""}The plant keeps its growth. A little practice now, and the next check comes sooner.`}
+                    ? `You answered on your own${gapPhrase(result.gap_days)}.${result.next_due_at ? ` The next check is ${whenDue(Date.parse(result.next_due_at), now)}.` : ""}${remaining === 0 ? " That's every check for now." : ""}`
+                    : `${result.why ? result.why + " " : ""}Practise it now with help; the next check opens a day after you practise.`}
                 </p>
                 {result.solution && (
                   <details open={!result.correct} className="text-[15px]">
@@ -219,21 +268,96 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
         </div>
         <aside className="space-y-4">
           {concept && <PlantCard concept={concept} now={now} pulseKey={pulseKey} />}
-          <p className="text-sm text-ink-3">
-            Checks use a problem you haven&apos;t seen for this concept, so a remembered answer can&apos;t pass for
-            understanding.
-          </p>
+          {!seenBefore && (
+            <p className="text-sm text-ink-3">
+              Checks use a problem you haven&apos;t seen for this concept, so a remembered answer can&apos;t pass for
+              understanding.
+            </p>
+          )}
         </aside>
       </div>
     </Shell>
   );
 }
 
-function days(n: number | undefined) {
-  if (n === undefined) return "—";
-  return n < 1.5 ? `${Math.round(n * 24)} hours` : `${Math.round(n)} days`;
+/** Nothing to check: say why in terms of this learner's garden, and offer the one next step. */
+function Idle({ idle, done }: { idle: CheckIdle & { now: number }; done: number }) {
+  const heading = idle.kind === "unplanted"
+    ? "You haven't planted a skill yet"
+    : done > 0 ? "All caught up" : "Nothing to check yet";
+  const practice = idle.kind === "unplanted" ? null : idle.practice;
+  let detail: string;
+  let when: string | null = null;
+  if (idle.kind === "unplanted") {
+    detail = "A check asks you to recall something you've practised, with no help. Choose a skill and practise its first concept; its first check opens a day after you solve it.";
+  } else if (idle.kind === "unstarted") {
+    detail = "Solve a concept once and its first check opens a day later.";
+  } else {
+    detail = done > 0 ? "That was every check that's due." : "No concept is due for a check yet.";
+    when = idle.next > idle.now
+      ? `The next check opens ${whenDue(idle.next, idle.now)}.`
+      : "The next check opens a day after you last practised.";
+  }
+  return (
+    <div className="my-10 max-w-2xl rounded-lg border border-rule bg-surface p-6">
+      <h1 className="font-display text-2xl font-bold">{heading}</h1>
+      <p className="mt-2 text-ink-2">{detail}</p>
+      {when && <p className="mt-2 font-medium text-ink">{when}</p>}
+      <div className="mt-5 flex flex-wrap gap-3">
+        {idle.kind === "unplanted" ? (
+          <Link className={btn.primary} href="/#first-h">Choose a skill</Link>
+        ) : (
+          <>
+            {practice && <Link className={btn.primary} href={`/practice/${practice.id}`}>Practise {practice.title}</Link>}
+            <Link className={practice ? btn.secondary : btn.primary} href="/">Back to today</Link>
+          </>
+        )}
+      </div>
+    </div>
+  );
 }
 
+/** " 3 days after you last practised it": the real gap the check measured, when the API sends it. */
+function gapPhrase(gap: number | null | undefined) {
+  if (gap === null || gap === undefined) return "";
+  if (gap < 1) return ", less than a day after you last practised it";
+  const n = Math.round(gap);
+  return ` ${n === 1 ? "a day" : `${n} days`} after you last practised it`;
+}
+
+type Soon = { title: string | null; opens: number | null; now: number; due: number; voided: boolean };
+
+/** A check can't count yet: it's less than a day since the learner practised or saw the answer. */
+function TooSoon({ soon, busy, onNext }: { soon: Soon; busy: boolean; onNext: () => void }) {
+  const what = soon.title ?? "this concept";
+  return (
+    <div className="my-10 max-w-2xl rounded-lg border border-rule bg-surface p-6">
+      <h1 className="font-display text-2xl font-bold">
+        {soon.voided ? "That check was closed" : `A check on ${what} opens later`}
+      </h1>
+      <p className="mt-2 text-ink-2">
+        {soon.voided
+          ? `You practised ${what} or opened its answer after the check began, so it no longer shows what you recall on your own. Nothing you earned is lost.`
+          : "A check only counts a day or more after you last practised or saw the answer."}
+      </p>
+      <p className="mt-2 font-medium text-ink">
+        {soon.opens !== null && soon.opens > soon.now
+          ? `The next check on ${what} opens ${whenDue(soon.opens, soon.now)}.`
+          : `The next check on ${what} opens a day after you last practised it.`}
+      </p>
+      <div className="mt-5 flex flex-wrap gap-3">
+        {soon.due > 0 && (
+          <button type="button" className={btn.primary} disabled={busy} onClick={onNext}>
+            Next check · {soon.due} left
+          </button>
+        )}
+        <Link className={soon.due > 0 ? btn.secondary : btn.primary} href="/">Back to today</Link>
+      </div>
+    </div>
+  );
+}
+
+
 function Shell({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto max-w-6xl px-4 py-6 md:px-6">{children}</main>;
+  return <main className="mx-auto max-w-6xl px-4 py-4 sm:py-6 md:px-6">{children}</main>;
 }

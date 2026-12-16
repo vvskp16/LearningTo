@@ -12,11 +12,10 @@ const journey: Attempt[] = [
   { at: at(0) + 5 * MIN, kind: "practice", outcome: "alone" },
   { at: at(2), kind: "check", outcome: "alone" },
   { at: at(9), kind: "check", outcome: "alone" },
-  { at: at(23), kind: "check", outcome: "alone" },
   { at: at(41), kind: "check", outcome: "alone" },
 ];
 /** How many attempts in `journey` each stage needs. */
-const STEPS_FOR_STAGE = [0, 1, 2, 3, 4, 5, 7] as const;
+const STEPS_FOR_STAGE = [0, 1, 2, 3, 4, 5, 6] as const;
 
 export interface StageSample {
   stage: (typeof GROWTH_STAGES)[number];

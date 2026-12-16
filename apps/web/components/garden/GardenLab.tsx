@@ -17,6 +17,7 @@ import {
   type Outcome,
 } from "@/lib/plant/lifecycle";
 import { DAY_MS } from "@/lib/plant/recall";
+import { btn } from "@/lib/ui";
 
 const START = Date.UTC(2026, 0, 5, 9);
 const STEP = 3 * 60_000;
@@ -47,7 +48,9 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
   const state = useMemo(() => derivePlant({ plantedAt: START, attempts }, now), [attempts, now]);
   const day = Math.floor((now - START) / DAY_MS);
   const firstSolve = attempts.find((a) => a.outcome !== "not-yet");
-  const checkOpensAt = firstSolve ? firstSolve.at + MIN_CHECK_GAP_DAYS * DAY_MS : null;
+  // A check only counts a day after the last exposure, so it opens then.
+  const lastAttempt = attempts.at(-1);
+  const checkOpensAt = firstSolve && lastAttempt ? lastAttempt.at + MIN_CHECK_GAP_DAYS * DAY_MS : null;
   const canCheck = checkOpensAt !== null && now >= checkOpensAt;
   const dueInDays = state.dueAt === null ? null : (state.dueAt - now) / DAY_MS;
 
@@ -81,21 +84,22 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
   const next = nextGrowthStep(state);
 
   return (
-    <div className="grid overflow-hidden rounded-lg border border-rule bg-surface lg:grid-cols-[minmax(0,1fr)_25rem]">
-      {/* the plant */}
-      <div className="relative flex min-h-[26rem] items-center justify-center bg-[#f3f5f1] px-6 pb-6 pt-14">
+    // Explicit tracks at every width: an implicit `auto` column would grow to the 400 px plant and overflow a phone.
+    <div className="grid grid-cols-1 rounded-lg border border-rule bg-surface md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_25rem]">
+      {/* the plant: rounded itself, so the panel needs no overflow-hidden that would hide anything too wide */}
+      <div className="relative flex min-h-104 items-center justify-center rounded-t-lg bg-[#f3f5f1] px-4 pb-6 pt-14 sm:px-6 md:rounded-l-lg md:rounded-tr-none">
         <div className="absolute left-5 top-4 flex items-baseline gap-2">
           <span className="font-mono text-2xl text-ink">Day {day}</span>
           <span className="text-sm text-ink-3">{name}</span>
         </div>
-        <Plant state={state} name={name} size={400} waterKey={waterKey} pulseKey={pulseKey} />
+        <Plant state={state} name={name} size={400} waterKey={waterKey} pulseKey={pulseKey} className="h-auto w-full max-w-100" />
         <p className="sr-only" aria-live="polite">
           {`${STAGE_LABEL[state.stage]}, ${HEALTH_LABEL[state.health].toLowerCase()}.`}
         </p>
       </div>
 
       {/* what it means and what you can do */}
-      <div className="flex flex-col border-t border-rule lg:border-l lg:border-t-0">
+      <div className="flex min-w-0 flex-col border-t border-rule md:border-l md:border-t-0">
         <section className="space-y-3 border-b border-rule px-5 py-4" aria-label="Plant state">
           <div>
             <ol className="mb-2 flex gap-1" aria-label={`Growth stage ${state.stageIndex + 1} of ${GROWTH_STAGES.length}`}>
@@ -146,7 +150,7 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
             </div>
             {!canCheck && (
               <p className="mt-2 text-sm text-ink-3">
-                {firstSolve ? "Checks open a day after you first solve it." : "Solve it once first, with or without help."}
+                {firstSolve ? "Checks open a day after you last practise it." : "Solve it once first, with or without help."}
               </p>
             )}
           </fieldset>
@@ -162,9 +166,14 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
         </section>
 
         <section className="mt-auto border-t border-rule px-5 py-3" aria-label="What happened">
-          <div className="flex items-center justify-between">
-            <h4 className="text-sm font-medium text-ink-2">What happened</h4>
-            <button type="button" onClick={reset} className="inline-flex min-h-6 items-center text-sm text-link underline-offset-2 hover:underline">
+          <div className="flex flex-wrap items-center justify-between gap-x-3">
+            <h3 className="text-sm font-medium text-ink-2">What happened</h3>
+            {/* 44 px tall so it is an easy tap on phones; still a quiet text action. */}
+            <button
+              type="button"
+              onClick={reset}
+              className="-mr-2 inline-flex min-h-11 items-center rounded px-2 text-sm font-medium text-link underline-offset-4 hover:underline"
+            >
               Start over
             </button>
           </div>
@@ -202,12 +211,8 @@ function Btn({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={[
-        "min-h-10 rounded-md border px-3.5 font-display text-[15px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-45",
-        primary
-          ? "border-action-edge bg-action text-on-action enabled:hover:bg-[#e8981a]"
-          : "border-rule-strong bg-surface text-ink enabled:hover:bg-sunk",
-      ].join(" ")}
+      // The app's shared buttons: 44 px tall, sans text. A primary that can't be used yet is recessed, not faded saffron.
+      className={`${primary ? btn.primary : btn.secondary} transition-colors`}
     >
       {children}
     </button>

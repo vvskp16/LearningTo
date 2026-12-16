@@ -5,6 +5,10 @@ export interface ApiAttempt {
   at: string;
   kind: AttemptKind;
   outcome: Outcome;
+  /** Days since the last relevant exposure; older responses omit it. */
+  gap_days?: number | null;
+  /** False when the problem had been seen before; not sent yet. */
+  fresh?: boolean | null;
 }
 
 export interface ApiMemory {
@@ -13,6 +17,8 @@ export interface ApiMemory {
   first_solved_at: string;
   last_review_at: string;
   last_recall_at: string;
+  /** When the learner last practised or saw the answer; a check counts only a day after it. Older APIs omit it. */
+  last_exposure_at?: string;
   due_at: string;
   checks: number;
   lapses: number;

@@ -105,18 +105,31 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   expect(plot.concepts[0].memory.checks).toBe(1);
   await page.getByRole("link", { name: "Back to today" }).click();
   await expect(page).toHaveURL("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
-  const garden = page.getByRole("region", { name: "Your skill tree" });
-  await expect(garden.getByText("1 recalled later", { exact: true })).toBeVisible();
-  await garden.getByRole("button", { name: /^Math.*1\/1 practised/ }).click();
-  await garden.getByRole("button", { name: /^Mental addition.*1\/1 practised/ }).click();
-  await expect(garden.getByRole("button", { name: /Two-digit addition.*Green fruit/ })).toBeVisible();
+  // Today's mission is the page's only h1; its wording follows the learner's state.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  // The "By area" card counts the passed check for Math; stage rules themselves are unit-tested in lifecycle.test.ts.
+  const areas = page.getByRole("region", { name: "By area" });
+  await expect(areas.getByText(/1 recalled later/)).toBeVisible();
+  await expect(areas.getByRole("link", { name: /Math/ })).toHaveAttribute("href", /\/tree\?at=/);
   expect(exceptions).toEqual([]);
   expect(agentRequests).toEqual([]);
 });
 
 test("sheet music uses the same catalog controls across every notation concept", async ({ page }, info) => {
+  const workbench: string[] = [];
+  page.on("request", (request) => {
+    if (workbenchUrl.test(new URL(request.url()).pathname)) workbench.push(request.method());
+  });
   await page.goto("/practice/treble-notes");
+  // Opening a practice link plants nothing: the learner chooses to plant the skill first.
+  const plantFirst = page.getByRole("button", { name: "Plant Read sheet music and start" });
+  await expect(plantFirst).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Treble clef notes" })).toBeVisible();
+  const before = await page.evaluate(() => localStorage.getItem("learningto.learner"));
+  const untouched = await (await page.request.get(`/api/learners/${before}/garden`)).json();
+  expect(untouched.beds).toEqual([]);
+  expect(workbench).toEqual([]);
+  await plantFirst.click();
   const notation = page.getByRole("img", { name: "Music notation for this problem" });
   await expect(notation).toBeVisible();
   await expect(page.getByRole("radio")).toHaveCount(4);
@@ -137,6 +150,7 @@ test("sheet music uses the same catalog controls across every notation concept",
 
 test("automatic and manual retries replay a skipped check and record one lapse", async ({ page }) => {
   await page.goto(`/practice/${addition}`);
+  await page.getByRole("button", { name: "Plant Mental addition and start" }).click();
   const first = await answerFor(page);
   await page.getByText(first.answer, { exact: true }).click();
   await page.getByRole("button", { name: "Check answer" }).click();
@@ -157,7 +171,7 @@ test("automatic and manual retries replay a skipped check and record one lapse",
   await skip.click();
   await expect(page.getByRole("alert").filter({ hasText: "A connection problem interrupted the exercise" })).toBeVisible();
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByText("Not yet. That's worth knowing.")).toBeVisible();
+  await expect(page.getByText("Not yet. Everything you earned is kept.")).toBeVisible();
   expect(keys).toHaveLength(3);
   expect(keys[0]).toBeTruthy();
   expect(new Set(keys).size).toBe(1);
@@ -173,6 +187,7 @@ test("invalid catalog components show a recoverable error", async ({ page }) => 
     await route.fulfill({ response: upstream, body });
   }, { times: 1 });
   await page.goto(`/practice/${addition}`);
+  await page.getByRole("button", { name: "Plant Mental addition and start" }).click();
   await expect(page.getByText("This exercise couldn't be displayed. Try loading another one.")).toBeVisible();
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText(figure)).toBeVisible();
@@ -232,6 +247,17 @@ test("on a phone, List view can plant the skill on screen and nothing is due say
   expect(exceptions).toEqual([]);
 });
 
+test("a learner with nothing planted is sent to choose a skill, and no check is requested", async ({ page }) => {
+  const workbench: string[] = [];
+  page.on("request", (request) => {
+    if (workbenchUrl.test(new URL(request.url()).pathname)) workbench.push(request.method());
+  });
+  await page.goto("/check");
+  await expect(page.getByRole("heading", { level: 1, name: "You haven't planted a skill yet" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Choose a skill" })).toHaveAttribute("href", "/#first-h");
+  expect(workbench).toEqual([]);
+});
+
 test("the retired orchard link lands on Today, and the nav no longer offers it", async ({ page }) => {
   await page.goto("/orchard");
   await expect(page).toHaveURL(/\/$/);
@@ -252,8 +278,12 @@ test("a new learner chooses their first skill on Today, and focus lands on what 
   await page.getByRole("button", { name: "Plant Mental addition" }).click();
   await expect(page.getByRole("heading", { name: "Mental addition is planted" })).toBeFocused();
   await expect(page.getByRole("status").filter({ hasText: "Planted Mental addition." })).toBeAttached();
-  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
-  const practice = page.getByRole("link", { name: "Try a problem: Two-digit addition" });
+  // The mission in the hero carries the saffron step; the card below repeats it as a secondary link.
+  await expect(page.getByRole("heading", { level: 1, name: "Start with Two-digit addition" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Try a problem: Two-digit addition" })).toHaveCount(2);
+  const practice = page
+    .getByRole("region", { name: "Mental addition is planted" })
+    .getByRole("link", { name: "Try a problem: Two-digit addition" });
   await expect(practice).toHaveAttribute("href", "/practice/add-two-digit-numbers");
   const title = await page.getByRole("heading", { name: /Up next: Two-digit addition/ }).boundingBox();
   const action = await practice.boundingBox();

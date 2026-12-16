@@ -1,10 +1,11 @@
 "use client";
 /** One skill's bed: its concepts as plants, laid out along their prerequisites. */
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loading, Problem } from "@/components/app/States";
 import { RecallGauge, RootsGauge } from "@/components/garden/Gauges";
 import { Plant } from "@/components/plant/Plant";
+import { CheckLog } from "@/components/skill/CheckLog";
 import { api, ApiError } from "@/lib/api/client";
 import { useLearner } from "@/lib/api/learner";
 import { plantFor, whenDue } from "@/lib/api/plant";
@@ -15,6 +16,7 @@ import {
   nextGrowthStep,
   type PlantState,
 } from "@/lib/plant/lifecycle";
+import { firstCheckOpensAt } from "@/lib/plant/evidence";
 import { STATUS_CLASS, healthPhrase, plantStatus } from "@/lib/plant/status";
 import { btn, pct } from "@/lib/ui";
 
@@ -28,6 +30,7 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
   const [plot, setPlot] = useState<ApiPlot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(initial);
+  const detailRef = useRef<HTMLElement>(null);
 
   const load = useCallback(
     async (lid: string) => {
@@ -67,7 +70,7 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
   return (
     <main>
       <section className="border-t border-deck-rule bg-deck text-on-deck">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-end gap-6 px-6 pb-7 pt-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 pb-6 pt-5 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6 sm:pb-7 sm:pt-6 md:px-6">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-on-deck-2">
               <nav aria-label="Breadcrumb">
@@ -80,11 +83,13 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
             <h1 className="mt-1 font-display text-3xl font-bold">{plot.skill.title}</h1>
             <p className="mt-1 text-on-deck-2">
               <span className="font-mono">{solved}</span> of <span className="font-mono">{plot.concepts.length}</span>{" "}
-              concepts growing. Arrows show what each one builds on.
+              concepts growing.
+              {/* Arrows are drawn only on the wider map; phones list "Builds on" under each concept. */}
+              {plot.edges.length > 0 && <span className="hidden sm:inline"> Arrows show what each one builds on.</span>}
             </p>
           </div>
           {plot.due_count > 0 && (
-            <Link href="/check" className={btn.primary}>
+            <Link href="/check" className={`${btn.primary} min-h-11 self-start sm:self-auto`}>
               Start checks · {plot.due_count}
             </Link>
           )}
@@ -92,7 +97,18 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
       </section>
 
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 md:px-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="overflow-x-auto rounded-lg border border-rule bg-surface p-4">
+        <ConceptList
+          plot={plot}
+          states={states}
+          selected={concept.id}
+          onSelect={(id) => {
+            setSelected(id);
+            // On a phone the detail sits above the list: bring it into view so the choice visibly does something.
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            requestAnimationFrame(() => detailRef.current?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }));
+          }}
+        />
+        <div className="hidden overflow-x-auto rounded-lg border border-rule bg-surface p-4 sm:block">
           <div className="relative mx-auto" style={{ width: mapW, height: mapH }}>
             <svg className="absolute inset-0" width={mapW} height={mapH} aria-hidden>
               {plot.edges.map((e) => {
@@ -132,7 +148,7 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
           </div>
         </div>
 
-        <Detail concept={concept} state={states.get(concept.id)!} now={now} byId={byId} onSelect={setSelected} hasPrimary={plot.due_count > 0} />
+        <Detail innerRef={detailRef} concept={concept} state={states.get(concept.id)!} now={now} byId={byId} onSelect={setSelected} hasPrimary={plot.due_count > 0} />
       </div>
     </main>
   );
@@ -159,17 +175,80 @@ function Tile({
       aria-pressed={selected}
       style={style}
       className={`absolute flex flex-col items-center rounded-lg border-2 bg-surface px-1.5 pb-2 pt-1 text-center transition-colors ${
-        selected ? "border-action shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-action)_25%,transparent)]" : "border-transparent hover:border-rule"
+        selected ? "border-deck bg-sunk" : "border-transparent hover:border-rule"
       }`}
     >
       <Plant state={state} name={concept.title} seed={concept.id} size={92} />
-      <span className="mt-0.5 text-[13px] font-medium leading-tight">{concept.title}</span>
-      <span title={st.text} className={`mt-1 max-w-full truncate rounded-full px-2 text-[11px] ${STATUS_CLASS[st.tone]}`}>{st.text}</span>
+      <span className="mt-0.5 text-caption font-medium leading-tight">{concept.title}</span>
+      <span title={st.text} className={`mt-1 max-w-full truncate rounded-full px-2 text-caption ${STATUS_CLASS[st.tone]}`}>{st.text}</span>
     </button>
   );
 }
 
+/**
+ * Below 640px the prerequisite map would need a sideways scroller, so phones get the same concepts as a
+ * vertical list grouped by topic, with "Builds on" in words instead of arrows.
+ */
+function ConceptList({
+  plot,
+  states,
+  selected,
+  onSelect,
+}: {
+  plot: ApiPlot;
+  states: Map<string, PlantState>;
+  selected: string;
+  onSelect: (id: string) => void;
+}) {
+  const byId = new Map(plot.concepts.map((c) => [c.id, c]));
+  const named = plot.areas.filter((a) => a.id !== plot.skill.id && a.concepts.length > 0);
+  const grouped = new Set(named.flatMap((a) => a.concepts));
+  const rest = plot.concepts.filter((c) => !grouped.has(c.id));
+  const groups = [
+    ...named.map((a) => ({ id: a.id, title: a.title as string | null, concepts: a.concepts.flatMap((id) => byId.get(id) ?? []) })),
+    ...(rest.length ? [{ id: "rest", title: named.length ? "Other concepts" : null, concepts: rest }] : []),
+  ];
+  return (
+    <div className="space-y-5 sm:hidden">
+      {groups.map((g) => (
+        <section key={g.id} aria-labelledby={g.title ? `list-${g.id}` : undefined} aria-label={g.title ? undefined : "Concepts"}
+          className="rounded-lg border border-rule bg-surface p-2">
+          {g.title && <h2 id={`list-${g.id}`} className="px-2 pb-1 pt-2 font-display text-lg font-bold">{g.title}</h2>}
+          <ul className="space-y-1">
+            {g.concepts.map((c) => {
+              const state = states.get(c.id)!;
+              const st = plantStatus(c, state);
+              const after = c.prerequisites.map((p) => byId.get(p)?.title).filter(Boolean);
+              const isSelected = c.id === selected;
+              return (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => onSelect(c.id)}
+                    className={`flex w-full items-center gap-3 rounded-lg border-2 px-2 py-1 text-left transition-colors ${
+                      isSelected ? "border-deck bg-sunk" : "border-transparent hover:border-rule"
+                    }`}
+                  >
+                    <Plant state={state} name={c.title} seed={c.id} size={64} className="shrink-0" />
+                    <span className="min-w-0">
+                      <span className="block font-medium leading-tight">{c.title}</span>
+                      <span className={`mt-1 inline-block rounded-full text-caption ${st.tone === "due" ? "px-2" : ""} ${STATUS_CLASS[st.tone]}`}>{st.text}</span>
+                      {after.length > 0 && <span className="mt-0.5 block text-caption text-ink-3">Builds on {after.join(", ")}</span>}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 function Detail({
+  innerRef,
   concept,
   state,
   now,
@@ -177,6 +256,7 @@ function Detail({
   onSelect,
   hasPrimary,
 }: {
+  innerRef: React.RefObject<HTMLElement | null>;
   concept: ApiConcept;
   state: PlantState;
   now: number;
@@ -189,14 +269,16 @@ function Detail({
   const m = concept.memory;
   const next = nextGrowthStep(state);
   const missing = concept.prerequisites.filter((p) => !byId.get(p)?.memory);
-  const checkReason = !m
-    ? "Solve it once first. Its first check opens a day later."
-    : !concept.can_check
-      ? `Checks are a day or more apart. The next one opens ${whenDue(Date.parse(m.last_review_at) + 86_400_000, now)}.`
+  // Before the first check, "Your checks" says when it opens; this line explains a later wait.
+  const hasChecks = concept.attempts.some((a) => a.kind === "check");
+  const opensAt = firstCheckOpensAt(m);
+  const checkReason =
+    m && hasChecks && !concept.can_check && opensAt !== null
+      ? `Checks are a day or more after you last practise. The next one opens ${whenDue(opensAt, now)}.`
       : null;
 
   return (
-    <aside aria-labelledby="detail-h" className="order-first self-start rounded-lg border border-rule bg-surface lg:order-none lg:sticky lg:top-4">
+    <aside ref={innerRef} aria-labelledby="detail-h" className="order-first scroll-mt-4 self-start rounded-lg border border-rule bg-surface lg:order-none lg:sticky lg:top-4">
       <div className="flex items-center gap-3 border-b border-rule p-4">
         <Plant state={state} name={concept.title} seed={concept.id} size={120} className="shrink-0" />
         <div className="min-w-0">
@@ -272,7 +354,9 @@ function Detail({
             </>
           )}
         </div>
-        {checkReason && <p className="text-xs text-ink-3">{checkReason}</p>}
+        {checkReason && <p className="text-caption text-ink-3">{checkReason}</p>}
+
+        <CheckLog concept={concept} now={now} />
       </div>
     </aside>
   );
@@ -281,7 +365,7 @@ function Detail({
 function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-[11px] text-ink-3">{label}</dt>
+      <dt className="text-caption text-ink-3">{label}</dt>
       <dd className="font-mono text-sm">{value}</dd>
     </div>
   );

@@ -1,257 +1,134 @@
+/*
+ * The top of Today: the mission and the 3D tree on the dark deck. Its content
+ * shares the page container (72rem, 16 px gutters, 24 px from 640 px) and, from
+ * 1024 px, the main-plus-360 px side column used below it.
+ */
 .th-home {
-  --edge: 2.05vw;
-  --panel: clamp(218px, 20.8vw, 316px);
+  --edge: 1rem;
+  --panel: 20rem;
   --line: 1px solid #98d8dc30;
-  display: grid;
-  grid-template-rows: 60px 1fr 34px;
-  min-height: max(560px, 100svh);
-  color: #c5d8dc;
-  font-size: clamp(11px, 0.89vw, 14px);
-  line-height: 1.4;
+  /* The "check ready" ring on tree markers: illustration saffron (the blossom centre), not the action token. */
+  --th-due: #f0b52e;
+  color: var(--color-on-deck-2);
+  font-size: 1rem;
+  line-height: 1.5;
+  /* Starts in the header's deck colour so the app bar and the hero read as one surface. */
   background:
+    linear-gradient(var(--color-deck), transparent 7rem),
     radial-gradient(ellipse at 85% 17%, #13444b88, transparent 45%),
     radial-gradient(ellipse at 12% 95%, #12424b80, transparent 53%),
     radial-gradient(ellipse at center, #0c3037, #051921 76%);
 }
 .th-home :focus-visible {
-  outline-color: white;
+  outline-color: var(--color-on-deck);
 }
 .th-home :is(h2, strong, b) {
-  color: #f3f9f9;
+  color: var(--color-on-deck);
   font-weight: 600;
-}
-.th-header,
-.th-home footer {
-  padding-inline: var(--edge);
-  background: #0e3037a6;
-  align-items: center;
-}
-.th-header {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  border-bottom: var(--line);
-  font-weight: 500;
-  font-size: 1.04em;
-}
-.th-brand,
-.th-header nav,
-.th-account,
-.th-account a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.th-brand {
-  font-size: 0.88em;
-  width: fit-content;
-  font-weight: 400;
-}
-.th-brand strong {
-  display: block;
-  font: 700 1.6em/1.25 var(--font-display);
-}
-.th-brand svg {
-  filter: drop-shadow(0 0 6px #4bebaf90);
-}
-.th-header nav,
-.th-account a:first-child {
-  background: #183d46a8;
-  border: var(--line);
-  padding: 3px;
-  border-radius: 8px;
-  gap: 2px;
-}
-.th-header nav > * {
-  border-radius: 5px;
-  padding: 5px 12px;
-  cursor: pointer;
-}
-.th-header nav :is([aria-current], :hover),
-.th-account a:first-child:hover {
-  color: white;
-  background: #215059;
-  box-shadow: inset 0 0 0 1px #95d6db2b;
-}
-.th-account {
-  justify-self: end;
-  gap: 14px;
-}
-.th-account a:first-child {
-  padding: 5px 9px;
-  gap: 6px;
-}
-.th-account b {
-  background: #ffb43f;
-  color: #332102;
-  border-radius: 12px;
-  padding: 1px 6px;
-  font-size: 0.86em;
 }
 .th-stage {
   position: relative;
-  display: grid;
-  place-items: center;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 1rem 1rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
 }
-.th-scene {
-  width: min(900px, calc(100vw - 2 * (var(--edge) + var(--panel)) - 6px), calc((100svh - 104px) * 690 / 556));
-  aspect-ratio: 690/556;
-  position: relative;
-  container-type: inline-size;
+.th-stage > * {
+  width: min(100%, 40rem);
 }
-.th-panel,
-.th-header dialog {
+.th-panel {
   background: linear-gradient(130deg, #153b42b0, #14343cdb);
   border: var(--line);
   border-radius: 12px;
   box-shadow:
     0 7px 16px #0003,
     inset 0 1px #d8ffff0a;
-  padding: 1.4em;
+  padding: 1rem;
 }
-.th-panel {
-  position: absolute;
-  top: var(--edge);
-  width: var(--panel);
-}
-
-.th-panel h2,
-.th-header dialog h2 {
-  font-size: 1.48em;
-  line-height: 1.25;
-  margin-bottom: 0.3em;
+.th-scene {
+  aspect-ratio: 690/556;
+  position: relative;
+  container-type: inline-size;
 }
 
+/* Phones and tablets: mission, tree, key, then the selected branch. */
 .th-mission {
-  right: var(--edge);
+  order: 1;
 }
-.th-mission > strong {
-  display: block;
-  text-transform: uppercase;
-  color: #efc880;
-  font-size: 0.91em;
-  margin-bottom: 0.6em;
+.th-scene {
+  order: 2;
 }
-.th-mission h2 {
-  text-transform: uppercase;
+.th-stage > .tree-settings {
+  order: 3;
 }
-.th-mission p + p,
-.th-header dialog p {
-  margin-top: 0.76em;
+.th-legend {
+  order: 4;
 }
-.th-action {
-  display: block;
-  text-align: center;
-  background: #ffad26;
-  border-radius: 5px;
-  font-weight: 600;
-  color: #271908;
-  padding: 0.5em;
-  margin-top: 1em;
-  width: 100%;
-  box-shadow:
-    inset 0 1px #ffdc90,
-    0 0 10px #ffa82022;
-  cursor: pointer;
+.branch-info {
+  order: 5;
 }
-.th-action:hover {
-  background: #ffc760;
-}
-.th-header dialog {
-  margin: auto;
-  background: #12363f;
-  color: #d6eaec;
-  font-size: 16px;
-  width: min(90vw, 440px);
-}
-.th-header dialog::backdrop {
-  background: #03141acd;
-}
-.th-home footer {
-  display: flex;
-  justify-content: flex-end;
-  border-top: var(--line);
-  font-size: 0.92em;
-}
-@media (max-width: 960px) {
-  .th-header nav > * {
-    padding-inline: 6px;
-  }
-  .th-account a:last-child {
-    display: none;
-  }
-}
-@media (max-width: 820px) {
-  .th-home {
-    grid-template-rows: auto 1fr auto;
-    --edge: 14px;
-    font-size: 14px;
-  }
-  .th-header {
-    grid-template-columns: 1fr auto;
-    padding-block: 10px;
-    gap: 10px;
-    font-size: 12px;
-  }
-  .th-header nav {
-    grid-column: 1/-1;
-    grid-row: 2;
-    justify-content: space-around;
-    font-size: clamp(10px, 2.8vw, 13px);
-  }
-  .th-header nav > * {
-    padding: 7px 2px;
-    text-align: center;
-  }
+
+@media (min-width: 40rem) {
   .th-stage {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding-block: 10px 20px;
+    padding-inline: 1.5rem;
   }
   .th-panel {
-    position: static;
-    width: min(92vw, 560px);
-    padding: 16px;
-  }
-  .th-scene {
-    width: min(100%, 650px);
-  }
-
-  .th-home footer {
-    padding-block: 12px;
-    text-align: center;
-    justify-content: center;
-  }
-  .th-action {
-    padding: 12px;
+    padding: 1.25rem;
   }
 }
 
-/* The key: one drawing and a word or two per stage, no instructions. */
+@media (min-width: 64rem) {
+  .th-home {
+    --edge: 1.5rem;
+  }
+  .th-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-rows: auto 1fr auto;
+    column-gap: 1.5rem;
+    row-gap: 1rem;
+    align-items: start;
+    padding-block: 1.5rem 2rem;
+  }
+  .th-stage > * {
+    width: auto;
+  }
+  .th-mission {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .th-scene {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    justify-self: center;
+    /* As wide as the column allows, but short enough that the key stays on the first screen. */
+    width: min(100%, calc((100svh - 13rem) * 690 / 556));
+  }
+  .th-legend {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: center;
+  }
+  .branch-info {
+    grid-column: 2;
+    grid-row: 2 / 4;
+  }
+}
+
+/* The key: one row of drawings with a word or two each, no instructions. */
 .th-legend {
-  position: absolute;
-  top: var(--edge);
-  left: var(--edge);
-  width: var(--panel);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5em 1.1em;
-  font-size: max(13px, 0.95em);
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
 }
 .th-legend li {
   display: flex;
   align-items: center;
-  gap: 0.4em;
-}
-@media (max-width: 820px) {
-  /* Keep the key right under the tree on phones, before the mission and concept panels. */
-  .th-sidebar {
-    order: 2;
-  }
-  .th-legend {
-    position: static;
-    order: 1;
-    width: min(92vw, 560px);
-    justify-content: center;
-  }
+  gap: 0.375rem;
 }

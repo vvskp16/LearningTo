@@ -11,7 +11,13 @@ import { btn } from "@/lib/ui";
 import { Choices } from "./Choices";
 import { HelpLadder } from "./HelpLadder";
 
-const Interaction = createContext<{ busy: boolean; feedback?: ReactNode; focusHint?: boolean }>({ busy: false });
+const Interaction = createContext<{
+  busy: boolean;
+  feedback?: ReactNode;
+  focusHint?: boolean;
+  /** Where this check sits in the session, such as "1 of 3". */
+  position?: string;
+}>({ busy: false });
 
 const stack = createComponentImplementation({
   name: "Stack",
@@ -30,12 +36,13 @@ const prompt = createComponentImplementation({
     context: z.string(),
     mode: z.enum(["practice", "check"]),
   }).strict(),
-}, ({ props }) => {
+}, function ExercisePrompt({ props }) {
+  const { position } = useContext(Interaction);
   const isCheck = props.mode === "check";
   return (
-    <div className={`rounded-t-lg border-b border-rule px-5 py-4 md:px-6 ${isCheck ? "bg-deck text-on-deck" : ""}`}>
+    <div className={`rounded-t-lg border-b border-rule px-4 py-3 sm:px-5 sm:py-4 md:px-6 ${isCheck ? "bg-deck text-on-deck" : ""}`}>
       <p className={`font-mono text-caption uppercase tracking-wide ${isCheck ? "text-sky" : "text-ink-3"}`}>
-        {isCheck ? `Check · ${props.context} · no help` : "Practice · help allowed"}
+        {isCheck ? `Check${position ? ` ${position}` : ""} · ${props.context} · no help` : "Practice · help allowed"}
       </p>
       <h1 className="mt-1 font-display text-2xl font-bold md:text-3xl">{props.text}</h1>
     </div>
@@ -60,8 +67,9 @@ const staff = createComponentImplementation({
     events: z.array(staffEvent).max(64),
   }).strict() }).strict(),
 }, ({ props }) => (
-  <div className="border-b border-rule bg-sunk px-4 py-6">
-    <Staff figure={{ ...props.figure, time: props.figure.time && [props.figure.time[0], props.figure.time[1]] }} className="mx-auto h-auto max-h-72 w-full" />
+  <div className="border-b border-rule bg-sunk px-4 py-3 sm:py-6">
+    {/* Shorter on phones so the choices and the answer button fit the first screen. */}
+    <Staff figure={{ ...props.figure, time: props.figure.time && [props.figure.time[0], props.figure.time[1]] }} className="mx-auto h-auto max-h-52 w-full sm:max-h-72" />
   </div>
 ));
 
@@ -69,7 +77,7 @@ const textFigure = createComponentImplementation({
   name: "TextFigure",
   schema: z.object({ text: z.string().min(1).max(400) }).strict(),
 }, ({ props }) => (
-  <p className="wrap-anywhere border-b border-rule bg-sunk px-4 py-8 text-center font-display text-4xl font-bold tabular-nums md:text-5xl">
+  <p className="wrap-anywhere border-b border-rule bg-sunk px-4 py-6 text-center font-display text-4xl font-bold tabular-nums sm:py-8 md:text-5xl">
     {props.text}
   </p>
 ));
@@ -89,7 +97,7 @@ const choices = createComponentImplementation({
 }, function AnswerChoices({ props }) {
   const { busy, feedback } = useContext(Interaction);
   return (
-    <form className="space-y-4 px-5 py-5 md:px-6" onSubmit={(event) => {
+    <form className="space-y-4 px-4 py-4 sm:px-5 sm:py-5 md:px-6" onSubmit={(event) => {
       event.preventDefault();
       if (props.selection && !props.resolved && !busy) props.submit();
     }}>
@@ -104,7 +112,9 @@ const choices = createComponentImplementation({
       {feedback}
       {!props.resolved && (
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          <button type="submit" className={btn.primary} disabled={!props.selection || busy}>{props.submitLabel}</button>
+          {/* Disabled (recessed) until a choice is picked; while the answer is sending it stays saffron and waits. */}
+          <button type="submit" className={`${btn.primary} min-h-11 aria-disabled:cursor-wait`} disabled={!props.selection}
+            aria-disabled={busy || undefined}>{props.submitLabel}</button>
           {props.skip && (
             <>
               <button type="button" className={btn.secondary} disabled={busy} onClick={() => props.skip?.()}>I don&apos;t know yet</button>
@@ -212,11 +222,12 @@ export function useExerciseSurfaces(
   return frame ? rendered : null;
 }
 
-export function ExerciseSurface({ surface, busy, feedback, focusHint }: {
+export function ExerciseSurface({ surface, busy, feedback, focusHint, position }: {
   surface: ReturnType<typeof createExerciseProcessor>["main"];
   busy: boolean;
   feedback?: ReactNode;
   focusHint?: boolean;
+  position?: string;
 }) {
-  return <Interaction.Provider value={{ busy, feedback, focusHint }}><A2uiSurface surface={surface} /></Interaction.Provider>;
+  return <Interaction.Provider value={{ busy, feedback, focusHint, position }}><A2uiSurface surface={surface} /></Interaction.Provider>;
 }

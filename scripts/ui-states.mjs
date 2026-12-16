@@ -3,13 +3,14 @@
 // { text } or { css }, then does click (default), hover, focus, fill (with value) or press (with key).
 // A step with only { press, times } presses keys on the page, e.g. Tab to show keyboard focus.
 // States marked `mutates` change the seeded learner (an answer is recorded); ui-shot runs them only
-// with --mutating. Restart scripts/review-stack.sh to get the original seed back.
+// with --mutating. Restart scripts/review-stack.sh to get the original seed back. `seeds` limits a state to
+// the --seed learners it applies to.
 // Add a state here when a screen gains one that a reviewer should see.
 const focusRing = { name: "keyboard-focus", steps: [{ press: "Tab", times: 4 }] };
 
 export const STATES = {
-  // Today. Eight Tabs pass the header (logo, three links, Day, Night) and the search, and land on the
-  // first control of the main card: Start checks, Try a problem, or the first skill to choose.
+  // Today. From the top, eight Tabs pass the skip link and the header (logo, three links, Day, Night) and
+  // land on the hero mission's one action: Start N checks or Try a problem (Choose a skill for a new learner).
   "/": [
     { name: "search", steps: [{ role: "combobox", name: "Find a skill", do: "fill", value: "note" }] },
     { name: "keyboard-focus", steps: [{ press: "Tab", times: 8 }] },
@@ -21,15 +22,44 @@ export const STATES = {
     { name: "area-open", steps: [{ role: "button", name: /^Music\b/ }] },
     focusRing,
   ],
+  // The seeded new learner hasn't planted Read sheet music, so practice asks first and /check has nothing to answer.
   "/practice/treble-notes": [
-    { name: "choice-hover", steps: [{ css: "fieldset label", do: "hover" }] },
-    { name: "choice-selected", steps: [{ css: "fieldset label" }] },
-    { name: "help-open", steps: [{ role: "button", name: "Show the key idea" }] },
-    { name: "answered", mutates: true, steps: [{ css: "fieldset label" }, { role: "button", name: "Check answer", wait: 800 }] },
+    { name: "choice-hover", seeds: ["growing", "lapsed"], steps: [{ css: "fieldset label", do: "hover" }] },
+    { name: "choice-selected", seeds: ["growing", "lapsed"], steps: [{ css: "fieldset label" }] },
+    { name: "help-open", seeds: ["growing", "lapsed"], steps: [{ role: "button", name: "Show the key idea" }] },
+    { name: "answered", mutates: true, seeds: ["growing", "lapsed"], steps: [{ css: "fieldset label" }, { role: "button", name: "Check answer", wait: 800 }] },
     focusRing,
   ],
+  // The "Grow one yourself" sandbox runs in the browser only; clicking it never records anything for the learner.
+  // Seven Tabs pass the header (logo, three links, Day, Night) and land on the stage strip.
+  "/garden": [
+    {
+      name: "sandbox-grown",
+      steps: [
+        { role: "button", name: "Solve with help" },
+        { role: "button", name: "A day" },
+        // The plant grows leaf by leaf, about 3 s a stage; seed to blossom needs the long wait.
+        { role: "button", name: "Recalled it", wait: 13000 },
+      ],
+    },
+    { name: "keyboard-focus", steps: [{ press: "Tab", times: 7 }] },
+  ],
+  // A skill's bed. The growing and lapsed learners have one check on Lines and spaces, so selecting it
+  // shows "Your checks" with a row; phones select from the list, wider screens from the map.
+  "/skills/read-sheet-music": [
+    {
+      name: "concept-with-checks",
+      seeds: ["growing", "lapsed"],
+      steps: [{ css: 'button[aria-pressed]:visible:has-text("Lines and spaces")', wait: 400 }],
+    },
+    {
+      name: "selected-focus",
+      seeds: ["growing", "lapsed"],
+      steps: [{ css: 'main button[aria-pressed="true"]:visible', do: "focus" }],
+    },
+  ],
   "/check": [
-    { name: "choice-selected", steps: [{ css: "fieldset label" }] },
+    { name: "choice-selected", seeds: ["growing", "lapsed"], steps: [{ css: "fieldset label" }] },
     focusRing,
   ],
 };
