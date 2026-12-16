@@ -344,10 +344,11 @@ export function SkillTreeHome() {
   const crumbs = pathTo(tree, group.id);
   const catalogSkill = (id: string | null) => garden.catalog.find((s) => s.id === id) ?? null;
   const leafNode = selected.kind === "skill" ? selected : null;
+  const night = view === "tree";
   const started = garden.beds.some((b) => b.concepts.some((c) => c.memory));
 
   return (
-    <main className="tree-frame pb-12">
+    <main className={"tree-frame pb-12" + (night ? " tree-night" : "")} data-look={night ? "night" : undefined}>
       <p className="sr-only" role="status" aria-live="polite">{announce}</p>
 
       <div className="tree-top flex flex-col gap-4 pt-7 sm:flex-row sm:items-end sm:justify-between">
@@ -363,11 +364,11 @@ export function SkillTreeHome() {
         <p role="status" className="mt-3 rounded-lg border border-rule bg-surface px-4 py-2 text-sm text-ink-2">{notice}</p>
       )}
 
-      <div className="tree-layout mt-6" data-info={leafNode ? "open" : undefined}>
+      <div className="tree-layout mt-6" data-info={leafNode ? "open" : undefined} data-view={view}>
         <TodayCard garden={garden} now={now} />
 
         <section aria-label="Skill browser" className="tree-card tree-browser flex min-w-0 flex-col overflow-hidden">
-          <div className="flex flex-wrap items-center gap-2 border-b border-rule/70 px-4 py-2.5">
+          <div className="tree-bar flex flex-wrap items-center gap-2 border-b border-rule/70 px-4 py-2.5">
             <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
               <ol className="flex flex-wrap items-center gap-1 text-sm">
                 {crumbs.map((c, i) => (
@@ -414,6 +415,7 @@ export function SkillTreeHome() {
               }}
               reducedMotion={reducedMotion}
               focusToken={mapFocus}
+              card={leafNode ? (narrow ? "sheet" : "side") : null}
             />
           ) : (
             <div className="tree-list px-4 pb-4 pt-3">
@@ -447,7 +449,7 @@ export function SkillTreeHome() {
         </section>
 
         {leafNode && (
-          <div className="tree-info">
+          <div className="tree-info" data-glass={view === "tree" ? "true" : undefined}>
             <div className="tree-sheet-backdrop lg:hidden" data-sheet-backdrop aria-hidden="true" onClick={() => select(leafNode.parentId!, "panel")} />
             <div
               ref={sheetRef}
@@ -474,6 +476,7 @@ export function SkillTreeHome() {
                 onPlant={plant}
                 onOpenAction={() => learnerId && recordRecent(learnerId, leafNode.conceptId!, now)}
                 headingRef={leafHeading}
+                glass={view === "tree"}
               />
             </div>
           </div>

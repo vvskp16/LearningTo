@@ -151,6 +151,7 @@ export function LeafDetail({
   onPlant,
   onOpenAction,
   headingRef,
+  glass = false,
 }: {
   tree: SkillTree;
   node: TreeNode;
@@ -164,6 +165,8 @@ export function LeafDetail({
   onPlant: (skillId: string) => void;
   onOpenAction: () => void;
   headingRef: React.Ref<HTMLHeadingElement>;
+  /** The dark glass card over the tree scene: the stage leads, with its progress bar and related concepts as chips. */
+  glass?: boolean;
 }) {
   const parent = tree.nodes.get(node.parentId!)!;
   const m = concept?.memory;
@@ -185,6 +188,84 @@ export function LeafDetail({
       })}
     </ul>
   );
+  if (glass) {
+    const chips = (list: ApiConcept[], arrow: boolean) =>
+      list.map((c) => {
+        const id = tree.byConcept.get(c.id);
+        if (!id) return null;
+        return (
+          <button key={c.id} type="button" className="tree-chip" onClick={() => onSelect(id)}>
+            {arrow && <span aria-hidden="true">→</span>}
+            {c.title}
+            {!arrow && unpractisedIds.has(c.id) && <span className="text-[13px] opacity-80"> · not practised yet</span>}
+          </button>
+        );
+      });
+    return (
+      <section aria-labelledby="tree-leaf-h" className="tree-card tree-leaf-detail tree-glass-card">
+        <div className="flex items-center justify-between gap-2">
+          <button type="button" className="tree-back" onClick={() => onSelect(parent.id)}>
+            <span aria-hidden="true">←</span> {parent.title}
+          </button>
+          <button type="button" aria-label="Close details" className="tree-close" onClick={onClose}>
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <header className="mt-2 flex items-center gap-3">
+          <span className="tree-glass-icon"><StageIcon stage={leaf.stage} health={leaf.health} size={56} /></span>
+          <div className="min-w-0">
+            <h2 id="tree-leaf-h" ref={headingRef} tabIndex={-1} className="font-display text-[22px] font-bold leading-tight outline-none">{node.title}</h2>
+            <p className="tree-glass-stage">{leaf.stage ? stageName(leaf.stage) : NOT_PLANTED}</p>
+          </div>
+        </header>
+        {leaf.state && (
+          <>
+            <ol className="mt-4 grid grid-cols-7 gap-1" aria-label={`Growth stage ${leaf.state.stageIndex + 1} of 7`}>
+              {GROWTH_STAGES.map((g, i) => (
+                <li key={g} title={STAGE_PICTURE[g]} className={`tree-seg ${i <= leaf.state!.stageIndex ? "on" : ""}`} />
+              ))}
+            </ol>
+            <p className="mt-1.5 text-[13px] text-ink-2">Stages earned {leaf.state.stageIndex + 1} of 7</p>
+          </>
+        )}
+        {!leaf.state && <p className="mt-3 text-[13px] text-ink-2">{leaf.earned}</p>}
+        <dl className="mt-3 space-y-2 text-sm">
+          {relations.needsFirst.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <dt className="tree-rel-k">Needs first</dt>
+              <dd className="contents">{chips(relations.needsFirst, false)}</dd>
+            </div>
+          )}
+          {relations.opensNext.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <dt className="tree-rel-k">Opens next</dt>
+              <dd className="contents">{chips(relations.opensNext, true)}</dd>
+            </div>
+          )}
+        </dl>
+        <p className="mt-3 text-sm leading-snug text-ink-2">{node.summary}</p>
+        {needs && <p className="mt-2 text-sm text-ink-2">{needs}. You can still open it and start.</p>}
+        <p className={`mt-2 text-sm ${leaf.due ? "font-semibold text-help" : "text-ink-2"}`}><span className="font-semibold text-ink">Next step: </span>{nextStep(leaf, concept, skill.title)}</p>
+        <div className="mt-4 grid gap-2">
+          {!concept ? (
+            <button type="button" className="tree-act tree-act-primary" disabled={busy} onClick={() => onPlant(skill.id)}>
+              {busy ? "Planting…" : `Plant ${skill.title}`} <span aria-hidden="true">→</span>
+            </button>
+          ) : concept.due ? (
+            <Link href={`/check?concept=${concept.id}`} className="tree-act tree-act-primary" onClick={onOpenAction}>Take the check</Link>
+          ) : (
+            <Link href={`/practice/${concept.id}`} className="tree-act tree-act-primary" onClick={onOpenAction}>{m ? "Practise" : "Start practice"}</Link>
+          )}
+          {concept && (
+            <Link href={`/skills/${skill.id}?c=${concept.id}`} className="tree-act tree-act-secondary">
+              Open in skill bed <span aria-hidden="true">→</span>
+            </Link>
+          )}
+        </div>
+        {!concept && <p className="mt-2 text-[13px] text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
+      </section>
+    );
+  }
   return (
     <section aria-labelledby="tree-leaf-h" className="tree-card tree-leaf-detail p-4">
       <div className="flex items-start justify-between gap-2">
