@@ -165,7 +165,7 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
         const nominal = { x: (points[i].x / 690) * width, y: (points[i].y / 556) * height };
         const spots = tracks[i]
           .map((p) => ({ x: (p.x / 690) * width, y: (p.y / 556) * height, turn: width < 480 ? 0 : Math.max(-24, Math.min(24, (p.angle * 180) / Math.PI)) }))
-          .flatMap((p) => [p, { ...p, y: p.y - h * 1.5 }, { ...p, y: p.y + h * 1.5 }])
+          .flatMap((p) => [p, { ...p, y: p.y - h * 1.5 }, { ...p, y: p.y + h * 1.5 }, { ...p, y: p.y - h * 3 }, { ...p, y: p.y + h * 3 }])
           .sort((p, q) => Math.hypot(p.x - nominal.x, p.y - nominal.y) - Math.hypot(q.x - nominal.x, q.y - nominal.y));
         let chosen: { x: number; y: number; turn: number; shrink: number } | null = null;
         search: for (const shrink of [1, 0.82, 0.68]) {
