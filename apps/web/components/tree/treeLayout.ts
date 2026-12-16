@@ -59,7 +59,7 @@ const outside = (r: Rect, safe: Rect) => (r.x1 - r.x0) * (r.y1 - r.y0) - overlap
 
 const centred = (x: number, y: number, w: number, h: number): Rect => ({ x0: x - w / 2, y0: y - h / 2, x1: x + w / 2, y1: y + h / 2 });
 
-export function layoutLabels({ plants, areas, obstacles, safe }: { plants: PlantIn[]; areas: AreaIn[]; obstacles: Rect[]; safe: Rect }): LabelLayout {
+export function layoutLabels({ plants, areas, obstacles, soft = [], safe }: { plants: PlantIn[]; areas: AreaIn[]; obstacles: Rect[]; soft?: Rect[]; safe: Rect }): LabelLayout {
   const out: LabelLayout = { plants: new Map(), areas: new Map() };
   const circles = new Map(plants.map((p) => [p.id, centred(p.x, p.y, p.r * 2, p.r * 2)]));
   const placed: Rect[] = [...obstacles];
@@ -94,7 +94,11 @@ export function layoutLabels({ plants, areas, obstacles, safe }: { plants: Plant
       let hit = 0;
       for (const o of placed) hit += overlap(c.rect, o);
       for (const [id, circle] of circles) if (id !== p.id) hit += overlap(c.rect, circle);
-      const score = outside(c.rect, safe) * 6 + c.extra + hit * 2;
+      // Soft obstacles (the lit path) count fully against a label that may be hidden, but only lightly against one that must show.
+      let softHit = 0;
+      for (const o of soft) softHit += overlap(c.rect, o);
+      if (p.optional) hit += softHit;
+      const score = outside(c.rect, safe) * 6 + c.extra + hit * 2 + (p.optional ? 0 : softHit * 0.4);
       if (!best || score < best.score) best = { c, hit, score };
     }
     const clear = best!.hit === 0 && outside(best!.c.rect, safe) === 0;

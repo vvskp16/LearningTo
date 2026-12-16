@@ -606,3 +606,5 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 @media (max-width: 1023px) {
   .tree-frame[data-peek] { padding-bottom: 340px; }
 }
+.tree-pill[data-hidden] { opacity: 0; }
+.tree-pill[data-hidden]:focus-visible { opacity: 1; }

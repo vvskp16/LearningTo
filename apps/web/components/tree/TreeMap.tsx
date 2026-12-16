@@ -84,7 +84,7 @@ function nearSet(tree: SkillTree, zone: TreeNode): Set<string> | null {
   return out;
 }
 
-function zoneBox(tree: SkillTree, geo: TreeGeometry, zone: TreeNode, pos: Map<string, { x: number; y: number }>): Box {
+function zoneBox(tree: SkillTree, geo: TreeGeometry, zone: TreeNode, pos: Map<string, { x: number; y: number }>, close = false): Box {
   if (zone.kind === "root") return geo.bounds;
   const box: Box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   const add = (x: number, y: number, pad: number) => {
@@ -99,8 +99,9 @@ function zoneBox(tree: SkillTree, geo: TreeGeometry, zone: TreeNode, pos: Map<st
     tree.nodes.get(nid)!.childIds.forEach(walk);
   };
   walk(zone.id);
-  // The foot of the trunk stays in view, so the lit path can be followed from where it starts.
-  add(0, 20, 30);
+  // The foot of the trunk stays in view, so the lit path can be followed from where it starts; a close view keeps the fork.
+  if (close) add(0, -250, 40);
+  else add(0, 20, 30);
   return box;
 }
 
@@ -301,9 +302,11 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
   const target = useMemo(() => {
     if (!size.w || !size.h) return null;
     const root = zone.kind === "root";
-    const box = { ...zoneBox(tree, geo, zone, painted.pos) };
+    // A phone shows the selected concept's own topic up close; the rest of the skill is a drag away.
+    const close = phone && selected.kind === "skill";
+    const box = { ...zoneBox(tree, geo, close ? tree.nodes.get(selected.parentId!)! : zone, painted.pos, close) };
     return fitInset(box, size.w, size.h, inset, root ? 28 : phone ? 30 : 44, root ? 1.2 : 1.5);
-  }, [tree, geo, zone, size, inset, phone, painted]);
+  }, [tree, geo, zone, size, inset, phone, painted, selected]);
 
   const flyTo = useCallback(
     (to: Camera) => {
@@ -435,11 +438,12 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     const areaIn: AreaIn[] = [];
     const info = new Map<string, { textW: number; labels: boolean; centre: { x: number; y: number }; rot: number; status: string }>();
     // The lit path is an obstacle too: no name runs along it.
+    const soft: Rect[] = [];
     const selCentre = selected.kind === "skill" && painted.pos.get(selected.id) ? toScreen(cam, size.w, size.h, painted.pos.get(selected.id)!) : null;
     for (const w of chainPoints(tree, geo, selected.id, painted.pos)) {
       const p = toScreen(cam, size.w, size.h, w);
       if (selCentre && Math.hypot(p.x - selCentre.x, p.y - (selCentre.y - plantPx * 0.38)) < plantPx * 0.9) continue;
-      obstacles.push({ x0: p.x - 9, y0: p.y - 9, x1: p.x + 9, y1: p.y + 9 });
+      soft.push({ x0: p.x - 9, y0: p.y - 9, x1: p.x + 9, y1: p.y + 9 });
     }
     signs.forEach((s, i) => {
       const n = s.node;
@@ -470,7 +474,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         areaIn.push({ id, x: at.x, y: at.y, w: w * Math.cos((rot * Math.PI) / 180) + h * 0.3, h });
       }
     });
-    const out = layoutLabels({ plants: plantIn, areas: areaIn, obstacles, safe });
+    const out = layoutLabels({ plants: plantIn, areas: areaIn, obstacles, soft, safe });
 
     return signs.map((s, i) => {
       const id = String(i);
@@ -479,7 +483,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         const at = toScreen(cam, size.w, size.h, { x: 0, y: -60 });
         return { id, x: at.x, y: at.y, ...none };
       }
-      if (s.look === "pill") return { id, x: base.x, y: pillTop, ...none };
+      if (s.look === "pill") return { id, x: base.x, y: pillTop, ...none, hidden: base.y - 30 > size.h - 40 };
       const f = info.get(id)!;
       if (s.look === "area") {
         const a = out.areas.get(id)!;
@@ -624,7 +628,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
 
           if (sign.look === "pill") {
             return (
-              <button key={n.id} ref={setRef} type="button" className="tree-pill" style={at} aria-current={current ? "true" : undefined} title={n.title} onClick={() => onSelect(n.id)}>
+              <button key={n.id} ref={setRef} type="button" className="tree-pill" data-hidden={"hidden" in box && box.hidden ? "true" : undefined} style={at} aria-current={current ? "true" : undefined} title={n.title} onClick={() => onSelect(n.id)}>
                 <span className="block text-sm font-bold uppercase leading-tight tracking-[0.12em]">{n.title}</span>
                 <span className="sr-only">{countLine(tree, n.id)}, {KIND_LABEL[n.kind]}</span>
               </button>
