@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Iterator
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -10,6 +11,8 @@ from sqlalchemy import text
 
 from learningto_api import db, models  # noqa: F401
 from learningto_api.config import get_settings
+from learningto_api.content.catalog import SKILLS
+from learningto_api.content.sheet_music import gen_rest_length
 from learningto_api.main import app, real_now
 
 T0 = datetime(2026, 1, 5, 9, tzinfo=UTC)
@@ -26,6 +29,16 @@ class Clock:
 @pytest.fixture
 def clock() -> Clock:
     return Clock()
+
+
+@pytest.fixture
+def five_rests(monkeypatch) -> None:
+    """Cut rests back to its original five problems, so practice can use the whole bank up.
+
+    Every real concept now has at least MIN_SURFACES problems, too many to exhaust in a test.
+    """
+    skill = SKILLS["read-sheet-music"]
+    monkeypatch.setitem(skill.by_id, "rests", replace(skill.by_id["rests"], generate=gen_rest_length))
 
 
 @pytest.fixture

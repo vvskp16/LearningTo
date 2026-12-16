@@ -407,8 +407,8 @@ def test_a_check_on_an_unseen_problem_is_fresh(client, learner, clock):
     assert [(a["kind"], a["fresh"]) for a in attempts] == [("practice", None), ("check", True)]
 
 
-def test_a_check_in_an_exhausted_bank_still_schedules_but_is_not_fresh(client, learner, clock):
-    # Rests has five surfaces. Practise until every one has been seen.
+def test_a_check_in_an_exhausted_bank_still_schedules_but_is_not_fresh(client, learner, clock, five_rests):
+    # With rests cut back to five surfaces, practise until every one has been seen.
     seen: set[str] = set()
     for _ in range(60):
         item = practise(client, learner, "rests")
@@ -427,7 +427,7 @@ def test_a_check_in_an_exhausted_bank_still_schedules_but_is_not_fresh(client, l
     assert c["attempts"][-1]["kind"] == "check" and c["attempts"][-1]["fresh"] is False
 
 
-def test_a_check_finds_the_last_unseen_problem(client, learner, clock):
+def test_a_check_finds_the_last_unseen_problem(client, learner, clock, five_rests):
     seen: set[str] = set()
     for _ in range(60):
         item = practise(client, learner, "rests")

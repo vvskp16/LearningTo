@@ -7,6 +7,11 @@ from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
+# A check needs a problem the learner has not seen (vision requirement 2). Every concept's
+# generator must reach at least this many distinct surfaces, so a bank is not used up after
+# a few practices. tests/test_content.py enforces it.
+MIN_SURFACES = 20
+
 RungKind = Literal["key-idea", "walkthrough", "solution"]
 RUNG_ORDER: tuple[RungKind, ...] = ("key-idea", "walkthrough", "solution")
 

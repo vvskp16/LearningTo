@@ -99,8 +99,8 @@ def test_a_missed_or_skipped_check_is_listed_and_does_not_count(client, learner,
     assert (c["checks_served"], c["checks_passed"], c["checks_qualifying"]) == (1, 0, 0)
 
 
-def test_a_seen_before_check_passes_but_does_not_count(client, learner, clock):
-    # Rests has five surfaces. Practise until every one has been seen.
+def test_a_seen_before_check_passes_but_does_not_count(client, learner, clock, five_rests):
+    # With rests cut back to five surfaces, practise until every one has been seen.
     seen: set[str] = set()
     for _ in range(60):
         item = solve(client, learner, "rests")
