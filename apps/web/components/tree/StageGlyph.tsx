@@ -12,7 +12,7 @@
  * Drawn in a 22 × 22 box centred on 0,0, pointing up. Names come from `stage-words.ts` (`glyphName`).
  */
 import type { GrowthStage, HealthBand } from "@/lib/plant/lifecycle";
-import { glyphName } from "@/lib/plant/stage-words";
+import { glyphName, type KeyEntry } from "@/lib/plant/stage-words";
 
 type Fade = "none" | "soft" | "deep";
 
@@ -163,4 +163,15 @@ export function BranchIcon({ size = 18 }: { size?: number }) {
 /** "Not planted": the open ring, the same drawing as the key's first entry. */
 export function NotPlantedIcon({ size = 18 }: { size?: number }) {
   return <StageIcon stage={null} health={null} size={size} />;
+}
+
+/** The glyph(s) of one key entry, side by side, drawn exactly as the trees draw them. Decorative: the entry's words sit beside it. */
+export function KeyIcon({ entry, size = 22 }: { entry: KeyEntry; size?: number }) {
+  return (
+    <span className="inline-flex shrink-0 items-center" aria-hidden="true">
+      {entry.stages.map((stage) => (
+        <StageIcon key={stage ?? "none"} stage={stage} health={entry.faded ? "wilting" : stage ? "lush" : null} size={size} />
+      ))}
+    </span>
+  );
 }

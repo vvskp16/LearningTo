@@ -82,6 +82,9 @@
   text-transform: none;
   color: #fff5d6;
 }
+.branch-info:focus {
+  outline: none;
+}
 .branch-info {
   font-size: 0.9375rem;
 }
@@ -141,6 +144,16 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
+  /* A dark disc so the flat glyph reads against bark and sky. */
+  background: #081e25b3;
+}
+/* The stage glyph (the same StageIcon the keys draw) fills the marker; the button keeps the click and the ring. */
+.growth-tip > svg {
+  width: 100%;
+  height: 100%;
+  padding: 12%;
+  scale: var(--tip-scale, 1);
+  pointer-events: none;
 }
 .growth-tip:is(:hover, :focus-visible, [aria-pressed="true"]) {
   box-shadow:
@@ -178,6 +191,8 @@
   width: max-content;
   max-width: max(12rem, 26cqw);
   line-height: 1.24;
+  /* Clear of the selection ring and its glow. */
+  margin-right: var(--ring-gap, 6px);
 }
 /* The selected concept and every check-ready concept on the branch in front say their name and stage. */
 .branch-scene:not(.turning, .off-axis) .growth-tip[data-label] span,
@@ -191,6 +206,8 @@
 .growth-tip[data-side="r"] span {
   right: auto;
   left: 100%;
+  margin-right: 0;
+  margin-left: var(--ring-gap, 6px);
   text-align: left;
 }
 .branch-scene.turning .growth-tip {

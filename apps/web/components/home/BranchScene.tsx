@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApiGarden } from "@/lib/api/types";
 import { checksReady, heroStageWord } from "@/lib/home/mission";
-import { stageName } from "@/lib/plant/stage-words";
+import { StageIcon } from "@/components/tree/StageGlyph";
+import { TRIED_NOT_SOLVED, stageName } from "@/lib/plant/stage-words";
+import { ornament } from "@/lib/tree/garden-art";
 import { conceptLinks, linkNames } from "@/lib/tree/concept-links";
 import { TreeSettings, type TreeStyle } from "./TreeSettings";
 import { useCanopy } from "./useCanopy";
@@ -22,9 +24,15 @@ function roving(key: string, index: number, count: number): number | null {
   return null;
 }
 
-/** The stage word, except a concept with only misses so far, which is "Tried, not solved yet". */
+/** The stage word, except a concept with only misses so far, which is "Tried, not solved yet" (TRIED_NOT_SOLVED). */
 const stageText = (s: { stage: Parameters<typeof heroStageWord>[0]; state: { stageIndex: number } | null }) =>
-  s.state?.stageIndex === 1 ? "Tried, not solved yet" : heroStageWord(s.stage);
+  s.state?.stageIndex === 1 ? TRIED_NOT_SOLVED : heroStageWord(s.stage);
+
+/** The marker's size setting from Customize: leaves, flowers and fruit scale their glyph; seeds and rings keep their size. */
+function markerScale(stage: Parameters<typeof ornament>[0], style: TreeStyle) {
+  const kind = ornament(stage);
+  return kind && kind !== "seed" ? style[kind].size : 1;
+}
 
 /** The flat (list) view of the skill tree. The tree remembers the choice under this key; `?view=list` says it in the URL. */
 const FLAT_VIEW = { href: "/tree?view=list", storageKey: "learningto.treeView" };
@@ -63,12 +71,29 @@ export function BranchScene({
     setTopic(concept);
   }, []);
   const { scene, rotate, branches } = useCanopy(garden, style, activate, focusConcept);
+  const info = useRef<HTMLDivElement>(null);
   const hover = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const select = (index: number, reset = false, concept?: string) => {
     clearTimeout(hover.current);
     rotate.current(orbit(branches.length).wrap(index), reset, concept);
   };
   useEffect(() => () => clearTimeout(hover.current), []);
+  /**
+   * Where the layout stacks the info card under the tree and key (phones), a tap on a marker brings the card
+   * into view, so the selection is not out of sight. Keyboard selection (roving) never scrolls or moves focus;
+   * only a touch tap hands focus to the card, so a mouse or keyboard user keeps their place on the marker.
+   */
+  const showInfo = (event: React.MouseEvent) => {
+    const card = info.current;
+    const stage = scene.current?.parentElement;
+    if (!card || !stage || event.detail === 0) return;
+    if (card.getBoundingClientRect().top < stage.getBoundingClientRect().bottom - 1) return;
+    requestAnimationFrame(() => {
+      const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      card.scrollIntoView({ block: "nearest", behavior: smooth ? "smooth" : "auto" });
+      if ((event.nativeEvent as PointerEvent).pointerType === "touch") card.focus({ preventScroll: true });
+    });
+  };
   const branch = branches[active] ?? branches[0];
   if (!branch) return <p>No skills available yet.</p>;
   const { nodes, skill, planted } = branch;
@@ -168,7 +193,11 @@ export function BranchScene({
                 aria-pressed={topic === node.id}
                 aria-label={tipWords(node)}
                 title={tipWords(node)}
-                onClick={() => select(i, false, node.id)}
+                style={{ "--tip-scale": markerScale(node.status.stage, style) } as React.CSSProperties}
+                onClick={(e) => {
+                  select(i, false, node.id);
+                  showInfo(e);
+                }}
                 onKeyDown={(e) => {
                   const to = roving(e.key, index, tips.length);
                   if (to === null) return;
@@ -178,6 +207,7 @@ export function BranchScene({
                   focusIn(`[data-concept-id="${next.node.id}"]`);
                 }}
               >
+                <StageIcon stage={node.status.stage} health={node.status.health} />
                 <span>
                   <b>{node.title}</b>
                   <small>
@@ -223,7 +253,7 @@ export function BranchScene({
         </div>
       </div>
       {legend}
-      <div className="th-panel branch-info">
+      <div className="th-panel branch-info" ref={info} tabIndex={-1}>
         <select
           className="mobile-topic"
           aria-label="Explore concepts"

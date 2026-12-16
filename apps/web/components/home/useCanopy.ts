@@ -4,6 +4,9 @@ import { painter } from "./canopy-painter";
 import { orbit, catalogBranches } from "./canopy-model";
 import type { TreeStyle } from "./TreeSettings";
 
+/** Space between a marker and its name: the selection ring (3.5px) and a little air. Matches `--ring-gap` in branch-scene.css. */
+const RING_GAP = 6;
+
 export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: number, concept?: string) => void, focusConcept?: string) {
   const scene = useRef<HTMLDivElement>(null);
   const view = useRef({ yaw: 0, zoom: 1 });
@@ -88,8 +91,10 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
       for (const { el, tip, w, h } of named) {
         const x = tip.x / 690 * width;
         const y = tip.y / 556 * height;
-        const left = { l: x - marker / 2 - w, t: y - h / 2, r: x - marker / 2, b: y + h / 2 };
-        const right = { l: x + marker / 2, t: y - h / 2, r: x + marker / 2 + w, b: y + h / 2 };
+        // The name starts past the selection ring (the CSS margin `--ring-gap`), not at the marker's edge.
+        const gap = marker / 2 + RING_GAP;
+        const left = { l: x - gap - w, t: y - h / 2, r: x - gap, b: y + h / 2 };
+        const right = { l: x + gap, t: y - h / 2, r: x + gap + w, b: y + h / 2 };
         const side = free(left, tip.id) || !free(right, tip.id) ? "l" : "r";
         if (el.dataset.side !== side) el.dataset.side = side;
         obstacles.push(side === "l" ? left : right);

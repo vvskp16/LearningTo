@@ -17,7 +17,7 @@ import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiGarden } from "@/lib/api/types";
 import { downloadCheckEvent } from "@/lib/calendar";
 import type { GrowthStage, HealthBand } from "@/lib/plant/lifecycle";
-import { KEY_STAGES, stageWord } from "@/lib/plant/stage-words";
+import { KEY_ENTRIES, stageWord } from "@/lib/plant/stage-words";
 import { checksReady, startChecks } from "@/lib/home/mission";
 import { statusPhrase } from "@/lib/plant/status";
 import { buildTree, countLine, KIND_LABEL, pathTo, progressByConcept, ROOT_ID } from "@/lib/tree/catalog";
@@ -29,7 +29,7 @@ import { btn, pct } from "@/lib/ui";
 import { GroupPanel, LeafDetail, NodeRows, RecentPanel, SkillAction } from "./TreePanels";
 import { TreeMap } from "./TreeMap";
 import { TreeSearch } from "./TreeSearch";
-import { BranchIcon, StageIcon } from "./StageGlyph";
+import { BranchIcon, KeyIcon, StageIcon } from "./StageGlyph";
 
 type View = "tree" | "list";
 type How = "map" | "panel" | "search" | "list";
@@ -433,9 +433,9 @@ export function SkillTreeHome() {
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-rule/70 px-4 py-2.5 text-[13px] text-ink-3">
             <span className="flex items-center gap-1.5"><BranchIcon size={13} /> Branch · group</span>
-            {KEY_STAGES.map((stage) => (
-              <span key={stage ?? "none"} className="flex items-center gap-1.5">
-                <StageIcon stage={stage} health={stage ? "lush" : null} size={16} /> {stageWord(stage)}
+            {KEY_ENTRIES.map((entry) => (
+              <span key={entry.label} className="flex items-center gap-1.5">
+                <KeyIcon entry={entry} size={16} /> {entry.label}
               </span>
             ))}
             <span className="flex items-center gap-1.5">

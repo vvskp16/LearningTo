@@ -7,43 +7,35 @@
 import Link from "next/link";
 import type { ApiGarden } from "@/lib/api/types";
 import type { Mission } from "@/lib/home/mission";
-import { StageIcon } from "@/components/tree/StageGlyph";
-import { KEY_STAGES, stageWord } from "@/lib/plant/stage-words";
+import { KeyIcon } from "@/components/tree/StageGlyph";
+import { KEY_ENTRIES } from "@/lib/plant/stage-words";
 import { btn } from "@/lib/ui";
-import { useTreeStyle, type TreeStyle } from "./TreeSettings";
+import { useTreeStyle } from "./TreeSettings";
 import { BranchScene } from "./BranchScene";
 import "./tree-hero.css";
 
 export const MISSION_HEADING_ID = "mission-h";
 
-const LEAF = "M0 -8C5 -5 6 2 0 8C-6 2 -5 -5 0 -8Z";
-
 /**
- * One drawing per stage, the same `StageIcon` glyphs the /tree key uses, so a glance at either key is enough.
- * With any check ready, the key also explains the saffron ring those markers carry.
+ * One drawing per marker, the same `StageIcon` glyphs the /tree key uses and the same glyphs the 3D tree
+ * draws on its markers. With any check ready, the key also explains the saffron ring: a ring around any
+ * glyph, not a stage of its own.
  */
-function Legend({ style, due }: { style: TreeStyle; due: boolean }) {
-  const keys: [string, React.ReactNode][] = KEY_STAGES.map((stage) => [
-    stageWord(stage),
-    <StageIcon key={stage ?? "none"} stage={stage} health={stage ? "lush" : null} size={22} />,
-  ]);
-  if (due)
-    keys.push([
-      "Check ready",
-      <svg key="d" width="22" height="22" viewBox="-11 -11 22 22" aria-hidden="true">
-        <circle r="7" fill="none" stroke="#04171e" strokeWidth="3.5" />
-        <circle r="7" fill="none" style={{ stroke: "var(--th-due)" }} strokeWidth="2" />
-        <path d={LEAF} fill={style.leaf.color} transform="scale(0.5)" />
-      </svg>,
-    ]);
+function Legend({ due }: { due: boolean }) {
   return (
     <ul className="th-legend" aria-label="What each marker means">
-      {keys.map(([label, glyph]) => (
-        <li key={label}>
-          {glyph}
-          {label}
+      {KEY_ENTRIES.map((entry) => (
+        <li key={entry.label}>
+          <KeyIcon entry={entry} />
+          {entry.label}
         </li>
       ))}
+      {due && (
+        <li>
+          <span className="th-ring-key" aria-hidden="true" />
+          Check ready
+        </li>
+      )}
     </ul>
   );
 }
@@ -120,7 +112,7 @@ export function TreeHero({ garden, mission, date }: Props) {
           setStyle={setStyle}
           focusConcept={mission.conceptId}
           lead={<MissionCard mission={mission} date={date} />}
-          legend={<Legend style={style} due={due} />}
+          legend={<Legend due={due} />}
         />
       </div>
     </section>
