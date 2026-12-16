@@ -1,6 +1,6 @@
 # Tree look mockup
 
-Status: Proposed (visual fidelity study, 2026-12-16). Not approved, not built in `apps/web`.
+Status: Approved and built (2026-12-16). The look is in `apps/web` on Today (`components/home/`) and `/tree` (`components/tree/`); see the design-system decision of 2026-12-16. Built change from this mockup: leaves are few, opaque and muted behind the wood (the mockup's 2.5x translucent leaves were dropped at the founder's request).
 
 ## At a glance
 
