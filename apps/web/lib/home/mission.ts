@@ -1,0 +1,151 @@
+/**
+ * Today's mission: the one next step at the top of Today, chosen from the
+ * learner's state. It words what the garden payload says; it never schedules,
+ * grades or guesses. The hero card shows it, and it holds the page's only
+ * saffron action.
+ */
+import { whenDue } from "@/lib/api/plant";
+import type { ApiGarden } from "@/lib/api/types";
+import type { GrowthStage } from "@/lib/plant/lifecycle";
+import { dueItems, nextCheckAt, plural, shortDate, suggestedNext, welcomeBack, type Placed } from "./today";
+
+export type MissionKind =
+  | "first-visit"
+  | "welcome-back-with-checks"
+  | "checks-ready"
+  | "practise-next"
+  | "all-clear-just-planted"
+  | "all-clear";
+
+/** A link, or an in-page jump that also moves focus to `focus` (an element id). */
+export type MissionCta =
+  | { label: string; href: string; ariaLabel?: string }
+  | { label: string; href: string; focus: string; ariaLabel?: string };
+
+export interface Mission {
+  kind: MissionKind;
+  heading: string;
+  body: string;
+  /** An optional second line, such as how many checks a welcome back leads to. */
+  detail?: string;
+  cta: MissionCta;
+}
+
+/** Where the first-session chooser starts on Today. */
+export const FIRST_SESSION_ID = "first-h";
+/** The skill beds on Today. */
+export const SKILLS_ID = "skills-h";
+
+/** "1 check ready", "3 checks ready": the one phrase for due checks across Today. */
+export const checksReady = (n: number) => `${plural(n, "check")} ready`;
+/** "Start 1 check", "Start 3 checks". */
+export const startChecks = (n: number) => `Start ${plural(n, "check")}`;
+
+export function todayMission({
+  garden,
+  now,
+  next = suggestedNext(garden, now),
+}: {
+  garden: ApiGarden;
+  now: number;
+  /** The concept to practise next; defaults to the API's suggestion. */
+  next?: Placed | null;
+}): Mission {
+  if (garden.beds.length === 0) {
+    return {
+      kind: "first-visit",
+      heading: "Start a skill you can keep",
+      body: "Practise a skill with help, then come back a day later to see what you can do on your own.",
+      cta: { label: "Choose a skill", href: `#${FIRST_SESSION_ID}`, focus: FIRST_SESSION_ID },
+    };
+  }
+
+  const due = dueItems(garden, now);
+  const welcome = welcomeBack(garden, now);
+  const checks = { label: startChecks(due.length), href: "/check" };
+
+  if (due.length > 0 && welcome) {
+    return {
+      kind: "welcome-back-with-checks",
+      heading: "Welcome back",
+      body:
+        welcome.faded > 0
+          ? `${plural(welcome.faded, "concept")} faded while you were away; everything you earned is kept.`
+          : `Nothing faded in the ${welcome.away} you were away; everything you earned is kept.`,
+      detail: `${checksReady(due.length)}. Each is one new question, with no help.`,
+      cta: checks,
+    };
+  }
+  if (due.length > 0) {
+    return {
+      kind: "checks-ready",
+      heading: checksReady(due.length),
+      body: "Each is one new question, with no help. It shows what you can still do on your own.",
+      detail: names(due.map((p) => p.concept.title)),
+      cta: checks,
+    };
+  }
+
+  // Nothing is due. A welcome back still says that nothing earned was lost.
+  const back = welcome ? `Welcome back after ${welcome.away}; everything you earned is kept. ` : "";
+  const at = nextCheckAt(garden);
+  const practise = next
+    ? { label: "Try a problem", href: `/practice/${next.concept.id}`, ariaLabel: `Try a problem: ${next.concept.title}` }
+    : null;
+  const skills = { label: "See your skills", href: `#${SKILLS_ID}`, focus: SKILLS_ID };
+
+  if (at === null) {
+    // No concept has a memory yet, so there has never been a check to clear.
+    return {
+      kind: "all-clear-just-planted",
+      heading: next ? `Start with ${next.concept.title}` : "Practise a concept",
+      body: `${back}Help is allowed. Solve it once and its first check opens a day after you last practise it.`,
+      cta: practise ?? skills,
+    };
+  }
+  const opens = `The next check opens ${whenDue(at, now)}, ${shortDate(at)}.`;
+  if (next && practise) {
+    return {
+      kind: "practise-next",
+      heading: `Practise ${next.concept.title}`,
+      body: `${back}Nothing to check today. ${opens} Until then, try ${next.concept.title} in ${next.skillTitle}, with help.`,
+      cta: practise,
+    };
+  }
+  return {
+    kind: "all-clear",
+    heading: "Nothing to check today",
+    body: `${back}${opens}`,
+    cta: skills,
+  };
+}
+
+/** "A", "A and B", "A, B and C", "A, B, C and 2 more". */
+export function names(list: string[], max = 3): string {
+  if (list.length <= 1) return list.join("");
+  if (list.length > max) return `${list.slice(0, max).join(", ")} and ${list.length - max} more`;
+  return `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`;
+}
+
+/**
+ * The hero tree's words for a lifecycle stage, matching its key: the tree draws
+ * every stage between a bud and a blossom as a leaf.
+ */
+export function heroStageWord(stage: GrowthStage | null): string {
+  switch (stage) {
+    case null:
+      return "Not planted";
+    case "seed":
+      return "Planted";
+    case "sprout":
+    case "seedling":
+    case "sapling":
+      return "Practised";
+    case "blossom":
+      return "Recalled";
+    case "green-fruit":
+      return "Held a week";
+    case "ripe-fruit":
+      return "Held a month";
+  }
+}

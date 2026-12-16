@@ -1,14 +1,16 @@
 "use client";
 /**
- * The first thing on Today. With checks ready it lists them, says what a check
- * is, and holds the screen's one primary action. With nothing due it says so,
- * names when the next check comes, and offers the next concept to practise.
+ * Today's action card, under the hero. With checks ready it lists them and says
+ * what a check is. With nothing due it says so, names when the next check comes,
+ * and offers the next concept to practise. The hero's mission holds the page's
+ * one saffron action and the welcome back, so this card's buttons are secondary.
  */
 import Link from "next/link";
 import { Plant } from "@/components/plant/Plant";
 import { whenDue } from "@/lib/api/plant";
 import { downloadCheckEvent } from "@/lib/calendar";
-import { shortDate, welcomeLine, type Placed, type WelcomeBack } from "@/lib/home/today";
+import { checksReady, startChecks } from "@/lib/home/mission";
+import { shortDate, type Placed } from "@/lib/home/today";
 import { statusPhrase } from "@/lib/plant/status";
 import { btn } from "@/lib/ui";
 
@@ -24,7 +26,6 @@ export function TodayCard({
   due,
   next,
   nextAt,
-  welcome,
   planted,
   now,
 }: {
@@ -33,7 +34,6 @@ export function TodayCard({
   next: Placed | null;
   /** When the soonest upcoming check falls due. */
   nextAt: number | null;
-  welcome: WelcomeBack | null;
   /** A skill planted moments ago on this page, with how many concepts it added. */
   planted: { title: string; concepts: number } | null;
   now: number;
@@ -42,21 +42,14 @@ export function TodayCard({
   return (
     <section aria-labelledby={TODAY_HEADING_ID} className="@container overflow-hidden rounded-xl border-2 border-deck bg-surface">
       <div className="p-4 @lg:p-6">
-        {welcome && (
-          <p className="mb-4 max-w-prose border-l-4 border-grow pl-3 text-pretty text-ink-2 sm:mb-5 sm:pl-4">
-            <strong className="font-semibold text-ink">Welcome back.</strong> {welcomeLine(welcome)}
-          </p>
-        )}
-
         {n > 0 ? (
           <>
             <h2 id={TODAY_HEADING_ID} tabIndex={-1} className="font-display text-2xl font-bold leading-tight text-balance outline-none sm:text-3xl">
-              {n === 1 ? "1 check is ready" : `${n} checks are ready`}
+              {checksReady(n)}
             </h2>
             <p className="mt-2 max-w-prose text-pretty text-ink-2">
-              {welcome
-                ? "Each check is one new question, with no help."
-                : "A check is one new question with no help. It shows what you can still do on your own, and sets when the next check comes."}
+              A check is one new question with no help. It shows what you can still do on your own, and sets when the next check
+              comes.
             </p>
             <ul className="mt-4 divide-y divide-rule border-y border-rule" aria-label="Ready for a check">
               {due.map((p) => (
@@ -78,8 +71,8 @@ export function TodayCard({
               ))}
             </ul>
             <div className="mt-5 flex flex-col gap-3 @lg:flex-row @lg:items-center @lg:gap-5">
-              <Link href="/check" className={btn.primary + " min-h-11 text-base sm:px-6"}>
-                {n === 1 ? "Start the check" : `Start ${n} checks`}
+              <Link href="/check" className={btn.secondary + " min-h-11 text-base sm:px-6"}>
+                {startChecks(n)}
               </Link>
               <p className="text-sm text-pretty text-ink-2">You can stop after any one. Practice with help stays open.</p>
             </div>
@@ -97,7 +90,7 @@ export function TodayCard({
         ) : (
           <>
             <h2 id={TODAY_HEADING_ID} tabIndex={-1} className="font-display text-2xl font-bold leading-tight text-balance outline-none sm:text-3xl">
-              Nothing to check today
+              {nextAt === null ? "No checks yet" : "Nothing to check today"}
             </h2>
             {nextAt !== null ? (
               <p className="mt-2 max-w-prose text-pretty text-ink-2">
@@ -107,7 +100,9 @@ export function TodayCard({
                 </button>
               </p>
             ) : (
-              <p className="mt-2 max-w-prose text-pretty text-ink-2">Solve a concept once and its first check opens a day later.</p>
+              <p className="mt-2 max-w-prose text-pretty text-ink-2">
+                Solve a concept once. Its first check opens a day after you last practise it.
+              </p>
             )}
           </>
         )}
@@ -141,7 +136,7 @@ export function TodayCard({
   );
 }
 
-/** With nothing due, the next concept is the primary action. */
+/** With nothing due, the next concept to practise. The hero's mission carries the same step as the saffron action. */
 function UpNext({ next }: { next: Placed }) {
   return (
     <div className="mt-5 flex flex-col gap-4 rounded-lg bg-sunk p-4 @lg:flex-row @lg:items-center">
@@ -159,7 +154,7 @@ function UpNext({ next }: { next: Placed }) {
           </p>
         </div>
       </div>
-      <Link href={`/practice/${next.concept.id}`} aria-label={`Try a problem: ${next.concept.title}`} className={btn.primary + " min-h-11 shrink-0 text-base"}>
+      <Link href={`/practice/${next.concept.id}`} aria-label={`Try a problem: ${next.concept.title}`} className={btn.secondary + " min-h-11 shrink-0 text-base"}>
         Try a problem
       </Link>
     </div>

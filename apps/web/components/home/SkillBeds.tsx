@@ -41,7 +41,7 @@ export function SkillBeds({
   return (
     <section aria-labelledby="skills-h">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="skills-h" className="font-display text-2xl font-bold">Your skills</h2>
+        <h2 id="skills-h" tabIndex={-1} className="scroll-mt-6 font-display text-2xl font-bold">Your skills</h2>
         <Link href="/tree" className={btn.quiet + " min-h-11 px-0 text-sm"}>
           <BranchIcon size={16} />
           See them as a tree

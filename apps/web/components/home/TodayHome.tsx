@@ -1,6 +1,7 @@
 "use client";
 /**
- * Home: the living tree and today's next action, followed by skill beds.
+ * Home: one app header, then today's mission beside the living tree (the page's
+ * h1 and only saffron action), then progress, the action card and skill beds.
  */
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -10,8 +11,8 @@ import { DemoClock } from "@/components/tree/DemoClock";
 import { HomeGarden } from "@/components/tree/HomeGarden";
 import { KeepGarden } from "@/components/tree/KeepGarden";
 import { TreeSearch } from "@/components/tree/TreeSearch";
-import { api, ApiError } from "@/lib/api/client";
-import { localZone, useLearner } from "@/lib/api/learner";
+import { api } from "@/lib/api/client";
+import { isMissingLearner, localZone, useLearner } from "@/lib/api/learner";
 import type { ApiGarden } from "@/lib/api/types";
 import {
   dueItems,
@@ -22,15 +23,15 @@ import {
   searchHref,
   suggestedNext,
   todayLine,
-  welcomeBack,
   type Placed,
 } from "@/lib/home/today";
+import { todayMission } from "@/lib/home/mission";
 import { buildTree, progressByConcept } from "@/lib/tree/catalog";
 import { leafStatus, type LeafStatus } from "@/lib/tree/leaf";
 import { loadRecent, recordRecent, SHOWN, type RecentEntry } from "@/lib/tree/recent";
 import { btn } from "@/lib/ui";
 import { FirstSession } from "./FirstSession";
-import { TreeHero } from "./TreeHero";
+import { MISSION_HEADING_ID, TreeHero } from "./TreeHero";
 import { bedHeadingId, SkillBeds } from "./SkillBeds";
 import { NextChecks, RecentlyOpened } from "./SidePanels";
 import { TODAY_HEADING_ID, TodayCard } from "./TodayCard";
@@ -60,7 +61,7 @@ export function TodayHome() {
         if (g.learner.timezone !== tz) void api.setTimezone(lid, tz).catch(() => {});
         return g;
       } catch (e) {
-        if (e instanceof ApiError && e.status === 404) reset();
+        if (isMissingLearner(e)) reset();
         else setError(e instanceof Error ? e.message : "Something went wrong.");
         return null;
       }
@@ -175,53 +176,40 @@ export function TodayHome() {
     />
   );
 
+  const mission = todayMission({ garden, now, next });
+
   return (
     <>
       {/* The Day/Night switch only shows once plants are drawn here, so it never does nothing. */}
-      <TreeHero garden={garden} due={due} next={next} />
-      <div id="progress" />
-      <AppHeader current="today" plants={!isNew} />
-      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        <p className="sr-only" role="status" aria-live="polite">{announce}</p>
+      <AppHeader current="today" plants={!isNew} skip={{ href: `#${MISSION_HEADING_ID}`, label: "Skip to today's task" }} />
+      <main>
+        <TreeHero garden={garden} mission={mission} date={todayLine(now)} />
+        <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+          <p className="sr-only" role="status" aria-live="polite">{announce}</p>
 
-        <div className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-end sm:justify-between sm:gap-8 sm:pt-7">
-          {isNew ? (
-            <div className="max-w-2xl">
-              <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-balance sm:text-4xl">
-                Start a skill you can keep
-              </h1>
-              <p className="mt-2 text-base text-pretty text-ink-2">
-                Practise with help. Come back a day after your first solve for one question on your own.
-              </p>
+          <div className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:pt-8">
+            <h2 className="font-display text-2xl font-bold leading-tight">{isNew ? "Explore skills" : "Your progress"}</h2>
+            {search}
+          </div>
+
+          {actionError && <Problem message={actionError} />}
+
+          <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+            {/* A new learner's first step comes before the tree on phones; from 1024 px it takes the side column. */}
+            {isNew && (
+              <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+                <FirstSession skills={garden.catalog.filter((s) => !plantedIds.has(s.id))} busy={busy} onPlant={plant} />
+              </div>
+            )}
+            <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+              <HomeGarden garden={garden} tree={tree} leaves={leaves} recent={recent} next={next?.concept.id} onOpen={opened} />
             </div>
-          ) : (
-            <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 sm:block">
-              <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-balance sm:text-4xl">Today</h1>
-              <p className="text-ink-2 sm:mt-1">{todayLine(now)}</p>
-            </div>
-          )}
-          {(isNew || due.length > 0) && (
-            <a href={isNew ? "#first-h" : `#${TODAY_HEADING_ID}`} className="inline-flex min-h-11 items-center self-start font-semibold text-link hover:underline lg:hidden">
-              {isNew ? "Choose your first skill" : due.length === 1 ? "1 check ready" : `${due.length} checks ready`} <span aria-hidden="true" className="ml-1">↓</span>
-            </a>
-          )}
-          {search}
-        </div>
-
-        {actionError && <Problem message={actionError} />}
-
-        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <HomeGarden garden={garden} tree={tree} leaves={leaves} recent={recent} next={next?.concept.id} onOpen={opened} />
-          <div className="flex min-w-0 flex-col gap-4">
-            {isNew ? (
-              <FirstSession skills={garden.catalog.filter((s) => !plantedIds.has(s.id))} busy={busy} onPlant={plant} />
-            ) : (
-              <>
+            {!isNew && (
+              <div className="flex min-w-0 flex-col gap-4">
                 <TodayCard
                   due={due}
                   next={next}
                   nextAt={nextCheckAt(garden)}
-                  welcome={welcomeBack(garden, now)}
                   planted={justPlot && due.length === 0 ? { title: justPlot.skill.title, concepts: justPlot.concepts.length } : null}
                   now={now}
                 />
@@ -229,24 +217,24 @@ export function TodayHome() {
                 {hasRecent && <RecentlyOpened recent={recentShown} placed={placed} tree={tree} now={now} onOpen={opened} />}
                 {started && <KeepGarden id={garden.learner.id} />}
                 {clock && <DemoClock busy={busy} onSkip={skip} />}
-              </>
+              </div>
             )}
           </div>
+          {!isNew && (
+            <div className="mt-8">
+              <SkillBeds
+                beds={garden.beds}
+                catalog={garden.catalog}
+                now={now}
+                target={garden.desired_retention}
+                busy={busy}
+                justPlanted={due.length > 0 ? justPlanted : null}
+                onPlant={plant}
+                onOpen={opened}
+              />
+            </div>
+          )}
         </div>
-        {!isNew && (
-          <div className="mt-8">
-            <SkillBeds
-              beds={garden.beds}
-              catalog={garden.catalog}
-              now={now}
-              target={garden.desired_retention}
-              busy={busy}
-              justPlanted={due.length > 0 ? justPlanted : null}
-              onPlant={plant}
-              onOpen={opened}
-            />
-          </div>
-        )}
       </main>
     </>
   );

@@ -8,8 +8,8 @@
 const focusRing = { name: "keyboard-focus", steps: [{ press: "Tab", times: 4 }] };
 
 export const STATES = {
-  // Today. Eight Tabs pass the header (logo, three links, Day, Night) and the search, and land on the
-  // first control of the main card: Start checks, Try a problem, or the first skill to choose.
+  // Today. From the top, eight Tabs pass the skip link and the header (logo, three links, Day, Night) and
+  // land on the hero mission's one action: Start N checks or Try a problem (Choose a skill for a new learner).
   "/": [
     { name: "search", steps: [{ role: "combobox", name: "Find a skill", do: "fill", value: "note" }] },
     { name: "keyboard-focus", steps: [{ press: "Tab", times: 8 }] },
