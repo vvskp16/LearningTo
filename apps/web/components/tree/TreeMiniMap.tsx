@@ -51,7 +51,8 @@ export function TreeMiniMap({
       <span className="tree-mini-title" aria-hidden="true">Whole tree</span>
       <button type="button" aria-label="Whole tree. Choose a spot to move the view there" onClick={press}>
         <svg viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-          <path d={painted.trunk} fill="#3fb5aa" opacity={0.85} />
+          <g style={{ filter: "drop-shadow(0 0 10px rgb(245 177 58 / 0.55)) drop-shadow(0 0 5px rgb(111 240 226 / 0.8))" }}>
+          <path d={painted.trunk} fill="#2f9d93" stroke="#6ff0e2" strokeWidth={5} opacity={0.95} />
           {painted.segs.map((s) => (
             <path
               key={s.id}
@@ -60,11 +61,12 @@ export function TreeMiniMap({
               stroke="#3fb5aa"
               strokeWidth={Math.max(4, s.w1 * 0.9)}
               strokeLinecap="round"
-              opacity={0.8}
+              opacity={0.9}
             />
           ))}
+          </g>
           {dots.map((d, i) => (
-            <circle key={i} cx={d.x} cy={d.y} r={d.selected ? 26 : 17} fill={d.color} stroke={d.selected ? "#fff" : "none"} strokeWidth={6} />
+            <circle key={i} cx={d.x} cy={d.y} r={d.selected ? 26 : 17} fill={d.color} stroke={d.selected ? "#fff" : "none"} strokeWidth={6} style={{ filter: `drop-shadow(0 0 8px ${d.color})` }} />
           ))}
           {view && (
             <rect x={view.x} y={view.y} width={view.w} height={view.h} fill="rgba(47,208,189,.12)" stroke="#6ff0e2" strokeWidth={8} rx={14} />

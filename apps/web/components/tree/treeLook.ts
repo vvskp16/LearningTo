@@ -4,7 +4,7 @@
  * decides a stage.
  */
 import type { GrowthStage, HealthBand } from "@/lib/plant/lifecycle";
-import { STAGE_PICTURE } from "@/lib/plant/stage-words";
+import { STAGE_MEANING, STAGE_PICTURE } from "@/lib/plant/stage-words";
 import type { LeafStatus } from "@/lib/tree/leaf";
 
 /** Health bands whose drawing is the dulled one (the same rule the stage glyphs use). */
@@ -47,4 +47,18 @@ export function accentFor(leaf: LeafStatus | undefined, needsFirst: boolean): st
 /** The stage's picture word ("Blossom") that leads a status line, or "" before a skill is planted. */
 export function pictureWord(stage: GrowthStage | null): string {
   return stage ? STAGE_PICTURE[stage] : "";
+}
+
+/**
+ * The one status line under a concept's name on the tree: the picture word and the meaning, in the key's words.
+ * The selected concept (off phone) may carry the longer qualifier ("holding well", "suggested next").
+ */
+export function statusLine(leaf: LeafStatus | undefined, needsLine: string | undefined, long: boolean): string {
+  if (!leaf || !leaf.stage) return "Not planted";
+  const pic = STAGE_PICTURE[leaf.stage];
+  if (long) return `${pic} · ${needsLine ?? leaf.label}`;
+  if (needsLine) return `${pic} · ${needsLine}`;
+  if (leaf.due) return `${pic} · Check ready`;
+  if (isFaded(leaf.health)) return `${pic} · Faded`;
+  return `${pic} · ${STAGE_MEANING[leaf.stage]}`;
 }

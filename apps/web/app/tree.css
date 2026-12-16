@@ -586,3 +586,23 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 /* A group name that would cross a plant or its label stays for keyboards and screen readers only. */
 .tree-area[data-hidden] { opacity: 0; }
 .tree-area[data-hidden]:focus-visible { opacity: 1; z-index: 5; background: var(--glass); border-radius: 8px; }
+
+/* labels are placed against their plant by the layout: right, left, above or below */
+.tree-plant { min-width: 44px; justify-content: center; }
+.tree-plant-text { position: absolute; z-index: 2; white-space: nowrap; }
+.tree-plant[data-place="right"] .tree-plant-text { text-align: left; }
+.tree-plant[data-place="left"] .tree-plant-text { text-align: right; }
+.tree-plant[data-place="up"] .tree-plant-text, .tree-plant[data-place="down"] .tree-plant-text { text-align: center; }
+/* a label with no clear spot stays for hover, focus and screen readers */
+.tree-plant[data-hide] .tree-plant-text { opacity: 0; pointer-events: none; }
+.tree-plant[data-hide]:hover .tree-plant-text, .tree-plant[data-hide]:focus-visible .tree-plant-text {
+  opacity: 1; z-index: 9; background: var(--glass); box-shadow: 0 0 0 5px var(--glass); border-radius: 6px;
+}
+/* a smaller halo, so it never reaches the next marker */
+.tree-plant[data-current="true"] .tree-plant-art::before { inset: -14px; }
+.tree-plant[data-current="true"] .tree-plant-art::after { inset: -8px; }
+.tree-plant[data-due="true"] .tree-plant-art::after { inset: -3px; }
+.tree-plant[data-current="true"][data-due="true"] .tree-plant-art::after { inset: -8px; }
+@media (max-width: 1023px) {
+  .tree-frame[data-peek] { padding-bottom: 340px; }
+}

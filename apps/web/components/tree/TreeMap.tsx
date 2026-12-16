@@ -14,8 +14,8 @@ import type { LeafStatus } from "@/lib/tree/leaf";
 import { PlantArt, PlantArtMark } from "./PlantArt";
 import { BranchIcon } from "./StageGlyph";
 import { TreeMiniMap, type MiniDot } from "./TreeMiniMap";
-import { accentFor, isFaded, pictureWord } from "./treeLook";
-import { chainPath, paintTree, type Painted } from "./treePaint";
+import { accentFor, isFaded, statusLine } from "./treeLook";
+import { chainPath, chainPoints, paintTree, type Painted } from "./treePaint";
 import { layoutLabels, type AreaIn, type PlantIn, type Rect } from "./treeLayout";
 
 /** More concept signs than this at one time would crowd; the rest go behind a "more" sign. */
@@ -261,7 +261,6 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
   const selected = tree.nodes.get(selectedId) ?? tree.nodes.get(tree.rootId)!;
   const zone = useMemo(() => zoneOf(tree, selected), [tree, selected]);
   const near = useMemo(() => nearSet(tree, zone), [tree, zone]);
-  const painted = useMemo(() => paintTree(tree, geo), [tree, geo]);
 
   // ---- size
   useLayoutEffect(() => {
@@ -282,6 +281,22 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     if (card === "side") return { l: size.w >= 1100 ? 330 : 296, r: 8, t, b };
     return { l: phone ? 34 : 0, r: phone ? 34 : 8, t, b };
   }, [card, size, phone]);
+
+  // Concept tips are spread so that, in the biggest skill's view, markers stand clear of each other and of the selection's halo.
+  const minGap = phone ? 52 : size.w >= 1100 ? 78 : 72;
+  const spread = useMemo(() => {
+    if (!size.w || !size.h) return 0;
+    const ref = [...tree.nodes.values()].filter((n) => n.kind === "subarea").sort((a, b) => b.leaves - a.leaves)[0];
+    if (!ref) return 0;
+    const refInset: Inset = { ...inset, l: phone ? inset.l : size.w >= 1100 ? 330 : 296 };
+    const k0 = fitInset(zoneBox(tree, geo, ref, geo.nodes), size.w, size.h, refInset, phone ? 30 : 44, 1.5).k;
+    const w1 = Math.min(300, minGap / k0);
+    // The spread widens the tree a little, so measure again with it.
+    const p1 = paintTree(tree, geo, w1);
+    const k1 = fitInset(zoneBox(tree, geo, ref, p1.pos), size.w, size.h, refInset, phone ? 30 : 44, 1.5).k;
+    return Math.round(Math.min(300, minGap / k1) / 8) * 8;
+  }, [tree, geo, size.w, size.h, inset, phone, minGap]);
+  const painted = useMemo(() => paintTree(tree, geo, spread), [tree, geo, spread]);
 
   const target = useMemo(() => {
     if (!size.w || !size.h) return null;
@@ -418,32 +433,38 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
 
     const plantIn: PlantIn[] = [];
     const areaIn: AreaIn[] = [];
-    const info = new Map<string, { textW: number; labels: boolean; compact: boolean; centre: { x: number; y: number }; rot: number }>();
+    const info = new Map<string, { textW: number; labels: boolean; centre: { x: number; y: number }; rot: number; status: string }>();
+    // The lit path is an obstacle too: no name runs along it.
+    const selCentre = selected.kind === "skill" && painted.pos.get(selected.id) ? toScreen(cam, size.w, size.h, painted.pos.get(selected.id)!) : null;
+    for (const w of chainPoints(tree, geo, selected.id, painted.pos)) {
+      const p = toScreen(cam, size.w, size.h, w);
+      if (selCentre && Math.hypot(p.x - selCentre.x, p.y - (selCentre.y - plantPx * 0.38)) < plantPx * 0.9) continue;
+      obstacles.push({ x0: p.x - 9, y0: p.y - 9, x1: p.x + 9, y1: p.y + 9 });
+    }
     signs.forEach((s, i) => {
       const n = s.node;
       const id = String(i);
       if (s.look === "plant") {
         const at = toScreen(cam, size.w, size.h, painted.pos.get(n.id)!);
         const leaf = leaves.get(n.conceptId!);
-        const sub = needs.get(n.conceptId!) ?? leaf?.label ?? "";
-        const pic = pictureWord(leaf?.stage ?? null);
         const current = n.id === selected.id;
+        const status = statusLine(leaf, needs.get(n.conceptId!), current && !phone);
         const labels = !phone || current || !!leaf?.due;
-        const compact = false;
-        const full = (pic ? pic.length + 3 : 0) + sub.length;
-        const nameW = Math.max(n.title.length * 8.8, 60);
-        const textW = labels ? (phone ? 136 : Math.min(300, Math.max(nameW, full * 7.2, 80))) : 0;
+        const textW = labels ? Math.min(300, Math.max(n.title.length * 8.6, status.length * 7, 70)) : 0;
         // The plant stands on its bough: the foot of the drawing is the node.
         const centre = { x: at.x, y: at.y - plantPx * 0.38 };
-        info.set(id, { textW, labels, compact, centre, rot: 0 });
-        plantIn.push({ id, x: centre.x, y: centre.y, r: plantPx / 2, textW, textH: phone ? 62 : 42, nameW: current || !labels ? undefined : nameW, nameH: 24, optional: phone && !current, prefer: (at.x > (safe.x0 + safe.x1) / 2 + 60 ? -1 : 1) as 1 | -1 });
+        info.set(id, { textW, labels, centre, rot: 0, status });
+        plantIn.push({
+          id, x: centre.x, y: centre.y, r: plantPx / 2, textW, textH: 40, optional: !current, vertical: phone,
+          prefer: (at.x > (safe.x0 + safe.x1) / 2 + 60 ? -1 : 1) as 1 | -1,
+        });
       } else if (s.look === "area") {
         const seg = painted.segs.find((g) => g.id === n.id);
         const mid = seg && n.kind === "topic" ? quadPt(seg.p0, seg.c, seg.p1, 0.88) : signAnchor(tree, geo, n.id);
         const at = toScreen(cam, size.w, size.h, mid);
         const w = Math.min(320, Math.max(n.title.length * areaFont * 0.78, countLine(tree, n.id).length * 7, 80)) + 16;
         const rot = seg && n.kind === "topic" ? segDeg(seg.p0, seg.c, seg.p1) : dirDeg(geo.nodes.get(n.id)!.angle);
-        info.set(id, { textW: 0, labels: true, compact: false, centre: at, rot });
+        info.set(id, { textW: 0, labels: true, centre: at, rot, status: "" });
         // A tilted name takes more room than its own box.
         const h = areaFont + 30 + Math.abs(rot) * 0.9;
         areaIn.push({ id, x: at.x, y: at.y, w: w * Math.cos((rot * Math.PI) / 180) + h * 0.3, h });
@@ -453,22 +474,21 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
 
     return signs.map((s, i) => {
       const id = String(i);
+      const none = { flip: false, rot: 0, textW: 0, labels: true, place: "right" as "right" | "left" | "up" | "down", dy: 0, status: "", hide: false };
       if (s.role === "more") {
         const at = toScreen(cam, size.w, size.h, { x: 0, y: -60 });
-        return { id, x: at.x, y: at.y, w: 190, h: 44, flip: false, rot: 0, textW: 0, labels: true, compact: false, dy: 0 };
+        return { id, x: at.x, y: at.y, ...none };
       }
-      if (s.look === "pill") return { id, x: base.x, y: pillTop, w: 0, h: 0, flip: false, rot: 0, textW: 0, labels: true, compact: false, dy: 0 };
+      if (s.look === "pill") return { id, x: base.x, y: pillTop, ...none };
       const f = info.get(id)!;
       if (s.look === "area") {
         const a = out.areas.get(id)!;
-        return { id, x: a.x, y: a.y, w: 0, h: 0, flip: false, rot: f.rot, textW: 0, labels: true, compact: false, dy: 0, hidden: a.hidden };
+        return { id, x: a.x, y: a.y, ...none, rot: f.rot, hidden: a.hidden };
       }
       const p = out.plants.get(id)!;
-      const textW = p.compact ? Math.max(Math.min(300, (signs[i].node.title.length * 8.8)), 60) : f.textW;
-      const w = plantPx + (f.labels && !p.hidden ? textW + 10 : 0);
-      return { id, x: f.centre.x + (p.side * (w - plantPx)) / 2, y: f.centre.y, w, h: plantPx, flip: p.side === -1, rot: 0, textW, labels: f.labels && !p.hidden, compact: p.compact, dy: p.dy };
+      return { id, x: f.centre.x, y: f.centre.y, ...none, textW: f.textW, labels: f.labels, place: p.place, dy: p.dy, status: f.status, hide: p.hidden || !f.labels };
     });
-  }, [signs, cam, size, geo, tree, painted, leaves, needs, selected.id, phone, plantPx, areaFont, inset, card]);
+  }, [signs, cam, size, geo, tree, painted, leaves, needs, selected, phone, plantPx, areaFont, inset, card]);
 
   // Keep keyboard focus on the sign the learner just chose.
   const signRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -633,33 +653,35 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
 
           const leaf = leaves.get(n.conceptId!);
           const nf = needs.has(n.conceptId!);
-          const sub = needs.get(n.conceptId!) ?? leaf?.label ?? "";
-          const pic = pictureWord(leaf?.stage ?? null);
+          const place = "place" in box ? box.place : "right";
+          const hide = "hide" in box && box.hide;
+          const textStyle: React.CSSProperties = { width: box.textW || undefined };
+          if (place === "right") Object.assign(textStyle, { left: plantPx + 10, top: `calc(50% + ${box.dy}px)`, transform: "translateY(-50%)" });
+          else if (place === "left") Object.assign(textStyle, { right: plantPx + 10, top: `calc(50% + ${box.dy}px)`, transform: "translateY(-50%)" });
+          else if (place === "up") Object.assign(textStyle, { left: "50%", bottom: plantPx + 2, transform: "translateX(-50%)" });
+          else Object.assign(textStyle, { left: "50%", top: plantPx + 2, transform: "translateX(-50%)" });
           return (
             <button
               key={n.id}
               ref={setRef}
               type="button"
               className="tree-plant"
-              data-flip={box.flip ? "true" : undefined}
-              data-wrap={phone ? "true" : undefined}
+              data-place={place}
+              data-hide={hide ? "true" : undefined}
               data-current={current ? "true" : undefined}
               data-due={leaf?.due ? "true" : undefined}
               data-recent={recentSet.has(n.conceptId!) ? "true" : undefined}
               aria-current={current ? "true" : undefined}
               title={n.title}
-              style={{ ...at, width: box.w, transform: "translate(-50%, -50%)" }}
+              style={{ ...at, width: plantPx, height: plantPx, transform: "translate(-50%, -50%)" }}
               onClick={() => onSelect(n.id)}
             >
               <span className="tree-plant-art" style={{ width: plantPx, height: plantPx }}>
                 <PlantArt stage={leaf?.stage ?? null} faded={isFaded(leaf?.health ?? null)} needsFirst={nf} size={plantPx} detail="full" />
               </span>
-              <span className={box.labels ? "tree-plant-text" : "sr-only"} style={{ width: box.textW || undefined, transform: box.dy ? `translateY(${box.dy}px)` : undefined }}>
+              <span className="tree-plant-text" style={textStyle}>
                 <span className="tree-plant-name block">{n.title}</span>
-                <span className={"tree-plant-line block" + (box.compact ? " sr-only" : "")} style={{ color: accentFor(leaf, nf) }}>
-                  {pic && <span aria-hidden="true">{pic} · </span>}
-                  {sub}
-                </span>
+                <span className="tree-plant-line block" style={{ color: accentFor(leaf, nf) }}>{"status" in box ? box.status : ""}</span>
                 <span className="sr-only">, {KIND_LABEL[n.kind]}</span>
               </span>
             </button>

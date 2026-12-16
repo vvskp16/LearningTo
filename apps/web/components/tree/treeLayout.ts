@@ -21,10 +21,9 @@ export interface PlantIn {
   /** Size of the label beside it; 0 when the plant carries no visible label. */
   textW: number;
   textH: number;
-  /** Width and height of the name alone: what stays when the status line has to go. 0 when the line must stay. */
-  nameW?: number;
-  nameH?: number;
-  /** A label that may be left off, to the screen reader only, when there is no clear spot beside the plant. */
+  /** Also try the label above or below the plant. */
+  vertical?: boolean;
+  /** A label that may be hidden (shown on hover and focus) when there is no clear spot beside the plant. */
   optional?: boolean;
   /** The side a label tries first: 1 right, -1 left. */
   prefer: 1 | -1;
@@ -39,7 +38,8 @@ export interface AreaIn {
 }
 
 export interface LabelLayout {
-  plants: Map<string, { side: 1 | -1; dy: number; compact: boolean; hidden: boolean }>;
+  /** `place`: where the label sits against its plant. `hidden`: no clear spot, so it shows only on hover and focus. */
+  plants: Map<string, { place: "right" | "left" | "up" | "down"; dy: number; hidden: boolean }>;
   /** `hidden` when no spot on the bough misses every plant and label. */
   areas: Map<string, { x: number; y: number; hidden: boolean }>;
 }
@@ -62,48 +62,43 @@ export function layoutLabels({ plants, areas, obstacles, safe }: { plants: Plant
   const circles = new Map(plants.map((p) => [p.id, centred(p.x, p.y, p.r * 2, p.r * 2)]));
   const placed: Rect[] = [...obstacles];
 
-  // Plant labels first, top to bottom: each stays right beside its plant (a small nudge up or down, either side). If the
-  // full label has no clear spot and the plant may drop its status line, the name alone is tried; a label that is
-  // still blocked and optional goes to the screen reader only.
+  // Plant labels first, required ones before optional ones, then top to bottom. Each stays right beside its plant: either
+  // side with a small nudge up or down, or (when asked) above or below. A label with no clear spot is hidden, and shows
+  // on hover and focus.
   const DYS = [0, -14, 14, -28, 28];
-  // Labels that must show go first, so optional ones give way to them.
   const order = [...plants].sort((p, q) => Number(!!p.optional) - Number(!!q.optional) || p.y - q.y || p.x - q.x);
-  const labelRects: Rect[] = [];
   for (const p of order) {
     if (p.textW <= 0) {
-      out.plants.set(p.id, { side: p.prefer, dy: 0, compact: false, hidden: false });
+      out.plants.set(p.id, { place: p.prefer === 1 ? "right" : "left", dy: 0, hidden: false });
       continue;
     }
-    const attempt = (w: number, h: number) => {
-      let best: { side: 1 | -1; dy: number; score: number; hit: number; rect: Rect } | null = null;
-      for (const side of [p.prefer, (-p.prefer) as 1 | -1]) {
-        for (const dy of DYS) {
-          const x0 = side === 1 ? p.x + p.r + GAP : p.x - p.r - GAP - w;
-          const rect = { x0, y0: p.y + dy - h / 2, x1: x0 + w, y1: p.y + dy + h / 2 };
-          let hit = 0;
-          for (const o of placed) hit += overlap(rect, o);
-          for (const [id, c] of circles) if (id !== p.id) hit += overlap(rect, c);
-          const score = outside(rect, safe) * 6 + Math.abs(dy) * 0.3 + (side === p.prefer ? 0 : 4) + hit * 2;
-          if (!best || score < best.score) best = { side, dy, score, hit, rect };
-        }
-      }
-      return best!;
-    };
-    let best = attempt(p.textW, p.textH);
-    let compact = false;
-    if (best.hit > 0 && p.nameW && p.nameH) {
-      const alt = attempt(p.nameW, p.nameH);
-      if (alt.score < best.score) {
-        best = alt;
-        compact = true;
+    const w = p.textW;
+    const h = p.textH;
+    type Cand = { place: "right" | "left" | "up" | "down"; dy: number; rect: Rect; extra: number };
+    const cands: Cand[] = [];
+    for (const side of [p.prefer, (-p.prefer) as 1 | -1]) {
+      for (const dy of DYS) {
+        const x0 = side === 1 ? p.x + p.r + GAP : p.x - p.r - GAP - w;
+        cands.push({ place: side === 1 ? "right" : "left", dy, rect: { x0, y0: p.y + dy - h / 2, x1: x0 + w, y1: p.y + dy + h / 2 }, extra: (side === p.prefer ? 0 : 4) + Math.abs(dy) * 0.3 });
       }
     }
-    const hidden = !!p.optional && best.hit > 0;
-    out.plants.set(p.id, { side: best.side, dy: best.dy, compact, hidden });
-    if (!hidden) {
-      placed.push(best.rect);
-      labelRects.push(best.rect);
+    if (p.vertical) {
+      cands.push({ place: "up", dy: 0, rect: { x0: p.x - w / 2, y0: p.y - p.r - 4 - h, x1: p.x + w / 2, y1: p.y - p.r - 4 }, extra: 8 });
+      cands.push({ place: "down", dy: 0, rect: { x0: p.x - w / 2, y0: p.y + p.r + 4, x1: p.x + w / 2, y1: p.y + p.r + 4 + h }, extra: 9 });
     }
+    let best: { c: Cand; hit: number; score: number } | null = null;
+    for (const c of cands) {
+      let hit = 0;
+      for (const o of placed) hit += overlap(c.rect, o);
+      for (const [id, circle] of circles) if (id !== p.id) hit += overlap(c.rect, circle);
+      const score = outside(c.rect, safe) * 6 + c.extra + hit * 2;
+      if (!best || score < best.score) best = { c, hit, score };
+    }
+    const clear = best!.hit === 0 && outside(best!.c.rect, safe) === 0;
+    // A required label is kept at its best spot even if it is not clear; an optional one is hidden.
+    const hidden = !clear && !!p.optional;
+    out.plants.set(p.id, { place: best!.c.place, dy: best!.c.dy, hidden });
+    if (!hidden) placed.push(best!.c.rect);
   }
 
   // Group names last. Plants and their labels are obstacles, so a name slides along its bough to a clear spot, and is

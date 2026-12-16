@@ -79,7 +79,7 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 /** How far, in world units, the tips of neighbouring concepts are pushed along their twigs. */
 const STAGGER = [-45, 10, 65, 120];
 
-export function paintTree(tree: SkillTree, geo: TreeGeometry): Painted {
+export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Painted {
   const pos = new Map<string, Pt>();
   for (const [id, n] of geo.nodes) {
     let { x, y } = n;
@@ -93,6 +93,42 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry): Painted {
       y += (d.y / len) * off;
     }
     pos.set(id, { x, y });
+  }
+  // Concept tips never stand closer than `spread` world units: neighbours are pushed apart (a little each round, never
+  // far from where the layout put them), so markers keep clear of each other and of the selection's halo.
+  if (spread > 0) {
+    const ids = [...tree.nodes.values()].filter((n) => n.kind === "skill").map((n) => n.id);
+    const home = new Map(ids.map((id) => [id, { ...pos.get(id)! }]));
+    for (let round = 0; round < 60; round++) {
+      let moved = false;
+      for (let i = 0; i < ids.length; i++) {
+        for (let j = i + 1; j < ids.length; j++) {
+          const a = pos.get(ids[i])!;
+          const b = pos.get(ids[j])!;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const d = Math.hypot(dx, dy) || 0.01;
+          if (d >= spread) continue;
+          moved = true;
+          const push = (spread - d) / 2 + 0.5;
+          a.x -= (dx / d) * push;
+          a.y -= (dy / d) * push;
+          b.x += (dx / d) * push;
+          b.y += (dy / d) * push;
+        }
+      }
+      // Keep each tip within reach of its home.
+      for (const id of ids) {
+        const p = pos.get(id)!;
+        const h = home.get(id)!;
+        const off = Math.hypot(p.x - h.x, p.y - h.y);
+        if (off > 190) {
+          p.x = h.x + ((p.x - h.x) / off) * 190;
+          p.y = h.y + ((p.y - h.y) / off) * 190;
+        }
+      }
+      if (!moved) break;
+    }
   }
   const trunk = taper({ x: 0, y: 14 }, { x: -18, y: -TRUNK_HEIGHT * 0.5 }, { x: 0, y: -TRUNK_HEIGHT }, TRUNK_BASE, TRUNK_TOP, 22);
   const segs: Seg[] = [];
@@ -172,4 +208,25 @@ export function chainPath(tree: SkillTree, geo: TreeGeometry, id: string, pos?: 
     d += ` Q ${r1(p.x + out.x * dist * 0.45)} ${r1(p.y + out.y * dist * 0.45)} ${r1(c.x)} ${r1(c.y)}`;
   }
   return d;
+}
+
+/** Points along the lit path, in world units, for keeping names clear of it. */
+export function chainPoints(tree: SkillTree, geo: TreeGeometry, id: string, pos?: Map<string, Pt>, step = 24): Pt[] {
+  const chain = pathTo(tree, id);
+  if (chain.length < 2) return [];
+  const out: Pt[] = [];
+  const sample = (p0: Pt, c: Pt, p1: Pt) => {
+    const len = Math.hypot(p1.x - p0.x, p1.y - p0.y) + Math.hypot(c.x - p0.x, c.y - p0.y);
+    const n = Math.max(2, Math.round(len / step));
+    for (let i = 0; i <= n; i++) out.push(quad(p0, c, p1, i / n).p);
+  };
+  sample({ x: 0, y: 8 }, { x: -18, y: -TRUNK_HEIGHT * 0.5 }, { x: 0, y: -TRUNK_HEIGHT });
+  for (let i = 1; i < chain.length; i++) {
+    const p = geo.nodes.get(chain[i - 1].id)!;
+    const c = pos?.get(chain[i].id) ?? geo.nodes.get(chain[i].id)!;
+    const dist = Math.hypot(c.x - p.x, c.y - p.y);
+    const out2 = p.kind === "root" ? { x: 0, y: -1 } : dirOf(p.angle);
+    sample({ x: p.x, y: p.y }, { x: p.x + out2.x * dist * 0.45, y: p.y + out2.y * dist * 0.45 }, c);
+  }
+  return out;
 }

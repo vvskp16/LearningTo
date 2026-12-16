@@ -11,8 +11,8 @@ describe("layoutLabels", () => {
     ];
     const out = layoutLabels({ plants, areas: [], obstacles: [], safe });
     const rect = (p: (typeof plants)[number]) => {
-      const { side, dy } = out.plants.get(p.id)!;
-      const x0 = side === 1 ? p.x + p.r + 8 : p.x - p.r - 8 - p.textW;
+      const { place, dy } = out.plants.get(p.id)!;
+      const x0 = place === "right" ? p.x + p.r + 8 : p.x - p.r - 8 - p.textW;
       return { x0, y0: p.y + dy - 20, x1: x0 + p.textW, y1: p.y + dy + 20 };
     };
     expect(overlap(rect(plants[0]), rect(plants[1]))).toBe(0);
@@ -20,7 +20,7 @@ describe("layoutLabels", () => {
 
   it("keeps a label inside the safe area, flipping away from the edge", () => {
     const p = { id: "a", x: 760, y: 300, r: 28, textW: 160, textH: 40, prefer: 1 as const };
-    expect(layoutLabels({ plants: [p], areas: [], obstacles: [], safe }).plants.get("a")!.side).toBe(-1);
+    expect(layoutLabels({ plants: [p], areas: [], obstacles: [], safe }).plants.get("a")!.place).toBe("left");
   });
 
   it("moves a group name off a plant and out from under the top bar", () => {
