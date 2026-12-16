@@ -85,6 +85,52 @@ export function camera(yaw: number, zoom: number) {
   };
 }
 
+/**
+ * One smooth curve through a chain of centreline points: resampled evenly, then relaxed so the corner where
+ * a bough leaves the trunk becomes a bend. Ends stay where they are. Stays inside the wood: the boughs are thick.
+ */
+function smooth(points: Point[]): Point[] {
+  const lengths = [0];
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1],
+      b = points[i];
+    lengths.push(lengths[i - 1] + Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z));
+  }
+  const total = lengths[lengths.length - 1] || 1;
+  const count = 72;
+  let out: Point[] = [];
+  let at = 1;
+  for (let k = 0; k < count; k++) {
+    const d = (k / (count - 1)) * total;
+    while (at < points.length - 1 && lengths[at] < d) at++;
+    const a = points[at - 1],
+      b = points[at];
+    const t = lengths[at] === lengths[at - 1] ? 0 : Math.min(1, Math.max(0, (d - lengths[at - 1]) / (lengths[at] - lengths[at - 1])));
+    out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
+  }
+  const first = out[0],
+    last = out[out.length - 1];
+  for (let pass = 0; pass < 6; pass++) {
+    out = out.map((_, i) => {
+      const w = Math.min(8, i, out.length - 1 - i);
+      if (w === 0) return out[i];
+      let x = 0,
+        y = 0,
+        z = 0;
+      for (let j = -w; j <= w; j++) {
+        x += out[i + j].x;
+        y += out[i + j].y;
+        z += out[i + j].z;
+      }
+      const n = 2 * w + 1;
+      return { x: x / n, y: y / n, z: z / n };
+    });
+    out[0] = first;
+    out[out.length - 1] = last;
+  }
+  return out;
+}
+
 function polar(angle: number, r: number, h: number, side = 0) {
   const x = Math.sin(angle),
     z = Math.cos(angle);
@@ -237,6 +283,8 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
   // The wood from the foot of the trunk to each concept's tip and to each branch's name, for the lit path.
   const paths = new Map<string, Point[]>();
   const branchPaths: Point[][] = [];
+  // Where each area's name may lie: points along its leader, on the straight stretch of the bough.
+  const anchorTracks: Point[][] = [];
 
   function ring(center: Point, radius: number) {
     return { center, radius: radius * girth(radius) * style.branch.size };
@@ -395,7 +443,8 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
     anchors.push(anchor);
     anchorDirs.push({ x: anchor.x + ahead.x - behind.x, y: anchor.y + ahead.y - behind.y, z: anchor.z + ahead.z - behind.z });
     const stem = shape ? trunkTo(shape.trunk, shape.join) : trunkTo(1 + (id % 2), 0.2 + (0.64 * id) / growth.length);
-    branchPaths.push([...stem, ...sample(leader, typeof label === "number" ? label : 0.72)]);
+    branchPaths.push(smooth([...stem, ...sample(leader, typeof label === "number" ? label : 0.72)]));
+    anchorTracks.push(Array.from({ length: 11 }, (_, k) => along(leader, 0.3 + k * 0.06)));
     limb(leader, shape?.radius ?? 12, 0.55, 32, { from: 0.2, step: 5, size: 32 });
 
     function shoot(tangentAt: number, tip: Point, radius: number, bend: number, marked = false) {
@@ -459,7 +508,7 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
           : point(id, 230 + 22 * Math.sin(t * Math.PI), -95 + 157 * t, -112 + 168 * t * t);
       const reach = 0.32 + t * 0.45;
       const curve = shoot(reach, tip, 3.6 - t * 0.75, index % 2 ? 19 : -17, true);
-      paths.set(conceptId, [...stem, ...sample(leader, reach), ...sample(curve, 1)]);
+      paths.set(conceptId, smooth([...stem, ...sample(leader, reach), ...sample(curve, 1)]));
       const previous = curve[2];
       const width =
         kind === "empty"
@@ -486,5 +535,5 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
       });
     });
   });
-  return { pieces, anchors, anchorDirs, foliage, paths, branchPaths };
+  return { pieces, anchors, anchorDirs, anchorTracks, foliage, paths, branchPaths };
 }

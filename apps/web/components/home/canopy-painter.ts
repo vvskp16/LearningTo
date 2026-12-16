@@ -43,7 +43,7 @@ function leafSprites(): CanvasImageSource[] {
 
 export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Growth) {
   const ctx = canvas.getContext("2d")!;
-  const { pieces, anchors, anchorDirs, foliage, paths, branchPaths } = buildCanopy(style, growth);
+  const { pieces, anchors, anchorDirs, anchorTracks, foliage, paths, branchPaths } = buildCanopy(style, growth);
   const sprites = leafSprites();
   // Wood runs from a dark, cool base to a warm highlight. Weathered plates fade towards grey; fissures are deep.
   const channels = (color: string) => [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16));
@@ -124,9 +124,35 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
   const byDepth = (a: { depth: number }, b: { depth: number }) => a.depth - b.depth;
   const groundAt = pieces.find((piece) => piece.kind === "branch")!.rings[0].center;
 
-  function litPath(project: ReturnType<typeof camera>, lit: Exclude<Lit, null>, scale: number, zoom: number) {
+  // Framing: for each turn of the tree, how wide the wood spreads and where its middle is. The view scales and
+  // shifts to fill the scene's width whichever branch is in front, so the opening view is never narrow or lopsided.
+  const STEPS = 48;
+  const framing = Array.from({ length: STEPS }, (_, k) => {
+    const look = camera((k / STEPS) * Math.PI * 2, 1);
+    let lo = Infinity,
+      hi = -Infinity;
+    for (const p of positions) {
+      const x = look(p).x;
+      if (x < lo) lo = x;
+      if (x > hi) hi = x;
+    }
+    // Leaves reach a little past the wood.
+    const width = hi - lo + 56;
+    return { scale: Math.min(1.22, Math.max(0.9, 600 / width)), middle: (lo + hi) / 2 - 345 };
+  });
+  const frame = (yaw: number) => {
+    const at = (((yaw / (Math.PI * 2)) % 1) + 1) % 1 * STEPS;
+    const i = Math.floor(at) % STEPS;
+    const j = (i + 1) % STEPS;
+    const t = at - Math.floor(at);
+    const a = framing[i],
+      b = framing[j];
+    return { scale: a.scale + (b.scale - a.scale) * t, middle: a.middle + (b.middle - a.middle) * t };
+  };
+
+  function litPath(project: (p: Point) => Point, lit: Exclude<Lit, null>, scale: number, zoom: number) {
     const path = (lit.concept && paths.get(lit.concept)) || branchPaths[lit.branch];
-    if (!path || path.length < 2) return;
+    if (!path || path.length < 2) return [];
     const points = path.map(project);
     const first = points[0];
     const last = points[points.length - 1];
@@ -157,10 +183,16 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
     ctx.lineWidth = 1.6 * zoom;
     ctx.stroke();
     ctx.restore();
+    return points;
   }
 
   return (yaw: number, zoom: number, lit: Lit = null) => {
-    const project = camera(yaw, zoom);
+    const view = camera(yaw, zoom);
+    const { scale: fit, middle } = frame(yaw);
+    const project = (p: Point) => {
+      const q = view(p);
+      return { x: 345 + fit * (q.x - 345 - zoom * middle * 0.7), y: q.y, z: q.z };
+    };
     const scale = canvas.width / 690;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, 690, 556);
@@ -264,7 +296,15 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
     }
     ctx.globalAlpha = 1;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    if (lit) litPath(project, lit, scale, zoom);
-    return { labels, tips, heading };
+    const track = lit ? litPath(project, lit, scale, zoom) : [];
+    const tracks = anchorTracks.map((line) => {
+      const points = line.map(project);
+      return points.map((p, i) => {
+        const a = points[Math.max(0, i - 1)],
+          b = points[Math.min(points.length - 1, i + 1)];
+        return { x: p.x, y: p.y, angle: Math.atan2(b.y - a.y, b.x - a.x) };
+      });
+    });
+    return { labels, tips, heading, tracks, track, ground };
   };
 }
