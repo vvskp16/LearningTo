@@ -289,3 +289,81 @@ def test_time_zone_is_kept_and_checked(client, learner):
     assert client.post(f"/api/learners/{learner}/timezone", json={"timezone": "Mars/Base"}).status_code == 400
     lid = client.post("/api/learners", json={"timezone": "Not/AZone"}).json()["id"]
     assert client.get(f"/api/learners/{lid}/garden").json()["learner"]["timezone"] == "UTC"
+
+
+# ------------------------------------------------------------------ evidence gap from the last exposure
+
+
+def days_between(later: str, earlier: str) -> float:
+    from datetime import datetime
+
+    return (datetime.fromisoformat(later) - datetime.fromisoformat(earlier)).total_seconds() / 86400
+
+
+def test_practice_restarts_the_gap_before_a_check(client, learner, clock):
+    item = practise(client, learner)
+    answer(client, learner, item["id"], answer_key(item["id"])[0])
+    clock.advance(3)
+    item = practise(client, learner)
+    answer(client, learner, item["id"], answer_key(item["id"])[1])  # a wrong answer is an exposure too
+    r = client.post(f"/api/learners/{learner}/checks", json={"concept_id": "treble-notes"})
+    assert r.status_code == 409 and r.json()["code"] == "too-soon"
+    assert "last practised or saw the answer" in r.json()["detail"]
+    assert concept(client, learner)["can_check"] is False
+    clock.advance(1)
+    assert concept(client, learner)["can_check"] is True
+    chk = client.post(f"/api/learners/{learner}/checks", json={"concept_id": "treble-notes"})
+    assert chk.status_code == 201
+    r = answer(client, learner, chk.json()["id"], answer_key(chk.json()["id"])[0]).json()
+    assert r["gap_days"] == pytest.approx(1.0)
+    attempts = concept(client, learner)["attempts"]
+    assert attempts[-1]["kind"] == "check" and attempts[-1]["gap_days"] == pytest.approx(1.0)
+    assert all(a["gap_days"] is None for a in attempts if a["kind"] == "practice")
+
+
+def test_opening_help_without_answering_restarts_the_gap(client, learner, clock):
+    item = practise(client, learner)
+    answer(client, learner, item["id"], answer_key(item["id"])[0])
+    clock.advance(3)
+    item = practise(client, learner)
+    assert client.post(f"/api/learners/{learner}/items/{item['id']}/help").status_code == 200
+    memory = concept(client, learner)["memory"]
+    assert memory["last_exposure_at"].startswith("2026-01-08T09:00:00")
+    assert memory["last_review_at"].startswith("2026-01-05T09:00:00")  # scheduler maths is unchanged
+    r = client.post(f"/api/learners/{learner}/checks", json={"concept_id": "treble-notes"})
+    assert r.status_code == 409 and r.json()["code"] == "too-soon"
+
+
+def test_practising_a_due_concept_takes_it_off_the_due_list(client, learner, clock):
+    item = practise(client, learner)
+    answer(client, learner, item["id"], answer_key(item["id"])[0])
+    clock.advance(3.2)
+    assert [d["concept_id"] for d in client.get(f"/api/learners/{learner}/garden").json()["due"]] == [
+        "treble-notes"
+    ]
+    item = practise(client, learner)
+    answer(client, learner, item["id"], answer_key(item["id"])[0])
+    assert client.get(f"/api/learners/{learner}/garden").json()["due"] == []
+    memory = concept(client, learner)["memory"]
+    assert days_between(memory["due_at"], memory["last_exposure_at"]) >= 1
+    clock.advance(1)
+    assert client.get(f"/api/learners/{learner}/garden").json()["due"][0]["concept_id"] == "treble-notes"
+
+
+def test_a_second_check_measures_its_gap_from_the_first_checks_answer(client, learner, clock):
+    item = practise(client, learner)
+    answer(client, learner, item["id"], answer_key(item["id"])[0])
+    clock.advance(3.2)
+    first = client.post(f"/api/learners/{learner}/checks", json={"concept_id": "treble-notes"}).json()
+    clock.advance(0.1)  # answered a while after it was served: the reveal is the exposure
+    answer(client, learner, first["id"], answer_key(first["id"])[0])
+    revealed = concept(client, learner)["memory"]["last_exposure_at"]
+    assert revealed.startswith("2026-01-08T16:12:00")
+    from datetime import datetime
+
+    clock.now = datetime.fromisoformat(concept(client, learner)["memory"]["due_at"])
+    second = client.post(f"/api/learners/{learner}/checks", json={"concept_id": "treble-notes"}).json()
+    answer(client, learner, second["id"], answer_key(second["id"])[0])
+    checks = [a for a in concept(client, learner)["attempts"] if a["kind"] == "check"]
+    assert checks[0]["gap_days"] == pytest.approx(3.2)
+    assert checks[1]["gap_days"] == pytest.approx(days_between(clock.now.isoformat(), revealed))

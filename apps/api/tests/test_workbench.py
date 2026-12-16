@@ -280,3 +280,32 @@ def test_json_commands_report_validation_and_learning_errors(client, learner):
     assert response.status_code == 409 and response.json()["code"] == "nothing-due"
     missing = post_command(client, uuid4().hex, check)
     assert missing.status_code == 404 and missing.json() == {"detail": "No such learner."}
+
+
+# Copied from the strict Zod `result` schema in apps/web/lib/api/workbench.ts, on purpose not imported.
+WEB_RESULT_KEYS = {
+    "correct", "resolved", "outcome", "why", "memory_started", "wrong_tries", "help_used", "solution",
+    "answer_id", "stability_before", "stability_after", "next_due_at", "next",
+}
+WEB_ITEM_KEYS = {"id", "skill_id", "concept_title", "concept_id", "purpose", "resolved"}
+
+
+def test_workbench_state_keeps_to_the_web_schema(client, learner, clock):
+    state, messages = frame(run(client, learner, {"operation": "practice", "conceptId": ADDITION}))
+    _, right, wrong = option_ids(messages)
+    item = state["item"]["id"]
+    results = [frame(run(client, learner, action(item, "submit-answer", choiceId=wrong)))[0]]
+    results.append(frame(run(client, learner, action(item, "submit-answer", choiceId=right)))[0])
+    clock.advance(3)
+    state, messages = frame(run(client, learner, {"operation": "check"}))
+    _, right, _ = option_ids(messages)
+    check = action(state["item"]["id"], "submit-answer", choiceId=right)
+    results.append(frame(run(client, learner, check))[0])
+    for state in results:
+        assert set(state) == {"item", "result", "ruledOut"}
+        assert set(state["item"]) == WEB_ITEM_KEYS
+        assert set(state["result"]) <= WEB_RESULT_KEYS
+    # The REST loop result carries the check's gap; the Workbench state does not.
+    assert "gap_days" not in results[-1]["result"] and results[-1]["result"]["outcome"] == "alone"
+    plot = client.get(f"/api/learners/{learner}/skills/mental-addition").json()
+    assert plot["concepts"][0]["attempts"][-1]["gap_days"] == pytest.approx(3.0)

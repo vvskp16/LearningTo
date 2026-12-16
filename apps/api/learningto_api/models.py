@@ -95,6 +95,8 @@ class Attempt(Base):
     correct: Mapped[bool] = mapped_column()
     help_rung: Mapped[int] = mapped_column(Integer, default=0)
     at: Mapped[datetime] = mapped_column(UTCDateTime())
+    # Checks only: days from the last relevant exposure to when the check was served.
+    gap_days: Mapped[float | None] = mapped_column(Float, nullable=True)
 
 
 class Memory(Base):
@@ -112,6 +114,9 @@ class Memory(Base):
     last_review_at: Mapped[datetime] = mapped_column(UTCDateTime())
     # Last time it was recalled unaided (first solve counts). Drives the plant's health.
     last_recall_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    # Last practice answer, hint or answer reveal. A check counts only a day or more after it.
+    # Null on rows written before revision 0004: read it as `last_exposure_at or last_review_at`.
+    last_exposure_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     due_at: Mapped[datetime] = mapped_column(UTCDateTime())
     checks: Mapped[int] = mapped_column(Integer, default=0)
     lapses: Mapped[int] = mapped_column(Integer, default=0)

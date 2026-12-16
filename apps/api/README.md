@@ -5,7 +5,8 @@
 - **Learning rules.** FastAPI owns verified items, answer keys, help, attempt records, and FSRS-5 scheduling.
 - **Protocols.** Routine Workbench commands return A2UI surfaces in JSON. Streaming clients can send AG-UI requests and receive A2UI messages as events.
 - **Retries and model use.** Command receipts replay completed responses. With an OpenAI key, GPT-6 Luna at high reasoning ranks verified practice variants. A verified fallback covers missing credentials or provider failure.
-- **Operations.** Run tests on SQLite or Postgres and apply migration `0003` before serving Workbench traffic.
+- **Operations.** Run tests on SQLite or Postgres and apply migrations through `0004` before serving this version.
+- **Evidence gap.** A check counts only a day or more after the last relevant exposure: a practice answer, a hint or a check's revealed answer. Each check attempt records its `gap_days`. FSRS still schedules from the last review.
 
 FastAPI service that owns the learning loop: it writes problems, keeps the
 answer keys, runs the help ladder, schedules unaided checks with FSRS-5 and
@@ -52,7 +53,7 @@ uv run ruff check .
 | `content/sheet_music.py` | 12 concepts. Each generator writes a problem from a seed; a verifier re-reads the drawn figure a second way. A problem is served only if both agree. |
 | `content/theory.py` | Pitch maths, plus independent "readers" (mnemonics, letter walks) used only for verification. |
 | `fsrs.py` | FSRS-5 with default weights. |
-| `services/loop.py` | The loop rules: help ladder, first solve starts memory (alone = Good, with help or one slip = Hard), a solve found by ruling out choices (two or more wrong picks) starts nothing, only checks move memory, checks are unaided, use unseen siblings and are a day or more apart. Checks fall due at the start of the learner's own day (their time zone is kept on the learner), never sooner than a day after the last review. |
+| `services/loop.py` | The loop rules: help ladder, first solve starts memory (alone = Good, with help or one slip = Hard), a solve found by ruling out choices (two or more wrong picks) starts nothing, only checks move memory, checks are unaided, use unseen siblings and come a day or more after the last relevant exposure (practice answer, hint or revealed answer). Each exposure also keeps the concept off the due list for a day, and each check attempt records its actual gap. Checks fall due at the start of the learner's own day (their time zone is kept on the learner), never sooner than a day after the last review. |
 | `services/workbench.py` | Validates Workbench commands and constructs A2UI 1.0 surfaces from verified problems. |
 | `services/practice_planner.py` | Sends up to three verified candidates to the optional model. A rank is applied only if the variant still passes the learning loop's recent-item rule. Timeout, invalid output and provider failure fall back to the deterministic item bank. |
 | `models.py` | Learners, beds (planted skills), served problems, attempts, memories. |
@@ -90,6 +91,7 @@ The pilot runs as two Vercel projects from this repo, with Postgres on Supabase:
 | Web | `apps/web` | Framework Next.js. Env: `LEARNINGTO_API_ORIGIN` = the API project's URL. The browser only calls `/api` on the web app, which forwards to the API. |
 
 Create or update the tables with `alembic upgrade head` (or `alembic upgrade head --sql` and run the output).
-Revision `0002` adds the learner's time zone and `0003` adds Workbench command receipts. Enable row-level
+Revision `0002` adds the learner's time zone, `0003` adds Workbench command receipts and `0004` adds
+each memory's last relevant exposure (backfilled from its last review or latest attempt) and each check's gap. Enable row-level
 security for every table to keep Supabase's public Data API from reading them. The API connects as the
 database owner, which is not affected by row-level security.

@@ -68,6 +68,13 @@ class Interaction(CommandModel):
 
 Command = Annotated[Practice | Check | Interaction, Field(discriminator="operation")]
 
+# The exact result keys apps/web/lib/api/workbench.ts accepts. Its schema is strict, so any other key
+# the learning loop adds to its REST result (such as `gap_days`) must stay out of Workbench state.
+RESULT_KEYS = (
+    "correct", "resolved", "outcome", "why", "memory_started", "wrong_tries", "help_used", "solution",
+    "answer_id", "stability_before", "stability_after", "next_due_at", "next",
+)
+
 
 def _action(name: str, context: dict[str, Any]) -> dict[str, Any]:
     return {"event": {"name": name, "context": context}}
@@ -123,7 +130,7 @@ def _interaction(session: Session, learner: Learner, command: Interaction, now: 
     if isinstance(action, HelpAction):
         if action.surfaceId != f"help-{item_id}" or action.sourceComponentId != "root":
             raise loop.LoopError("This help action is invalid.", "invalid-action")
-        return loop.open_help(session, learner, item_id, expected_rung=action.context.opened), None
+        return loop.open_help(session, learner, item_id, now, expected_rung=action.context.opened), None
 
     if action.surfaceId != f"exercise-{item_id}" or action.sourceComponentId != "choices":
         raise loop.LoopError("This answer action is invalid.", "invalid-action")
@@ -134,7 +141,7 @@ def _interaction(session: Session, learner: Learner, command: Interaction, now: 
     item = result.pop("item")
     if result["correct"]:
         result["answer_id"] = choice_id
-    return item, result
+    return item, {key: result[key] for key in RESULT_KEYS if key in result}
 
 
 def execute(
