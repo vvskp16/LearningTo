@@ -83,7 +83,7 @@ export function TreeSettings({ style, onChange }: { style: TreeStyle; onChange: 
     <>
       <button
         type="button"
-        className="tree-customize"
+        className="tree-customize tree-control"
         ref={trigger}
         aria-expanded={!!host}
         aria-controls={host ? id : undefined}

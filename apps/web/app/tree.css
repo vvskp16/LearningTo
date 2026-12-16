@@ -66,6 +66,16 @@
   }
 }
 
+/* A selected concept's card sits left of the tree on wide screens; phones get the sheet below. */
+.tree-info { display: contents; }
+@media (min-width: 1024px) {
+  .tree-info { display: block; grid-area: info; }
+  .tree-layout[data-info="open"] {
+    grid-template-columns: 264px minmax(0, 1fr) 340px;
+    grid-template-areas: "info browser today" "info browser side";
+  }
+}
+
 /* The search sits over the side column, so the two columns line up from the top. */
 @media (min-width: 1024px) {
   .tree-top {
@@ -215,26 +225,45 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   pointer-events: none;
 }
 
-.tree-zoom {
-  position: absolute;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  z-index: 4;
+/* One controls bar: over the tree's bottom-right on wide screens, a strip under it on phones. */
+.tree-map-wrap { position: relative; }
+.tree-controls {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.3rem;
+  border-top: 1px solid var(--color-rule);
+  background: var(--color-surface);
+  padding: 0.5rem 0.75rem;
 }
-.tree-zoom button {
-  display: grid;
-  place-items: center;
-  min-width: 2.5rem;
-  height: 2.5rem;
+.tree-controls button {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
   border: 1px solid var(--color-rule);
   border-radius: 8px;
   background: var(--color-surface);
-  font-size: 1.05rem;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--color-ink);
 }
-.tree-zoom button:hover { background: var(--color-sunk); }
+.tree-controls button:hover { background: var(--color-sunk); }
+.tree-controls-glyph { font-size: 1.15rem; line-height: 1; }
+@media (min-width: 640px) {
+  .tree-controls {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 4;
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+  .tree-controls button { flex: none; min-height: 40px; padding: 0 0.7rem; }
+}
 
 /* ---- browser chrome */
 .tree-toggle {

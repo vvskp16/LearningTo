@@ -88,3 +88,9 @@ export function stageName(stage: GrowthStage): string {
   const meaning = STAGE_MEANING[stage];
   return `${STAGE_PICTURE[stage]} — ${meaning.charAt(0).toLowerCase()}${meaning.slice(1)}`;
 }
+
+/** The accessible name of a stage glyph: "Blossom — recalled", "Not planted", plus "needs an earlier concept first" when soft-gated. */
+export function glyphName(stage: GrowthStage | null, needsFirst = false): string {
+  const name = stage ? stageName(stage) : NOT_PLANTED;
+  return needsFirst ? `${name}, needs an earlier concept first` : name;
+}

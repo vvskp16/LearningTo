@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loading, Problem } from "@/components/app/States";
 import { RecallGauge, RootsGauge } from "@/components/garden/Gauges";
 import { Plant } from "@/components/plant/Plant";
+import { StageIcon } from "@/components/tree/StageGlyph";
 import { CheckLog } from "@/components/skill/CheckLog";
 import { api, ApiError } from "@/lib/api/client";
 import { useLearner } from "@/lib/api/learner";
@@ -232,7 +233,9 @@ function ConceptList({
                       isSelected ? "border-deck bg-sunk" : "border-transparent hover:border-rule"
                     }`}
                   >
-                    <Plant state={state} name={c.title} seed={c.id} size={64} className="shrink-0" />
+                    <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-sunk">
+                      <StageIcon stage={state.stage} health={c.memory ? state.health : null} size={36} needsFirst={!c.memory && !c.attempts.length && !c.ready} />
+                    </span>
                     <span className="min-w-0">
                       <span className="block font-medium leading-tight">{c.title}</span>
                       <span className={`mt-1 inline-block rounded-full text-caption ${st.tone === "due" ? "px-2" : ""} ${STATUS_CLASS[st.tone]}`}>{st.text}</span>

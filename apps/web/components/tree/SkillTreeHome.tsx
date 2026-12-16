@@ -23,6 +23,7 @@ import { statusPhrase } from "@/lib/plant/status";
 import { buildTree, countLine, KIND_LABEL, pathTo, progressByConcept, ROOT_ID } from "@/lib/tree/catalog";
 import { layoutTree } from "@/lib/tree/geometry";
 import { leafStatus, type LeafStatus } from "@/lib/tree/leaf";
+import { conceptRelations, softNeedsLine } from "@/lib/tree/relations";
 import { loadRecent, recordRecent, SHOWN, type RecentEntry } from "@/lib/tree/recent";
 import { btn, pct } from "@/lib/ui";
 import { GroupPanel, LeafDetail, NodeRows, RecentPanel, SkillAction } from "./TreePanels";
@@ -153,6 +154,20 @@ export function SkillTreeHome() {
     for (const cid of tree.byConcept.keys()) out.set(cid, leafStatus(progress.get(cid), now, garden.desired_retention));
     return out;
   }, [tree, garden, progress, now]);
+
+  // "Needs <X> first": a soft hint on concepts not practised yet, whose prerequisites are not either.
+  const needs = useMemo(() => {
+    const out = new Map<string, string>();
+    const practised = (id: string) => {
+      const st = leaves.get(id)?.stage;
+      return !!st && st !== "seed";
+    };
+    for (const [cid, leaf] of leaves) {
+      const line = softNeedsLine(leaf, conceptRelations(cid, progress, practised).unpractised);
+      if (line) out.set(cid, line);
+    }
+    return out;
+  }, [leaves, progress]);
 
   // ---- selection, kept in the address bar
   useEffect(() => {
@@ -348,7 +363,7 @@ export function SkillTreeHome() {
         <p role="status" className="mt-3 rounded-lg border border-rule bg-surface px-4 py-2 text-sm text-ink-2">{notice}</p>
       )}
 
-      <div className="tree-layout mt-6">
+      <div className="tree-layout mt-6" data-info={leafNode ? "open" : undefined}>
         <TodayCard garden={garden} now={now} />
 
         <section aria-label="Skill browser" className="tree-card tree-browser flex min-w-0 flex-col overflow-hidden">
@@ -391,6 +406,8 @@ export function SkillTreeHome() {
               leaves={leaves}
               recent={recent.slice(0, SHOWN).map((r) => r.conceptId)}
               onSelect={(id) => select(id, "map")}
+              needs={needs}
+              onFlat={() => chooseView("list")}
               onShowList={(id) => {
                 select(id, "list");
                 chooseView("list");
@@ -429,49 +446,53 @@ export function SkillTreeHome() {
           </div>
         </section>
 
-        <div className="tree-side flex min-w-0 flex-col gap-4">
-          {leafNode ? (
-            <>
-              <div className="tree-sheet-backdrop lg:hidden" data-sheet-backdrop aria-hidden="true" onClick={() => select(leafNode.parentId!, "panel")} />
-              <div
-                ref={sheetRef}
-                className="tree-sheet"
-                role={sheetOpen ? "dialog" : undefined}
-                aria-modal={sheetOpen ? true : undefined}
-                aria-labelledby={sheetOpen ? "tree-leaf-h" : undefined}
-                onKeyDown={trapTab}
-              >
-                {sheetOpen && actionError && <Problem message={actionError} />}
-                <LeafDetail
-                  tree={tree}
-                  node={leafNode}
-                  leaf={leaves.get(leafNode.conceptId!)!}
-                  concept={progress.get(leafNode.conceptId!)}
-                  skill={catalogSkill(leafNode.skillId)!}
-                  busy={busy}
-                  onSelect={(id) => select(id, "panel")}
-                  onClose={() => select(leafNode.parentId!, "panel")}
-                  onPlant={plant}
-                  onOpenAction={() => learnerId && recordRecent(learnerId, leafNode.conceptId!, now)}
-                  headingRef={leafHeading}
-                />
-              </div>
-            </>
-          ) : (
-            <div className={view === "list" ? "hidden lg:block" : ""}>
-              <GroupPanel
+        {leafNode && (
+          <div className="tree-info">
+            <div className="tree-sheet-backdrop lg:hidden" data-sheet-backdrop aria-hidden="true" onClick={() => select(leafNode.parentId!, "panel")} />
+            <div
+              ref={sheetRef}
+              className="tree-sheet"
+              role={sheetOpen ? "dialog" : undefined}
+              aria-modal={sheetOpen ? true : undefined}
+              aria-labelledby={sheetOpen ? "tree-leaf-h" : undefined}
+              onKeyDown={trapTab}
+            >
+              {sheetOpen && actionError && <Problem message={actionError} />}
+              <LeafDetail
                 tree={tree}
-                node={group}
-                leaves={leaves}
-                selectedId={selected.id}
-                skill={group.kind === "subarea" ? catalogSkill(group.skillId) : null}
+                node={leafNode}
+                leaf={leaves.get(leafNode.conceptId!)!}
+                concept={progress.get(leafNode.conceptId!)}
+                skill={catalogSkill(leafNode.skillId)!}
+                relations={conceptRelations(leafNode.conceptId!, progress, (id) => {
+                  const st = leaves.get(id)?.stage;
+                  return !!st && st !== "seed";
+                })}
                 busy={busy}
                 onSelect={(id) => select(id, "panel")}
+                onClose={() => select(leafNode.parentId!, "panel")}
                 onPlant={plant}
-                headingRef={panelHeading}
+                onOpenAction={() => learnerId && recordRecent(learnerId, leafNode.conceptId!, now)}
+                headingRef={leafHeading}
               />
             </div>
-          )}
+          </div>
+        )}
+
+        <div className="tree-side flex min-w-0 flex-col gap-4">
+          <div className={view === "list" || leafNode ? "hidden lg:block" : ""}>
+            <GroupPanel
+              tree={tree}
+              node={group}
+              leaves={leaves}
+              selectedId={selected.id}
+              skill={group.kind === "subarea" ? catalogSkill(group.skillId) : null}
+              busy={busy}
+              onSelect={(id) => select(id, "panel")}
+              onPlant={plant}
+              headingRef={panelHeading}
+            />
+          </div>
           <RecentPanel tree={tree} recent={recent.slice(0, SHOWN)} leaves={leaves} now={now} onSelect={(id) => select(id, "panel")} />
           {started && <KeepGarden id={garden.learner.id} />}
           {garden.time_travel && garden.beds.length > 0 && <DemoClock busy={busy} onSkip={skip} />}
@@ -495,9 +516,11 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
     .filter((d): d is string => !!d)
     .map(Date.parse)
     .sort((a, b) => a - b)[0];
+  // "Faded" only describes a concept that had held a check (Blossom or beyond) and is now due.
   const faintest = all
     .filter((c) => c.due)
     .map((c) => ({ c, s: plantFor(c, now, garden.desired_retention) }))
+    .filter(({ s }) => s.stage === "blossom" || s.stage === "green-fruit" || s.stage === "ripe-fruit")
     .sort((a, b) => (a.s.recall ?? 1) - (b.s.recall ?? 1))[0];
   const starter = garden.beds.length === 0 ? garden.catalog.find((s) => !s.planted) : undefined;
 

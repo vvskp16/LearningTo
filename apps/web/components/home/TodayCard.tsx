@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { Plant } from "@/components/plant/Plant";
 import { downloadCheckEvent } from "@/lib/calendar";
-import { checksReady, startChecks } from "@/lib/home/mission";
+import { startChecks } from "@/lib/home/mission";
 import { FIRST_CHECK_RULE, nextCheckLine, relearnLine, type Placed, type Suggestion } from "@/lib/home/today";
 import { statusPhrase } from "@/lib/plant/status";
 import { btn } from "@/lib/ui";
@@ -44,7 +44,7 @@ export function TodayCard({
         {n > 0 ? (
           <>
             <h2 id={TODAY_HEADING_ID} tabIndex={-1} className="font-display text-2xl font-bold leading-tight text-balance outline-none sm:text-3xl">
-              {checksReady(n)}
+              Today&apos;s checks
             </h2>
             <p className="mt-2 max-w-prose text-pretty text-ink-2">
               A check is one new question with no help. It shows what you can still do on your own, and sets when the next check

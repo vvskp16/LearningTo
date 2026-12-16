@@ -106,27 +106,6 @@
   border-radius: 6px;
   margin-bottom: 0.75rem;
 }
-/* Reset view: a real button in the stage's bottom-right corner, matching Customize. */
-.branch-scene button.branch-caption {
-  top: auto;
-  left: auto;
-  bottom: 1%;
-  right: 1%;
-  transform: none;
-  min-height: 2.25rem;
-  padding: 0.375rem 0.75rem;
-  background: #12363fe6;
-  border: var(--line);
-  border-radius: 9px;
-  color: var(--color-on-deck);
-  font: 500 0.875rem/1.2 var(--font-sans);
-  white-space: nowrap;
-}
-.branch-scene button.branch-caption:hover {
-  background: #23535c;
-  border-color: #72d6bd;
-}
-
 .branch-name {
   z-index: 1;
   transition:
@@ -148,9 +127,6 @@
   }
   .branch-name small {
     display: none;
-  }
-  .branch-scene button.branch-caption {
-    min-height: 2.75rem;
   }
 }
 .branch-info p + p {
@@ -192,17 +168,30 @@
   transition: opacity 140ms ease-out;
   position: absolute;
   right: 100%;
+  top: 50%;
+  translate: 0 -50%;
   padding: 0.35cqw 0.65cqw;
   border-radius: 0.65cqw;
   background: #081e25cf;
   font-size: max(var(--text-caption), 1.53cqw);
   text-align: right;
   width: max-content;
-  max-width: max(9rem, 16cqw);
+  max-width: max(12rem, 26cqw);
   line-height: 1.24;
 }
-.branch-scene:not(.turning, .off-axis) .focused-tip span {
+/* The selected concept and every check-ready concept on the branch in front say their name and stage. */
+.branch-scene:not(.turning, .off-axis) .growth-tip[data-label] span,
+.growth-tip:is(:hover, :focus-visible) span {
   opacity: 1;
+}
+.growth-tip:is(:hover, :focus-visible) span {
+  z-index: 3;
+}
+/* Beside the marker: left by default, right when the left is taken (set by useCanopy). */
+.growth-tip[data-side="r"] span {
+  right: auto;
+  left: 100%;
+  text-align: left;
 }
 .branch-scene.turning .growth-tip {
   pointer-events: none;
@@ -212,7 +201,14 @@
     display: none;
   }
 }
-.branch-scene .focused-tip {
+.growth-tip b {
+  display: block;
+  font-weight: 600;
+}
+.growth-tip small {
+  font-size: max(var(--text-caption), 1.34cqw);
+}
+.branch-scene .growth-tip[data-label] {
   z-index: 2;
 }
 
@@ -228,13 +224,62 @@
 }
 
 /*
- * Phones: Customize and Reset view leave the tree. They sit in a strip under it, so they never
- * cover a branch label, a marker or the rotate arrows. (Below 36rem the stage is under 550 px.)
+ * The controls bar: Rotate, Reset view, Customize and Flat view in one group. Bottom-right over the tree
+ * on desktop; on phones it is a strip under the tree, clear of branches, markers and rotate arrows.
  */
+.th-controls {
+  position: absolute;
+  right: 1%;
+  bottom: 1%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: #0c2a32f2;
+  border: var(--line);
+  border-radius: 12px;
+  color: var(--color-on-deck);
+  font: 500 0.875rem/1.2 var(--font-sans);
+}
+.rotate-pair {
+  display: flex;
+  gap: 2px;
+  padding-right: 3px;
+  margin-right: 1px;
+  border-right: var(--line);
+}
+.th-controls :is(button, a).tree-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 2.25rem;
+  min-width: 2.25rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.th-controls :is(button, a).tree-control.icon {
+  padding: 0;
+}
+.th-controls :is(button, a).tree-control:is(:hover, [aria-expanded="true"]) {
+  background: #23535c;
+  border-color: #72d6bd;
+}
+.th-controls :focus-visible {
+  outline: 3px solid var(--color-on-deck);
+  outline-offset: 2px;
+}
 @media (max-width: 35.99rem) {
   .th-scene {
     aspect-ratio: auto;
-    padding-bottom: 3.5rem;
   }
   .branch-scene {
     position: relative;
@@ -242,19 +287,66 @@
     width: 100%;
     aspect-ratio: 690/556;
   }
-  .branch-scene button.tree-customize,
-  .branch-scene button.branch-caption {
-    top: 100%;
-    bottom: auto;
+  .th-controls {
+    position: static;
     margin-top: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .th-controls :is(button, a).tree-control {
     min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding-inline: 0.5rem;
   }
-  .branch-scene button.tree-customize {
-    left: 0;
-    right: auto;
-  }
-  .branch-scene button.branch-caption {
-    right: 0;
-    left: auto;
-  }
+}
+
+/* The info card. */
+.info-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.25;
+  margin-bottom: 0.25rem;
+}
+.concept-links {
+  margin-top: 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.concept-links dt {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-on-deck-2);
+  letter-spacing: 0.02em;
+}
+.concept-links dd {
+  color: var(--color-on-deck);
+}
+.branch-info button.link-name {
+  display: inline;
+  min-height: 1.5rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #94efc7;
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.soft-note {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+/* The one secondary action: outlined, never saffron. The mission keeps the only saffron button. */
+.branch-info a.info-action {
+  margin-top: 1rem;
+  padding: 0 1rem;
+  border: 1px solid #72d6bd;
+  border-radius: 9px;
+  color: var(--color-on-deck);
+  text-decoration: none;
+}
+.branch-info a.info-action:hover {
+  background: #23535c;
 }

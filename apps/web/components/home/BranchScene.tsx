@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApiGarden } from "@/lib/api/types";
 import { checksReady, heroStageWord } from "@/lib/home/mission";
+import { stageName } from "@/lib/plant/stage-words";
+import { conceptLinks, linkNames } from "@/lib/tree/concept-links";
 import { TreeSettings, type TreeStyle } from "./TreeSettings";
 import { useCanopy } from "./useCanopy";
 import { orbit } from "./canopy-model";
@@ -18,6 +21,15 @@ function roving(key: string, index: number, count: number): number | null {
   if (key === "End") return count - 1;
   return null;
 }
+
+/** The flat (list) view of the skill tree. The tree remembers the choice under this key; `?view=list` says it in the URL. */
+const FLAT_VIEW = { href: "/tree?view=list", storageKey: "learningto.treeView" };
+
+const Chevron = ({ dir }: { dir: -1 | 1 }) => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <path d={dir < 0 ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"} />
+  </svg>
+);
 
 /**
  * The hero's tree and the panels around it. `lead` (today's mission) comes first in
@@ -97,7 +109,6 @@ export function BranchScene({
               }
             }}
           />
-          <TreeSettings style={style} onChange={setStyle} />
           {[-1, 1].map((dir) => (
             <button
               key={dir}
@@ -106,7 +117,7 @@ export function BranchScene({
               className="orbit-control"
               style={at(dir < 0 ? 321 : 959, 415)}
               onClick={() => select(active + dir)}
-              aria-label={dir < 0 ? "Previous branch" : "Next branch"}
+              aria-hidden="true"
             />
           ))}
           <div className="tip-layer" role="group" aria-label="Branches">
@@ -147,8 +158,9 @@ export function BranchScene({
                 data-concept-id={node.id}
                 data-stage={node.status.stage ?? "unplanted"}
                 data-due={node.status.due || undefined}
+                data-label={(i === active && (topic === node.id || node.status.due)) || undefined}
                 tabIndex={node.id === tipStop ? 0 : -1}
-                className={"growth-tip" + (i === active ? " focused-tip" : "")}
+                className="growth-tip"
                 aria-pressed={topic === node.id}
                 aria-label={tipWords(node)}
                 title={tipWords(node)}
@@ -163,15 +175,47 @@ export function BranchScene({
                 }}
               >
                 <span>
-                  {node.title}
-                  {node.status.due && <small>Check ready</small>}
+                  <b>{node.title}</b>
+                  <small>
+                    {heroStageWord(node.status.stage)}
+                    {node.status.due && " · Check ready"}
+                  </small>
                 </span>
               </button>
             ))}
           </div>
-          <button type="button" className="branch-caption" onClick={() => select(0, true)}>
+        </div>
+        <div className="th-controls" role="group" aria-label="Tree controls">
+          <span className="rotate-pair">
+            {[-1, 1].map((dir) => (
+              <button
+                key={dir}
+                type="button"
+                className="tree-control icon"
+                onClick={() => select(active + dir)}
+                aria-label={dir < 0 ? "Rotate to the previous branch" : "Rotate to the next branch"}
+              >
+                <Chevron dir={dir as -1 | 1} />
+              </button>
+            ))}
+          </span>
+          <button type="button" className="tree-control" onClick={() => select(0, true)}>
             Reset view
           </button>
+          <TreeSettings style={style} onChange={setStyle} />
+          <Link
+            href={FLAT_VIEW.href}
+            className="tree-control"
+            onClick={() => {
+              try {
+                localStorage.setItem(FLAT_VIEW.storageKey, "list");
+              } catch {
+                /* the link still opens the tree */
+              }
+            }}
+          >
+            Flat view
+          </Link>
         </div>
       </div>
       {legend}
@@ -182,7 +226,7 @@ export function BranchScene({
           value={topic ?? ""}
           onChange={(e) => setTopic(e.target.value || undefined)}
         >
-          <option value="">{branch.title}</option>
+          <option value="">Pick a concept</option>
           {nodes.map((node) => (
             <option value={node.id} key={node.id}>
               {node.title}
@@ -194,12 +238,18 @@ export function BranchScene({
           {concept ? tipWords(concept) : branch.title + ", " + progress + (dueHere ? ", " + checksReady(dueHere) : "")}
         </p>
 
+        <h2 className="info-title">{concept ? concept.title : branch.title}</h2>
         {concept ? (
           <>
-            <p className="stage-line">
-              {heroStageWord(concept.status.stage)}. {concept.status.earned}
-            </p>
-            <p>{concept.status.checkLine ?? concept.summary}</p>
+            <p className="stage-line">{concept.status.stage ? stageName(concept.status.stage) : heroStageWord(null)}</p>
+            <p>{concept.status.checkLine ?? concept.status.earned}</p>
+            <ConceptLinks
+              links={conceptLinks(garden, concept.id)}
+              onOpen={(id) => {
+                const to = tips.find((t) => t.node.id === id);
+                if (to) select(to.branch, false, id);
+              }}
+            />
           </>
         ) : (
           <>
@@ -220,6 +270,7 @@ export function BranchScene({
           </>
         )}
         <a
+          className="info-action"
           href={
             planted
               ? "/skills/" + skill.id + (concept ? "?c=" + concept.id : "")
@@ -229,6 +280,36 @@ export function BranchScene({
           {concept ? "View concept" : planted ? "Open skill" : "Explore skill"}
         </a>
       </div>
+    </>
+  );
+}
+
+/** What a concept needs first and what it opens next. Soft: a prerequisite never blocks opening a concept. */
+function ConceptLinks({ links, onOpen }: { links: ReturnType<typeof conceptLinks>; onOpen: (id: string) => void }) {
+  if (!links.known) return <p>Plant this skill to see how its concepts connect.</p>;
+  const pending = links.needsFirst.filter((l) => !l.practised);
+  const names = (list: typeof pending) =>
+    list.map((l, i) => (
+      <span key={l.id}>
+        {i > 0 && (i === list.length - 1 ? " and " : ", ")}
+        <button type="button" className="link-name" onClick={() => onOpen(l.id)}>
+          {l.title}
+        </button>
+      </span>
+    ));
+  return (
+    <>
+      <dl className="concept-links">
+        <div>
+          <dt>Needs first</dt>
+          <dd>{pending.length ? names(pending) : links.needsFirst.length ? "Nothing left. " + linkNames(links.needsFirst) + " practised." : "Nothing. You can start now."}</dd>
+        </div>
+        <div>
+          <dt>Opens next</dt>
+          <dd>{links.opensNext.length ? names(links.opensNext) : "Nothing yet"}</dd>
+        </div>
+      </dl>
+      {pending.length > 0 && <p className="soft-note">You can open it anyway.</p>}
     </>
   );
 }

@@ -18,7 +18,7 @@ export function gardenProgress(tree: SkillTree, leaves: ReadonlyMap<string, Leaf
     const leaf = node.conceptId ? leaves.get(node.conceptId) : undefined;
     const result = {
       planted: leaf?.stage ? 1 : 0,
-      practised: (leaf?.state?.stageIndex ?? 0) > 0 ? 1 : 0,
+      practised: (leaf?.state?.stageIndex ?? 0) > 1 ? 1 : 0,
       recalled: (leaf?.state?.checksPassed ?? 0) > 0 ? 1 : 0,
       due: leaf?.due ? 1 : 0,
       recent: node.conceptId ? recent.has(node.conceptId) : false,

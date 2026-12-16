@@ -15,6 +15,8 @@ import { gardenProgress } from "@/lib/tree/garden-progress";
 import type { LeafStatus } from "@/lib/tree/leaf";
 
 const DAY_MS = 86_400_000;
+/** Blossom: the first stage only a held check earns. */
+const HELD_STAGE_INDEX = 4;
 
 /** Kept here so Today's code reads in one place; the phrases live with the plant status. */
 export { HEALTH_WORDS, statusPhrase as stateWords } from "@/lib/plant/status";
@@ -280,7 +282,7 @@ export interface WelcomeBack {
   daysAway: number;
   /** "9 weeks", "3 months". */
   away: string;
-  /** Solved concepts whose recall is below strong. */
+  /** Concepts that had held a check (Blossom or beyond) and whose recall is now below strong. Practice alone never "faded". */
   faded: number;
   dormant: number;
 }
@@ -303,7 +305,7 @@ export function welcomeBack(garden: ApiGarden, now: number, minDays = 14): Welco
   let dormant = 0;
   for (const p of placeConcepts(garden, now).values()) {
     if (!p.concept.memory) continue;
-    if (p.state.health !== "lush") faded++;
+    if (p.state.stageIndex >= HELD_STAGE_INDEX && p.state.health !== "lush") faded++;
     if (p.state.health === "dormant") dormant++;
   }
   const weeks = Math.round(daysAway / 7);
@@ -341,7 +343,7 @@ export interface AreaSummary {
   /** Concepts the catalog offers in this area. */
   concepts: number;
   planted: number;
-  /** Tried at least once (sprout or beyond), the hero tree's "Practised". */
+  /** Solved at least once (seedling or beyond), the hero tree's "Practised". A concept with only missed attempts is "Tried, not solved yet" and is not counted. */
   practised: number;
   /** Held at least one unaided check. */
   recalled: number;

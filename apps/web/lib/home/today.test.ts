@@ -194,16 +194,33 @@ describe("welcomeBack", () => {
   const faded = (id: string, at: string, stability: number) =>
     concept(id, { attempts: [{ at, kind: "practice", outcome: "alone" }], memory: memory(day(1), at, stability), due: true });
 
-  it("appears after time away and counts what faded, from the payload only", () => {
+  const held = (id: string, practised: string, checked: string) =>
+    concept(id, {
+      attempts: [
+        { at: practised, kind: "practice", outcome: "alone" },
+        { at: checked, kind: "check", outcome: "alone" },
+      ],
+      memory: memory(day(1), checked, 1),
+      due: true,
+    });
+
+  it("appears after time away and counts only concepts that had held a check as faded", () => {
     const longAgo = new Date(2026, 9, 9, 10).toISOString(); // 9 October: about 9 weeks before
-    const g = garden([plot("s", "Skill", [faded("a", longAgo, 40), faded("b", longAgo, 1), faded("c", longAgo, 1), concept("seed")])]);
+    const earlier = new Date(2026, 9, 7, 10).toISOString();
+    const g = garden([plot("s", "Skill", [held("a", earlier, longAgo), faded("b", longAgo, 1), faded("c", longAgo, 1), concept("seed")])]);
     const w = welcomeBack(g, NOW)!;
     expect(w.away).toBe("9 weeks");
-    expect(w.faded).toBe(3);
-    expect(w.dormant).toBe(2);
+    expect(w.faded).toBe(1);
+    expect(w.dormant).toBe(3);
     expect(welcomeLine(w)).toBe(
-      "You were away 9 weeks, and 3 concepts faded. Every stage you earned is kept, and one check brings each one back.",
+      "You were away 9 weeks, and 1 concept faded. Every stage you earned is kept, and one check brings each one back.",
     );
+  });
+
+  it("does not call practice-only concepts faded", () => {
+    const longAgo = new Date(2026, 9, 9, 10).toISOString();
+    const g = garden([plot("s", "Skill", [faded("a", longAgo, 40), faded("b", longAgo, 1)])]);
+    expect(welcomeBack(g, NOW)!.faded).toBe(0);
   });
 
   it("stays away for a recent visit or a learner who has done nothing", () => {
@@ -280,6 +297,19 @@ describe("areaSummaries", () => {
     expect(areas[0]).toMatchObject({ id: "a-music", planted: 0, practised: 0, due: 0 });
     expect(areas[0].concepts).toBeGreaterThan(1);
     expect(areas[1]).toMatchObject({ id: "a-math", concepts: 1, planted: 1, practised: 1, recalled: 0, due: 1 });
+  });
+});
+
+describe("areaSummaries after a missed first answer", () => {
+  it("reads a concept with only missed attempts as tried, not practised", () => {
+    const tree = buildTree(DEMO_CATALOG);
+    const missed = concept("add-two-digit-numbers", { attempts: [{ at: day(12), kind: "practice", outcome: "not-yet" }] });
+    const g = garden([plot("mental-addition", "Mental addition", [missed])]);
+    const leaves = new Map(
+      [...tree.byConcept.keys()].map((cid) => [cid, leafStatus(g.beds[0].concepts.find((c) => c.id === cid), NOW, 0.9)]),
+    );
+    expect(leaves.get("add-two-digit-numbers")?.label).toBe("Tried, not solved yet");
+    expect(areaSummaries(tree, leaves)[1]).toMatchObject({ planted: 1, practised: 0 });
   });
 });
 

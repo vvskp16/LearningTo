@@ -46,7 +46,7 @@ describe("plant status phrases", () => {
     expect(statusPhrase(concept(), state("seed", 0, "lush", null))).toBe("Planted, not tried yet");
     expect(statusPhrase(concept({ suggested: true }), state("seed", 0, "lush", null))).toBe("Planted, suggested next");
     expect(statusPhrase(concept({ attempts: [{ at: "", kind: "practice", outcome: "not-yet" }] }), state("sprout", 1, "lush", null))).toBe(
-      "Practised, not solved yet",
+      "Tried, not solved yet",
     );
     for (const h of HEALTH_BANDS) expect(healthPhrase(h)).not.toMatch(/\d|%/);
     expect(healthPhrase("dormant")).toBe("Dormant, roots alive");
