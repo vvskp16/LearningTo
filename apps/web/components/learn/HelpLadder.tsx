@@ -68,7 +68,7 @@ export function HelpLadder({
           </div>
         ))}
         {next && !finished && (
-          <button type="button" className={btn.help} onClick={onOpen} disabled={busy}>
+          <button type="button" className={`${btn.help} min-h-11 sm:min-h-0`} onClick={onOpen} disabled={busy}>
             {next.ask}
           </button>
         )}

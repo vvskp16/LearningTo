@@ -4,16 +4,17 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loading, Problem } from "@/components/app/States";
 import { api } from "@/lib/api/client";
-import { skillForConcept } from "@/lib/api/garden";
+import { checkOpensAt, skillForConcept } from "@/lib/api/garden";
 import { isMissingLearner, useLearner } from "@/lib/api/learner";
-import { whenDue } from "@/lib/api/plant";
 import type { ApiConcept } from "@/lib/api/types";
 import { ExerciseInterrupted, runExercise, type ExerciseAction, type ExerciseFrame, type ExerciseResult } from "@/lib/api/workbench";
 import { downloadCheckEvent } from "@/lib/calendar";
+import { FIRST_CHECK_RULE, opensWhen } from "@/lib/home/today";
 import { btn } from "@/lib/ui";
 import { ExerciseSurface, useExerciseSurfaces } from "./ExerciseSurface";
 import { PlantCard } from "./PlantCard";
-import { afterLayout, reducedMotion, reveal } from "./reveal";
+import { reducedMotion, reveal } from "./reveal";
+import { useTaskFocus } from "./useTaskFocus";
 
 /** An unplanted skill: practice waits until the learner chooses to plant it (the app never plants on its own). */
 type Gate = { skillId: string; skillTitle: string; concepts: number; conceptTitle: string; conceptSummary: string };
@@ -133,19 +134,9 @@ export function Workbench({ conceptId }: { conceptId: string }) {
     if (rendered?.surfaces && rendered.frame.result?.correct) reveal(resultRef.current);
   }, [rendered]);
 
-  // After planting, the first problem replaces the button that was focused: put focus on its heading.
+  // Each new problem takes focus on its heading (also after planting, when the button that had it is gone).
   const surfaceRef = useRef<HTMLDivElement>(null);
-  const plantedFocus = useRef(false);
-  useEffect(() => {
-    if (!planted || plantedFocus.current || !rendered?.surfaces) return;
-    plantedFocus.current = true;
-    afterLayout(() => {
-      const heading = surfaceRef.current?.querySelector<HTMLElement>("h1");
-      if (!heading) return;
-      heading.tabIndex = -1;
-      heading.focus({ preventScroll: true });
-    });
-  }, [planted, rendered]);
+  useTaskFocus(rendered?.surfaces ? rendered.frame.item.id : null);
 
   const retryButton = (primary: boolean) => (
     <button type="button" className={primary ? btn.primary : btn.secondary} disabled={busy}
@@ -183,7 +174,7 @@ export function Workbench({ conceptId }: { conceptId: string }) {
   return (
     <Shell>
       <nav aria-label="Breadcrumb" className="text-sm text-ink-3">
-        <Link className="inline-flex min-h-6 items-center hover:underline" href={`/skills/${item.skill_id}?c=${item.concept_id}`}>
+        <Link className="inline-flex min-h-11 items-center hover:underline sm:min-h-6" href={`/skills/${item.skill_id}?c=${item.concept_id}`}>
           ← {item.concept_title}
         </Link>
       </nav>
@@ -239,7 +230,7 @@ function PlantFirst({ gate, busy, error, onPlant }: { gate: Gate; busy: boolean;
   return (
     <>
       <nav aria-label="Breadcrumb" className="text-sm text-ink-3">
-        <Link className="inline-flex min-h-6 items-center hover:underline" href={`/skills/${gate.skillId}`}>
+        <Link className="inline-flex min-h-11 items-center hover:underline sm:min-h-6" href={`/skills/${gate.skillId}`}>
           ← {gate.skillTitle}
         </Link>
       </nav>
@@ -295,14 +286,15 @@ function Outcome({
 }) {
   const alone = result.outcome === "alone";
   const eliminated = result.outcome === "not-yet";
-  const dueAt = concept?.memory ? Date.parse(concept.memory.due_at) : null;
-  const when = dueAt !== null ? whenDue(dueAt, now) : null;
+  // The real date: the later of the scheduler's due time and a day after this practice.
+  const dueAt = concept?.memory ? checkOpensAt(concept.memory) : null;
+  const when = dueAt !== null ? opensWhen(dueAt, now) : null;
 
   const title = alone ? "Solved on your own" : eliminated ? "Found by ruling out" : result.help_used ? "Solved with help" : "Solved on a later try";
   const body = alone
     ? result.memory_started
-      ? `That starts the memory. Its first check comes ${when ?? "in a day or more"}, with no help.`
-      : `Good practice. It waters the plant; the check ${when ?? "later"} is what grows it.`
+      ? `That starts the memory. ${when ? `Its first check opens ${when}, with no help.` : FIRST_CHECK_RULE}`
+      : `Good practice. It waters the plant; the next check${when ? `, which opens ${when},` : ""} is what grows it.`
     : eliminated
       ? "Ruling out the other choices finds the answer, but it doesn't show you know it, so the plant doesn't grow yet. Read the worked answer, then try a similar one."
       : `That waters the plant. Now try a similar one on your own, first pick and no hints: that's what grows it.${result.memory_started ? " It also starts the memory." : ""}`;
@@ -315,7 +307,7 @@ function Outcome({
       <p className="text-ink-2">{body}</p>
       {result.solution && (
         <details className="group text-[15px]" open={!alone}>
-          <summary className="cursor-pointer font-medium text-link">Worked answer</summary>
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-link sm:min-h-6">Worked answer</summary>
           <ul className="mt-2 space-y-1 border-l-[3px] border-rule pl-3 text-ink-2">
             {result.solution.steps.map((s) => (
               <li key={s}>{s}</li>
@@ -341,10 +333,10 @@ function Outcome({
         <Link className={btn.secondary} href={`/skills/${skillId}?c=${conceptId}`}>
           Back to the bed
         </Link>
-        <Link className={btn.quiet} href={`/tree?at=k-${conceptId}`}>View in skill tree</Link>
+        <Link className={`${btn.quiet} min-h-11 sm:min-h-6`} href={`/tree?at=k-${conceptId}`}>View in skill tree</Link>
       </div>
       {result.memory_started && dueAt !== null && (
-        <button type="button" className={btn.quiet + " px-0 text-sm"} onClick={() => downloadCheckEvent(dueAt, now)}>
+        <button type="button" className={btn.quiet + " min-h-11 px-0 text-sm sm:min-h-6"} onClick={() => downloadCheckEvent(dueAt, now)}>
           Add the check to my calendar
         </button>
       )}

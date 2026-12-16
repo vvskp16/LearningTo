@@ -174,12 +174,12 @@ DURS = ("w", "h", "q", "8", "16")
 # Every surface id each concept could produce before the banks were expanded, with the prompt it meant.
 # Stored history refers to these ids, so each must still name the same question.
 LEGACY = {
-    "lines-spaces": ({f"pos{p}" for p in range(9)}, "Where is the marked note? Count from the bottom."),
-    "treble-notes": ({f"treble:{p}" for p in range(-1, 10)}, "Name the marked note."),
-    "bass-notes": ({f"bass:{p}" for p in range(-1, 10)}, "Name the marked note."),
+    "lines-spaces": ({f"pos{p}" for p in range(9)}, "Where is this note? Count from the bottom."),
+    "treble-notes": ({f"treble:{p}" for p in range(-1, 10)}, "Name this note."),
+    "bass-notes": ({f"bass:{p}" for p in range(-1, 10)}, "Name this note."),
     "ledger-lines": (
         {f"{c}:{p}" for c in ("treble", "bass") for p in (-2, -3, -4, -5, -6, 10, 11, 12, 13, 14)},
-        "Name the marked note.",
+        "Name this note.",
     ),
     "note-values": ({f"note:{d}" for d in DURS}, "In 4/4 time, how many beats does this note last?"),
     "rests": ({f"rest:{d}" for d in DURS}, "In 4/4 time, how many beats is this rest silent?"),

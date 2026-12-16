@@ -194,7 +194,7 @@ def _lines_spaces_place(rng: random.Random, seed: int) -> Item:
         "lines-spaces",
         seed,
         f"pos{pos}",
-        "Where is the marked note? Count from the bottom.",
+        "Where is this note? Count from the bottom.",
         _figure(clef, [_note(pos, mark=True)]),
         build_choices(rng, label, distractors),
         [
@@ -290,7 +290,7 @@ def _lines_spaces_find(rng: random.Random, seed: int) -> Item:
 
 
 def _lines_spaces_step(rng: random.Random, seed: int) -> Item:
-    """Name the line or space one step above or below the marked note."""
+    """Name the line or space one step above or below the note."""
     up = rng.random() < 0.5
     pos = rng.randint(0, 7) if up else rng.randint(1, 8)
     clef: Clef = rng.choice(["treble", "bass"])
@@ -299,7 +299,7 @@ def _lines_spaces_step(rng: random.Random, seed: int) -> Item:
     way, side = ("up", "above") if up else ("down", "below")
     label = _line_space_label(dest)
     distractors: list[tuple[str, str | None]] = [
-        (_line_space_label(pos), f"That's where the marked note is. Move one step {way}.")
+        (_line_space_label(pos), f"That's where this note is. Move one step {way}.")
     ]
     if 0 <= pos + 2 * move <= 8:
         distractors.append(
@@ -312,7 +312,7 @@ def _lines_spaces_step(rng: random.Random, seed: int) -> Item:
         "lines-spaces",
         seed,
         f"{way}:pos{pos}",
-        f"Which line or space is one step {side} the marked note?",
+        f"Which line or space is one step {side} this note?",
         _figure(clef, [_note(pos, mark=True)]),
         build_choices(rng, label, distractors),
         [
@@ -321,7 +321,7 @@ def _lines_spaces_step(rng: random.Random, seed: int) -> Item:
                 "walkthrough",
                 "Find the note, then step",
                 (
-                    f"First find the marked note: it is {_where(pos)}.",
+                    f"First find the note: it is {_where(pos)}.",
                     "Lines and spaces take turns: line, space, line, space.",
                     f"Move one step {way} from there.",
                 ),
@@ -330,7 +330,7 @@ def _lines_spaces_step(rng: random.Random, seed: int) -> Item:
                 "solution",
                 "Worked answer",
                 (
-                    f"The marked note is {_on_or_in(pos)}.",
+                    f"The note is {_on_or_in(pos)}.",
                     f"One step {way} is {label.lower()}.",
                 ),
             ),
@@ -347,7 +347,7 @@ def verify_lines_spaces(item: Item) -> str:
         notes = _notes(item)
         return _the_one([i for i, n in enumerate(notes) if readers.line_or_space(n["pos"]) == want], "note")
     pos = _marked(item)[0]["pos"]
-    asked = _asked(item, r"Which line or space is one step (above|below) the marked note\?")
+    asked = _asked(item, r"Which line or space is one step (above|below) this note\?")
     if asked:
         pos += 1 if asked[1] == "above" else -1
     if not 0 <= pos <= 8:
@@ -397,7 +397,7 @@ def _naming_item(
         concept,
         seed,
         f"{clef}:{pos}",
-        "Name the marked note.",
+        "Name this note.",
         _figure(clef, [_note(pos, mark=True)]),
         build_choices(rng, answer, distractors),
         [
