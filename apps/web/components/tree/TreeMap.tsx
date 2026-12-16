@@ -187,7 +187,6 @@ const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: 
           <use href="#tm-set-near" fill="url(#tm-bark-grad)" />
         </g>
         <use href="#tm-set-near" fill="#d8b183" opacity={0.2} transform="translate(-3 -2)" filter="url(#tm-blur3)" />
-        <use href="#tm-set-near" fill="none" stroke="#8fe9e0" strokeOpacity={0.4} strokeWidth={1.4} transform="translate(2 -1.4)" />
       </g>
 
     </>
@@ -418,22 +417,24 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         const sub = needs.get(n.conceptId!) ?? leaf?.label ?? "";
         const current = n.id === selected.id;
         const labels = !phone || current || !!leaf?.due;
+        const compact = !phone && size.w - inset.l < 720 && !current && !leaf?.due;
         const flip = at.x > size.w * 0.7;
-        const textW = labels ? Math.min(250, Math.max(n.title.length * 8.6, (sub.length + 10) * 6.9, 90)) : 0;
+        const textW = labels ? Math.min(250, Math.max(n.title.length * 8.6, compact ? 0 : (sub.length + 10) * 6.9, 90)) : 0;
         const w = plantPx + (labels ? textW + 10 : 0);
         const side = flip ? -1 : 1;
-        return { id: String(i), x: at.x + (side * (w - plantPx)) / 2, y: at.y - plantPx * 0.12, w, h: Math.max(plantPx, 44) + 6, flip, rot: 0, textW, labels };
+        return { id: String(i), x: at.x + (side * (w - plantPx)) / 2, y: at.y - plantPx * 0.12, w, h: Math.max(plantPx, 44) + 6, flip, rot: 0, textW, labels, compact };
       }
       const seg = painted.segs.find((g) => g.id === n.id);
-      const mid = seg ? quadPt(seg.p0, seg.c, seg.p1, n.kind === "area" ? 0.55 : 0.6) : signAnchor(tree, geo, n.id);
+      const mid = seg && n.kind === "topic" ? quadPt(seg.p0, seg.c, seg.p1, 0.7) : signAnchor(tree, geo, n.id);
       const at = toScreen(cam, size.w, size.h, mid);
       const sub = countLine(tree, n.id);
       const w = Math.min(320, Math.max(n.title.length * areaFont * 0.78, sub.length * 7, 80)) + 16;
-      return { id: String(i), x: at.x, y: at.y, w, h: areaFont + 30, flip: false, rot: seg ? segDeg(seg.p0, seg.c, seg.p1) : dirDeg(geo.nodes.get(n.id)!.angle), textW: 0, labels: true };
+      return { id: String(i), x: at.x, y: at.y, w, h: areaFont + 30, flip: false, rot: seg && n.kind === "topic" ? segDeg(seg.p0, seg.c, seg.p1) : dirDeg(geo.nodes.get(n.id)!.angle), textW: 0, labels: true };
     });
     // Signs sit in the free part of the scene: under the top bar, right of the card, above the controls.
     const free = boxes.filter((b) => !("fixed" in b && b.fixed));
-    const region = { l: inset.l, t: top, w: size.w - inset.l, h: size.h - top - (phone ? 10 : 70) };
+    const pill = boxes.find((b) => "fixed" in b && b.fixed);
+    const region = { l: inset.l, t: top, w: size.w - inset.l, h: (pill ? pill.y - 8 : size.h - (phone ? 10 : 70)) - top };
     const moved = separate(
       free.map((b) => ({ id: b.id, x: b.x - region.l, y: b.y - region.t, w: b.w, h: b.h })),
       region.w,
@@ -630,7 +631,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
               </span>
               <span className={box.labels ? "tree-plant-text" : "sr-only"} style={{ width: box.textW || undefined }}>
                 <span className="tree-plant-name block">{n.title}</span>
-                <span className="tree-plant-line block" style={{ color: accentFor(leaf, nf) }}>
+                <span className={"tree-plant-line block" + (("compact" in box && box.compact) ? " sr-only" : "")} style={{ color: accentFor(leaf, nf) }}>
                   {pic && <span aria-hidden="true">{pic} · </span>}
                   {sub}
                 </span>

@@ -150,7 +150,7 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 }
 
 /* ---- map: a dark scene with glass over it */
-.tree-layout { --scene-h: clamp(620px, 84vh, 780px); }
+.tree-layout { --scene-h: clamp(640px, calc(100vh - 190px), 760px); }
 .tree-map-wrap { position: relative; }
 .tree-map {
   position: relative;
@@ -527,7 +527,7 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 /* the glass info card */
 .tree-glass-card { padding: 16px 18px 18px; border-radius: 16px; }
 @media (min-width: 1024px) {
-  .tree-info[data-glass] .tree-glass-card { max-height: calc(var(--scene-h) - 76px - 168px); overflow-y: auto; }
+  .tree-info[data-glass] .tree-glass-card { max-height: calc(var(--scene-h) - 76px - 156px); overflow-y: auto; }
 }
 .tree-glass-icon { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 14px; background: radial-gradient(circle, rgb(255 200 140 / 0.18), transparent 70%); }
 .tree-glass-stage { font-size: 14px; font-weight: 700; color: #ffd9a3; margin-top: 2px; }
