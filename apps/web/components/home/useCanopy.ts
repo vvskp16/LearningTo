@@ -132,7 +132,7 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
           .map((p) => ({ x: (p.x / 690) * width, y: (p.y / 556) * height, turn: Math.max(-24, Math.min(24, (p.angle * 180) / Math.PI)) }))
           .sort((p, q) => Math.hypot(p.x - nominal.x, p.y - nominal.y) - Math.hypot(q.x - nominal.x, q.y - nominal.y));
         let chosen: { x: number; y: number; turn: number; shrink: number } | null = null;
-        search: for (const shrink of [1, 0.82]) {
+        search: for (const shrink of [1, 0.82, 0.68]) {
           for (const spot of spots) {
             const r = (spot.turn * Math.PI) / 180;
             const hw = (w * Math.abs(Math.cos(r)) + h * Math.abs(Math.sin(r))) * shrink;
@@ -144,11 +144,24 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
             }
           }
         }
+        const clear = !!chosen;
         if (!chosen) {
-          const spot = spots[0];
-          chosen = { ...spot, shrink: isLit ? 1 : 0.82 };
-          if (!isLit) labels[i].dataset.quiet = "";
-        } else delete labels[i].dataset.quiet;
+          // Nowhere fully clear: at least keep off the plants.
+          for (const shrink of [1, 0.82, 0.68]) {
+            const spot = spots.find((p) => {
+              const box = around(p.x, p.y, w * shrink, h * shrink, 2);
+              return box.l >= 0 && box.r <= width && !markers.some((m) => hits(box, m.box));
+            });
+            if (spot) {
+              chosen = { ...spot, shrink };
+              break;
+            }
+          }
+        }
+        chosen ??= { ...spots[0], shrink: 0.82 };
+        // The lit name always reads; any other name with no clear stretch dims.
+        if (clear || isLit) delete labels[i].dataset.quiet;
+        else labels[i].dataset.quiet = "";
         const r = (chosen.turn * Math.PI) / 180;
         obstacles.push({
           l: chosen.x - (w * Math.abs(Math.cos(r)) + h * Math.abs(Math.sin(r))) * chosen.shrink - 2,

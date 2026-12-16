@@ -126,7 +126,7 @@
   text-transform: none;
   color: #d5efe9;
 }
-/* A name with no clear stretch of bough waits for hover or focus; the button stays in the tab order. */
+/* A name with no clear stretch of bough goes quiet; hover or focus brings it back. It stays a button in the tab order. */
 .branch-name[data-quiet]:not(:hover, :focus-visible, .lit) {
   opacity: 0;
 }
@@ -141,7 +141,7 @@
     max-width: 40%;
     text-align: center;
   }
-  .branch-name small {
+  .branch-scene .branch-name small {
     display: none;
   }
 }
@@ -319,7 +319,7 @@
 .branch-scene.turning .growth-tip {
   pointer-events: none;
 }
-.branch-scene .growth-tip[data-label] {
+.branch-scene .growth-tip {
   z-index: 2;
 }
 .branch-scene .growth-tip[aria-pressed="true"] {
