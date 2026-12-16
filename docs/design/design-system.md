@@ -257,10 +257,10 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 | Green fruit | Green fruit | Held a week | It held for a week. |
 | Ripe fruit | Ripe fruit | Held a month | It held for a month. |
 
-- **Compact places** (both tree keys, status lines, search results, tiles) use the meaning on its own: "Recalled, recall strong". **Detail places** (the concept panel, plant card, "How plants grow", the check log) use both: "Blossom — recalled".
+- **Compact places** (both tree keys, status lines, search results, tiles) use the meaning on its own: "Recalled, holding well". **Detail places** (the concept panel, plant card, "How plants grow", the check log) use both: "Blossom — recalled".
 - **One key.** Today's hero and `/tree` draw the same entries in the same order: Not planted, Planted, Practised, Recalled, Held a week, Held a month, then Check ready for the ring (Today) or blue dot (`/tree`). Both trees list every marker they draw.
 - **Next step is a goal.** "To reach Blossom: recall it on your own at least a day after you last practised it." Never past tense.
-- **Honest health.** Until a check has held, nothing says "recall strong" and no recall figure is shown: the words are "Practised, no check held yet". Health words and the recall gauge appear from Blossom on. Today shows no memory percentages.
+- **Honest health.** Until a check has held, nothing says "holding well" and no recall figure is shown: the words are "Practised, no check held yet". Health words and the recall gauge appear from Blossom on. Today shows no memory percentages.
 - **Check counts.** "N checks ready" and "Start N checks" everywhere; no arrow suffix.
 - **Tried is not practised.** A concept with only missed attempts reads "Tried, not solved yet" and does not count towards "N of M practised"; the count starts at the first solve (seedling).
 - **One glyph set (approved, 2026-12-16).** `components/tree/StageGlyph.tsx` draws every stage as flat 2D art from the plant tokens, with a different silhouette per stage: open ring (not planted), seed on soil, sprout (two round leaves), seedling (stem with leaf pairs), sapling (small tree), blossom (flower on a stem), green fruit (small round apple), ripe fruit (large apple with a shine). The tree map, both keys, search, panels, concept lists and the check log all use it, so a stage looks the same everywhere. No animation, no glow.

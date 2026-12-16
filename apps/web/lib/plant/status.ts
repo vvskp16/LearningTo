@@ -24,7 +24,7 @@ export function recallPhrase(state: PlantState): string {
 const sentence = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
 /**
- * Stage and health together, in the tree key's words: "Recalled, recall strong", "Planted, not tried yet",
+ * Stage and health together, in the tree key's words: "Recalled, holding well", "Planted, not tried yet",
  * "Tried, not solved yet" (missed attempts only, so not yet "Practised"). Health is only claimed once a check has held; before that it is "no check held yet".
  */
 export function statusPhrase(concept: ApiConcept, state: PlantState): string {

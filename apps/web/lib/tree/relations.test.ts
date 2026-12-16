@@ -16,6 +16,11 @@ describe("conceptRelations", () => {
     expect(r.opensNext.map((x) => x.id)).toEqual(["d"]);
     expect(conceptRelations("d", progress, () => false).unpractised.map((x) => x.id)).toEqual(["a", "b"]);
   });
+  it("leaves unpractised empty when every prerequisite is practised, so the card says nothing is left", () => {
+    const r = conceptRelations("d", progress, () => true);
+    expect(r.needsFirst).toHaveLength(2);
+    expect(r.unpractised).toEqual([]);
+  });
   it("is empty for an unplanted concept", () => {
     expect(conceptRelations("zz", progress, () => false)).toEqual({ needsFirst: [], unpractised: [], opensNext: [] });
   });

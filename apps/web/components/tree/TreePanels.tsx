@@ -219,7 +219,13 @@ export function LeafDetail({
         {relations.needsFirst.length > 0 && (
           <div>
             <dt className="text-[13px] font-semibold text-ink-3">Needs first</dt>
-            <dd>{conceptLinks(relations.needsFirst, true)}</dd>
+            <dd>
+              {relations.unpractised.length > 0 ? (
+                conceptLinks(relations.unpractised, true)
+              ) : (
+                <p className="mt-1">Nothing left. {relations.needsFirst.map((c) => c.title).join(", ")} practised.</p>
+              )}
+            </dd>
           </div>
         )}
         {relations.opensNext.length > 0 && (

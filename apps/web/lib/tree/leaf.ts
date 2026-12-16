@@ -9,7 +9,7 @@ export interface LeafStatus {
   /** Null until the learner plants the skill this leaf belongs to. */
   stage: GrowthStage | null;
   health: HealthBand | null;
-  /** Short text beside the leaf's name, in the words Today uses: "Recalled, recall strong", "Practised, check ready", "Not planted". */
+  /** Short text beside the leaf's name, in the words Today uses: "Recalled, holding well", "Practised, check ready", "Not planted". */
   label: string;
   /** What earned the stage, or how to begin. */
   earned: string;

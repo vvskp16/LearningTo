@@ -75,6 +75,14 @@
     grid-template-areas: "info browser today" "info browser side";
   }
 }
+/* The page container stops at 72rem, so even at 1440 a third column leaves the map ~466px: the right rail drops under the map at every width. */
+@media (min-width: 1024px) {
+  .tree-layout[data-info="open"] {
+    grid-template-columns: 264px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas: "info browser" "info today" "info side";
+  }
+}
 
 /* The search sits over the side column, so the two columns line up from the top. */
 @media (min-width: 1024px) {
@@ -251,6 +259,10 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   color: var(--color-ink);
 }
 .tree-controls button:hover { background: var(--color-sunk); }
+@media (min-width: 640px) and (max-width: 1279px) {
+  .tree-controls { flex-wrap: nowrap; gap: 0.25rem; }
+  .tree-controls button { padding: 0 0.5rem; font-size: 13px; gap: 0.25rem; }
+}
 .tree-controls-glyph { font-size: 1.15rem; line-height: 1; }
 @media (min-width: 640px) {
   .tree-controls {
