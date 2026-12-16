@@ -10,6 +10,7 @@ Status: living specification, v0.1. Approved items describe what the app does to
 - **Keep.** Plant illustrations that encode real learning state, one saffron primary action per screen, a separate help colour, Space Grotesk with IBM Plex Sans, the focus ring, and reduced-motion support.
 - **Improve (proposed).** One page width and canvas colour, a fixed type scale with 16 px body text, three radii and three elevations, disabled states that do not rely on opacity, and retiring generic treatments (monospace caps eyebrows, middle-dot strings, arrow-suffixed buttons).
 - **Home is Today (approved).** One `AppHeader`, then today's mission beside the rotating 3D tree, which shows one earned stage per planted concept. The mission is the page's h1 and holds its only saffron action, chosen from the learner's state (`lib/home/mission.ts`); a concept whose last check missed is offered for relearning first. The hero holds the page's only tree, with a ring on markers whose check is ready. Progress (the action card, progress by area with a link to `/tree`, next checks) and skill beds follow. The catalog map and List view live at `/tree`. See [Home: Today](#home-today-approved-2026-12-14).
+- **One stage vocabulary (approved).** Every screen takes stage words from `apps/web/lib/plant/stage-words.ts`: a picture name plus what it proves. See [Stage vocabulary](#stage-vocabulary-approved-2026-12-16).
 - **Known defects.** Several labels are 11–12 px. Fixed 2026-12-16: the skill tree (`/tree`) now uses the header's 72rem container and the app's one canvas colour.
 - **References.** For maintenance, the running app plus the approved baselines in `apps/web/e2e/visual.spec.ts-snapshots/`. Farm, orchard and valley studies are historical and are not design references.
 
@@ -197,6 +198,8 @@ The founder approved a mix of pilot directions B and C ([pilot directions](../..
   - **Layout.** The hero content uses the page container (72rem) and, from 1024 px, the main column plus a 360 px side column: the tree and its key on the left, the mission and the selected-branch panel on the right. Below 1024 px the order is mission, tree, key, then the branch panel.
   - **Sizes and keys.** Hero text is at least 13 px and mission body text is 16 px. Desktop text is never smaller than phone text. Customize and Reset view are real buttons, 36 px tall on desktop and 44 px on phones. The branch labels and the concept markers are each one Tab stop; arrow keys, Home and End move within them and turn the tree. The live region announces only the selected concept or branch, with the branch's ready checks.
   - **One tree (2026-12-16).** The hero tree is the only tree on Today; the lower "Your skill tree" card is gone (`components/tree/HomeGarden.tsx` is no longer rendered). Its plain-language counts moved to a "By area" card at the top of the side column: each area links to `/tree?at=`, says "N of M practised" (or "N concepts, not planted"), and adds "N recalled later" and "N checks ready" when non-zero. "Open the full skill tree" links to `/tree`.
+  - **Timing words, one source (2026-12-16).** Every sentence on Today that names when a check opens reads `checkOpensAt` (`lib/api/garden.ts`): the later of the scheduler's `due_at` and a day after the last practice or answer seen, as the API schedules it. Words come from `opensWhen` and `nextCheckLine` (`lib/home/today.ts`): "Next check: tomorrow from 8:56 AM", "Saturday 19 Dec" (weekday said once). The rule is stated as a consequence ("Practising first can move it later, to a day after you practise"; "no sooner than a day after you last practise it") and never promises "a day after" when the real date is later.
+  - **Hero details (2026-12-16).** The tree opens on the branch of the mission's concept, else the first planted branch. Hyphenated concept names do not break in the mission heading. The mission panel shares the page container's width at every size. Below 576 px Customize and Reset view sit in a strip under the tree, clear of branches and rotate arrows. With nothing due, the action card names the concept to practise without repeating the mission's "Try a problem" button. Day/Night is the plant-drawing look only (`LookSwitch`), not a page theme: the hero deck is always dark and Today has no night surface tokens.
   - **Check ready on the tree.** A marker whose check is ready carries a static 2 px ring in illustration saffron (`--th-due`, the blossom centre, not the `action` token) with a dark halo. Its name says "check ready", its label adds "Check ready" where labels show, and the branch panel says how many checks are ready on that branch and that their markers are ringed. The key adds "Check ready" with the ring drawing while any check is due. Nothing animates.
   - **Labels clear the controls.** As the tree turns, a branch label that would come within 24 px across or 8 px down of Customize or Reset view steps below (top corner) or above (bottom corner) it.
 - **Opening view.** The supplied mockup guides the teal layout. The canvas projects a three-dimensional tree beside the learner’s mission. The key is one row of marker drawings with one or two words each (Not planted, Planted, Practised, Recalled, Held a week, Held a month) and no usage instructions; the rotate arrows and branch labels show how to use the tree. The tree itself says Planted, not Seed. On phones the key sits directly under the tree. Drag horizontally for a continuous turn. Hover or select a branch label to bring it forward. Arrow keys turn the focused canvas by one branch. Reduced motion disables inertia and animated focus.
@@ -241,6 +244,26 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 - `prefers-reduced-motion` is respected (`useReducedMotion`).
 - `scripts/ui-shot.mjs` checks most of these mechanically (see the [review checklist](review-checklist.md)).
 
+## Stage vocabulary (approved, 2026-12-16)
+
+**Approved.** One module, `apps/web/lib/plant/stage-words.ts`, names every growth stage. No screen writes its own stage word.
+
+| Stage | Picture name | Meaning (key word) | What it proves |
+| --- | --- | --- | --- |
+| none | (open ring) | Not planted | The skill is not in the garden yet. |
+| Seed | Seed | Planted | You chose to learn it. |
+| Sprout, Seedling, Sapling | same | Practised | You tried it, solved it with help, or solved a similar one alone. No check yet. |
+| Blossom | Blossom | Recalled | You recalled it alone on an unseen problem a day or more later. |
+| Green fruit | Green fruit | Held a week | It held for a week. |
+| Ripe fruit | Ripe fruit | Held a month | It held for a month. |
+
+- **Compact places** (both tree keys, status lines, search results, tiles) use the meaning on its own: "Recalled, recall strong". **Detail places** (the concept panel, plant card, "How plants grow", the check log) use both: "Blossom — recalled".
+- **One key.** Today's hero and `/tree` draw the same entries in the same order: Not planted, Planted, Practised, Recalled, Held a week, Held a month, then Check ready for the ring (Today) or blue dot (`/tree`). Both trees list every marker they draw.
+- **Next step is a goal.** "To reach Blossom: recall it on your own at least a day after you last practised it." Never past tense.
+- **Honest health.** Until a check has held, nothing says "recall strong" and no recall figure is shown: the words are "Practised, no check held yet". Health words and the recall gauge appear from Blossom on. Today shows no memory percentages.
+- **Check counts.** "N checks ready" and "Start N checks" everywhere; no arrow suffix.
+- Words only: the rules that earn a stage stay in `lifecycle.ts`.
+
 ## Illustration and motion
 
 **Approved.**
@@ -267,6 +290,7 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 
 | Date | Decision | Status | Rationale |
 | --- | --- | --- | --- |
+| 2026-12-16 | One stage vocabulary from `lib/plant/stage-words.ts` (picture name plus meaning), one key for both trees, next steps worded as goals, no recall claim before a check holds | Approved (founder task) | The same stage had different names on Today, `/tree`, `/skills`, `/garden` and in the check log, and practice alone read as proof of recall. |
 | 2026-12-16 | Today has one header and one mission: remove the hero's own header, nav, task badge, avatar, evidence dialog and footer; make the state-aware mission the h1 and the only saffron action; align the hero to the page container. Follow-up the same day: relearn a missed check first, one tree (the lower tree card replaced by "By area"), a check-ready ring on hero markers, branch labels clear of the stage controls | Implemented for review | Founder direction keeps the 3D tree and daily mission. The 2026-12-16 audit found that Today read as two products with two navs and two primary actions, and that the hero's text, targets and keyboard order were below the approved rules. |
 | 2026-12-15 | Draw a planted concept as a small leaf bud, not a seed; replace the hero legend panel and footer hints with a one-row key; make the trees upright with realistic bark, roots, blossoms and fruit | Approved | Founder requested it: a bud reads as the leaf to come, and the tree should explain itself without instructions. The lifecycle keeps its "seed" stage name in data and other screens. |
 | 2026-12-15 | Show one earned marker per planted concept in both Today trees | Approved | Every marker represents learner progress. Only branch structure may be decorative. |

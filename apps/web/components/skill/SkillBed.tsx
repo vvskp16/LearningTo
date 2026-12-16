@@ -12,12 +12,14 @@ import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiConcept, ApiPlot } from "@/lib/api/types";
 import {
   GROWTH_STAGES,
-  STAGE_LABEL,
   nextGrowthStep,
+  recallChecked,
   type PlantState,
 } from "@/lib/plant/lifecycle";
+import { stageName, STAGE_PICTURE } from "@/lib/plant/stage-words";
+import { startChecks } from "@/lib/home/mission";
 import { firstCheckOpensAt } from "@/lib/plant/evidence";
-import { STATUS_CLASS, healthPhrase, plantStatus } from "@/lib/plant/status";
+import { STATUS_CLASS, plantStatus, recallPhrase } from "@/lib/plant/status";
 import { btn, pct } from "@/lib/ui";
 
 const TILE_W = 140;
@@ -90,7 +92,7 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
           </div>
           {plot.due_count > 0 && (
             <Link href="/check" className={`${btn.primary} min-h-11 self-start sm:self-auto`}>
-              Start checks · {plot.due_count}
+              {startChecks(plot.due_count)}
             </Link>
           )}
         </div>
@@ -290,12 +292,12 @@ function Detail({
       <div className="space-y-4 p-4">
         <div>
           <p className="text-sm">
-            <span className="font-medium">{STAGE_LABEL[state.stage]}</span>
-            {next && <span className="text-ink-3"> · next: {next.charAt(0).toLowerCase() + next.slice(1)}</span>}
+            <span className="font-medium">{stageName(state.stage)}</span>
+            {next && <span className="block text-ink-3">{next}</span>}
           </p>
           <ol className="mt-2 grid grid-cols-7 gap-1" aria-label={`Growth stage ${state.stageIndex + 1} of 7`}>
             {GROWTH_STAGES.map((g, i) => (
-              <li key={g} title={STAGE_LABEL[g]} className={`h-2 rounded-full ${i <= state.stageIndex ? "bg-grow" : "bg-rule"}`} />
+              <li key={g} title={STAGE_PICTURE[g]} className={`h-2 rounded-full ${i <= state.stageIndex ? "bg-grow" : "bg-rule"}`} />
             ))}
           </ol>
         </div>
@@ -303,10 +305,12 @@ function Detail({
         {m ? (
           <div className="space-y-3">
             <p className="text-sm text-ink-2">
-              <span className="font-medium text-ink">{healthPhrase(state.health)}.</span>{" "}
-              {state.health === "dormant" ? "One check wakes it." : state.health === "lush" ? "Nothing to do yet." : "A check brings it back."}
+              <span className="font-medium text-ink">{recallPhrase(state)}.</span>{" "}
+              {!recallChecked(state)
+                ? "Practice alone can't show you've recalled it. A check can."
+                : state.health === "dormant" ? "One check wakes it." : state.health === "lush" ? "Nothing to do yet." : "A check brings it back."}
             </p>
-            <RecallGauge recall={state.recall} />
+            {recallChecked(state) && <RecallGauge recall={state.recall} />}
             <RootsGauge stabilityDays={m.stability_days} />
             <dl className="grid grid-cols-3 gap-2 border-t border-rule pt-3 text-center">
               <Fact label="checks held" value={m.checks} />

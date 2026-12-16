@@ -5,7 +5,7 @@ export default async function PracticePage({ params }: { params: Promise<{ conce
   const { conceptId } = await params;
   return (
     <>
-      <AppHeader />
+      <AppHeader skip={{ href: "#task-h", label: "Skip to the problem" }} />
       <Workbench conceptId={conceptId} />
     </>
   );

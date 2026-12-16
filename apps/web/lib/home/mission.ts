@@ -4,10 +4,10 @@
  * grades or guesses. The hero card shows it, and it holds the page's only
  * saffron action.
  */
-import { whenDue } from "@/lib/api/plant";
 import type { ApiGarden } from "@/lib/api/types";
 import type { GrowthStage } from "@/lib/plant/lifecycle";
-import { dueItems, nextCheckAt, plural, RELEARN_LINE, shortDate, suggestedNext, welcomeBack, type Suggestion } from "./today";
+import { stageWord } from "@/lib/plant/stage-words";
+import { dueItems, FIRST_CHECK_RULE, nextCheckAt, nextCheckLine, plural, relearnLine, suggestedNext, welcomeBack, type Suggestion } from "./today";
 
 export type MissionKind =
   | "first-visit"
@@ -28,6 +28,8 @@ export interface Mission {
   body: string;
   /** An optional second line, such as how many checks a welcome back leads to. */
   detail?: string;
+  /** The concept this step is about, so the hero tree can open on its branch. */
+  conceptId?: string;
   cta: MissionCta;
 }
 
@@ -55,7 +57,7 @@ export function todayMission({
     return {
       kind: "first-visit",
       heading: "Start a skill you can keep",
-      body: "Practise a skill with help, then come back a day later to see what you can do on your own.",
+      body: "Practise a skill with help, then come back after a gap to see what you can do on your own. The first check opens no sooner than a day later.",
       cta: { label: "Choose a skill", href: `#${FIRST_SESSION_ID}`, focus: FIRST_SESSION_ID },
     };
   }
@@ -73,6 +75,7 @@ export function todayMission({
           ? `${plural(welcome.faded, "concept")} faded while you were away; everything you earned is kept.`
           : `Nothing faded in the ${welcome.away} you were away; everything you earned is kept.`,
       detail: `${checksReady(due.length)}. Each is one new question, with no help.`,
+      conceptId: due[0].concept.id,
       cta: checks,
     };
   }
@@ -82,6 +85,7 @@ export function todayMission({
       heading: checksReady(due.length),
       body: "Each is one new question, with no help. It shows what you can still do on your own.",
       detail: names(due.map((p) => p.concept.title)),
+      conceptId: due[0].concept.id,
       cta: checks,
     };
   }
@@ -99,8 +103,9 @@ export function todayMission({
     return {
       kind: "practise-next",
       heading: `Relearn ${next.concept.title}`,
-      body: `${back}${RELEARN_LINE}`,
+      body: `${back}${relearnLine(next.concept, now)}`,
       detail: `In ${next.skillTitle}.`,
+      conceptId: next.concept.id,
       cta: practise,
     };
   }
@@ -110,16 +115,18 @@ export function todayMission({
     return {
       kind: "all-clear-just-planted",
       heading: next ? `Start with ${next.concept.title}` : "Practise a concept",
-      body: `${back}Help is allowed. Solve it once and its first check opens a day after you last practise it.`,
+      body: `${back}Help is allowed. Solve it once. ${FIRST_CHECK_RULE}`,
+      conceptId: next?.concept.id,
       cta: practise ?? skills,
     };
   }
-  const opens = `The next check opens ${whenDue(at, now)}, ${shortDate(at)}.`;
+  const opens = nextCheckLine(at, now);
   if (next && practise) {
     return {
       kind: "practise-next",
       heading: `Practise ${next.concept.title}`,
       body: `${back}Nothing to check today. ${opens} Until then, try ${next.concept.title} in ${next.skillTitle}, with help.`,
+      conceptId: next.concept.id,
       cta: practise,
     };
   }
@@ -143,20 +150,5 @@ export function names(list: string[], max = 3): string {
  * every stage between a bud and a blossom as a leaf.
  */
 export function heroStageWord(stage: GrowthStage | null): string {
-  switch (stage) {
-    case null:
-      return "Not planted";
-    case "seed":
-      return "Planted";
-    case "sprout":
-    case "seedling":
-    case "sapling":
-      return "Practised";
-    case "blossom":
-      return "Recalled";
-    case "green-fruit":
-      return "Held a week";
-    case "ripe-fruit":
-      return "Held a month";
-  }
+  return stageWord(stage);
 }

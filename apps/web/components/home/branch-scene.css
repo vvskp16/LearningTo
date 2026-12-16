@@ -226,3 +226,35 @@
     transition: none;
   }
 }
+
+/*
+ * Phones: Customize and Reset view leave the tree. They sit in a strip under it, so they never
+ * cover a branch label, a marker or the rotate arrows. (Below 36rem the stage is under 550 px.)
+ */
+@media (max-width: 35.99rem) {
+  .th-scene {
+    aspect-ratio: auto;
+    padding-bottom: 3.5rem;
+  }
+  .branch-scene {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 690/556;
+  }
+  .branch-scene button.tree-customize,
+  .branch-scene button.branch-caption {
+    top: 100%;
+    bottom: auto;
+    margin-top: 0.5rem;
+    min-height: 2.75rem;
+  }
+  .branch-scene button.tree-customize {
+    left: 0;
+    right: auto;
+  }
+  .branch-scene button.branch-caption {
+    right: 0;
+    left: auto;
+  }
+}

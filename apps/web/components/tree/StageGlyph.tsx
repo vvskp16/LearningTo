@@ -88,3 +88,15 @@ export function BranchIcon({ size = 18 }: { size?: number }) {
     </svg>
   );
 }
+
+/**
+ * "Not planted" as Today's hero key draws it: an open ring, not a leaf. Used where a skill has no
+ * stage at all, so it can't be mistaken for the Planted bud.
+ */
+export function NotPlantedIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg viewBox="-11 -11 22 22" width={size} height={size} aria-hidden="true" className="shrink-0">
+      <circle r={5} fill="none" stroke="var(--tree-leaf-unstarted-line)" strokeWidth={1.6} />
+    </svg>
+  );
+}

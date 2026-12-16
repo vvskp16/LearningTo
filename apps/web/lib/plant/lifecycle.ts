@@ -12,6 +12,7 @@
  * check brings it back.
  */
 import { DAY_MS, daysUntilRecall, estimateStability, retrievability, type RecallEvent } from "./recall";
+import { NO_CHECK_HELD, stageGoal, stageName } from "./stage-words";
 
 export type AttemptKind = "practice" | "check";
 /** A check is an unseen sibling problem with help switched off. */
@@ -233,31 +234,18 @@ export function healthFor(recall: number, targetRecall = 0.9): HealthBand {
 
 // ---------------------------------------------------------------- words
 
-export const STAGE_LABEL: Record<GrowthStage, string> = {
-  seed: "Seed",
-  sprout: "Sprout",
-  seedling: "Seedling",
-  sapling: "Sapling",
-  blossom: "Blossom",
-  "green-fruit": "Green fruit",
-  "ripe-fruit": "Ripe fruit",
-};
-
-/** What the learner did to reach each stage. */
-export const STAGE_EARNED_BY: Record<GrowthStage, string> = {
-  seed: "You chose to learn it",
-  sprout: "You tried it",
-  seedling: "You solved one, help allowed",
-  sapling: "You solved a similar one alone",
-  blossom: "You recalled it alone a day later",
-  "green-fruit": "It held for a week",
-  "ripe-fruit": "It held for a month",
-};
-
-/** What earns the next stage, or null at the top. */
+/** The goal for the next stage, "To reach Blossom: …", or null at the top. */
 export function nextGrowthStep(state: PlantState): string | null {
   const next = GROWTH_STAGES[state.stageIndex + 1];
-  return next ? STAGE_EARNED_BY[next] : null;
+  return next ? stageGoal(next) : null;
+}
+
+/**
+ * True once a check has proved unaided recall (Blossom or beyond). Before that, predicted recall
+ * rests on practice alone, so the words say `NO_CHECK_HELD` instead of claiming recall is strong.
+ */
+export function recallChecked(state: PlantState): boolean {
+  return state.checksPassed > 0;
 }
 
 export const HEALTH_LABEL: Record<HealthBand, string> = {
@@ -287,7 +275,8 @@ export const HEALTH_WORDS: Record<HealthBand, string> = {
 
 /** The plant's accessible name, in the same words the learner reads beside it. No percentages. */
 export function describePlant(name: string, state: PlantState): string {
-  const stage = STAGE_LABEL[state.stage];
+  const stage = stageName(state.stage);
   if (state.recall === null) return `${name}: ${stage}, not solved yet.`;
+  if (!recallChecked(state)) return `${name}: ${stage}, ${NO_CHECK_HELD}.`;
   return `${name}: ${stage}, ${HEALTH_WORDS[state.health]}.`;
 }

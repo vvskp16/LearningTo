@@ -4,15 +4,16 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loading, Problem } from "@/components/app/States";
 import { api, ApiError } from "@/lib/api/client";
-import { checkIdle, type CheckIdle } from "@/lib/api/garden";
+import { checkIdle, checkOpensAt, type CheckIdle } from "@/lib/api/garden";
 import { isMissingLearner, useLearner } from "@/lib/api/learner";
-import { whenDue } from "@/lib/api/plant";
+import { FIRST_CHECK_RULE, opensWhen } from "@/lib/home/today";
 import type { ApiConcept, ApiGarden } from "@/lib/api/types";
 import { ExerciseInterrupted, runExercise, type ExerciseAction, type ExerciseFrame, type ExerciseItem } from "@/lib/api/workbench";
 import { btn } from "@/lib/ui";
 import { ExerciseSurface, useExerciseSurfaces } from "./ExerciseSurface";
 import { PlantCard } from "./PlantCard";
 import { reducedMotion, reveal } from "./reveal";
+import { useTaskFocus } from "./useTaskFocus";
 
 export function CheckRun({ conceptId }: { conceptId: string | null }) {
   const { learnerId, error: learnerError, reset } = useLearner();
@@ -60,10 +61,9 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
     try {
       const garden = await api.garden(lid);
       const found = garden.beds.flatMap((bed) => bed.concepts).find((c) => c.id === target);
-      const exposed = found?.memory?.last_exposure_at;
       setSoon({
         title: found?.title ?? null,
-        opens: exposed ? Date.parse(exposed) + 86_400_000 : null,
+        opens: found?.memory ? checkOpensAt(found.memory) : null,
         now: Date.parse(garden.now),
         due: garden.due.length,
         voided,
@@ -162,6 +162,8 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
     if (rendered?.surfaces && rendered.frame.result?.resolved) reveal(resultRef.current);
   }, [rendered]);
 
+  useTaskFocus(rendered?.surfaces ? rendered.frame.item.id : null);
+
   const retryButton = (
     <button type="button" className={btn.secondary} disabled={busy}
       onClick={() => learnerId && play(learnerId, problem ? problem.target : conceptId, problem?.action, problem?.resend)}>
@@ -205,6 +207,8 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
   const position = result?.resolved ? `${done} of ${done + remaining}` : `${done + 1} of ${done + 1 + remaining}`;
   // A check normally uses a problem the learner hasn't seen; when it can't, say so before they answer.
   const seenBefore = item.fresh === false;
+  // The real date of the next check on this concept: the later of the due time and a day after this answer.
+  const opensAt = concept?.memory ? checkOpensAt(concept.memory) : result?.next_due_at ? Date.parse(result.next_due_at) : null;
   return (
     <Shell>
       <div className="mt-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -228,12 +232,12 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                 </p>
                 <p className="text-ink-2">
                   {result.correct
-                    ? `You answered on your own${gapPhrase(result.gap_days)}.${result.next_due_at ? ` The next check is ${whenDue(Date.parse(result.next_due_at), now)}.` : ""}${remaining === 0 ? " That's every check for now." : ""}`
-                    : `${result.why ? result.why + " " : ""}Practise it now with help; the next check opens a day after you practise.`}
+                    ? `You answered on your own${gapPhrase(result.gap_days)}.${opensAt !== null ? ` The next check opens ${opensWhen(opensAt, now)}.` : ""}${remaining === 0 ? " That's every check for now." : ""}`
+                    : `${result.why ? result.why + " " : ""}Practise it now with help.${opensAt !== null ? ` The next check opens ${opensWhen(opensAt, now)}, or a day after you practise it if that is later.` : ` ${FIRST_CHECK_RULE}`}`}
                 </p>
                 {result.solution && (
                   <details open={!result.correct} className="text-[15px]">
-                    <summary className="cursor-pointer font-medium text-link">Worked answer</summary>
+                    <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-link sm:min-h-6">Worked answer</summary>
                     <ul className="mt-2 space-y-1 border-l-[3px] border-rule pl-3 text-ink-2">
                       {result.solution.steps.map((s) => <li key={s}>{s}</li>)}
                     </ul>
@@ -289,14 +293,12 @@ function Idle({ idle, done }: { idle: CheckIdle & { now: number }; done: number 
   let detail: string;
   let when: string | null = null;
   if (idle.kind === "unplanted") {
-    detail = "A check asks you to recall something you've practised, with no help. Choose a skill and practise its first concept; its first check opens a day after you solve it.";
+    detail = "A check asks you to recall something you've practised, with no help. Choose a skill and practise its first concept. Its first check opens no sooner than a day after you last practise it.";
   } else if (idle.kind === "unstarted") {
-    detail = "Solve a concept once and its first check opens a day later.";
+    detail = `Solve a concept once. ${FIRST_CHECK_RULE}`;
   } else {
     detail = done > 0 ? "That was every check that's due." : "No concept is due for a check yet.";
-    when = idle.next > idle.now
-      ? `The next check opens ${whenDue(idle.next, idle.now)}.`
-      : "The next check opens a day after you last practised.";
+    when = `The next check opens ${opensWhen(idle.next, idle.now)}.`;
   }
   return (
     <div className="my-10 max-w-2xl rounded-lg border border-rule bg-surface p-6">
@@ -342,8 +344,8 @@ function TooSoon({ soon, busy, onNext }: { soon: Soon; busy: boolean; onNext: ()
       </p>
       <p className="mt-2 font-medium text-ink">
         {soon.opens !== null && soon.opens > soon.now
-          ? `The next check on ${what} opens ${whenDue(soon.opens, soon.now)}.`
-          : `The next check on ${what} opens a day after you last practised it.`}
+          ? `The next check on ${what} opens ${opensWhen(soon.opens, soon.now)}.`
+          : FIRST_CHECK_RULE}
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
         {soon.due > 0 && (

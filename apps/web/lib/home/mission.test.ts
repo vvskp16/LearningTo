@@ -63,7 +63,7 @@ describe("todayMission", () => {
   it("explains the product to a first visit and jumps to the skill chooser", () => {
     const m = todayMission({ garden: garden([]), now: NOW });
     expect(m.kind).toBe("first-visit");
-    expect(m.body).toBe("Practise a skill with help, then come back a day later to see what you can do on your own.");
+    expect(m.body).toBe("Practise a skill with help, then come back after a gap to see what you can do on your own. The first check opens no sooner than a day later.");
     expect(m.cta).toEqual({ label: "Choose a skill", href: "#first-h", focus: "first-h" });
   });
 
@@ -92,7 +92,7 @@ describe("todayMission", () => {
     const m = todayMission({ garden: g, now: NOW });
     expect(m.kind).toBe("all-clear-just-planted");
     expect(m.heading).toBe("Start with Concept a");
-    expect(m.body).toContain("first check opens a day after you last practise it");
+    expect(m.body).toContain("first check opens no sooner than a day after you last practise it");
     expect(m.body).not.toMatch(/clear|nothing to check/i);
     expect(m.cta).toEqual({ label: "Try a problem", href: "/practice/a", ariaLabel: "Try a problem: Concept a" });
   });
@@ -102,7 +102,7 @@ describe("todayMission", () => {
     const m = todayMission({ garden: g, now: NOW });
     expect(m.kind).toBe("practise-next");
     expect(m.heading).toBe("Practise Concept b");
-    expect(m.body).toContain("The next check opens on Wednesday");
+    expect(m.body).toContain("Next check: Wednesday 16 Dec.");
     expect(m.cta.href).toBe("/practice/b");
   });
 
@@ -125,7 +125,7 @@ describe("todayMission", () => {
     expect(m.kind).toBe("practise-next");
     expect(m.heading).toBe("Relearn Concept a");
     expect(m.body).toBe(
-      "Your last check missed this one. A few problems with help now; the next check opens a day after you practise.",
+      "Your last check missed this one. A few problems with help now. Next check: Wednesday 16 Dec. Practising first can move it later, to a day after you practise.",
     );
     expect(m.cta).toEqual({ label: "Try a problem", href: "/practice/a", ariaLabel: "Try a problem: Concept a" });
   });

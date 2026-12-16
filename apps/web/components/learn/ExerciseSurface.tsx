@@ -10,6 +10,7 @@ import { catalogId, exerciseAction, helpRung, type ExerciseAction, type Exercise
 import { btn } from "@/lib/ui";
 import { Choices } from "./Choices";
 import { HelpLadder } from "./HelpLadder";
+import { TASK_HEADING_ID } from "./useTaskFocus";
 
 const Interaction = createContext<{
   busy: boolean;
@@ -41,10 +42,17 @@ const prompt = createComponentImplementation({
   const isCheck = props.mode === "check";
   return (
     <div className={`rounded-t-lg border-b border-rule px-4 py-3 sm:px-5 sm:py-4 md:px-6 ${isCheck ? "bg-deck text-on-deck" : ""}`}>
-      <p className={`font-mono text-caption uppercase tracking-wide ${isCheck ? "text-sky" : "text-ink-3"}`}>
-        {isCheck ? `Check${position ? ` ${position}` : ""} · ${props.context} · no help` : "Practice · help allowed"}
+      <p className={`flex flex-wrap gap-x-1.5 font-mono text-caption uppercase tracking-wide ${isCheck ? "text-sky" : "text-ink-3"}`}>
+        {isCheck ? (
+          <>
+            {/* Each part stays whole when the line wraps, so "no help" never splits across lines. */}
+            <span className="whitespace-nowrap">Check{position ? ` ${position}` : ""} ·</span>
+            <span>{props.context} ·</span>
+            <span className="whitespace-nowrap">no help</span>
+          </>
+        ) : "Practice · help allowed"}
       </p>
-      <h1 className="mt-1 font-display text-2xl font-bold md:text-3xl">{props.text}</h1>
+      <h1 id={TASK_HEADING_ID} tabIndex={-1} className="mt-1 font-display text-2xl font-bold md:text-3xl">{props.text}</h1>
     </div>
   );
 });
@@ -229,5 +237,5 @@ export function ExerciseSurface({ surface, busy, feedback, focusHint, position }
   focusHint?: boolean;
   position?: string;
 }) {
-  return <Interaction.Provider value={{ busy, feedback, focusHint, position }}><A2uiSurface surface={surface} /></Interaction.Provider>;
+  return <Interaction.Provider value={{ busy, feedback, focusHint, position }}><div data-question><A2uiSurface surface={surface} /></div></Interaction.Provider>;
 }

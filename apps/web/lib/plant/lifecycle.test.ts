@@ -146,7 +146,7 @@ describe("growth", () => {
   });
 
   it("names the next step", () => {
-    expect(nextGrowthStep(plant([], T0))).toBe("You tried it");
+    expect(nextGrowthStep(plant([], T0))).toBe("To reach Sprout: try a problem.");
   });
 });
 

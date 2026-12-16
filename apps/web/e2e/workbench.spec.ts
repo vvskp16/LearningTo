@@ -91,7 +91,7 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   await page.getByRole("button", { name: "Skip 1 week" }).click();
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("link", { name: /Start checks/ }).click();
+  await page.getByRole("link", { name: /Start \d+ checks?/ }).click();
   const check = await answerFor(page);
   expect([first.expression, sibling.expression]).not.toContain(check.expression);
   await expect(page.getByRole("heading", { name: "Help", exact: true })).toHaveCount(0);
@@ -201,7 +201,7 @@ test("the skill tree browses, searches, remembers the route and recovers from a 
   await map.getByRole("button", { name: /^Music.*\s?, Area$/ }).click();
   await map.getByRole("button", { name: /^Read sheet music.*\s?, Skill$/ }).click();
   await map.getByRole("button", { name: /^The staff.*\s?, Topic$/ }).click();
-  await expect(map.getByRole("button", { name: /^Treble clef notes Not started\s?, Concept$/ })).toBeVisible();
+  await expect(map.getByRole("button", { name: /^Treble clef notes Not planted\s?, Concept$/ })).toBeVisible();
   const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
   await expect(crumbs).toContainText("All skills›Music›Read sheet music›The staff");
 

@@ -2,7 +2,8 @@ import { AppHeader } from "@/components/app/AppHeader";
 import { GardenLab } from "@/components/garden/GardenLab";
 import { RecallGauge } from "@/components/garden/Gauges";
 import { Plant } from "@/components/plant/Plant";
-import { HEALTH_LABEL, STAGE_EARNED_BY, STAGE_LABEL } from "@/lib/plant/lifecycle";
+import { HEALTH_LABEL } from "@/lib/plant/lifecycle";
+import { STAGE_EARNED_BY, stageName } from "@/lib/plant/stage-words";
 import { declineSamples, lifecycleSamples } from "@/lib/plant/samples";
 
 const MEANINGS = [
@@ -71,7 +72,7 @@ export default function GardenExplainer() {
               <li key={stage} className="w-36 shrink-0 snap-start md:w-auto">
                 <Plant state={state} name="An example concept" seed="garden-example" phase={i * 0.45} size={180} className="mx-auto h-auto w-full" />
                 <p className="mt-2 font-mono text-caption text-ink-3">{i + 1}</p>
-                <h3 className="font-display text-lg font-bold leading-tight">{STAGE_LABEL[stage]}</h3>
+                <h3 className="font-display text-lg font-bold leading-tight">{stageName(stage)}</h3>
                 <p className="mt-0.5 text-sm text-ink-2">{STAGE_EARNED_BY[stage]}</p>
               </li>
             ))}

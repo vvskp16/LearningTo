@@ -16,7 +16,9 @@ import { isMissingLearner, localZone, useLearner } from "@/lib/api/learner";
 import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiGarden } from "@/lib/api/types";
 import { downloadCheckEvent } from "@/lib/calendar";
-import { STAGE_LABEL, type GrowthStage, type HealthBand } from "@/lib/plant/lifecycle";
+import type { GrowthStage, HealthBand } from "@/lib/plant/lifecycle";
+import { KEY_STAGES, stageWord } from "@/lib/plant/stage-words";
+import { checksReady, startChecks } from "@/lib/home/mission";
 import { statusPhrase } from "@/lib/plant/status";
 import { buildTree, countLine, KIND_LABEL, pathTo, progressByConcept, ROOT_ID } from "@/lib/tree/catalog";
 import { layoutTree } from "@/lib/tree/geometry";
@@ -414,8 +416,14 @@ export function SkillTreeHome() {
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-rule/70 px-4 py-2.5 text-[13px] text-ink-3">
             <span className="flex items-center gap-1.5"><BranchIcon size={13} /> Branch · group</span>
-            <span className="flex items-center gap-1.5"><StageIcon stage="sapling" health="lush" size={16} /> Leaf · concept</span>
-            <span className="flex items-center gap-1.5"><StageIcon stage={null} health={null} size={16} /> Not started</span>
+            {KEY_STAGES.map((stage) => (
+              <span key={stage ?? "none"} className="flex items-center gap-1.5">
+                <StageIcon stage={stage} health={stage ? "lush" : null} size={16} /> {stageWord(stage)}
+              </span>
+            ))}
+            <span className="flex items-center gap-1.5">
+              <svg viewBox="0 0 12 12" width={12} height={12} aria-hidden="true" className="shrink-0"><circle cx={6} cy={6} r={5} fill="var(--color-help)" stroke="#fff" strokeWidth={1.5} /></svg> Check ready
+            </span>
             {recent.length > 0 && <span className="flex items-center gap-1.5"><span className="tree-recent-key" aria-hidden="true" /> Recently opened</span>}
             <Link href="/garden" className="ml-auto inline-flex min-h-6 items-center font-semibold text-grow hover:underline">How plants grow</Link>
           </div>
@@ -499,7 +507,7 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
   let subject: { stage: GrowthStage | null; health: HealthBand | null; name: string; line: string } | null = null;
   let cta: React.ReactNode = null;
   if (due > 0) {
-    title = `${due} recall ${due === 1 ? "check" : "checks"} ready`;
+    title = checksReady(due);
     body = "See what you can still recall on your own, without help.";
     if (faintest) {
       subject = {
@@ -509,7 +517,7 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
         line: `Most faded: ${statusPhrase(faintest.c, faintest.s)}`,
       };
     }
-    cta = <Link href="/check" className={action}>Start checks <span aria-hidden="true">→</span></Link>;
+    cta = <Link href="/check" className={action}>{startChecks(due)}</Link>;
   } else if (starter) {
     // The first skill is the learner's choice, made on Today; the tree only looks around.
     title = "Choose your first skill";
@@ -519,7 +527,7 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
     const s = plantFor(suggested, now, garden.desired_retention);
     title = `Up next: ${suggested.title}`;
     body = nextDue ? `No checks due. Next check ${whenDue(nextDue, now)}.` : "Nothing is due. A good moment to grow something new.";
-    subject = { stage: s.stage, health: suggested.memory ? s.health : null, name: suggested.title, line: STAGE_LABEL[s.stage] };
+    subject = { stage: s.stage, health: suggested.memory ? s.health : null, name: suggested.title, line: stageWord(s.stage) };
     cta = <Link href={`/practice/${suggested.id}`} className={action}>Start practice <span aria-hidden="true">→</span></Link>;
   } else {
     title = "You’re caught up";

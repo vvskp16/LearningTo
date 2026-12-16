@@ -4,11 +4,18 @@ import { painter } from "./canopy-painter";
 import { orbit, catalogBranches } from "./canopy-model";
 import type { TreeStyle } from "./TreeSettings";
 
-export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: number, concept?: string) => void) {
+export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: number, concept?: string) => void, focusConcept?: string) {
   const scene = useRef<HTMLDivElement>(null);
   const view = useRef({ yaw: 0, zoom: 1 });
+  const started = useRef(false);
   const rotate = useRef<(index: number, reset?: boolean, concept?: string) => void>(() => {});
   const growth = useMemo(() => catalogBranches(garden), [garden]);
+  // The tree opens on the mission's branch, else the first planted one, so it never starts on a skill the learner has not planted.
+  const start = useRef<number | null>(null);
+  if (start.current === null && growth.length) {
+    const own = focusConcept ? growth.findIndex((b) => b.planted && b.nodes.some((n) => n.id === focusConcept)) : -1;
+    start.current = own >= 0 ? own : Math.max(0, growth.findIndex((b) => b.planted));
+  }
   useEffect(() => {
     if (!scene.current) return;
     const host = scene.current,
@@ -22,6 +29,11 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
     );
     const draw = painter(canvas, style, growth);
     const state = view.current;
+    if (!started.current && start.current) {
+      state.yaw = turnTo(0, start.current);
+      activate(start.current);
+    }
+    started.current = true;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     let pointer: number | null = null;
     let lastX = 0;

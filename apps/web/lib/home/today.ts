@@ -6,7 +6,8 @@
  * A fact the payload does not carry (such as why the learner was away) is
  * never guessed at.
  */
-import { plantFor } from "@/lib/api/plant";
+import { checkOpensAt } from "@/lib/api/garden";
+import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiConcept, ApiGarden, ApiPlot } from "@/lib/api/types";
 import type { PlantState } from "@/lib/plant/lifecycle";
 import type { SkillTree } from "@/lib/tree/catalog";
@@ -113,8 +114,32 @@ function placedIn(garden: ApiGarden, bed: ApiPlot, c: ApiConcept, now: number, r
   return { concept: c, skillId: bed.skill.id, skillTitle: bed.skill.title, state: plantFor(c, now, garden.desired_retention), reason };
 }
 
-/** The relearn line Today shows wherever it offers a concept whose last check missed. */
-export const RELEARN_LINE = "Your last check missed this one. A few problems with help now; the next check opens a day after you practise.";
+/**
+ * When a check opens, as the words after "Next check:": "tomorrow from 8:56 AM", "Saturday
+ * 19 Dec from 8:56 AM", "in 2 weeks, Sat 2 Jan". The weekday is never said twice.
+ */
+export function opensWhen(at: number, now: number): string {
+  const w = whenDue(at, now);
+  if (w === "now" || w.startsWith("today") || w.startsWith("tomorrow")) return w;
+  if (w.startsWith("on ")) return w.replace(/^on (\w+)/, `$1 ${DAY_MONTH.format(at)}`);
+  return `${w}, ${shortDate(at)}`;
+}
+
+/** "Next check: tomorrow from 8:56 AM." */
+export const nextCheckLine = (at: number, now: number) => `Next check: ${opensWhen(at, now)}.`;
+
+/**
+ * The line Today shows wherever it offers a concept whose last check missed. The date is the real
+ * one; the rule is said as a consequence, so it holds whatever the date turns out to be.
+ */
+export function relearnLine(concept: ApiConcept, now: number): string {
+  const at = concept.memory ? checkOpensAt(concept.memory) : null;
+  const when = at === null ? "" : ` ${nextCheckLine(at, now)}`;
+  return `Your last check missed this one. A few problems with help now.${when} Practising first can move it later, to a day after you practise.`;
+}
+
+/** What a first check needs, for a concept with no memory yet. Never promises a date. */
+export const FIRST_CHECK_RULE = "Its first check opens no sooner than a day after you last practise it.";
 
 export function dayStart(t: number): number {
   const d = new Date(t);
@@ -124,6 +149,7 @@ export function dayStart(t: number): number {
 
 const WEEKDAY = new Intl.DateTimeFormat("en-GB", { weekday: "long" });
 const SHORT_DATE = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
+const DAY_MONTH = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
 const LONG_DATE = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
 /** The learner's date for the page title: "Monday 14 December". */
@@ -161,7 +187,7 @@ export interface CheckDay {
 export function nextCheckDays(garden: ApiGarden, now: number, days = 4): CheckDay[] {
   const upcoming = [...placeConcepts(garden, now).values()]
     .filter((p) => p.concept.memory && !p.concept.due)
-    .map((p) => ({ p, at: Date.parse(p.concept.memory!.due_at) }))
+    .map((p) => ({ p, at: checkOpensAt(p.concept.memory!) }))
     .sort((a, b) => a.at - b.at || a.p.concept.title.localeCompare(b.p.concept.title));
   const out: CheckDay[] = [];
   for (const { p, at } of upcoming) {
@@ -184,7 +210,7 @@ export function nextCheckAt(garden: ApiGarden): number | null {
   for (const bed of garden.beds)
     for (const c of bed.concepts) {
       if (!c.memory || c.due) continue;
-      const at = Date.parse(c.memory.due_at);
+      const at = checkOpensAt(c.memory);
       if (best === null || at < best) best = at;
     }
   return best;

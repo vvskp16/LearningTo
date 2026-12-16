@@ -1,4 +1,7 @@
 "use client";
+import { useEffect, useRef } from "react";
+import { choiceIndexForKey, typesText } from "./choice-keys";
+
 /** The answer choices: one radio group, with wrong picks marked in amber, never red. */
 export function Choices({
   choices,
@@ -15,9 +18,35 @@ export function Choices({
   correctId?: string | null;
   disabled?: boolean;
 }) {
+  const group = useRef<HTMLFieldSetElement>(null);
+  const latest = useRef({ choices, ruledOut, onSelect, disabled });
+  useEffect(() => { latest.current = { choices, ruledOut, onSelect, disabled }; });
+
+  // Letter keys: a to d pick the badged choice while focus is anywhere in the question (its heading,
+  // the choices; the surface marks it with data-question), but never in a text field. They select only; the answer button submits.
+  useEffect(() => {
+    const scope = group.current?.closest("[data-question]") ?? group.current;
+    if (!scope) return;
+    const onKey = (event: KeyboardEvent) => {
+      const { choices: list, ruledOut: out, onSelect: select, disabled: off } = latest.current;
+      const focused = document.activeElement;
+      if (off || !focused || !scope.contains(focused) || typesText(focused as HTMLElement)) return;
+      const index = choiceIndexForKey(event, list.length);
+      const choice = index === null ? undefined : list[index];
+      if (!choice || out.has(choice.id)) return;
+      event.preventDefault();
+      select(choice.id);
+      if (focused instanceof HTMLInputElement && focused.type === "radio") {
+        group.current?.querySelector<HTMLInputElement>(`input[value="${CSS.escape(choice.id)}"]`)?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
-    <fieldset className="grid gap-2 sm:grid-cols-2" disabled={disabled}>
-      <legend className="sr-only">Choose one answer</legend>
+    <fieldset ref={group} className="grid gap-2 sm:grid-cols-2" disabled={disabled}>
+      <legend className="sr-only">Choose one answer. Letter keys A to D pick a choice.</legend>
       {choices.map((c, i) => {
         const out = ruledOut.has(c.id);
         const right = correctId === c.id;
@@ -45,6 +74,7 @@ export function Choices({
               checked={isSelected}
               disabled={out || disabled}
               onChange={() => onSelect(c.id)}
+              aria-keyshortcuts={i < 4 ? String.fromCharCode(65 + i) : undefined}
               className="sr-only"
             />
             <span

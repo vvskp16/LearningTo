@@ -29,7 +29,10 @@ export function BranchScene({
   legend,
   style,
   setStyle,
+  focusConcept,
 }: {
+  /** The concept the mission is about; the tree opens on its branch. */
+  focusConcept?: string;
   style: TreeStyle;
   setStyle: (style: TreeStyle) => void;
   garden: ApiGarden;
@@ -43,7 +46,7 @@ export function BranchScene({
     setActive(index);
     setTopic(concept);
   }, []);
-  const { scene, rotate, branches } = useCanopy(garden, style, activate);
+  const { scene, rotate, branches } = useCanopy(garden, style, activate, focusConcept);
   const hover = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const select = (index: number, reset = false, concept?: string) => {
     clearTimeout(hover.current);

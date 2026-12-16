@@ -5,7 +5,7 @@
  * names the skill it will plant.
  */
 import { useId, useState } from "react";
-import { StageIcon } from "@/components/tree/StageGlyph";
+import { NotPlantedIcon } from "@/components/tree/StageGlyph";
 import type { ApiCatalogSkill } from "@/lib/api/types";
 import { plural } from "@/lib/home/today";
 import { btn } from "@/lib/ui";
@@ -13,7 +13,7 @@ import { btn } from "@/lib/ui";
 const STEPS = [
   ["Choose a skill", "Each one is a few concepts you practise one at a time."],
   ["Try its first concept, with help", "Hints are free. Nothing is marked against you."],
-  ["Come back the next day for a check", "One question, no help. A concept's first check opens a day after you last practise it."],
+  ["Come back the next day for a check", "One question, no help. A concept's first check opens no sooner than a day after you last practise it."],
 ] as const;
 
 /** Not yet usable: a quiet, recessed button rather than faded saffron, so it never reads as the main action (P9). */
@@ -91,7 +91,7 @@ export function FirstSession({
                 </span>
                 <span aria-hidden="true" className="mt-3 flex flex-wrap gap-1">
                   {s.outline.map((c) => (
-                    <StageIcon key={c.id} stage={null} health={null} size={18} />
+                    <NotPlantedIcon key={c.id} size={18} />
                   ))}
                 </span>
               </label>

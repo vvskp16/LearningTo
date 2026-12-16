@@ -7,10 +7,9 @@
  */
 import Link from "next/link";
 import { Plant } from "@/components/plant/Plant";
-import { whenDue } from "@/lib/api/plant";
 import { downloadCheckEvent } from "@/lib/calendar";
 import { checksReady, startChecks } from "@/lib/home/mission";
-import { RELEARN_LINE, shortDate, type Placed, type Suggestion } from "@/lib/home/today";
+import { FIRST_CHECK_RULE, nextCheckLine, relearnLine, type Placed, type Suggestion } from "@/lib/home/today";
 import { statusPhrase } from "@/lib/plant/status";
 import { btn } from "@/lib/ui";
 
@@ -94,14 +93,14 @@ export function TodayCard({
             </h2>
             {nextAt !== null ? (
               <p className="mt-2 max-w-prose text-pretty text-ink-2">
-                The next check comes {whenDue(nextAt, now)}, {shortDate(nextAt)}.{" "}
+                {nextCheckLine(nextAt, now)}{" "}
                 <button type="button" className={btn.quiet + " px-0"} onClick={() => downloadCheckEvent(nextAt, now)}>
                   Add it to my calendar
                 </button>
               </p>
             ) : (
               <p className="mt-2 max-w-prose text-pretty text-ink-2">
-                Solve a concept once. Its first check opens a day after you last practise it.
+                Solve a concept once. {FIRST_CHECK_RULE}
               </p>
             )}
           </>
@@ -124,7 +123,7 @@ export function TodayCard({
               <HelpTag />
             </p>
             <p className="mt-0.5 text-sm text-ink-2">
-              {next.reason === "relearn" ? `In ${next.skillTitle}. ${RELEARN_LINE}` : `Next in ${next.skillTitle}. ${next.concept.summary}`}
+              {next.reason === "relearn" ? `In ${next.skillTitle}. ${relearnLine(next.concept, now)}` : `Next in ${next.skillTitle}. ${next.concept.summary}`}
             </p>
           </div>
           <Link href={`/practice/${next.concept.id}`} aria-label={`Try a problem: ${next.concept.title}`} className={btn.secondary + " min-h-11 shrink-0 text-sm"}>
@@ -136,28 +135,26 @@ export function TodayCard({
   );
 }
 
-/** With nothing due, the next concept to practise. The hero's mission carries the same step as the saffron action. */
+/**
+ * With nothing due, the next concept to practise. The hero's mission carries the same step as the
+ * saffron action, so this card names it without repeating the button.
+ */
 function UpNext({ next }: { next: Suggestion }) {
   const relearn = next.reason === "relearn";
   return (
-    <div className="mt-5 flex flex-col gap-4 rounded-lg bg-sunk p-4 @lg:flex-row @lg:items-center">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <span aria-hidden="true" className={`shrink-0 ${next.state.stageIndex === 0 ? "flex h-8 items-end overflow-hidden" : ""}`}>
-          <Plant state={next.state} name={next.concept.title} seed={next.concept.id} size={44} framed={false} />
-        </span>
-        <div className="min-w-0">
-          <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-semibold">{relearn ? `Relearn ${next.concept.title}` : `Up next: ${next.concept.title}`}</span>
-            <HelpTag />
-          </h3>
-          <p className="mt-0.5 text-sm text-ink-2">
-            In {next.skillTitle}. {relearn ? RELEARN_LINE : next.concept.summary}
-          </p>
-        </div>
+    <div className="mt-5 flex items-center gap-3 rounded-lg bg-sunk p-4">
+      <span aria-hidden="true" className={`shrink-0 ${next.state.stageIndex === 0 ? "flex h-8 items-end overflow-hidden" : ""}`}>
+        <Plant state={next.state} name={next.concept.title} seed={next.concept.id} size={44} framed={false} />
+      </span>
+      <div className="min-w-0">
+        <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-semibold">{relearn ? `Relearn ${next.concept.title}` : `Up next: ${next.concept.title}`}</span>
+          <HelpTag />
+        </h3>
+        <p className="mt-0.5 text-sm text-ink-2">
+          In {next.skillTitle}. {next.concept.summary}
+        </p>
       </div>
-      <Link href={`/practice/${next.concept.id}`} aria-label={`Try a problem: ${next.concept.title}`} className={btn.secondary + " min-h-11 shrink-0 text-base"}>
-        Try a problem
-      </Link>
     </div>
   );
 }
