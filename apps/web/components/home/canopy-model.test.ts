@@ -14,10 +14,12 @@ const garden: ApiGarden = {
   time_travel: false,
   desired_retention: 0.9,
 };
-const appearance = { size: 1, color: "#123456", amount: 1 };
 const markers = (g: ApiGarden, amount: number) => {
-  const style = { ...appearance, amount };
-  return buildCanopy({ branch: style, leaf: style, fruit: style, flower: style }, catalogBranches(g)).pieces.filter(
+  const size = { size: 1 };
+  return buildCanopy(
+    { branch: { color: "#123456", size: 1, amount }, leaf: size, fruit: size, flower: size },
+    catalogBranches(g),
+  ).pieces.filter(
     (p) => p.kind !== "branch",
   );
 };

@@ -4,34 +4,47 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./tree-settings.css";
 
-export type TreeStyle = Record<"branch" | "leaf" | "fruit" | "flower", { color: string; size: number; amount: number }>;
+// Only the branch has a colour: leaves, flowers and fruit are drawn as stage glyphs, which ignore colour settings.
+// Their size still scales the marker. Saved values from before that change may still carry colours; they are dropped on read.
+type Sized = { size: number };
+export type TreeStyle = {
+  branch: Sized & { color: string; amount: number };
+  leaf: Sized;
+  fruit: Sized;
+  flower: Sized;
+};
+/** A part as the panel edits it. Leaves, fruit and flowers have no colour or density control. */
+type Editable = { color?: string; size: number; amount?: number };
 
 const storageKey = "learningto.treeStyle.v1";
 const defaults: TreeStyle = {
   branch: { color: "#955834", size: 1, amount: 1 },
-  leaf: { color: "#47b98a", size: 1, amount: 1 },
-  fruit: { color: "#ec382a", size: 1, amount: 1 },
-  flower: { color: "#ffc0cd", size: 1, amount: 1 },
+  leaf: { size: 1 },
+  fruit: { size: 1 },
+  flower: { size: 1 },
 };
 const parts = ["branch", "leaf", "fruit", "flower"] as const;
 const names = { branch: "Branches", leaf: "Leaves", fruit: "Fruit", flower: "Flowers" };
 
-function validStyle(value: unknown): value is TreeStyle {
-  if (!value || typeof value !== "object") return false;
-  return parts.every((part) => {
-    const entry = (value as Partial<TreeStyle>)[part];
-    return (
-      entry &&
-      typeof entry.color === "string" &&
-      /^#[a-f0-9]{6}$/i.test(entry.color) &&
-      Number.isFinite(entry.size) &&
-      entry.size >= 0.6 &&
-      entry.size <= 1.6 &&
-      Number.isFinite(entry.amount) &&
-      entry.amount >= 0 &&
-      entry.amount <= 1.5
-    );
-  });
+const isSize = (value: unknown): value is number => typeof value === "number" && value >= 0.6 && value <= 1.6;
+const isAmount = (value: unknown): value is number => typeof value === "number" && value >= 0 && value <= 1.5;
+
+/** Reads saved settings tolerantly: unknown fields are ignored, and an invalid value falls back to the defaults. */
+function readStyle(value: unknown): TreeStyle | null {
+  if (!value || typeof value !== "object") return null;
+  const saved = value as Partial<Record<keyof TreeStyle, Record<string, unknown>>>;
+  const branch = saved.branch;
+  if (!branch || typeof branch.color !== "string" || !/^#[a-f0-9]{6}$/i.test(branch.color)) return null;
+  if (!isSize(branch.size) || !isAmount(branch.amount)) return null;
+  const sized = (part: "leaf" | "fruit" | "flower"): Sized | null => {
+    const size = saved[part]?.size;
+    return isSize(size) ? { size } : null;
+  };
+  const leaf = sized("leaf");
+  const fruit = sized("fruit");
+  const flower = sized("flower");
+  if (!leaf || !fruit || !flower) return null;
+  return { branch: { color: branch.color, size: branch.size, amount: branch.amount }, leaf, fruit, flower };
 }
 
 export function useTreeStyle() {
@@ -39,8 +52,8 @@ export function useTreeStyle() {
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     try {
-      const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "null");
-      if (validStyle(saved)) setStyle(saved);
+      const saved = readStyle(JSON.parse(localStorage.getItem(storageKey) ?? "null"));
+      if (saved) setStyle(saved);
     } catch {
       /* Storage may be disabled or contain an invalid value. */
     }
@@ -63,8 +76,8 @@ export function TreeSettings({ style, onChange }: { style: TreeStyle; onChange: 
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const id = useId();
-  const current = style[part];
-  const update = (change: Partial<typeof current>) => onChange({ ...style, [part]: { ...current, ...change } });
+  const current: Editable = style[part];
+  const update = (change: Partial<Editable>) => onChange({ ...style, [part]: { ...current, ...change } });
   function close() {
     setHost(null);
     trigger.current?.focus({ preventScroll: true });
@@ -115,14 +128,17 @@ export function TreeSettings({ style, onChange }: { style: TreeStyle; onChange: 
                 ))}
               </select>
             </label>
-            <label>
-              Color
-              <input type="color" value={current.color} onChange={(event) => update({ color: event.target.value })} />
-            </label>
+            {current.color !== undefined && (
+              <label>
+                Color
+                <input type="color" value={current.color} onChange={(event) => update({ color: event.target.value })} />
+              </label>
+            )}
             {(["size", "amount"] as const).map((key) => {
-              if (key === "amount" && part !== "branch") return null;
+              const value = current[key];
+              if (value === undefined) return null;
               const label = key === "size" ? (part === "branch" ? "Thickness" : "Size") : "Offshoot density";
-              const percent = Math.round(current[key] * 100) + "%";
+              const percent = Math.round(value * 100) + "%";
               return (
                 <label key={key}>
                   {label}
@@ -132,7 +148,7 @@ export function TreeSettings({ style, onChange }: { style: TreeStyle; onChange: 
                     min={key === "size" ? 0.6 : 0}
                     max={key === "size" ? 1.6 : 1.5}
                     step={0.05}
-                    value={current[key]}
+                    value={value}
                     aria-valuetext={percent}
                     onChange={(event) => update({ [key]: event.target.valueAsNumber })}
                   />
