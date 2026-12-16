@@ -68,6 +68,7 @@ export function layoutLabels({ plants, areas, obstacles, safe }: { plants: Plant
   // side with a small nudge up or down, or (when asked) above or below. A label with no clear spot is hidden, and shows
   // on hover and focus.
   const DYS = [0, -14, 14, -28, 28];
+  const FAR_DYS = [...DYS, -44, 44, -60, 60, -76, 76];
   const order = [...plants].sort((p, q) => Number(!!p.optional) - Number(!!q.optional) || (p.priority ?? 0) - (q.priority ?? 0) || p.y - q.y || p.x - q.x);
   for (const p of order) {
     if (p.textW <= 0) {
@@ -79,7 +80,7 @@ export function layoutLabels({ plants, areas, obstacles, safe }: { plants: Plant
     type Cand = { place: "right" | "left" | "up" | "down"; dy: number; rect: Rect; extra: number };
     const cands: Cand[] = [];
     for (const side of [p.prefer, (-p.prefer) as 1 | -1]) {
-      for (const dy of DYS) {
+      for (const dy of p.optional ? DYS : FAR_DYS) {
         const x0 = side === 1 ? p.x + p.r + GAP : p.x - p.r - GAP - w;
         cands.push({ place: side === 1 ? "right" : "left", dy, rect: { x0, y0: p.y + dy - h / 2, x1: x0 + w, y1: p.y + dy + h / 2 }, extra: (side === p.prefer ? 0 : 4) + Math.abs(dy) * 0.3 });
       }

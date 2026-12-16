@@ -278,17 +278,17 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     // The top bar floats over the scene on wide screens; the controls bar always sits along the bottom.
     const t = size.w >= 960 ? 76 : 12;
     const b = phone ? 10 : 84;
-    if (card === "side") return { l: size.w >= 1100 ? 330 : 296, r: 8, t, b };
+    if (card === "side") return { l: size.w >= 1100 ? 364 : 330, r: 8, t, b };
     return { l: phone ? 34 : 0, r: phone ? 34 : 8, t, b };
   }, [card, size, phone]);
 
   // Concept tips are spread so that, in the biggest skill's view, markers stand clear of each other and of the selection's halo.
-  const minGap = phone ? 62 : size.w >= 1100 ? 100 : 90;
+  const minGap = phone ? 70 : size.w >= 1100 ? 100 : 90;
   const spread = useMemo(() => {
     if (!size.w || !size.h) return 0;
     const ref = [...tree.nodes.values()].filter((n) => n.kind === "subarea").sort((a, b) => b.leaves - a.leaves)[0];
     if (!ref) return 0;
-    const refInset: Inset = { ...inset, l: phone ? inset.l : size.w >= 1100 ? 330 : 296 };
+    const refInset: Inset = { ...inset, l: phone ? inset.l : size.w >= 1100 ? 364 : 330 };
     const k0 = fitInset(zoneBox(tree, geo, ref, geo.nodes), size.w, size.h, refInset, phone ? 30 : 44, 1.5).k;
     const w1 = Math.min(420, minGap / k0);
     // The spread widens the tree a little, so measure again with it.
