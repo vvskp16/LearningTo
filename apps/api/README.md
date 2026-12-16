@@ -9,6 +9,7 @@
 - **Evidence gap.** A check counts only a day or more after the last relevant exposure: a practice answer, a hint or a check's revealed answer. Each check attempt records its `gap_days`. FSRS still schedules from the last review.
 - **Fresh checks.** A check searches up to 400 verified items for a problem the learner has not seen. When the bank is exhausted it still runs and moves the schedule, but is marked `fresh: false` (founder default D1); the web earns no milestone from it.
 - **Voided checks.** Practice or help on a concept closes its open check ungraded (`outcome: "void"`, no attempt, no FSRS change). Answering it returns `409 check-void`; the next check uses a new problem.
+- **Evidence audit.** `GET /api/learners/{id}/evidence` is a read-only record of every closed check and each concept's counts, for the pilot analysis. Its `counts_for_stage` mirrors the web's qualifying-pass rule in `apps/web/lib/plant/lifecycle.ts`; change both together.
 
 FastAPI service that owns the learning loop: it writes problems, keeps the
 answer keys, runs the help ladder, schedules unaided checks with FSRS-5 and
@@ -56,6 +57,7 @@ uv run ruff check .
 | `content/theory.py` | Pitch maths, plus independent "readers" (mnemonics, letter walks) used only for verification. |
 | `fsrs.py` | FSRS-5 with default weights. |
 | `services/loop.py` | The loop rules: help ladder, first solve starts memory (alone = Good, with help or one slip = Hard), a solve found by ruling out choices (two or more distinct wrong picks) starts nothing, only checks move memory, checks are unaided, use unseen siblings and come a day or more after the last relevant exposure (practice answer, hint or revealed answer). Each exposure also keeps the concept off the due list for a day and voids a check opened before it. Each check attempt records its actual gap and whether its problem was fresh. Help on a finished problem records nothing. Checks fall due at the start of the learner's own day (their time zone is kept on the learner), never sooner than a day after the last review. Grading accepts equivalent spellings of the key (G and G♮). |
+| `services/evidence.py` | Builds the read-only evidence audit. It writes nothing and records no exposure. |
 | `services/workbench.py` | Validates Workbench commands and constructs A2UI 1.0 surfaces from verified problems. |
 | `services/practice_planner.py` | Sends up to three verified candidates to the optional model. A rank is applied only if the variant still passes the learning loop's recent-item rule. Timeout, invalid output and provider failure fall back to the deterministic item bank. |
 | `models.py` | Learners, beds (planted skills), served problems, attempts, memories. |
@@ -96,6 +98,37 @@ lock, and replay records. The AG-UI `runId` corresponds to the HTTP idempotency 
 The model receives the concept title and public problem figures, and can only select an index. Answer
 keys, learning records, help progression and check scheduling stay on the server. Deploy migration
 `0003` before directing Workbench traffic to the API.
+
+## Evidence audit
+
+`GET /api/learners/{learner_id}/evidence` answers roadmap stage 4: "An evidence record can be audited
+from what the learner saw, did, and was shown." It is read-only. It records no attempt or exposure,
+moves no schedule and leaves an open check open. A malformed learner id returns `422`. An unknown id
+returns `404 {"detail": "No such learner."}`, like the other learner routes. Responses are `no-store`.
+
+| Field | Contents |
+| --- | --- |
+| `generated_at` | The learner's clock when the record was read (the demo clock when time travel is on). |
+| `checks` | One record per resolved or voided check, in serving order. Open checks are left out. |
+| `concepts` | One record per concept the learner has been served, in catalog order. |
+
+Each check record has `item_id`, `concept_id`, `skill_id`, `surface`, `seed`, `served_at`,
+`answered_at`, `resolved_at`, `last_exposure_before`, `gap_days`, `fresh`, `outcome`, `choice`,
+`skipped`, `correct`, `help_used` and `counts_for_stage`.
+
+- `outcome` uses the model's words: `alone` (passed), `not-yet` (missed or skipped) and `void`
+  (closed ungraded by a later exposure). `skipped` is true when the answer was "I don't know yet"
+  (`choice: "dont-know"`).
+- `last_exposure_before` is the exposure the gap was measured from: `served_at` minus the recorded
+  `gap_days`. It is null for a voided check and for an attempt without a recorded gap.
+- `gap_days` is the recorded gap. Without one, the time since the concept's previous attempt stands
+  in, as on the web.
+- `counts_for_stage` is true only for `outcome: "alone"`, `fresh` not `false` and `gap_days` of 1 or
+  more. This mirrors the qualifying-pass rule in `apps/web/lib/plant/lifecycle.ts`. Change both together.
+
+Each concept record has `practice_items` (practice problems served), `practice_attempts` (practice
+answers, wrong tries included), `help_opens` (help rungs opened), `checks_served` (open and voided
+checks included), `checks_passed`, `checks_qualifying`, `first_solve_at` and `last_exposure_at`.
 
 ## Deploy
 

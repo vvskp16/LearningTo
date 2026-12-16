@@ -28,7 +28,7 @@ from . import db
 from .config import get_settings
 from .content.catalog import SKILLS, find_concept, get_skill
 from .models import Learner, WorkbenchRun
-from .services import loop, practice_planner, workbench
+from .services import evidence, loop, practice_planner, workbench
 
 logger = logging.getLogger(__name__)
 workbench_commands = TypeAdapter(workbench.Command)
@@ -172,6 +172,19 @@ def set_timezone(learner_id: str, body: TimezoneBody, session: SessionDep) -> di
 def get_garden(learner_id: str, session: SessionDep, now: NowDep) -> dict[str, Any]:
     learner = learner_or_404(session, learner_id)
     return loop.garden(session, learner, loop.learner_now(learner, now))
+
+
+@app.get("/api/learners/{learner_id}/evidence")
+def get_evidence(
+    learner_id: Annotated[str, Path(pattern=r"^[0-9a-f]{32}$")],
+    response: Response,
+    session: SessionDep,
+    now: NowDep,
+) -> dict[str, Any]:
+    """Read-only audit of every closed check and each concept's record, for the pilot analysis."""
+    learner = learner_or_404(session, learner_id)
+    response.headers["Cache-Control"] = "no-store"
+    return evidence.learner_evidence(session, learner, loop.learner_now(learner, now))
 
 
 @app.post("/api/learners/{learner_id}/beds", status_code=201)

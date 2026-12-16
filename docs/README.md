@@ -19,7 +19,7 @@
 | Interactive learning architecture. Define what models generate, what widgets and engines own, and how exercises earn reliable evidence. | [`architecture/interactive-learning-architecture.md`](architecture/interactive-learning-architecture.md) |
 | Founding principles draft. Documents the original field metaphor, practice and proof distinction, and open founder decisions. | [`PRINCIPLES.md`](PRINCIPLES.md) |
 | Recall-cycle mockup. Try the unit-price flow through practice, delayed recall, application, and relearning. | [`design/samples/recall-cycle.html`](../design/samples/recall-cycle.html) |
-| Design system. Living spec for journeys, accessibility, components and the rotating Today tree with one growth marker per planted concept. Approved rules bind now; Proposed rules await approval. | [`design/design-system.md`](design/design-system.md) |
+| Design system. Living spec for journeys, accessibility, components and Today: one header, a state-aware mission and the rotating tree with one growth marker per planted concept. Approved rules bind now; Proposed rules await approval. | [`design/design-system.md`](design/design-system.md) |
 | UI review checklist. What scripts check automatically, what a reviewer judges, and how to report findings by severity. | [`design/review-checklist.md`](design/review-checklist.md) |
 | Home baseline review. The visual reviewer's findings on the current home before the pilot: hidden learning state, no lapse or first-visit framing, and keyboard defects in the phone sheet. | [`design/2026-12-home-baseline-review.md`](design/2026-12-home-baseline-review.md) |
 | Skill trees. The 3D progress tree on Today, appearance controls, and the detailed catalog map and List view at `/tree`. | [`design/2026-12-skill-tree-home.md`](design/2026-12-skill-tree-home.md) |
@@ -54,9 +54,9 @@
 | Topic and takeaway | File |
 | --- | --- |
 | Local setup. Start the FastAPI and Next.js apps and walk through planting and checking a capability. | [`README.md`](../README.md) |
-| API, deployment, and protocols. Configure GPT-6 Luna for verified practice ranking, use A2UI for exercise surfaces, and use AG-UI for clients that need live agent events. | [`apps/api/README.md`](../apps/api/README.md) |
+| API, deployment, and protocols. Configure GPT-6 Luna for verified practice ranking, use A2UI for exercise surfaces, use AG-UI for clients that need live agent events, and read the evidence audit route for pilot analysis. | [`apps/api/README.md`](../apps/api/README.md) |
 | Web screens and end-to-end setup. Practice and check share a widget catalog, and the browser tests run both apps against a local model double. | [`apps/web/README.md`](../apps/web/README.md) |
-| Learning rules and scheduling. Inspect the domain services for serving tasks, recording attempts, and computing the next check. | [`services/loop.py`](../apps/api/learningto_api/services/loop.py), [`fsrs.py`](../apps/api/learningto_api/fsrs.py) |
+| Learning rules and scheduling. Inspect the domain services for serving tasks, recording attempts, computing the next check, and auditing the evidence record. | [`services/loop.py`](../apps/api/learningto_api/services/loop.py), [`services/evidence.py`](../apps/api/learningto_api/services/evidence.py), [`fsrs.py`](../apps/api/learningto_api/fsrs.py) |
 | Workbench implementation. Inspect the command handler and client renderer for protocol, replay, and widget behavior. | [`services/workbench.py`](../apps/api/learningto_api/services/workbench.py), [`ExerciseSurface.tsx`](../apps/web/components/learn/ExerciseSurface.tsx) |
 | End-to-end behavior. Read the executable scenarios for the supported practice and recall flows. | [`workbench.spec.ts`](../apps/web/e2e/workbench.spec.ts) |
 
