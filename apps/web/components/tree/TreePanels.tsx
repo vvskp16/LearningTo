@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ApiCatalogSkill, ApiConcept } from "@/lib/api/types";
 import { countLine, countParts, KIND_LABEL, type SkillTree, type TreeNode } from "@/lib/tree/catalog";
 import type { LeafStatus } from "@/lib/tree/leaf";
+import { nextStep, softNeedsLine, type Relations } from "@/lib/tree/relations";
 import { openedWhen, type RecentEntry } from "@/lib/tree/recent";
 import { GROWTH_STAGES } from "@/lib/plant/lifecycle";
 import { NOT_PLANTED, STAGE_PICTURE, stageName } from "@/lib/plant/stage-words";
@@ -13,7 +14,6 @@ import { BranchIcon, StageIcon } from "./StageGlyph";
 /** The dark button the tree uses for a leaf's main action; saffron stays with "Start checks". */
 export const strongBtn =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-deck px-4 py-2.5 text-sm font-semibold text-on-deck hover:bg-deck-2 disabled:cursor-not-allowed disabled:opacity-45";
-const lightBtn = btn.secondary + " min-h-11 text-sm";
 
 /** Rows for a group's children: groups with counts, leaves with their stage. */
 export function NodeRows({
@@ -144,6 +144,7 @@ export function LeafDetail({
   leaf,
   concept,
   skill,
+  relations,
   busy,
   onSelect,
   onClose,
@@ -156,6 +157,7 @@ export function LeafDetail({
   leaf: LeafStatus;
   concept: ApiConcept | undefined;
   skill: ApiCatalogSkill;
+  relations: Relations;
   busy: boolean;
   onSelect: (id: string) => void;
   onClose: () => void;
@@ -165,14 +167,31 @@ export function LeafDetail({
 }) {
   const parent = tree.nodes.get(node.parentId!)!;
   const m = concept?.memory;
-  const checkLater = concept && m && !concept.due && concept.can_check;
+  const needs = softNeedsLine(leaf, relations.unpractised);
+  const unpractisedIds = new Set(relations.unpractised.map((c) => c.id));
+  const conceptLinks = (list: ApiConcept[], mark: boolean) => (
+    <ul className="mt-1 space-y-0.5">
+      {list.map((c) => {
+        const id = tree.byConcept.get(c.id);
+        if (!id) return null;
+        return (
+          <li key={c.id}>
+            <button type="button" className="inline-flex min-h-6 items-center text-left text-sm font-medium text-link underline underline-offset-4 hover:text-on-deck" onClick={() => onSelect(id)}>
+              {c.title}
+            </button>
+            {mark && unpractisedIds.has(c.id) && <span className="text-[13px] text-ink-3"> · not practised yet</span>}
+          </li>
+        );
+      })}
+    </ul>
+  );
   return (
     <section aria-labelledby="tree-leaf-h" className="tree-card tree-leaf-detail p-4">
       <div className="flex items-start justify-between gap-2">
         <button type="button" className="tree-back" onClick={() => onSelect(parent.id)}>
           <span aria-hidden="true">←</span> {parent.title}
         </button>
-        <button type="button" aria-label="Close details" className="grid size-9 place-items-center rounded-md border border-rule text-ink-2 hover:bg-sunk" onClick={onClose}>
+        <button type="button" aria-label="Close details" className="grid size-11 place-items-center rounded-md border border-rule text-ink-2 hover:bg-sunk lg:size-9" onClick={onClose}>
           ×
         </button>
       </div>
@@ -195,15 +214,31 @@ export function LeafDetail({
         </ol>
       )}
 
-      {leaf.checkLine && (
-        <p className={`mt-3 flex items-center gap-1.5 text-sm ${leaf.due ? "font-semibold text-help" : "text-ink-2"}`}>
-          <svg viewBox="0 0 20 20" width={15} height={15} aria-hidden="true">
-            <circle cx={10} cy={10} r={7.5} stroke="currentColor" strokeWidth={1.8} fill="none" />
-            <path d="M10 6 V10 L13 12" stroke="currentColor" strokeWidth={1.8} fill="none" strokeLinecap="round" />
-          </svg>
-          {leaf.checkLine}
-        </p>
-      )}
+      {needs && <p className="mt-3 rounded-lg bg-sunk px-3 py-2 text-sm text-ink-2">{needs}. You can still open it and start.</p>}
+      <dl className="mt-3 space-y-3 text-sm">
+        {relations.needsFirst.length > 0 && (
+          <div>
+            <dt className="text-[13px] font-semibold text-ink-3">Needs first</dt>
+            <dd>
+              {relations.unpractised.length > 0 ? (
+                conceptLinks(relations.unpractised, true)
+              ) : (
+                <p className="mt-1">Nothing left. {relations.needsFirst.map((c) => c.title).join(", ")} practised.</p>
+              )}
+            </dd>
+          </div>
+        )}
+        {relations.opensNext.length > 0 && (
+          <div>
+            <dt className="text-[13px] font-semibold text-ink-3">Opens next</dt>
+            <dd>{conceptLinks(relations.opensNext, false)}</dd>
+          </div>
+        )}
+        <div>
+          <dt className="text-[13px] font-semibold text-ink-3">Next step</dt>
+          <dd className={leaf.due ? "font-semibold text-help" : "text-ink-2"}>{nextStep(leaf, concept, skill.title)}</dd>
+        </div>
+      </dl>
 
       <div className="mt-3 flex flex-wrap gap-2">
         {!concept ? (
@@ -211,22 +246,14 @@ export function LeafDetail({
             {busy ? "Planting…" : `Plant ${skill.title}`} <span aria-hidden="true">→</span>
           </button>
         ) : concept.due ? (
-          <>
-            <Link href={`/check?concept=${concept.id}`} className={strongBtn} onClick={onOpenAction}>Take the check</Link>
-            <Link href={`/practice/${concept.id}`} className={lightBtn} onClick={onOpenAction}>Practise</Link>
-          </>
+          <Link href={`/check?concept=${concept.id}`} className={strongBtn} onClick={onOpenAction}>Take the check</Link>
         ) : (
-          <>
-            <Link href={`/practice/${concept.id}`} className={strongBtn} onClick={onOpenAction}>{m ? "Practise" : "Start practice"}</Link>
-            {checkLater && (
-              <Link href={`/check?concept=${concept.id}`} className={lightBtn} onClick={onOpenAction}>Check early</Link>
-            )}
-          </>
+          <Link href={`/practice/${concept.id}`} className={strongBtn} onClick={onOpenAction}>{m ? "Practise" : "Start practice"}</Link>
         )}
       </div>
       {!concept && <p className="mt-2 text-[13px] text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
       {concept && (
-        <Link href={`/skills/${skill.id}?c=${concept.id}`} className={btn.quiet + " mt-3 min-h-11 px-0 text-sm"}>
+        <Link href={`/skills/${skill.id}?c=${concept.id}`} className={btn.quiet + " mt-2 min-h-11 px-0 text-sm"}>
           Open in skill bed <span aria-hidden="true">→</span>
         </Link>
       )}

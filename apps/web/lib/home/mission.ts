@@ -28,6 +28,8 @@ export interface Mission {
   body: string;
   /** An optional second line, such as how many checks a welcome back leads to. */
   detail?: string;
+  /** Concept names inside `detail`, so the page can keep each one on a single line. */
+  detailNames?: string[];
   /** The concept this step is about, so the hero tree can open on its branch. */
   conceptId?: string;
   cta: MissionCta;
@@ -73,8 +75,8 @@ export function todayMission({
       body:
         welcome.faded > 0
           ? `${plural(welcome.faded, "concept")} faded while you were away; everything you earned is kept.`
-          : `Nothing faded in the ${welcome.away} you were away; everything you earned is kept.`,
-      detail: `${checksReady(due.length)}. Each is one new question, with no help.`,
+          : `${plural(due.length, "check")} ${due.length === 1 ? "is" : "are"} ready after ${welcome.away} away; everything you earned is kept.`,
+      detail: welcome.faded > 0 ? `${checksReady(due.length)}. Each is one new question, with no help.` : "Each is one new question, with no help.",
       conceptId: due[0].concept.id,
       cta: checks,
     };
@@ -85,6 +87,7 @@ export function todayMission({
       heading: checksReady(due.length),
       body: "Each is one new question, with no help. It shows what you can still do on your own.",
       detail: names(due.map((p) => p.concept.title)),
+      detailNames: due.map((p) => p.concept.title),
       conceptId: due[0].concept.id,
       cta: checks,
     };

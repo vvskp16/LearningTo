@@ -266,7 +266,7 @@ export const HEALTH_MEANING: Record<HealthBand, string> = {
 
 /** Health in plain words, shared by every status phrase and plant label. Fading is said gently, and dormant always names the roots. */
 export const HEALTH_WORDS: Record<HealthBand, string> = {
-  lush: "recall strong",
+  lush: "holding well",
   thirsty: "starting to fade",
   wilting: "faded for a while",
   withering: "faded a lot, roots hold",

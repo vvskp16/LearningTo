@@ -7,55 +7,35 @@
 import Link from "next/link";
 import type { ApiGarden } from "@/lib/api/types";
 import type { Mission } from "@/lib/home/mission";
-import { stageWord } from "@/lib/plant/stage-words";
+import { KeyIcon } from "@/components/tree/StageGlyph";
+import { KEY_ENTRIES } from "@/lib/plant/stage-words";
 import { btn } from "@/lib/ui";
-import { useTreeStyle, type TreeStyle } from "./TreeSettings";
+import { useTreeStyle } from "./TreeSettings";
 import { BranchScene } from "./BranchScene";
 import "./tree-hero.css";
 
 export const MISSION_HEADING_ID = "mission-h";
 
-const LEAF = "M0 -8C5 -5 6 2 0 8C-6 2 -5 -5 0 -8Z";
-const APPLE = "M0 -5C-2 -8 -9 -7 -8 0C-7 6 -3 8 0 7C3 8 7 6 8 0C9 -7 2 -8 0 -5Z";
-
 /**
- * One drawing per stage, matching the markers on the tree, so a glance at the key is enough.
- * With any check ready, the key also explains the saffron ring those markers carry.
+ * One drawing per marker, the same `StageIcon` glyphs the /tree key uses and the same glyphs the 3D tree
+ * draws on its markers. With any check ready, the key also explains the saffron ring: a ring around any
+ * glyph, not a stage of its own.
  */
-function Legend({ style, due }: { style: TreeStyle; due: boolean }) {
-  const keys: [string, React.ReactNode][] = [
-    [stageWord(null), <circle key="o" r="5" fill="#15353b" stroke="#93bec3" strokeWidth="1.4" />],
-    [stageWord("seed"), <path key="b" d={LEAF} fill="#c6e38e" transform="scale(0.55 0.85)" />],
-    [stageWord("sapling"), <path key="l" d={LEAF} fill={style.leaf.color} />],
-    [
-      stageWord("blossom"),
-      <g key="f" fill={style.flower.color}>
-        {[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cy="-4.4" rx="3" ry="4.2" transform={`rotate(${r})`} />)}
-        <circle r="2" fill="#f0b52e" />
-      </g>,
-    ],
-    [stageWord("green-fruit"), <path key="g" d={APPLE} fill="#9bc657" />],
-    [stageWord("ripe-fruit"), <path key="r" d={APPLE} fill={style.fruit.color} />],
-  ];
-  if (due)
-    keys.push([
-      "Check ready",
-      <g key="d">
-        <circle r="7" fill="none" stroke="#04171e" strokeWidth="3.5" />
-        <circle r="7" fill="none" style={{ stroke: "var(--th-due)" }} strokeWidth="2" />
-        <path d={LEAF} fill={style.leaf.color} transform="scale(0.5)" />
-      </g>,
-    ]);
+function Legend({ due }: { due: boolean }) {
   return (
     <ul className="th-legend" aria-label="What each marker means">
-      {keys.map(([label, glyph]) => (
-        <li key={label}>
-          <svg width="18" height="18" viewBox="-9 -9 18 18" aria-hidden="true">
-            {glyph}
-          </svg>
-          {label}
+      {KEY_ENTRIES.map((entry) => (
+        <li key={entry.label}>
+          <KeyIcon entry={entry} />
+          {entry.label}
         </li>
       ))}
+      {due && (
+        <li>
+          <span className="th-ring-key" aria-hidden="true" />
+          Check ready
+        </li>
+      )}
     </ul>
   );
 }
@@ -67,8 +47,17 @@ function keepTogether(text: string) {
   );
 }
 
+/** Concept names in a line stay whole ("Bass clef notes" never splits across two lines). */
+function keepNames(text: string, list: string[] = []) {
+  if (!list.length) return text;
+  const escaped = list.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return text.split(new RegExp(`(${escaped.join("|")})`)).map((part, i) =>
+    i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part,
+  );
+}
+
 function MissionCard({ mission, date }: { mission: Mission; date: string }) {
-  const { heading, body, detail, cta } = mission;
+  const { heading, body, detail, detailNames, cta } = mission;
   const action = btn.primary + " mt-4 min-h-11 w-full text-base";
   return (
     <div className="th-panel th-mission">
@@ -83,7 +72,7 @@ function MissionCard({ mission, date }: { mission: Mission; date: string }) {
         <p className="order-first mb-1 text-sm text-on-deck-2">{date}</p>
       </div>
       <p className="mt-2 text-base text-pretty text-on-deck">{body}</p>
-      {detail && <p className="mt-2 text-sm text-pretty text-on-deck-2">{detail}</p>}
+      {detail && <p className="mt-2 text-sm text-balance text-on-deck-2">{keepNames(detail, detailNames)}</p>}
       {"focus" in cta ? (
         <a
           href={cta.href}
@@ -123,7 +112,7 @@ export function TreeHero({ garden, mission, date }: Props) {
           setStyle={setStyle}
           focusConcept={mission.conceptId}
           lead={<MissionCard mission={mission} date={date} />}
-          legend={<Legend style={style} due={due} />}
+          legend={<Legend due={due} />}
         />
       </div>
     </section>

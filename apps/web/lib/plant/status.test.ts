@@ -42,11 +42,11 @@ const state = (
 describe("plant status phrases", () => {
   it("say stage in the tree key's words and health in words, never a percentage", () => {
     expect(statusPhrase(concept({ memory }), state("blossom", 4, "withering", 0.5))).toBe("Recalled, faded a lot, roots hold");
-    expect(statusPhrase(concept({ memory }), state("green-fruit", 5, "lush", 0.95))).toBe("Held a week, recall strong");
+    expect(statusPhrase(concept({ memory }), state("green-fruit", 5, "lush", 0.95))).toBe("Held a week, holding well");
     expect(statusPhrase(concept(), state("seed", 0, "lush", null))).toBe("Planted, not tried yet");
     expect(statusPhrase(concept({ suggested: true }), state("seed", 0, "lush", null))).toBe("Planted, suggested next");
     expect(statusPhrase(concept({ attempts: [{ at: "", kind: "practice", outcome: "not-yet" }] }), state("sprout", 1, "lush", null))).toBe(
-      "Practised, not solved yet",
+      "Tried, not solved yet",
     );
     for (const h of HEALTH_BANDS) expect(healthPhrase(h)).not.toMatch(/\d|%/);
     expect(healthPhrase("dormant")).toBe("Dormant, roots alive");
@@ -61,7 +61,7 @@ describe("plant status phrases", () => {
   });
 
   it("give the skill bed's tiles the same health words", () => {
-    expect(plantStatus(concept({ memory }), state("blossom", 4, "lush", 0.93)).text).toBe("Recall strong");
+    expect(plantStatus(concept({ memory }), state("blossom", 4, "lush", 0.93)).text).toBe("Holding well");
     expect(plantStatus(concept({ memory, due: true }), state("sapling", 3, "thirsty", 0.85)).text).toBe("Check ready");
   });
 });

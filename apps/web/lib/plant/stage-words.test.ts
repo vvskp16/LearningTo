@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GROWTH_STAGES } from "./lifecycle";
-import { KEY_STAGES, NOT_PLANTED, STAGE_EARNED_BY, STAGE_MEANING, STAGE_PICTURE, STAGE_TO_REACH, stageGoal, stageName, stageWord } from "./stage-words";
+import { FADED, KEY_ENTRIES, KEY_STAGES, NOT_PLANTED, TRIED_NOT_SOLVED, STAGE_EARNED_BY, STAGE_MEANING, STAGE_PICTURE, STAGE_TO_REACH, stageGoal, stageName, stageWord } from "./stage-words";
 
 describe("stage words", () => {
   it("gives every stage a picture name, a meaning, an earned-by line and a goal", () => {
@@ -22,6 +22,12 @@ describe("stage words", () => {
 
   it("uses the key's words for compact places, with Not planted for no stage", () => {
     expect(KEY_STAGES.map(stageWord)).toEqual([NOT_PLANTED, "Planted", "Practised", "Recalled", "Held a week", "Held a month"]);
+  });
+
+  it("lists every marker in one key, including tried-not-solved and faded", () => {
+    expect(KEY_ENTRIES.map((e) => e.label)).toEqual([NOT_PLANTED, "Planted", TRIED_NOT_SOLVED, "Practised", "Recalled", "Held a week", "Held a month", FADED]);
+    expect(KEY_ENTRIES.find((e) => e.label === TRIED_NOT_SOLVED)?.stages).toEqual(["sprout"]);
+    expect(KEY_ENTRIES.find((e) => e.label === FADED)?.faded).toBe(true);
   });
 
   it("words the next step as a goal, never as something already done", () => {

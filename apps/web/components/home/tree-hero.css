@@ -131,6 +131,17 @@
   font-size: var(--text-caption);
   line-height: var(--text-caption--line-height);
 }
+/* "Check ready": the same saffron ring the markers carry, drawn empty because it goes around any glyph. */
+.th-ring-key {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--th-due);
+  box-shadow:
+    0 0 0 1.5px #04171ecc,
+    inset 0 0 0 1px #04171e99;
+}
 .th-legend li {
   display: flex;
   align-items: center;

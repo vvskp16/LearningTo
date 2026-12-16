@@ -26,6 +26,10 @@ export interface TreeMapProps {
   onSelect: (id: string) => void;
   /** Open the full list of a crowded group. */
   onShowList: (id: string) => void;
+  /** Concept id to "Needs <X> first", for concepts not practised whose prerequisites are not either. */
+  needs: Map<string, string>;
+  /** Switch to the flat List view. */
+  onFlat: () => void;
   reducedMotion: boolean;
   /** Bumped when the selection came from the map, to keep keyboard focus on it. */
   focusToken: number;
@@ -39,7 +43,7 @@ interface Sign {
 
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
-export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onShowList, reducedMotion, focusToken }: TreeMapProps) {
+export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onShowList, needs, onFlat, reducedMotion, focusToken }: TreeMapProps) {
   const frame = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [cam, setCam] = useState<Camera | null>(null);
@@ -187,13 +191,13 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     const boxes = signs.map((s, i) => {
       const p = s.role === "child" ? signAnchor(tree, geo, s.node.id) : geo.nodes.get(s.node.id)!;
       const at = toScreen(cam, size.w, size.h, s.role === "more" ? { x: p.x, y: p.y + 70 } : p);
-      const sub = s.node.kind === "skill" ? leaves.get(s.node.conceptId!)?.label ?? "" : countLine(tree, s.node.id);
+      const sub = s.node.kind === "skill" ? (needs.get(s.node.conceptId!) ?? leaves.get(s.node.conceptId!)?.label ?? "") : countLine(tree, s.node.id);
       const text = Math.max(s.node.title.length * 8, sub.length * 6.9, 70);
       const w = Math.min(260, Math.max(120, 64 + text));
       return { id: String(i), x: at.x, y: at.y, w, h: 50 };
     });
     return separate(boxes, size.w, size.h);
-  }, [signs, cam, size, geo, tree, leaves]);
+  }, [signs, cam, size, geo, tree, leaves, needs]);
 
   // Keep keyboard focus on the sign the learner just chose.
   const signRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -225,6 +229,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
   const signed = new Set(signs.map((s) => s.node.id));
 
   return (
+    <div className="tree-map-wrap">
     <div
       ref={frame}
       className="tree-map"
@@ -292,7 +297,6 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
           const p = geo.nodes.get(n.id)!;
           const leaf = leaves.get(n.conceptId!);
           const isSel = n.id === selected.id;
-          const rot = (p.angle * 180) / Math.PI;
           return (
             <g
               key={n.id}
@@ -305,7 +309,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
             >
               {recentSet.has(n.conceptId!) && !signed.has(n.id) && <circle r={22} fill="none" stroke="var(--tree-recent)" strokeWidth={3} strokeDasharray="5 3" />}
               {isSel && !signed.has(n.id) && <circle r={25} fill="none" stroke="var(--color-deck)" strokeWidth={3} />}
-              <g transform={`rotate(${leaf?.stage && leaf.stage !== "seed" ? rot * 0.6 : 0}) scale(1.9)`}>
+              <g transform={`scale(1.9)`}>
                 <StageMark stage={leaf?.stage ?? null} health={leaf?.health ?? null} />
               </g>
               {leaf?.due && !signed.has(n.id) && <circle cx={14} cy={-14} r={6} fill="var(--color-help)" stroke="#fff" strokeWidth={1.5} />}
@@ -341,7 +345,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
           );
         }
         const leaf = n.kind === "skill" ? leaves.get(n.conceptId!) : undefined;
-        const sub = n.kind === "skill" ? leaf?.label ?? "" : countLine(tree, n.id);
+        const sub = n.kind === "skill" ? (needs.get(n.conceptId!) ?? leaf?.label ?? "") : countLine(tree, n.id);
         const current = n.id === selected.id;
         return (
           <button
@@ -374,12 +378,18 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
           </button>
         );
       })}
+    </div>
 
-      <div className="tree-zoom" role="group" aria-label="Zoom">
-        <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.35)}>−</button>
-        <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.35)}>+</button>
-        <button type="button" aria-label="Fit the selection" onClick={() => target && flyTo(target)} className="px-3 text-sm font-semibold">Fit</button>
-      </div>
+    <div className="tree-controls" role="toolbar" aria-label="Tree view controls">
+      <button type="button" onClick={() => zoomBy(1 / 1.35)}>
+        <span aria-hidden="true" className="tree-controls-glyph">−</span> Zoom out
+      </button>
+      <button type="button" onClick={() => zoomBy(1.35)}>
+        <span aria-hidden="true" className="tree-controls-glyph">+</span> Zoom in
+      </button>
+      <button type="button" onClick={() => target && flyTo(target)}>Reset view</button>
+      <button type="button" onClick={onFlat}>Flat view</button>
+    </div>
     </div>
   );
 }

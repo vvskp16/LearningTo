@@ -35,7 +35,8 @@ test("the phone sheet is a modal dialog that keeps focus and returns it to its r
   await enter(page, /^Math/, "Math");
   await enter(page, /^Mental addition/, "Mental addition");
 
-  const row = page.getByRole("button", { name: /^Two-digit addition/ });
+  // The row in the list that opened the sheet. "Recently opened" also lists the concept once it is opened.
+  const row = page.locator(".tree-list").getByRole("button", { name: /^Two-digit addition/ });
   await row.focus();
   await page.keyboard.press("Enter");
 
@@ -72,7 +73,8 @@ test("planting from the phone sheet is announced and keeps focus in the sheet", 
   await openList(page);
   await enter(page, /^Math/, "Math");
   await enter(page, /^Mental addition/, "Mental addition");
-  const row = page.getByRole("button", { name: /^Two-digit addition/ });
+  // The row in the list that opened the sheet. "Recently opened" also lists the concept once it is opened.
+  const row = page.locator(".tree-list").getByRole("button", { name: /^Two-digit addition/ });
   await row.focus();
   await page.keyboard.press("Enter");
 

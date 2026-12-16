@@ -78,6 +78,30 @@ export function stageGoal(stage: GrowthStage): string {
  */
 export const KEY_STAGES = [null, "seed", "sapling", "blossom", "green-fruit", "ripe-fruit"] as const satisfies readonly (GrowthStage | null)[];
 
+/** Said for a concept with only missed attempts so far: it has a sprout, not yet a solve. */
+export const TRIED_NOT_SOLVED = "Tried, not solved yet";
+/** Said for a concept whose recall has dulled (thirsty, wilting, withering, dormant). */
+export const FADED = "Faded";
+
+/** One line of a tree key: its words and the glyph(s) the trees draw for it. `faded` uses the dulled colours. */
+export type KeyEntry = { label: string; stages: readonly (GrowthStage | null)[]; faded?: boolean };
+
+/**
+ * Every marker the trees draw, in key order: the one list both keys (Today and /tree) are built from.
+ * Seedling and sapling are different drawings with one meaning, so "Practised" shows both. The saffron
+ * "Check ready" ring is not a stage: each key adds it after these, around any glyph.
+ */
+export const KEY_ENTRIES: readonly KeyEntry[] = [
+  { label: NOT_PLANTED, stages: [null] },
+  { label: STAGE_MEANING.seed, stages: ["seed"] },
+  { label: TRIED_NOT_SOLVED, stages: ["sprout"] },
+  { label: STAGE_MEANING.sapling, stages: ["seedling", "sapling"] },
+  { label: STAGE_MEANING.blossom, stages: ["blossom"] },
+  { label: STAGE_MEANING["green-fruit"], stages: ["green-fruit"] },
+  { label: STAGE_MEANING["ripe-fruit"], stages: ["ripe-fruit"] },
+  { label: FADED, stages: ["sapling"], faded: true },
+];
+
 /** A stage in the key's words: "Recalled", or "Not planted" for no stage. */
 export function stageWord(stage: GrowthStage | null): string {
   return stage ? STAGE_MEANING[stage] : NOT_PLANTED;
@@ -87,4 +111,10 @@ export function stageWord(stage: GrowthStage | null): string {
 export function stageName(stage: GrowthStage): string {
   const meaning = STAGE_MEANING[stage];
   return `${STAGE_PICTURE[stage]} — ${meaning.charAt(0).toLowerCase()}${meaning.slice(1)}`;
+}
+
+/** The accessible name of a stage glyph: "Blossom — recalled", "Not planted", plus "needs an earlier concept first" when soft-gated. */
+export function glyphName(stage: GrowthStage | null, needsFirst = false): string {
+  const name = stage ? stageName(stage) : NOT_PLANTED;
+  return needsFirst ? `${name}, needs an earlier concept first` : name;
 }

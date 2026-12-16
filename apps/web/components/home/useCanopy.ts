@@ -4,6 +4,9 @@ import { painter } from "./canopy-painter";
 import { orbit, catalogBranches } from "./canopy-model";
 import type { TreeStyle } from "./TreeSettings";
 
+/** Space between a marker and its name: the selection ring (3.5px) and a little air. Matches `--ring-gap` in branch-scene.css. */
+const RING_GAP = 6;
+
 export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: number, concept?: string) => void, focusConcept?: string) {
   const scene = useRef<HTMLDivElement>(null);
   const view = useRef({ yaw: 0, zoom: 1 });
@@ -21,8 +24,8 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
     const host = scene.current,
       canvas = host.querySelector("canvas")!;
     const labels = Array.from(host.querySelectorAll<HTMLElement>(".branch-name"));
-    // Branch labels keep clear of the stage's own buttons (Customize, Reset view) as the tree turns.
-    const controls = Array.from(host.querySelectorAll<HTMLElement>(".tree-customize, .branch-caption"));
+    // Branch labels and marker labels keep clear of the controls bar and of every marker as the tree turns.
+    const bar = host.parentElement?.querySelector<HTMLElement>(".th-controls") ?? null;
     const { nearest, turnTo } = orbit(growth.length);
     const buttons = new Map(
       Array.from(host.querySelectorAll<HTMLElement>("[data-concept-id]")).map((el) => [el.dataset.conceptId, el]),
@@ -50,40 +53,75 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
     function position(element: HTMLElement, x: number, y: number) {
       element.style.transform = `translate3d(${x * width}px, ${y * height}px, 0) translate(-50%, -50%)`;
     }
+    type Box = { l: number; t: number; r: number; b: number };
+    const hits = (a: Box, b: Box) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+    const around = (x: number, y: number, w: number, h: number, pad = 0): Box => ({ l: x - w - pad, t: y - h - pad, r: x + w + pad, b: y + h + pad });
     function paint() {
       const { labels: points, tips } = draw(state.yaw, state.zoom);
-      // Measure before moving anything, so each frame lays out once.
+      // Measure everything first, then move things, so each frame lays out once.
+      const box = host.getBoundingClientRect();
+      const barRect = bar && bar.offsetWidth > 0 ? bar.getBoundingClientRect() : null;
       // Wider clearance across than down, so a label never reads as part of a button's row.
-      const across = 24;
-      const down = 8;
-      const blocks = controls
-        .filter((el) => el.offsetWidth > 0)
-        .map((el) => ({
-          left: el.offsetLeft - across,
-          top: el.offsetTop - down,
-          right: el.offsetLeft + el.offsetWidth + across,
-          bottom: el.offsetTop + el.offsetHeight + down,
-        }));
-      const sizes = labels.map((el) => ({ w: el.offsetWidth / 2, h: el.offsetHeight / 2 }));
+      const obstacles: Box[] = barRect
+        ? [{ l: barRect.left - box.left - 24, t: barRect.top - box.top - 8, r: barRect.right - box.left + 24, b: barRect.bottom - box.top + 8 }]
+        : [];
+      const marker = (buttons.values().next().value as HTMLElement | undefined)?.offsetWidth ?? 0;
+      const sizes = labels.map((el) => ({ w: el.offsetWidth / 2, h: el.offsetHeight / 2, lit: el.classList.contains("lit") }));
+      const named = tips.flatMap((tip) => {
+        const el = buttons.get(tip.id);
+        const text = el?.firstElementChild as HTMLElement | null;
+        return el && text && el.dataset.label ? [{ el, tip, w: text.offsetWidth, h: text.offsetHeight }] : [];
+      });
+
+      const spots = tips.map((tip) => ({ id: tip.id, x: tip.x / 690, y: tip.y / 556 }));
       for (const tip of tips) {
         const el = buttons.get(tip.id);
-        if (el) {
-          position(el, tip.x / 690, tip.y / 556);
-        }
+        if (el) position(el, tip.x / 690, tip.y / 556);
       }
-      points.forEach((p, i) => {
-        const el = labels[i];
-        const x = Math.min(0.81, Math.max(0.19, p.x / 690)) * width;
-        let y = Math.min(0.74, Math.max(0.13, p.y / 556)) * height;
+      const markers = spots.map((s) => ({ id: s.id, box: around(s.x * width, s.y * height, marker / 2, marker / 2, 2) }));
+      const free = (candidate: Box, own?: string) =>
+        candidate.l >= 0 &&
+        candidate.r <= width &&
+        !obstacles.some((o) => hits(candidate, o)) &&
+        !markers.some((m) => m.id !== own && hits(candidate, m.box));
+
+      // A marker's name sits beside it: to the left, or to the right when the left is taken or off the stage.
+      // The selected concept is placed first, then the rest.
+      named.sort((p, q) => Number(q.el.getAttribute("aria-pressed") === "true") - Number(p.el.getAttribute("aria-pressed") === "true"));
+      for (const { el, tip, w, h } of named) {
+        const x = tip.x / 690 * width;
+        const y = tip.y / 556 * height;
+        // The name starts past the selection ring (the CSS margin `--ring-gap`), not at the marker's edge.
+        const gap = marker / 2 + RING_GAP;
+        const left = { l: x - gap - w, t: y - h / 2, r: x - gap, b: y + h / 2 };
+        const right = { l: x + gap, t: y - h / 2, r: x + gap + w, b: y + h / 2 };
+        const side = free(left, tip.id) || !free(right, tip.id) ? "l" : "r";
+        if (el.dataset.side !== side) el.dataset.side = side;
+        obstacles.push(side === "l" ? left : right);
+      }
+
+      // Branch labels: the lit one first. Each steps aside to the nearest free spot.
+      const order = points.map((_, i) => i).sort((i, j) => Number(sizes[j].lit) - Number(sizes[i].lit));
+      for (const i of order) {
+        const p = points[i];
         const { w, h } = sizes[i];
-        for (const b of blocks) {
-          if (x + w > b.left && x - w < b.right && y + h > b.top && y - h < b.bottom) {
-            // Step below a control at the top of the stage, or above one at the bottom.
-            y = b.top < height / 2 ? b.bottom + h : b.top - h;
+        const x0 = Math.min(0.81, Math.max(0.19, p.x / 690)) * width;
+        const y0 = Math.min(0.74, Math.max(0.13, p.y / 556)) * height;
+        const stepY = h * 2 + 6;
+        const tries: [number, number][] = [[0, 0]];
+        for (let k = 1; k <= 4; k++) tries.push([0, -k * stepY], [0, k * stepY], [-k * 36, 0], [k * 36, 0]);
+        let at = { x: x0, y: y0 };
+        for (const [dx, dy] of tries) {
+          const x = Math.min(width - w, Math.max(w, x0 + dx));
+          const y = Math.min(height - h, Math.max(h, y0 + dy));
+          if (free(around(x, y, w, h, 2))) {
+            at = { x, y };
+            break;
           }
         }
-        position(el, x / width, y / height);
-      });
+        obstacles.push(around(at.x, at.y, w, h, 2));
+        position(labels[i], at.x / width, at.y / height);
+      }
       canvas.dataset.yaw = String(state.yaw);
       const moving = pointer !== null || focus !== null || rotationVelocity !== 0 || state.zoom !== zoomTarget;
       host.classList.toggle("turning", moving);

@@ -76,8 +76,17 @@ describe("todayMission", () => {
     expect(m.cta).toEqual({ label: "Start 2 checks", href: "/check" });
   });
 
-  it("welcomes a lapsed learner back with what faded and keeps the check count", () => {
-    const g = garden([plot([solved("a", day(1), day(5), { due: true }), solved("b", day(1), day(30))])]);
+  it("welcomes back a learner whose concepts held a check and says what faded", () => {
+    const held = (id: string, due: boolean) =>
+      concept(id, {
+        attempts: [
+          { at: day(1), kind: "practice", outcome: "alone" },
+          { at: day(3), kind: "check", outcome: "alone" },
+        ],
+        memory: memory(day(5), day(3)),
+        due,
+      });
+    const g = garden([plot([held("a", true), held("b", false)])]);
     const later = NOW + 60 * 86_400_000;
     const m = todayMission({ garden: { ...g, now: new Date(later).toISOString() }, now: later });
     expect(m.kind).toBe("welcome-back-with-checks");
@@ -85,6 +94,16 @@ describe("todayMission", () => {
     expect(m.body).toMatch(/^\d+ concepts? faded while you were away; everything you earned is kept\.$/);
     expect(m.detail).toBe("1 check ready. Each is one new question, with no help.");
     expect(m.cta.label).toBe("Start 1 check");
+  });
+
+  it("says checks are ready, not faded, when nothing had held a check", () => {
+    const g = garden([plot([solved("a", day(1), day(5), { due: true }), solved("b", day(1), day(5), { due: true }), solved("c", day(1), day(30))])]);
+    const later = NOW + 60 * 86_400_000;
+    const m = todayMission({ garden: { ...g, now: new Date(later).toISOString() }, now: later });
+    expect(m.kind).toBe("welcome-back-with-checks");
+    expect(m.body).toMatch(/^2 checks are ready after \d+ weeks away; everything you earned is kept\.$/);
+    expect(m.body).not.toMatch(/faded/);
+    expect(m.detail).toBe("Each is one new question, with no help.");
   });
 
   it("never says checks are clear to someone who has never had one", () => {
