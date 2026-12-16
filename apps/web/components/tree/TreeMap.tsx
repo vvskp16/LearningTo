@@ -425,7 +425,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         return { id: String(i), x: at.x + (side * (w - plantPx)) / 2, y: at.y - plantPx * 0.12, w, h: Math.max(plantPx, 44) + 6, flip, rot: 0, textW, labels, compact };
       }
       const seg = painted.segs.find((g) => g.id === n.id);
-      const mid = seg && n.kind === "topic" ? quadPt(seg.p0, seg.c, seg.p1, 0.7) : signAnchor(tree, geo, n.id);
+      const mid = seg && n.kind === "topic" ? quadPt(seg.p0, seg.c, seg.p1, 0.88) : signAnchor(tree, geo, n.id);
       const at = toScreen(cam, size.w, size.h, mid);
       const sub = countLine(tree, n.id);
       const w = Math.min(320, Math.max(n.title.length * areaFont * 0.78, sub.length * 7, 80)) + 16;
