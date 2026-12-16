@@ -43,6 +43,13 @@ class Item:
     def answer(self) -> Choice:
         return next(c for c in self.choices if c.id == self.answer_id)
 
+    def accepts(self, choice_id: str) -> bool:
+        """The key, or a choice that names the same answer (items saved before duplicates were removed)."""
+        if choice_id == self.answer_id:
+            return True
+        chosen = next((c for c in self.choices if c.id == choice_id), None)
+        return chosen is not None and same_note(chosen.label) == same_note(self.answer.label)
+
     def public(self) -> dict[str, Any]:
         """What the learner's screen may see before answering: no key, no help, no reasons."""
         return {
@@ -128,6 +135,11 @@ class SkillSpec:
         """The areas the author named; empty when the whole skill is one implicit area."""
         implicit = len(self.areas) == 1 and self.areas[0].id == self.id
         return () if implicit else self.areas
+
+
+def same_note(label: str) -> str:
+    """Spellings that name one answer compare equal: a natural sign adds nothing to a letter (G♮ = G)."""
+    return label.replace("♮", "")
 
 
 class UnverifiedItem(Exception):

@@ -162,10 +162,14 @@ def test_model_selected_practice_to_delayed_check(client, learner, model):
     check_id = state["item"]["id"]
     error(run(client, learner, action(check_id, "open-help", opened=0)), "check-no-help")
     answer = action(check_id, "submit-answer", choiceId=next_right)
-    state, _ = frame(run(client, learner, answer))
-    assert state["result"]["outcome"] == "alone"
+    answered = frame(run(client, learner, answer))
+    state = answered[0]
+    assert state["result"]["outcome"] == "alone" and state["result"]["fresh"] is True
     assert state["result"]["stability_after"] > state["result"]["stability_before"]
-    error(run(client, learner, answer), "already-resolved")
+    # A retry under a new run ID replays the original decision; a different answer is refused.
+    assert frame(run(client, learner, answer)) == answered
+    other = next(c for c in ("a", "b", "c", "d") if c != next_right)
+    error(run(client, learner, action(check_id, "submit-answer", choiceId=other)), "already-resolved")
     plot = client.get(f"/api/learners/{learner}/skills/mental-addition").json()
     assert plot["concepts"][0]["memory"]["checks"] == 1
 
@@ -218,7 +222,9 @@ def test_concurrent_retries_are_atomic(client, learner):
     answer = action(item, "submit-answer", choiceId=right)
     with ThreadPoolExecutor(max_workers=4) as pool:
         responses = list(pool.map(lambda _: run(client, learner, answer), range(4)))
-    assert sum(response[-1]["type"] == "RUN_FINISHED" for response in responses) == 1
+    # One run decides; the others, under new run IDs, replay that decision without recording it.
+    frames = [frame(response) for response in responses]
+    assert all(f == frames[0] for f in frames) and frames[0][0]["result"]["outcome"] == "alone"
     with next(db.get_session()) as session:
         assert session.scalar(select(func.count()).select_from(ServedItem)) == 1
         assert session.scalar(select(func.count()).select_from(Attempt)) == 1
@@ -285,9 +291,9 @@ def test_json_commands_report_validation_and_learning_errors(client, learner):
 # Copied from the strict Zod `result` schema in apps/web/lib/api/workbench.ts, on purpose not imported.
 WEB_RESULT_KEYS = {
     "correct", "resolved", "outcome", "why", "memory_started", "wrong_tries", "help_used", "solution",
-    "answer_id", "stability_before", "stability_after", "next_due_at", "next",
+    "answer_id", "stability_before", "stability_after", "next_due_at", "next", "fresh", "gap_days",
 }
-WEB_ITEM_KEYS = {"id", "skill_id", "concept_title", "concept_id", "purpose", "resolved"}
+WEB_ITEM_KEYS = {"id", "skill_id", "concept_title", "concept_id", "purpose", "resolved", "fresh", "gap_days"}
 
 
 def test_workbench_state_keeps_to_the_web_schema(client, learner, clock):
@@ -297,15 +303,25 @@ def test_workbench_state_keeps_to_the_web_schema(client, learner, clock):
     results = [frame(run(client, learner, action(item, "submit-answer", choiceId=wrong)))[0]]
     results.append(frame(run(client, learner, action(item, "submit-answer", choiceId=right)))[0])
     clock.advance(3)
-    state, messages = frame(run(client, learner, {"operation": "check"}))
+    check_state, messages = frame(run(client, learner, {"operation": "check"}))
     _, right, _ = option_ids(messages)
-    check = action(state["item"]["id"], "submit-answer", choiceId=right)
+    check = action(check_state["item"]["id"], "submit-answer", choiceId=right)
     results.append(frame(run(client, learner, check))[0])
-    for state in results:
+    for state in [check_state, *results]:
         assert set(state) == {"item", "result", "ruledOut"}
-        assert set(state["item"]) == WEB_ITEM_KEYS
-        assert set(state["result"]) <= WEB_RESULT_KEYS
-    # The REST loop result carries the check's gap; the Workbench state does not.
-    assert "gap_days" not in results[-1]["result"] and results[-1]["result"]["outcome"] == "alone"
+        assert set(state["item"]) <= WEB_ITEM_KEYS
+        assert state["result"] is None or set(state["result"]) <= WEB_RESULT_KEYS
+        # The web takes `fresh` only as a boolean and `gap_days` only as a number or null.
+        for part in (state["item"], state["result"] or {}):
+            assert "fresh" not in part or isinstance(part["fresh"], bool)
+            assert "gap_days" not in part or part["gap_days"] is None or isinstance(part["gap_days"], float)
+    # Practice states carry neither; check states carry both.
+    for state in results[:2]:
+        assert not {"fresh", "gap_days"} & (set(state["item"]) | set(state["result"]))
+    assert check_state["item"]["fresh"] is True and check_state["item"]["gap_days"] == pytest.approx(3.0)
+    check_result = results[-1]["result"]
+    assert check_result["outcome"] == "alone" and check_result["fresh"] is True
+    assert check_result["gap_days"] == pytest.approx(3.0)
+    assert results[-1]["item"]["fresh"] is True and results[-1]["item"]["gap_days"] == pytest.approx(3.0)
     plot = client.get(f"/api/learners/{learner}/skills/mental-addition").json()
     assert plot["concepts"][0]["attempts"][-1]["gap_days"] == pytest.approx(3.0)

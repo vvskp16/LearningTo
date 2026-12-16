@@ -65,7 +65,14 @@ class ServedItem(Base):
     help_rung: Mapped[int] = mapped_column(Integer, default=0)  # highest rung opened, 0 = none
     wrong_tries: Mapped[int] = mapped_column(Integer, default=0)
     resolved_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
-    outcome: Mapped[str | None] = mapped_column(String(16), nullable=True)  # alone | with-help | not-yet
+    # alone | with-help | not-yet, or void: a check cancelled by a later exposure, never graded.
+    outcome: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    # Checks only: True when the learner had not seen this surface for the concept before. False when
+    # the item bank was exhausted and a seen surface was reused. Null for practice.
+    fresh: Mapped[bool | None] = mapped_column(nullable=True)
+    # The result returned when the item was resolved, replayed when the same answer is sent again.
+    # {"choice_id": ..., "result": {...}}. Null for unresolved, voided and pre-0005 items.
+    decision: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
 
 
 class WorkbenchRun(Base):

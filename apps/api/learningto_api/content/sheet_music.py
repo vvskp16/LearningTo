@@ -10,7 +10,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from .items import AreaSpec, ConceptSpec, HelpRung, Item, SkillSpec, build_choices, make_item
+from .items import AreaSpec, ConceptSpec, HelpRung, Item, SkillSpec, build_choices, make_item, same_note
 from .theory import (
     ACC_SYMBOL,
     DURATION_NAME,
@@ -43,7 +43,14 @@ def _rest(dur: str) -> dict[str, Any]:
 
 
 def _beats_label(value: float) -> str:
-    return f"{format_beats(value)} {'beat' if value == 1 else 'beats'}"
+    # Singular up to one beat: "½ beat", "1 beat", "1½ beats".
+    return f"{format_beats(value)} {'beat' if value <= 1 else 'beats'}"
+
+
+def _a(word: str, capital: bool = False) -> str:
+    """The word with its article: "a half", "an eighth"."""
+    article = "an" if word[0] in "aeiou" else "a"
+    return f"{article.capitalize() if capital else article} {word}"
 
 
 def _marked(item: Item) -> list[dict[str, Any]]:
@@ -267,7 +274,7 @@ def gen_accidentals(rng: random.Random, seed: int) -> Item:
     name = letter(pitch_at(pos, clef))
     answer = name + ACC_SYMBOL[acc]
     opposite = {"sharp": "flat", "flat": "sharp", "natural": "sharp"}[acc]
-    distractors = [
+    candidates = [
         (
             name + ACC_SYMBOL[opposite],
             "Check the sign's shape: ♯ is sharp (raises), ♭ is flat (lowers), ♮ is natural.",
@@ -283,6 +290,14 @@ def gen_accidentals(rng: random.Random, seed: int) -> Item:
         ),
         (name + ACC_SYMBOL[{"sharp": "natural", "flat": "natural", "natural": "flat"}[acc]], None),
     ]
+    # A plain letter and the same letter with ♮ name one note: never offer both, and never offer
+    # the plain letter beside a natural answer.
+    taken = {same_note(answer)}
+    distractors = []
+    for label, why in candidates:
+        if same_note(label) not in taken:
+            taken.add(same_note(label))
+            distractors.append((label, why))
     sign_words = {
         "sharp": "♯ sharp: one half step higher",
         "flat": "♭ flat: one half step lower",
@@ -403,7 +418,8 @@ def gen_key_signatures(rng: random.Random, seed: int) -> Item:
     return make_item(
         "key-signatures",
         seed,
-        f"{kind}{count}",
+        # No signs draws the same empty staff whichever kind was rolled: one surface, not two.
+        f"{kind}{count}" if count else "none0",
         "Which major key has this key signature?",
         figure,
         build_choices(rng, answer, distractors),
@@ -449,7 +465,7 @@ def _value_distractors(dur: str, noun: str) -> list[tuple[str, str | None]]:
         if v == value:
             continue
         hint = (
-            f"That's a {DURATION_NAME[other]} {noun}. Look again at the {'head, stem and flags' if noun == 'note' else 'shape'}."
+            f"That's {_a(DURATION_NAME[other])} {noun}. Look again at the {'head, stem and flags' if noun == 'note' else 'shape'}."
             if abs(ALL_DURS.index(other) - ALL_DURS.index(dur)) == 1
             else None
         )
@@ -488,8 +504,8 @@ def gen_note_values(rng: random.Random, seed: int) -> Item:
                 "solution",
                 "Worked answer",
                 (
-                    f"A {head} head with {stem_text} and {flag_text} is a {DURATION_NAME[dur]} note.",
-                    f"A {DURATION_NAME[dur]} note lasts {_beats_label(value)}.",
+                    f"A {head} head with {stem_text} and {flag_text} is {_a(DURATION_NAME[dur])} note.",
+                    f"{_a(DURATION_NAME[dur], capital=True)} note lasts {_beats_label(value)}.",
                 ),
             ),
         ],
@@ -541,7 +557,7 @@ def gen_rests(rng: random.Random, seed: int) -> Item:
                 "solution",
                 "Worked answer",
                 (
-                    f"{looks[dur].capitalize()} is a {DURATION_NAME[dur]} rest.",
+                    f"{looks[dur].capitalize()} is {_a(DURATION_NAME[dur])} rest.",
                     f"It is silent for {_beats_label(value)}.",
                 ),
             ),
@@ -579,11 +595,11 @@ def gen_dotted(rng: random.Random, seed: int) -> Item:
         steps = (
             f"The first is a dotted {DURATION_NAME[dur]}: {format_beats(base)} + {format_beats(base / 2)} = "
             f"{format_beats(dotted)}.",
-            f"The second is a {DURATION_NAME[follow]}: {format_beats(beats(follow))}.",
+            f"The second is {_a(DURATION_NAME[follow])}: {format_beats(beats(follow))}.",
             f"Together: {_beats_label(total)}.",
         )
         walk = (
-            f"Start with the dotted note. Without the dot it's a {DURATION_NAME[dur]} note.",
+            f"Start with the dotted note. Without the dot it's {_a(DURATION_NAME[dur])} note.",
             "Add half of that for the dot.",
             "Then add the second note's value.",
         )
@@ -600,12 +616,12 @@ def gen_dotted(rng: random.Random, seed: int) -> Item:
             (_beats_label(total + 1), None),
         ]
         steps = (
-            f"Without the dot it's a {DURATION_NAME[dur]} note: {_beats_label(base)}.",
+            f"Without the dot it's {_a(DURATION_NAME[dur])} note: {_beats_label(base)}.",
             f"The dot adds half of that: {format_beats(base / 2)}.",
             f"{format_beats(base)} + {format_beats(base / 2)} = {_beats_label(total)}.",
         )
         walk = (
-            f"Without the dot, this is a {DURATION_NAME[dur]} note. How long is that?",
+            f"Without the dot, this is {_a(DURATION_NAME[dur])} note. How long is that?",
             "The dot adds half of that again.",
         )
     return make_item(
@@ -676,8 +692,8 @@ def gen_ties(rng: random.Random, seed: int) -> Item:
                 "walkthrough",
                 "Name each note, then add",
                 (
-                    f"The first note is a {DURATION_NAME[first]} note. How many beats?",
-                    f"The second is a {DURATION_NAME[second]} note. How many beats?",
+                    f"The first note is {_a(DURATION_NAME[first])} note. How many beats?",
+                    f"The second is {_a(DURATION_NAME[second])} note. How many beats?",
                     "Add the two together.",
                 ),
             ),
@@ -766,7 +782,7 @@ def gen_time_signatures(rng: random.Random, seed: int) -> Item:
                 "Worked answer",
                 (
                     f"{' + '.join(have)} = {format_beats(top - missing)}.",
-                    f"{top} − {format_beats(top - missing)} = {format_beats(missing)} {'beat' if missing == 1 else 'beats'}.",
+                    f"{top} − {format_beats(top - missing)} = {_beats_label(missing)}.",
                     f"A {answer} lasts {format_beats(missing)}, so it fills the bar.",
                 ),
             ),

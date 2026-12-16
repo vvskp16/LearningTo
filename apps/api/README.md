@@ -4,9 +4,11 @@
 
 - **Learning rules.** FastAPI owns verified items, answer keys, help, attempt records, and FSRS-5 scheduling.
 - **Protocols.** Routine Workbench commands return A2UI surfaces in JSON. Streaming clients can send AG-UI requests and receive A2UI messages as events.
-- **Retries and model use.** Command receipts replay completed responses. With an OpenAI key, GPT-6 Luna at high reasoning ranks verified practice variants. A verified fallback covers missing credentials or provider failure.
-- **Operations.** Run tests on SQLite or Postgres and apply migrations through `0004` before serving this version.
+- **Retries and model use.** Command receipts replay completed responses. Sending a finished item's resolving answer again, under any key, replays its original decision; a different answer gets `409 already-resolved`. A re-sent wrong answer is not a second wrong try. With an OpenAI key, GPT-6 Luna at high reasoning ranks verified practice variants. A verified fallback covers missing credentials or provider failure.
+- **Operations.** Run tests on SQLite or Postgres and apply migrations through `0005` before serving this version.
 - **Evidence gap.** A check counts only a day or more after the last relevant exposure: a practice answer, a hint or a check's revealed answer. Each check attempt records its `gap_days`. FSRS still schedules from the last review.
+- **Fresh checks.** A check searches up to 400 verified items for a problem the learner has not seen. When the bank is exhausted it still runs and moves the schedule, but is marked `fresh: false` (founder default D1); the web earns no milestone from it.
+- **Voided checks.** Practice or help on a concept closes its open check ungraded (`outcome: "void"`, no attempt, no FSRS change). Answering it returns `409 check-void`; the next check uses a new problem.
 
 FastAPI service that owns the learning loop: it writes problems, keeps the
 answer keys, runs the help ladder, schedules unaided checks with FSRS-5 and
@@ -53,7 +55,7 @@ uv run ruff check .
 | `content/sheet_music.py` | 12 concepts. Each generator writes a problem from a seed; a verifier re-reads the drawn figure a second way. A problem is served only if both agree. |
 | `content/theory.py` | Pitch maths, plus independent "readers" (mnemonics, letter walks) used only for verification. |
 | `fsrs.py` | FSRS-5 with default weights. |
-| `services/loop.py` | The loop rules: help ladder, first solve starts memory (alone = Good, with help or one slip = Hard), a solve found by ruling out choices (two or more wrong picks) starts nothing, only checks move memory, checks are unaided, use unseen siblings and come a day or more after the last relevant exposure (practice answer, hint or revealed answer). Each exposure also keeps the concept off the due list for a day, and each check attempt records its actual gap. Checks fall due at the start of the learner's own day (their time zone is kept on the learner), never sooner than a day after the last review. |
+| `services/loop.py` | The loop rules: help ladder, first solve starts memory (alone = Good, with help or one slip = Hard), a solve found by ruling out choices (two or more distinct wrong picks) starts nothing, only checks move memory, checks are unaided, use unseen siblings and come a day or more after the last relevant exposure (practice answer, hint or revealed answer). Each exposure also keeps the concept off the due list for a day and voids a check opened before it. Each check attempt records its actual gap and whether its problem was fresh. Help on a finished problem records nothing. Checks fall due at the start of the learner's own day (their time zone is kept on the learner), never sooner than a day after the last review. Grading accepts equivalent spellings of the key (G and G♮). |
 | `services/workbench.py` | Validates Workbench commands and constructs A2UI 1.0 surfaces from verified problems. |
 | `services/practice_planner.py` | Sends up to three verified candidates to the optional model. A rank is applied only if the variant still passes the learning loop's recent-item rule. Timeout, invalid output and provider failure fall back to the deterministic item bank. |
 | `models.py` | Learners, beds (planted skills), served problems, attempts, memories. |
@@ -70,6 +72,20 @@ A check can take one or select the next due concept. An action carries the A2UI 
 `action` envelope emitted by an answer or help widget. Successful responses contain `state` and A2UI
 `messages`. The server commits the response and learning changes in one transaction. The same key and
 command replay a completed response after a lost connection.
+
+`state.item` and `state.result` keep to the web's strict schema. Check items and check results add
+`fresh` (a boolean, omitted when unknown) and `gap_days` (days from the last exposure to when the check
+was served). Practice states carry neither. Learning-rule refusals keep their codes: `too-soon`,
+`check-no-help`, `check-void` and `already-resolved`.
+
+Retries follow requirement 3, "a retry replays its original decision". Each resolved item keeps the
+result it returned. Sending the same answer again, with the same or a new key, over REST or the
+Workbench, returns that result and records nothing, even after the schedule has moved on. A different
+answer to a finished item is not a retry: the first committed response stands and the server returns
+`409 already-resolved`. Items resolved before revision `0005` kept no decision, so any answer to them
+returns `409`. The legacy REST help route, `POST /api/learners/{id}/items/{item}/help`, now requires
+`{"opened": n}`, the rung count the screen showed, like the Workbench action. A double click opens one
+rung.
 
 Streaming clients can use `POST /api/learners/{learner_id}/workbench` with an AG-UI `RunAgentInput`.
 Use the learner ID as `threadId` and send the command in `forwardedProps`. The SSE response starts with
@@ -92,6 +108,10 @@ The pilot runs as two Vercel projects from this repo, with Postgres on Supabase:
 
 Create or update the tables with `alembic upgrade head` (or `alembic upgrade head --sql` and run the output).
 Revision `0002` adds the learner's time zone, `0003` adds Workbench command receipts and `0004` adds
-each memory's last relevant exposure (backfilled from its last review or latest attempt) and each check's gap. Enable row-level
+each memory's last relevant exposure (backfilled from its last review or latest attempt) and each check's gap.
+`0005` adds each served item's `fresh` flag and kept `decision`. It merges the empty key-signature
+surfaces `sharp0` and `flat0` into `none0`, then backfills `fresh` for existing checks: a check is fresh
+unless an earlier item for the same learner and concept had its surface. Downgrading drops both
+columns and leaves `none0` in place. Enable row-level
 security for every table to keep Supabase's public Data API from reading them. The API connects as the
 database owner, which is not affected by row-level security.

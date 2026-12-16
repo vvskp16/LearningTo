@@ -102,3 +102,65 @@ def test_areas_must_hold_every_concept_once():
     spec = SKILLS["read-sheet-music"]
     with pytest.raises(ValueError, match="exactly one area"):
         SkillSpec("x", "X", "Gap.", spec.concepts, areas=(AreaSpec("a", "A", "", (spec.concepts[0].id,)),))
+
+
+def test_no_choice_set_offers_two_spellings_of_one_answer():
+    from learningto_api.content.items import same_note
+
+    for spec in CONCEPTS:
+        for seed in range(2000):
+            item = generate_verified(spec, seed)
+            names = [same_note(c.label) for c in item.choices]
+            assert len(set(names)) == len(names), (spec.id, seed, [c.label for c in item.choices])
+
+
+def test_a_natural_is_never_offered_beside_its_plain_letter():
+    spec = SKILLS["read-sheet-music"].by_id["accidentals"]
+    naturals = 0
+    for seed in range(500):
+        item = generate_verified(spec, seed)
+        if item.answer.label.endswith("♮"):
+            naturals += 1
+            assert item.answer.label[:-1] not in {c.label for c in item.choices}
+    assert naturals > 50
+
+
+def test_an_empty_key_signature_is_one_surface():
+    spec = SKILLS["read-sheet-music"].by_id["key-signatures"]
+    items = [generate_verified(spec, s) for s in range(2000)]
+    empty = {i.surface for i in items if i.figure["key"]["count"] == 0}
+    assert empty == {"none0"}
+
+
+def test_less_than_a_beat_reads_singular():
+    labels = {
+        c.label
+        for cid in ("note-values", "rests")
+        for seed in range(300)
+        for c in generate_verified(SKILLS["read-sheet-music"].by_id[cid], seed).choices
+    }
+    assert {"½ beat", "¼ beat", "1 beat", "2 beats", "4 beats"} <= labels
+    assert not {"½ beats", "¼ beats"} & labels
+
+
+def test_an_item_accepts_an_equivalent_spelling_of_its_key():
+    from learningto_api.content.items import Choice, Item
+
+    item = Item(
+        "accidentals", 1, "0:natural", "Name this note, sign included.", {},
+        (Choice("a", "G♮"), Choice("b", "G"), Choice("c", "G♯"), Choice("d", "A♮")), "a", (),
+    )
+    assert item.accepts("a") and item.accepts("b")
+    assert not item.accepts("c") and not item.accepts("d") and not item.accepts("z")
+
+
+def test_duration_names_take_the_right_article():
+    text = " ".join(
+        step
+        for cid in ("note-values", "rests", "dotted-notes", "ties")
+        for seed in range(300)
+        for item in [generate_verified(SKILLS["read-sheet-music"].by_id[cid], seed)]
+        for step in [*(s for r in item.help for s in r.steps), *(c.why or "" for c in item.choices)]
+    )
+    assert "an eighth" in text.lower() and "a half" in text.lower()
+    assert "a eighth" not in text.lower()

@@ -94,6 +94,11 @@ class CheckBody(BaseModel):
     concept_id: str | None = None
 
 
+class HelpBody(BaseModel):
+    # The rung count the learner's screen showed. A repeated or stale request opens nothing more.
+    opened: int = Field(ge=0, le=3, strict=True)
+
+
 class AnswerBody(BaseModel):
     choice_id: str = Field(min_length=1, max_length=16)
 
@@ -211,9 +216,13 @@ def get_item(learner_id: str, item_id: str, session: SessionDep) -> dict[str, An
 
 
 @app.post("/api/learners/{learner_id}/items/{item_id}/help")
-def help_rung(learner_id: str, item_id: str, session: SessionDep, now: NowDep) -> dict[str, Any]:
+def help_rung(
+    learner_id: str, item_id: str, body: HelpBody, session: SessionDep, now: NowDep
+) -> dict[str, Any]:
     learner = lock_learner(session, learner_id)
-    item = loop.open_help(session, learner, item_id, loop.learner_now(learner, now))
+    item = loop.open_help(
+        session, learner, item_id, loop.learner_now(learner, now), expected_rung=body.opened
+    )
     session.commit()
     return item
 
