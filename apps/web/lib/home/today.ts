@@ -10,6 +10,8 @@ import { plantFor } from "@/lib/api/plant";
 import type { ApiConcept, ApiGarden, ApiPlot } from "@/lib/api/types";
 import type { PlantState } from "@/lib/plant/lifecycle";
 import type { SkillTree } from "@/lib/tree/catalog";
+import { gardenProgress } from "@/lib/tree/garden-progress";
+import type { LeafStatus } from "@/lib/tree/leaf";
 
 const DAY_MS = 86_400_000;
 
@@ -59,14 +61,60 @@ export function dueItems(garden: ApiGarden, now: number): Placed[] {
   return out;
 }
 
-/** The concept the API suggests practising next, from the first bed that has one. */
-export function suggestedNext(garden: ApiGarden, now: number): Placed | null {
+/**
+ * Why Today offers a concept to practise next:
+ * - `relearn`: its latest check missed and it has not been practised since (journey J4, relearn after a miss).
+ * - `next`: the API's suggestion, the next concept in the learner's beds.
+ */
+export type NextReason = "relearn" | "next";
+
+export interface Suggestion extends Placed {
+  reason: NextReason;
+}
+
+/**
+ * When a concept's latest check missed ("not yet") and nothing has been practised
+ * since, the time of that check; otherwise null. Read from recorded attempts only.
+ */
+export function missedCheckAt(concept: ApiConcept): number | null {
+  let check: { at: number; missed: boolean } | null = null;
+  let practised = -Infinity;
+  for (const a of concept.attempts) {
+    const at = Date.parse(a.at);
+    if (a.kind === "check") {
+      if (!check || at >= check.at) check = { at, missed: a.outcome === "not-yet" };
+    } else practised = Math.max(practised, at);
+  }
+  return check && check.missed && practised <= check.at ? check.at : null;
+}
+
+/**
+ * The concept to practise next. A concept whose last check missed comes first, as
+ * long as it is not due again: relearning it with help is the way back. The most
+ * recent miss wins. Otherwise the API's suggestion, from the first bed that has one.
+ */
+export function suggestedNext(garden: ApiGarden, now: number): Suggestion | null {
+  let relearn: { at: number; s: Suggestion } | null = null;
+  for (const bed of garden.beds)
+    for (const c of bed.concepts) {
+      if (c.due) continue;
+      const at = missedCheckAt(c);
+      if (at !== null && (!relearn || at > relearn.at)) relearn = { at, s: placedIn(garden, bed, c, now, "relearn") };
+    }
+  if (relearn) return relearn.s;
   for (const bed of garden.beds) {
     const c = bed.concepts.find((x) => x.suggested) ?? (bed.suggested ? bed.concepts.find((x) => x.id === bed.suggested) : undefined);
-    if (c) return { concept: c, skillId: bed.skill.id, skillTitle: bed.skill.title, state: plantFor(c, now, garden.desired_retention) };
+    if (c) return placedIn(garden, bed, c, now, "next");
   }
   return null;
 }
+
+function placedIn(garden: ApiGarden, bed: ApiPlot, c: ApiConcept, now: number, reason: NextReason): Suggestion {
+  return { concept: c, skillId: bed.skill.id, skillTitle: bed.skill.title, state: plantFor(c, now, garden.desired_retention), reason };
+}
+
+/** The relearn line Today shows wherever it offers a concept whose last check missed. */
+export const RELEARN_LINE = "Your last check missed this one. A few problems with help now; the next check opens a day after you practise.";
 
 export function dayStart(t: number): number {
   const d = new Date(t);
@@ -258,6 +306,31 @@ export function searchHref(tree: SkillTree, nodeId: string, planted: ReadonlySet
     if (node.kind === "subarea") return `/skills/${node.skillId}`;
   }
   return `/tree?at=${encodeURIComponent(nodeId)}`;
+}
+
+export interface AreaSummary {
+  /** The area's node id on the skill tree, for `/tree?at=`. */
+  id: string;
+  title: string;
+  /** Concepts the catalog offers in this area. */
+  concepts: number;
+  planted: number;
+  /** Tried at least once (sprout or beyond), the hero tree's "Practised". */
+  practised: number;
+  /** Held at least one unaided check. */
+  recalled: number;
+  /** Checks ready now. */
+  due: number;
+}
+
+/** Progress by area (Music, Math), in the skill tree's order, as counts the progress card words. */
+export function areaSummaries(tree: SkillTree, leaves: ReadonlyMap<string, LeafStatus>): AreaSummary[] {
+  const progress = gardenProgress(tree, leaves, new Set());
+  return (tree.nodes.get(tree.rootId)?.childIds ?? []).map((id) => {
+    const node = tree.nodes.get(id)!;
+    const p = progress.get(id)!;
+    return { id, title: node.title, concepts: node.leaves, planted: p.planted, practised: p.practised, recalled: p.recalled, due: p.due };
+  });
 }
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

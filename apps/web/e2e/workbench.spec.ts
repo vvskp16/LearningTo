@@ -107,12 +107,10 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   await expect(page).toHaveURL("/");
   // Today's mission is the page's only h1; its wording follows the learner's state.
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  const garden = page.getByRole("region", { name: "Your skill tree" });
-  await expect(garden.getByText("1 recalled later", { exact: true })).toBeVisible();
-  await garden.getByRole("button", { name: /^Math.*1\/1 practised/ }).click();
-  await garden.getByRole("button", { name: /^Mental addition.*1\/1 practised/ }).click();
-  // One check a week after practice is a first recall, not yet a week's hold: that needs a second check on a later date.
-  await expect(garden.getByRole("button", { name: /Two-digit addition.*Blossom/ })).toBeVisible();
+  // The "By area" card counts the passed check for Math; stage rules themselves are unit-tested in lifecycle.test.ts.
+  const areas = page.getByRole("region", { name: "By area" });
+  await expect(areas.getByText(/1 recalled later/)).toBeVisible();
+  await expect(areas.getByRole("link", { name: /Math/ })).toHaveAttribute("href", /\/tree\?at=/);
   expect(exceptions).toEqual([]);
   expect(agentRequests).toEqual([]);
 });

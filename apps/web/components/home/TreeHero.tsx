@@ -17,8 +17,11 @@ export const MISSION_HEADING_ID = "mission-h";
 const LEAF = "M0 -8C5 -5 6 2 0 8C-6 2 -5 -5 0 -8Z";
 const APPLE = "M0 -5C-2 -8 -9 -7 -8 0C-7 6 -3 8 0 7C3 8 7 6 8 0C9 -7 2 -8 0 -5Z";
 
-/** One drawing per stage, matching the markers on the tree, so a glance at the key is enough. */
-function Legend({ style }: { style: TreeStyle }) {
+/**
+ * One drawing per stage, matching the markers on the tree, so a glance at the key is enough.
+ * With any check ready, the key also explains the saffron ring those markers carry.
+ */
+function Legend({ style, due }: { style: TreeStyle; due: boolean }) {
   const keys: [string, React.ReactNode][] = [
     ["Not planted", <circle key="o" r="5" fill="#15353b" stroke="#93bec3" strokeWidth="1.4" />],
     ["Planted", <path key="b" d={LEAF} fill="#c6e38e" transform="scale(0.55 0.85)" />],
@@ -33,6 +36,15 @@ function Legend({ style }: { style: TreeStyle }) {
     ["Held a week", <path key="g" d={APPLE} fill="#9bc657" />],
     ["Held a month", <path key="r" d={APPLE} fill={style.fruit.color} />],
   ];
+  if (due)
+    keys.push([
+      "Check ready",
+      <g key="d">
+        <circle r="7" fill="none" stroke="#04171e" strokeWidth="3.5" />
+        <circle r="7" fill="none" style={{ stroke: "var(--th-due)" }} strokeWidth="2" />
+        <path d={LEAF} fill={style.leaf.color} transform="scale(0.5)" />
+      </g>,
+    ]);
   return (
     <ul className="th-legend" aria-label="What each marker means">
       {keys.map(([label, glyph]) => (
@@ -93,6 +105,7 @@ type Props = { garden: ApiGarden; mission: Mission; date: string };
 
 export function TreeHero({ garden, mission, date }: Props) {
   const [style, setStyle] = useTreeStyle();
+  const due = garden.beds.some((b) => b.concepts.some((c) => c.due));
   return (
     <section className="th-home" aria-labelledby={MISSION_HEADING_ID}>
       <div className="th-stage">
@@ -101,7 +114,7 @@ export function TreeHero({ garden, mission, date }: Props) {
           style={style}
           setStyle={setStyle}
           lead={<MissionCard mission={mission} date={date} />}
-          legend={<Legend style={style} />}
+          legend={<Legend style={style} due={due} />}
         />
       </div>
     </section>

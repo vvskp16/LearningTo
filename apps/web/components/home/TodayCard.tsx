@@ -10,7 +10,7 @@ import { Plant } from "@/components/plant/Plant";
 import { whenDue } from "@/lib/api/plant";
 import { downloadCheckEvent } from "@/lib/calendar";
 import { checksReady, startChecks } from "@/lib/home/mission";
-import { shortDate, type Placed } from "@/lib/home/today";
+import { RELEARN_LINE, shortDate, type Placed, type Suggestion } from "@/lib/home/today";
 import { statusPhrase } from "@/lib/plant/status";
 import { btn } from "@/lib/ui";
 
@@ -30,8 +30,8 @@ export function TodayCard({
   now,
 }: {
   due: Placed[];
-  /** The concept to practise next, help allowed. */
-  next: Placed | null;
+  /** The concept to practise next, help allowed: a missed check to relearn, or the next in a bed. */
+  next: Suggestion | null;
   /** When the soonest upcoming check falls due. */
   nextAt: number | null;
   /** A skill planted moments ago on this page, with how many concepts it added. */
@@ -120,11 +120,11 @@ export function TodayCard({
           <h3 className="shrink-0 font-semibold">Afterwards, if you like</h3>
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="font-semibold">{next.concept.title}</span>
+              <span className="font-semibold">{next.reason === "relearn" ? `Relearn ${next.concept.title}` : next.concept.title}</span>
               <HelpTag />
             </p>
             <p className="mt-0.5 text-sm text-ink-2">
-              Next in {next.skillTitle}. {next.concept.summary}
+              {next.reason === "relearn" ? `In ${next.skillTitle}. ${RELEARN_LINE}` : `Next in ${next.skillTitle}. ${next.concept.summary}`}
             </p>
           </div>
           <Link href={`/practice/${next.concept.id}`} aria-label={`Try a problem: ${next.concept.title}`} className={btn.secondary + " min-h-11 shrink-0 text-sm"}>
@@ -137,7 +137,8 @@ export function TodayCard({
 }
 
 /** With nothing due, the next concept to practise. The hero's mission carries the same step as the saffron action. */
-function UpNext({ next }: { next: Placed }) {
+function UpNext({ next }: { next: Suggestion }) {
+  const relearn = next.reason === "relearn";
   return (
     <div className="mt-5 flex flex-col gap-4 rounded-lg bg-sunk p-4 @lg:flex-row @lg:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -146,11 +147,11 @@ function UpNext({ next }: { next: Placed }) {
         </span>
         <div className="min-w-0">
           <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-semibold">Up next: {next.concept.title}</span>
+            <span className="font-semibold">{relearn ? `Relearn ${next.concept.title}` : `Up next: ${next.concept.title}`}</span>
             <HelpTag />
           </h3>
           <p className="mt-0.5 text-sm text-ink-2">
-            In {next.skillTitle}. {next.concept.summary}
+            In {next.skillTitle}. {relearn ? RELEARN_LINE : next.concept.summary}
           </p>
         </div>
       </div>

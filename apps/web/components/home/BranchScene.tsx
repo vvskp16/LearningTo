@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApiGarden } from "@/lib/api/types";
-import { heroStageWord } from "@/lib/home/mission";
+import { checksReady, heroStageWord } from "@/lib/home/mission";
 import { TreeSettings, type TreeStyle } from "./TreeSettings";
 import { useCanopy } from "./useCanopy";
 import { orbit } from "./canopy-model";
@@ -56,6 +56,7 @@ export function BranchScene({
   const concept = nodes.find((n) => n.id === topic);
   const practiced = nodes.filter((n) => n.status.stage && n.status.stage !== "seed").length;
   const progress = planted ? practiced + " of " + nodes.length + " practised" : "Not planted";
+  const dueHere = nodes.filter((n) => n.status.due).length;
   const tips = branches.flatMap((item, i) => item.nodes.map((node) => ({ node, branch: i })));
   // One Tab stop for all concept markers: the selected one, or the first on the branch in front.
   const tipStop = concept?.id ?? nodes[0]?.id;
@@ -142,6 +143,7 @@ export function BranchScene({
                 type="button"
                 data-concept-id={node.id}
                 data-stage={node.status.stage ?? "unplanted"}
+                data-due={node.status.due || undefined}
                 tabIndex={node.id === tipStop ? 0 : -1}
                 className={"growth-tip" + (i === active ? " focused-tip" : "")}
                 aria-pressed={topic === node.id}
@@ -157,7 +159,10 @@ export function BranchScene({
                   focusIn(`[data-concept-id="${next.node.id}"]`);
                 }}
               >
-                <span>{node.title}</span>
+                <span>
+                  {node.title}
+                  {node.status.due && <small>Check ready</small>}
+                </span>
               </button>
             ))}
           </div>
@@ -183,7 +188,7 @@ export function BranchScene({
         </select>
         {/* Only the selection is announced, never the picker's whole option list. */}
         <p className="sr-only" aria-live="polite">
-          {concept ? tipWords(concept) : branch.title + ", " + progress}
+          {concept ? tipWords(concept) : branch.title + ", " + progress + (dueHere ? ", " + checksReady(dueHere) : "")}
         </p>
 
         {concept ? (
@@ -199,6 +204,11 @@ export function BranchScene({
               {skill.title !== branch.title ? "In " + skill.title + ". " : ""}
               {branch.summary}
             </p>
+            {dueHere > 0 && (
+              <p className="stage-line">
+                {checksReady(dueHere)} here. {dueHere === 1 ? "Its marker has" : "Their markers have"} a saffron ring.
+              </p>
+            )}
             <p>
               {planted
                 ? "Select a marker on the tree to see how you earned it."

@@ -3,11 +3,13 @@ import type { ApiConcept, ApiGarden, ApiMemory, ApiPlot } from "@/lib/api/types"
 import { buildTree } from "@/lib/tree/catalog";
 import { DEMO_CATALOG } from "@/lib/tree/fixtures";
 import {
+  areaSummaries,
   bedCounts,
   bedTopics,
   countParts,
   dayLabel,
   dueItems,
+  missedCheckAt,
   nextCheckAt,
   nextCheckDays,
   searchHref,
@@ -18,6 +20,7 @@ import {
   welcomeLine,
 } from "./today";
 import { plantFor } from "@/lib/api/plant";
+import { leafStatus } from "@/lib/tree/leaf";
 
 // Monday 14 December 2026, mid-morning on the local clock.
 const NOW = new Date(2026, 11, 14, 10).getTime();
@@ -212,8 +215,64 @@ describe("welcomeBack", () => {
 describe("suggestedNext", () => {
   it("takes the first bed's suggestion", () => {
     const g = garden([plot("a", "A", [solved("x", day(12), day(20))]), plot("b", "B", [concept("y", { suggested: true })])]);
-    expect(suggestedNext(g, NOW)?.concept.id).toBe("y");
+    expect(suggestedNext(g, NOW)).toMatchObject({ concept: { id: "y" }, reason: "next" });
     expect(suggestedNext(garden([]), NOW)).toBeNull();
+  });
+
+  /** Solved in practice on the 10th, then a check on `checkAt` with `outcome`. */
+  const checked = (id: string, checkAt: string, outcome: "alone" | "not-yet", over: Partial<ApiConcept> = {}) =>
+    solved(id, day(10), day(16), {
+      attempts: [
+        { at: day(10), kind: "practice", outcome: "alone" },
+        { at: checkAt, kind: "check", outcome },
+      ],
+      ...over,
+    });
+
+  it("offers to relearn a concept whose last check missed before anything new", () => {
+    const g = garden([plot("a", "A", [checked("x", day(13, 9), "not-yet"), concept("y", { suggested: true })])]);
+    expect(suggestedNext(g, NOW)).toMatchObject({ concept: { id: "x" }, skillTitle: "A", reason: "relearn" });
+  });
+
+  it("stops offering the relearn once the concept has been practised since the miss", () => {
+    const x = checked("x", day(13, 9), "not-yet");
+    x.attempts.push({ at: day(13, 12), kind: "practice", outcome: "with-help" });
+    const g = garden([plot("a", "A", [x, concept("y", { suggested: true })])]);
+    expect(suggestedNext(g, NOW)).toMatchObject({ concept: { id: "y" }, reason: "next" });
+    expect(missedCheckAt(x)).toBeNull();
+  });
+
+  it("leaves a due concept to the checks, even when its last check missed", () => {
+    const x = checked("x", day(12, 9), "not-yet", { due: true });
+    const g = garden([plot("a", "A", [x, concept("y", { suggested: true })])]);
+    expect(suggestedNext(g, NOW)).toMatchObject({ concept: { id: "y" }, reason: "next" });
+    expect(dueItems(g, NOW).map((p) => p.concept.id)).toEqual(["x"]);
+  });
+
+  it("only counts the latest check, and prefers the most recent miss", () => {
+    const held = checked("h", day(11, 9), "not-yet");
+    held.attempts.push({ at: day(13, 9), kind: "check", outcome: "alone" });
+    expect(missedCheckAt(held)).toBeNull();
+    const g = garden([
+      plot("a", "A", [checked("older", day(11, 9), "not-yet")]),
+      plot("b", "B", [checked("newer", day(13, 9), "not-yet")]),
+    ]);
+    expect(suggestedNext(g, NOW)?.concept.id).toBe("newer");
+  });
+});
+
+describe("areaSummaries", () => {
+  it("counts each area's concepts, practice, recall and ready checks from the learner's leaves", () => {
+    const tree = buildTree(DEMO_CATALOG);
+    const g = garden([plot("mental-addition", "Mental addition", [solved("add-two-digit-numbers", day(1), day(5), { due: true })])]);
+    const leaves = new Map(
+      [...tree.byConcept.keys()].map((cid) => [cid, leafStatus(g.beds[0].concepts.find((c) => c.id === cid), NOW, 0.9)]),
+    );
+    const areas = areaSummaries(tree, leaves);
+    expect(areas.map((a) => a.title)).toEqual(["Music", "Math"]);
+    expect(areas[0]).toMatchObject({ id: "a-music", planted: 0, practised: 0, due: 0 });
+    expect(areas[0].concepts).toBeGreaterThan(1);
+    expect(areas[1]).toMatchObject({ id: "a-math", concepts: 1, planted: 1, practised: 1, recalled: 0, due: 1 });
   });
 });
 

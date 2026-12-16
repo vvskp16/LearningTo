@@ -109,8 +109,25 @@ describe("todayMission", () => {
   it("follows the page's own next concept, such as one just planted", () => {
     const b = concept("b");
     const g = garden([plot([concept("a", { suggested: true }), b])]);
-    const next = { concept: b, skillId: "s", skillTitle: "Some skill", state: plantFor(b, NOW, 0.9) };
+    const next = { concept: b, skillId: "s", skillTitle: "Some skill", state: plantFor(b, NOW, 0.9), reason: "next" as const };
     expect(todayMission({ garden: g, now: NOW, next }).cta.href).toBe("/practice/b");
+  });
+
+  it("offers to relearn a concept whose last check missed, before anything new", () => {
+    const missed = solved("a", day(10), day(16), {
+      attempts: [
+        { at: day(10), kind: "practice", outcome: "alone" },
+        { at: day(13, 9), kind: "check", outcome: "not-yet" },
+      ],
+    });
+    const g = garden([plot([missed, concept("b", { suggested: true })])]);
+    const m = todayMission({ garden: g, now: NOW });
+    expect(m.kind).toBe("practise-next");
+    expect(m.heading).toBe("Relearn Concept a");
+    expect(m.body).toBe(
+      "Your last check missed this one. A few problems with help now; the next check opens a day after you practise.",
+    );
+    expect(m.cta).toEqual({ label: "Try a problem", href: "/practice/a", ariaLabel: "Try a problem: Concept a" });
   });
 
   it("is all clear only after a check has been scheduled and nothing is left to practise", () => {

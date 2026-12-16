@@ -7,7 +7,7 @@
 import { whenDue } from "@/lib/api/plant";
 import type { ApiGarden } from "@/lib/api/types";
 import type { GrowthStage } from "@/lib/plant/lifecycle";
-import { dueItems, nextCheckAt, plural, shortDate, suggestedNext, welcomeBack, type Placed } from "./today";
+import { dueItems, nextCheckAt, plural, RELEARN_LINE, shortDate, suggestedNext, welcomeBack, type Suggestion } from "./today";
 
 export type MissionKind =
   | "first-visit"
@@ -48,8 +48,8 @@ export function todayMission({
 }: {
   garden: ApiGarden;
   now: number;
-  /** The concept to practise next; defaults to the API's suggestion. */
-  next?: Placed | null;
+  /** The concept to practise next: a missed check to relearn, else the API's suggestion. */
+  next?: Suggestion | null;
 }): Mission {
   if (garden.beds.length === 0) {
     return {
@@ -93,6 +93,17 @@ export function todayMission({
     ? { label: "Try a problem", href: `/practice/${next.concept.id}`, ariaLabel: `Try a problem: ${next.concept.title}` }
     : null;
   const skills = { label: "See your skills", href: `#${SKILLS_ID}`, focus: SKILLS_ID };
+
+  // A check missed and not practised since: relearning it with help is the way back (J4).
+  if (next?.reason === "relearn" && practise) {
+    return {
+      kind: "practise-next",
+      heading: `Relearn ${next.concept.title}`,
+      body: `${back}${RELEARN_LINE}`,
+      detail: `In ${next.skillTitle}.`,
+      cta: practise,
+    };
+  }
 
   if (at === null) {
     // No concept has a memory yet, so there has never been a check to clear.

@@ -14,6 +14,8 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
     const host = scene.current,
       canvas = host.querySelector("canvas")!;
     const labels = Array.from(host.querySelectorAll<HTMLElement>(".branch-name"));
+    // Branch labels keep clear of the stage's own buttons (Customize, Reset view) as the tree turns.
+    const controls = Array.from(host.querySelectorAll<HTMLElement>(".tree-customize, .branch-caption"));
     const { nearest, turnTo } = orbit(growth.length);
     const buttons = new Map(
       Array.from(host.querySelectorAll<HTMLElement>("[data-concept-id]")).map((el) => [el.dataset.conceptId, el]),
@@ -38,6 +40,19 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
     }
     function paint() {
       const { labels: points, tips } = draw(state.yaw, state.zoom);
+      // Measure before moving anything, so each frame lays out once.
+      // Wider clearance across than down, so a label never reads as part of a button's row.
+      const across = 24;
+      const down = 8;
+      const blocks = controls
+        .filter((el) => el.offsetWidth > 0)
+        .map((el) => ({
+          left: el.offsetLeft - across,
+          top: el.offsetTop - down,
+          right: el.offsetLeft + el.offsetWidth + across,
+          bottom: el.offsetTop + el.offsetHeight + down,
+        }));
+      const sizes = labels.map((el) => ({ w: el.offsetWidth / 2, h: el.offsetHeight / 2 }));
       for (const tip of tips) {
         const el = buttons.get(tip.id);
         if (el) {
@@ -46,7 +61,16 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
       }
       points.forEach((p, i) => {
         const el = labels[i];
-        position(el, Math.min(0.81, Math.max(0.19, p.x / 690)), Math.min(0.74, Math.max(0.13, p.y / 556)));
+        const x = Math.min(0.81, Math.max(0.19, p.x / 690)) * width;
+        let y = Math.min(0.74, Math.max(0.13, p.y / 556)) * height;
+        const { w, h } = sizes[i];
+        for (const b of blocks) {
+          if (x + w > b.left && x - w < b.right && y + h > b.top && y - h < b.bottom) {
+            // Step below a control at the top of the stage, or above one at the bottom.
+            y = b.top < height / 2 ? b.bottom + h : b.top - h;
+          }
+        }
+        position(el, x / width, y / height);
       });
       canvas.dataset.yaw = String(state.yaw);
       const moving = pointer !== null || focus !== null || rotationVelocity !== 0 || state.zoom !== zoomTarget;

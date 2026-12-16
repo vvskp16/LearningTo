@@ -171,6 +171,21 @@
     0 0 0 1.5px #ffe7a3,
     0 0 14px #fbc4726e;
 }
+/* A check is ready: a saffron ring that stays on (not only on hover), with a dark
+   halo so it holds against bark and sky. Its name also says "check ready". Static,
+   so nothing changes under reduced motion. */
+.branch-scene .growth-tip[data-due] {
+  border: 2px solid var(--th-due);
+  box-shadow:
+    0 0 0 1.5px #04171ecc,
+    inset 0 0 0 1px #04171e99;
+}
+.branch-scene .growth-tip[data-due]:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  box-shadow:
+    0 0 0 1.5px #04171ecc,
+    0 0 0 3.5px #ffe7a3,
+    0 0 14px #fbc4726e;
+}
 .growth-tip span {
   opacity: 0;
   pointer-events: none;

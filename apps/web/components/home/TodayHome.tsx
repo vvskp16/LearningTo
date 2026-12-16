@@ -1,20 +1,21 @@
 "use client";
 /**
  * Home: one app header, then today's mission beside the living tree (the page's
- * h1 and only saffron action), then progress, the action card and skill beds.
+ * h1 and only saffron action), then progress (the action card, progress by area
+ * and upcoming checks) and skill beds. The hero holds the page's only tree.
  */
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppHeader } from "@/components/app/AppHeader";
 import { Loading, Problem } from "@/components/app/States";
 import { DemoClock } from "@/components/tree/DemoClock";
-import { HomeGarden } from "@/components/tree/HomeGarden";
 import { KeepGarden } from "@/components/tree/KeepGarden";
 import { TreeSearch } from "@/components/tree/TreeSearch";
 import { api } from "@/lib/api/client";
 import { isMissingLearner, localZone, useLearner } from "@/lib/api/learner";
 import type { ApiGarden } from "@/lib/api/types";
 import {
+  areaSummaries,
   dueItems,
   nextCheckAt,
   nextCheckDays,
@@ -24,12 +25,14 @@ import {
   suggestedNext,
   todayLine,
   type Placed,
+  type Suggestion,
 } from "@/lib/home/today";
-import { todayMission } from "@/lib/home/mission";
+import { FIRST_SESSION_ID, SKILLS_ID, todayMission } from "@/lib/home/mission";
 import { buildTree, progressByConcept } from "@/lib/tree/catalog";
 import { leafStatus, type LeafStatus } from "@/lib/tree/leaf";
 import { loadRecent, recordRecent, SHOWN, type RecentEntry } from "@/lib/tree/recent";
 import { btn } from "@/lib/ui";
+import { AreaProgress } from "./AreaProgress";
 import { FirstSession } from "./FirstSession";
 import { MISSION_HEADING_ID, TreeHero } from "./TreeHero";
 import { bedHeadingId, SkillBeds } from "./SkillBeds";
@@ -75,6 +78,21 @@ export function TodayHome() {
       setRecent(loadRecent(learnerId));
     }
   }, [learnerId, load]);
+
+  // Links such as /check's "Choose a skill" (/#first-h) arrive before Today has drawn, so the
+  // browser cannot scroll to them. Once the data is in, go to that heading and focus it, once.
+  const hashDone = useRef(false);
+  useEffect(() => {
+    if (!garden || hashDone.current) return;
+    hashDone.current = true;
+    const id = window.location.hash.slice(1);
+    if (id !== FIRST_SESSION_ID && id !== SKILLS_ID) return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+    el.focus({ preventScroll: true });
+  }, [garden]);
 
   useEffect(() => {
     if (!focusNext.current) return;
@@ -153,7 +171,9 @@ export function TodayHome() {
   const due = dueItems(garden, now);
   const justPlot = justPlanted ? garden.beds.find((b) => b.skill.id === justPlanted) : undefined;
   const justFirst = justPlot ? justPlot.concepts.find((c) => c.id === justPlot.suggested) ?? justPlot.concepts[0] : undefined;
-  const next = (justFirst && placed.get(justFirst.id)) || suggestedNext(garden, now);
+  const justNext = justFirst && placed.get(justFirst.id);
+  // A skill planted moments ago leads; otherwise a missed check to relearn, then the API's suggestion.
+  const next: Suggestion | null = justNext ? { ...justNext, reason: "next" } : suggestedNext(garden, now);
   const days = nextCheckDays(garden, now);
   const started = garden.beds.some((b) => b.concepts.some((c) => c.memory));
   const recentShown = recent.slice(0, SHOWN);
@@ -195,17 +215,11 @@ export function TodayHome() {
           {actionError && <Problem message={actionError} />}
 
           <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-            {/* A new learner's first step comes before the tree on phones; from 1024 px it takes the side column. */}
-            {isNew && (
-              <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+            {/* The hero holds the page's one tree; here the main column takes the next step and the side column says where things stand. */}
+            <div className="min-w-0">
+              {isNew ? (
                 <FirstSession skills={garden.catalog.filter((s) => !plantedIds.has(s.id))} busy={busy} onPlant={plant} />
-              </div>
-            )}
-            <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-              <HomeGarden garden={garden} tree={tree} leaves={leaves} recent={recent} next={next?.concept.id} onOpen={opened} />
-            </div>
-            {!isNew && (
-              <div className="flex min-w-0 flex-col gap-4">
+              ) : (
                 <TodayCard
                   due={due}
                   next={next}
@@ -213,12 +227,15 @@ export function TodayHome() {
                   planted={justPlot && due.length === 0 ? { title: justPlot.skill.title, concepts: justPlot.concepts.length } : null}
                   now={now}
                 />
-                <NextChecks days={days} />
-                {hasRecent && <RecentlyOpened recent={recentShown} placed={placed} tree={tree} now={now} onOpen={opened} />}
-                {started && <KeepGarden id={garden.learner.id} />}
-                {clock && <DemoClock busy={busy} onSkip={skip} />}
-              </div>
-            )}
+              )}
+            </div>
+            <div className="flex min-w-0 flex-col gap-4">
+              <AreaProgress areas={areaSummaries(tree, leaves)} />
+              {!isNew && <NextChecks days={days} />}
+              {hasRecent && <RecentlyOpened recent={recentShown} placed={placed} tree={tree} now={now} onOpen={opened} />}
+              {started && <KeepGarden id={garden.learner.id} />}
+              {clock && <DemoClock busy={busy} onSkip={skip} />}
+            </div>
           </div>
           {!isNew && (
             <div className="mt-8">
