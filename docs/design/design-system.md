@@ -10,7 +10,7 @@ Status: living specification, v0.1. Approved items describe what the app does to
 - **Keep.** Plant illustrations that encode real learning state, one saffron primary action per screen, a separate help colour, Space Grotesk with IBM Plex Sans, the focus ring, and reduced-motion support.
 - **Improve (proposed).** One page width and canvas colour, a fixed type scale with 16 px body text, three radii and three elevations, disabled states that do not rely on opacity, and retiring generic treatments (monospace caps eyebrows, middle-dot strings, arrow-suffixed buttons).
 - **Home is Today (approved).** The rotating tree shows one earned stage per planted concept alongside today’s mission. My Progress jumps to the 3D progress tree, detailed actions and skill beds. The catalog map and List view live at `/tree`. See [Home: Today](#home-today-approved-2026-12-14).
-- **Known defects.** Home page width (78rem) does not match the header (72rem), so their left edges differ. Home uses a different canvas colour from every other screen. Several labels are 11–12 px.
+- **Known defects.** Several labels are 11–12 px. Fixed 2026-12-16: the skill tree (`/tree`) now uses the header's 72rem container and the app's one canvas colour.
 - **References.** For maintenance, the running app plus the approved baselines in `apps/web/e2e/visual.spec.ts-snapshots/`. Farm, orchard and valley studies are historical and are not design references.
 
 ## How to use this spec
@@ -83,7 +83,7 @@ Tokens live in `apps/web/app/globals.css` (`@theme`). Use Tailwind utilities gen
 | `attn` | Needs attention: fading, errors the learner can fix |
 | `--leaf-*`, `--soil-*`, `--fruit-*`, … | Illustration only. Never use for UI controls or text |
 
-**Defect.** `app/tree.css` overrides `--color-canvas` (`#f4f6f1`) for home only; every other screen uses `#eef2f3`.
+**Defect (fixed 2026-12-16).** `app/tree.css` overrode `--color-canvas` (`#f4f6f1`) on the skill tree. The override is gone, so every screen uses `#eef2f3`.
 
 **Proposed.**
 - **P3. One canvas colour across the app.** Chosen in the pilot.
@@ -145,7 +145,7 @@ Nothing under 13 px. Body copy that a learner reads in full (problems, feedback,
 - At 640 px the header nav joins the top row. The skill tree (`/tree`) starts in Tree view from 640 px and in List view below it.
 - Main content plus a 320–360 px side column is the pattern for home, practice and check.
 
-**Defect.** The header container is `max-w-6xl` (72rem) but home's `.tree-frame` is 78rem. At 1280 px the logo sits at x≈88 and the page title at x≈40. Header and page must share one left edge.
+**Defect (fixed 2026-12-16).** The skill tree's `.tree-frame` was 78rem against the header's `max-w-6xl` (72rem). It now uses the same container and gutters, so at 1280 px the logo and the page title both sit at x≈88.
 
 **Proposed.**
 - **P7. One page container.** Add a `--page-max` token (72rem) with 16 px gutters (24 px from 640 px), used by the header and every page.
