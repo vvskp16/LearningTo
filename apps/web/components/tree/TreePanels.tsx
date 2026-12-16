@@ -7,7 +7,7 @@ import type { LeafStatus } from "@/lib/tree/leaf";
 import { nextStep, softNeedsLine, type Relations } from "@/lib/tree/relations";
 import { openedWhen, type RecentEntry } from "@/lib/tree/recent";
 import { GROWTH_STAGES } from "@/lib/plant/lifecycle";
-import { NOT_PLANTED, STAGE_PICTURE, stageName } from "@/lib/plant/stage-words";
+import { NOT_PLANTED, STAGE_PICTURE, stageName, stageWord } from "@/lib/plant/stage-words";
 import { btn } from "@/lib/ui";
 import { BranchIcon, StageIcon } from "./StageGlyph";
 
@@ -152,6 +152,8 @@ export function LeafDetail({
   onOpenAction,
   headingRef,
   glass = false,
+  peek = false,
+  onToggleSheet,
 }: {
   tree: SkillTree;
   node: TreeNode;
@@ -167,6 +169,9 @@ export function LeafDetail({
   headingRef: React.Ref<HTMLHeadingElement>;
   /** The dark glass card over the tree scene: the stage leads, with its progress bar and related concepts as chips. */
   glass?: boolean;
+  /** Phone: the sheet shows only its first lines over the tree, and expands from its handle. */
+  peek?: boolean;
+  onToggleSheet?: () => void;
 }) {
   const parent = tree.nodes.get(node.parentId!)!;
   const m = concept?.memory;
@@ -202,9 +207,15 @@ export function LeafDetail({
         );
       });
     return (
-      <section aria-labelledby="tree-leaf-h" className="tree-card tree-leaf-detail tree-glass-card">
+      <section aria-labelledby="tree-leaf-h" className="tree-card tree-leaf-detail tree-glass-card" data-peek={peek ? "true" : undefined}>
+        {onToggleSheet && (
+          <button type="button" className="tree-grab" aria-expanded={!peek} aria-label={peek ? "Show more details" : "Show fewer details"} onClick={onToggleSheet}>
+            <span aria-hidden="true" className="tree-grab-bar" />
+            <span className="tree-grab-text">{peek ? "More" : "Less"}</span>
+          </button>
+        )}
         <div className="flex items-center justify-between gap-2">
-          <button type="button" className="tree-back" onClick={() => onSelect(parent.id)}>
+          <button type="button" className="tree-back tree-detail-more" onClick={() => onSelect(parent.id)}>
             <span aria-hidden="true">←</span> {parent.title}
           </button>
           <button type="button" aria-label="Close details" className="tree-close" onClick={onClose}>
@@ -215,7 +226,7 @@ export function LeafDetail({
           <span className="tree-glass-icon"><StageIcon stage={leaf.stage} health={leaf.health} size={56} /></span>
           <div className="min-w-0">
             <h2 id="tree-leaf-h" ref={headingRef} tabIndex={-1} className="font-display text-[22px] font-bold leading-tight outline-none">{node.title}</h2>
-            <p className="tree-glass-stage">{leaf.stage ? stageName(leaf.stage) : NOT_PLANTED}</p>
+            <p className="tree-glass-stage">{leaf.stage ? `${STAGE_PICTURE[leaf.stage]} · ${stageWord(leaf.stage)}` : NOT_PLANTED}</p>
           </div>
         </header>
         {leaf.state && (
@@ -229,7 +240,7 @@ export function LeafDetail({
           </>
         )}
         {!leaf.state && <p className="mt-3 text-[13px] text-ink-2">{leaf.earned}</p>}
-        <dl className="mt-3 space-y-2 text-sm">
+        <dl className="tree-detail-more mt-3 space-y-2 text-sm">
           {relations.needsFirst.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
               <dt className="tree-rel-k">Needs first</dt>
@@ -243,9 +254,9 @@ export function LeafDetail({
             </div>
           )}
         </dl>
-        <p className="mt-3 text-sm leading-snug text-ink-2">{node.summary}</p>
-        {needs && <p className="mt-2 text-sm text-ink-2">{needs}. You can still open it and start.</p>}
-        <p className={`mt-2 text-sm ${leaf.due ? "font-semibold text-help" : "text-ink-2"}`}><span className="font-semibold text-ink">Next step: </span>{nextStep(leaf, concept, skill.title)}</p>
+        <p className="tree-detail-more mt-3 text-sm leading-snug text-ink-2">{node.summary}</p>
+        {needs && <p className="tree-detail-more mt-2 text-sm text-ink-2">{needs}. You can still open it and start.</p>}
+        <p className={`tree-detail-more mt-2 text-sm ${leaf.due ? "font-semibold text-help" : "text-ink-2"}`}><span className="font-semibold text-ink">Next step: </span>{nextStep(leaf, concept, skill.title)}</p>
         <div className="mt-4 grid gap-2">
           {!concept ? (
             <button type="button" className="tree-act tree-act-primary" disabled={busy} onClick={() => onPlant(skill.id)}>
@@ -257,12 +268,12 @@ export function LeafDetail({
             <Link href={`/practice/${concept.id}`} className="tree-act tree-act-primary" onClick={onOpenAction}>{m ? "Practise" : "Start practice"}</Link>
           )}
           {concept && (
-            <Link href={`/skills/${skill.id}?c=${concept.id}`} className="tree-act tree-act-secondary">
+            <Link href={`/skills/${skill.id}?c=${concept.id}`} className="tree-act tree-act-secondary tree-detail-more">
               Open in skill bed <span aria-hidden="true">→</span>
             </Link>
           )}
         </div>
-        {!concept && <p className="mt-2 text-[13px] text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
+        {!concept && <p className="tree-detail-more mt-2 text-[13px] text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
       </section>
     );
   }

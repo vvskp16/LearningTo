@@ -9,13 +9,14 @@
  */
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { countLine, KIND_LABEL, pathTo, type SkillTree, type TreeNode } from "@/lib/tree/catalog";
-import { fitCamera, separate, signAnchor, toScreen, type Box, type Camera, type TreeGeometry } from "@/lib/tree/geometry";
+import { fitCamera, signAnchor, toScreen, type Box, type Camera, type TreeGeometry } from "@/lib/tree/geometry";
 import type { LeafStatus } from "@/lib/tree/leaf";
 import { PlantArt, PlantArtMark } from "./PlantArt";
 import { BranchIcon } from "./StageGlyph";
 import { TreeMiniMap, type MiniDot } from "./TreeMiniMap";
 import { accentFor, isFaded, pictureWord } from "./treeLook";
 import { chainPath, paintTree, type Painted } from "./treePaint";
+import { layoutLabels, type AreaIn, type PlantIn, type Rect } from "./treeLayout";
 
 /** More concept signs than this at one time would crowd; the rest go behind a "more" sign. */
 export const MAX_SIGNS = 14;
@@ -103,10 +104,17 @@ function zoneBox(tree: SkillTree, geo: TreeGeometry, zone: TreeNode): Box {
   return box;
 }
 
-/** The camera that fits a box into the part of the scene the info card leaves free. */
-function fitInset(box: Box, w: number, h: number, inset: { l: number; b: number }, pad: number, maxK: number): Camera {
-  const fit = fitCamera(box, Math.max(1, w - inset.l), Math.max(1, h - inset.b), pad, maxK);
-  return { x: fit.x - inset.l / 2 / fit.k, y: fit.y + inset.b / 2 / fit.k, k: fit.k };
+interface Inset { l: number; r: number; t: number; b: number }
+
+/** The camera that fits a box into the safe part of the scene: clear of the top bar, the info card and the controls. */
+function fitInset(box: Box, w: number, h: number, inset: Inset, pad: number, maxK: number): Camera {
+  const aw = Math.max(1, w - inset.l - inset.r);
+  const ah = Math.max(1, h - inset.t - inset.b);
+  const fit = fitCamera(box, aw, ah, pad, maxK);
+  // The fitted box's centre lands in the middle of the safe area, not the middle of the scene.
+  const sx = inset.l + aw / 2;
+  const sy = inset.t + ah / 2;
+  return { x: fit.x - (sx - w / 2) / fit.k, y: fit.y - (sy - h / 2) / fit.k, k: fit.k };
 }
 
 const dirDeg = (angle: number) => {
@@ -174,9 +182,9 @@ const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: 
       <g>{parts.nearL.map(leafUse)}</g>
 
       {parts.farB.length > 0 && (
-        <g opacity={0.6} filter="url(#tm-tint)">
-          <use href="#tm-set-far" fill="#35261d" stroke="#150d09" strokeOpacity={0.5} strokeWidth={1} />
-          <use href="#tm-set-far" fill="#5d4431" transform="translate(-1.2 -1)" />
+        <g opacity={0.8}>
+          <use href="#tm-set-far" fill="#241811" stroke="#0f0806" strokeOpacity={0.5} strokeWidth={1} />
+          <use href="#tm-set-far" fill="#3b2a1e" transform="translate(-1.2 -1)" />
         </g>
       )}
 
@@ -267,19 +275,19 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
   }, []);
 
   const phone = size.w > 0 && size.w < 640;
-  const inset = useMemo(() => {
-    if (card === "side") return { l: size.w >= 1100 ? 350 : 310, b: 0 };
-    if (card === "sheet") return { l: 0, b: Math.round(size.h * 0.4) };
-    return { l: 0, b: 0 };
-  }, [card, size]);
+  const inset = useMemo<Inset>(() => {
+    // The top bar floats over the scene on wide screens; the controls bar always sits along the bottom.
+    const t = size.w >= 960 ? 76 : 12;
+    const b = phone ? 10 : 84;
+    if (card === "side") return { l: size.w >= 1100 ? 360 : 318, r: 12, t, b };
+    return { l: 0, r: 12, t, b };
+  }, [card, size, phone]);
 
   const target = useMemo(() => {
     if (!size.w || !size.h) return null;
     const root = zone.kind === "root";
     const box = { ...zoneBox(tree, geo, zone) };
-    // Names run to the right of their plants, so leave room for them there.
-    if (!root && !phone) box.x1 += 30;
-    return fitInset(box, size.w, size.h, inset, root ? 28 : phone ? 28 : 40, root ? 1.2 : 1.5);
+    return fitInset(box, size.w, size.h, inset, root ? 28 : phone ? 30 : 56, root ? 1.2 : 1.5);
   }, [tree, geo, zone, size, inset, phone]);
 
   const flyTo = useCallback(
@@ -400,52 +408,65 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
 
   const placed = useMemo(() => {
     if (!cam || !size.w) return [];
-    const top = 72;
-    const boxes = signs.map((s, i) => {
+    const safe: Rect = { x0: inset.l, y0: inset.t, x1: size.w - inset.r, y1: size.h - inset.b };
+    const pillSign = signs.find((s) => s.look === "pill");
+    const base = toScreen(cam, size.w, size.h, geo.base);
+    const pillW = pillSign ? Math.min(300, pillSign.node.title.length * 11 + 60) : 190;
+    const pillTop = Math.min(base.y - 30, size.h - 40);
+    const obstacles: Rect[] = [{ x0: base.x - pillW / 2, y0: pillTop, x1: base.x + pillW / 2, y1: pillTop + 46 }];
+    if (!phone) obstacles.push({ x0: 0, y0: size.h - 160, x1: card ? 0 : 220, y1: size.h });
+
+    const plantIn: PlantIn[] = [];
+    const areaIn: AreaIn[] = [];
+    const info = new Map<string, { textW: number; labels: boolean; compact: boolean; centre: { x: number; y: number }; rot: number }>();
+    signs.forEach((s, i) => {
       const n = s.node;
-      if (s.role === "more") {
-        const base = toScreen(cam, size.w, size.h, { x: 0, y: -60 });
-        return { id: String(i), x: base.x, y: base.y, w: 190, h: 44, flip: false, rot: 0, textW: 0, labels: true };
-      }
-      if (s.look === "pill") {
-        const base = toScreen(cam, size.w, size.h, geo.base);
-        return { id: String(i), x: base.x, y: Math.min(base.y - 30, size.h - 40), w: 0, h: 0, flip: false, rot: 0, textW: 0, labels: true, fixed: true };
-      }
+      const id = String(i);
       if (s.look === "plant") {
         const at = toScreen(cam, size.w, size.h, geo.nodes.get(n.id)!);
         const leaf = leaves.get(n.conceptId!);
         const sub = needs.get(n.conceptId!) ?? leaf?.label ?? "";
+        const pic = pictureWord(leaf?.stage ?? null);
         const current = n.id === selected.id;
         const labels = !phone || current || !!leaf?.due;
-        const compact = !phone && size.w - inset.l < 720 && !current && !leaf?.due;
-        const flip = at.x > size.w * 0.7;
-        const textW = labels ? Math.min(250, Math.max(n.title.length * 8.6, compact ? 0 : (sub.length + 10) * 6.9, 90)) : 0;
-        const w = plantPx + (labels ? textW + 10 : 0);
-        const side = flip ? -1 : 1;
-        return { id: String(i), x: at.x + (side * (w - plantPx)) / 2, y: at.y - plantPx * 0.12, w, h: Math.max(plantPx, 44) + 6, flip, rot: 0, textW, labels, compact };
+        const compact = !phone && safe.x1 - safe.x0 < 700 && !current && !leaf?.due;
+        const full = (pic ? pic.length + 3 : 0) + sub.length;
+        const textW = labels ? Math.min(300, Math.max(n.title.length * 8.8, compact ? 0 : full * 7.2, 80)) : 0;
+        // The plant stands on its bough: the foot of the drawing is the node.
+        const centre = { x: at.x, y: at.y - plantPx * 0.38 };
+        info.set(id, { textW, labels, compact, centre, rot: 0 });
+        plantIn.push({ id, x: centre.x, y: centre.y, r: plantPx / 2, textW, textH: compact ? 24 : 42, prefer: (at.x > (safe.x0 + safe.x1) / 2 + 60 ? -1 : 1) as 1 | -1 });
+      } else if (s.look === "area") {
+        const seg = painted.segs.find((g) => g.id === n.id);
+        const mid = seg && n.kind === "topic" ? quadPt(seg.p0, seg.c, seg.p1, 0.88) : signAnchor(tree, geo, n.id);
+        const at = toScreen(cam, size.w, size.h, mid);
+        const w = Math.min(320, Math.max(n.title.length * areaFont * 0.78, countLine(tree, n.id).length * 7, 80)) + 16;
+        const rot = seg && n.kind === "topic" ? segDeg(seg.p0, seg.c, seg.p1) : dirDeg(geo.nodes.get(n.id)!.angle);
+        info.set(id, { textW: 0, labels: true, compact: false, centre: at, rot });
+        // A tilted name takes more room than its own box.
+        const h = areaFont + 30 + Math.abs(rot) * 0.9;
+        areaIn.push({ id, x: at.x, y: at.y, w: w * Math.cos((rot * Math.PI) / 180) + h * 0.3, h });
       }
-      const seg = painted.segs.find((g) => g.id === n.id);
-      const mid = seg && n.kind === "topic" ? quadPt(seg.p0, seg.c, seg.p1, 0.88) : signAnchor(tree, geo, n.id);
-      const at = toScreen(cam, size.w, size.h, mid);
-      const sub = countLine(tree, n.id);
-      const w = Math.min(320, Math.max(n.title.length * areaFont * 0.78, sub.length * 7, 80)) + 16;
-      return { id: String(i), x: at.x, y: at.y, w, h: areaFont + 30, flip: false, rot: seg && n.kind === "topic" ? segDeg(seg.p0, seg.c, seg.p1) : dirDeg(geo.nodes.get(n.id)!.angle), textW: 0, labels: true };
     });
-    // Signs sit in the free part of the scene: under the top bar, right of the card, above the controls.
-    const free = boxes.filter((b) => !("fixed" in b && b.fixed));
-    const pill = boxes.find((b) => "fixed" in b && b.fixed);
-    const region = { l: inset.l, t: top, w: size.w - inset.l, h: size.h - (phone ? 10 : 24) - top - (pill && !phone ? 0 : 0) };
-    const moved = separate(
-      free.map((b) => ({ id: b.id, x: b.x - region.l, y: b.y - region.t, w: b.w, h: b.h })),
-      region.w,
-      region.h,
-    );
-    const byId = new Map(moved.map((m) => [m.id, m]));
-    return boxes.map((b) => {
-      const m = byId.get(b.id);
-      return m ? { ...b, x: m.x + region.l, y: m.y + region.t } : b;
+    const out = layoutLabels({ plants: plantIn, areas: areaIn, obstacles, safe });
+
+    return signs.map((s, i) => {
+      const id = String(i);
+      if (s.role === "more") {
+        const at = toScreen(cam, size.w, size.h, { x: 0, y: -60 });
+        return { id, x: at.x, y: at.y, w: 190, h: 44, flip: false, rot: 0, textW: 0, labels: true, compact: false, dy: 0 };
+      }
+      if (s.look === "pill") return { id, x: base.x, y: pillTop, w: 0, h: 0, flip: false, rot: 0, textW: 0, labels: true, compact: false, dy: 0 };
+      const f = info.get(id)!;
+      if (s.look === "area") {
+        const a = out.areas.get(id)!;
+        return { id, x: a.x, y: a.y, w: 0, h: 0, flip: false, rot: f.rot, textW: 0, labels: true, compact: false, dy: 0 };
+      }
+      const p = out.plants.get(id)!;
+      const w = plantPx + (f.labels ? f.textW + 10 : 0);
+      return { id, x: f.centre.x + (p.side * (w - plantPx)) / 2, y: f.centre.y, w, h: plantPx, flip: p.side === -1, rot: 0, textW: f.textW, labels: f.labels, compact: f.compact, dy: p.dy };
     });
-  }, [signs, cam, size, geo, tree, painted, leaves, needs, selected.id, phone, plantPx, areaFont, inset]);
+  }, [signs, cam, size, geo, tree, painted, leaves, needs, selected.id, phone, plantPx, areaFont, inset, card]);
 
   // Keep keyboard focus on the sign the learner just chose.
   const signRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -629,9 +650,9 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
               <span className="tree-plant-art" style={{ width: plantPx, height: plantPx }}>
                 <PlantArt stage={leaf?.stage ?? null} faded={isFaded(leaf?.health ?? null)} needsFirst={nf} size={plantPx} detail="full" />
               </span>
-              <span className={box.labels ? "tree-plant-text" : "sr-only"} style={{ width: box.textW || undefined }}>
+              <span className={box.labels ? "tree-plant-text" : "sr-only"} style={{ width: box.textW || undefined, transform: box.dy ? `translateY(${box.dy}px)` : undefined }}>
                 <span className="tree-plant-name block">{n.title}</span>
-                <span className={"tree-plant-line block" + (("compact" in box && box.compact) ? " sr-only" : "")} style={{ color: accentFor(leaf, nf) }}>
+                <span className={"tree-plant-line block" + (box.compact ? " sr-only" : "")} style={{ color: accentFor(leaf, nf) }}>
                   {pic && <span aria-hidden="true">{pic} · </span>}
                   {sub}
                 </span>

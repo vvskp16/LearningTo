@@ -133,7 +133,8 @@ export function SkillTreeHome() {
   useEffect(() => {
     const saved = localStorage.getItem(VIEW_KEY);
     if (saved === "tree" || saved === "list") setView(saved);
-    else if (window.matchMedia("(max-width: 639px)").matches) setView("list");
+    // A link to one concept (from Today) opens on the tree, so the plant is seen where it grows; other phone links start in List.
+    else if (window.matchMedia("(max-width: 639px)").matches && !readAt().startsWith("k-")) setView("list");
   }, []);
   const chooseView = (v: View) => {
     setView(v);
@@ -216,7 +217,18 @@ export function SkillTreeHome() {
   );
 
   const leafSelected = tree?.nodes.get(selectedId)?.kind === "skill";
-  const sheetOpen = leafSelected && narrow;
+  // On the tree a phone's sheet starts as a peek over the lower part of the scene and is not modal until expanded.
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => setExpanded(false), [selectedId]);
+  const peek = leafSelected && narrow && view === "tree" && !expanded;
+  const sheetOpen = leafSelected && narrow && !peek;
+
+  // Bring the scene to the top of the screen, so the tree shows above the peeking sheet.
+  useEffect(() => {
+    if (!peek) return;
+    const el = document.querySelector(".tree-browser");
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 8 });
+  }, [peek, selectedId]);
 
   // While the phone sheet is open the rest of the page is inert, so Tab and screen readers stay inside it.
   useEffect(() => {
@@ -415,7 +427,7 @@ export function SkillTreeHome() {
               }}
               reducedMotion={reducedMotion}
               focusToken={mapFocus}
-              card={leafNode ? (narrow ? "sheet" : "side") : null}
+              card={leafNode && !narrow ? "side" : null}
             />
           ) : (
             <div className="tree-list px-4 pb-4 pt-3">
@@ -449,8 +461,8 @@ export function SkillTreeHome() {
         </section>
 
         {leafNode && (
-          <div className="tree-info" data-glass={view === "tree" ? "true" : undefined}>
-            <div className="tree-sheet-backdrop lg:hidden" data-sheet-backdrop aria-hidden="true" onClick={() => select(leafNode.parentId!, "panel")} />
+          <div className="tree-info" data-glass={view === "tree" ? "true" : undefined} data-peek={peek ? "true" : undefined}>
+            {!peek && <div className="tree-sheet-backdrop lg:hidden" data-sheet-backdrop aria-hidden="true" onClick={() => select(leafNode.parentId!, "panel")} />}
             <div
               ref={sheetRef}
               className="tree-sheet"
@@ -477,6 +489,8 @@ export function SkillTreeHome() {
                 onOpenAction={() => learnerId && recordRecent(learnerId, leafNode.conceptId!, now)}
                 headingRef={leafHeading}
                 glass={view === "tree"}
+                peek={peek}
+                onToggleSheet={narrow && view === "tree" ? () => setExpanded((e) => !e) : undefined}
               />
             </div>
           </div>

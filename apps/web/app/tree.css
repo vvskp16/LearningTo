@@ -564,3 +564,18 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   .tree-layout[data-info="open"] .tree-mini { display: none; }
   .tree-info[data-glass] .tree-glass-card { max-height: calc(var(--scene-h) - 100px); }
 }
+
+/* ---- phone: the tree comes first, and a concept's sheet peeks over its lower part */
+@media (max-width: 1023px) {
+  .tree-layout[data-view="tree"] { grid-template-areas: "browser" "today" "side"; }
+}
+.tree-grab { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 36px; gap: 2px; margin: -6px 0 4px; }
+.tree-grab-bar { width: 40px; height: 4px; border-radius: 3px; background: rgb(255 255 255 / 0.32); }
+.tree-grab-text { font-size: 13px; font-weight: 600; color: var(--color-link); }
+.tree-info[data-peek] .tree-detail-more { display: none; }
+@media (max-width: 1023px) {
+  .tree-info[data-peek] .tree-sheet { max-height: none; overflow: visible; }
+  .tree-info[data-peek] .tree-glass-card { padding-top: 6px; box-shadow: 0 -10px 30px rgb(0 0 0 / 0.45); }
+  .tree-info[data-peek] .tree-glass-card header { margin-top: 0; }
+  .tree-info[data-peek] .tree-glass-card .tree-close { position: absolute; right: 14px; top: 38px; }
+}
