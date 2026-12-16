@@ -20,6 +20,25 @@
   outline: 3px solid var(--color-on-deck);
   outline-offset: 2px;
 }
+
+/*
+ * Atmosphere: teal-black light behind the tree and a few soft mist banks. Static gradients, no
+ * animation. The mask lets the edges melt into the page's dark deck, so the scene has no visible box.
+ */
+.atmosphere {
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 40% 50% at 50% 42%, #14474f99 0, #0e364080 40%, transparent 76%),
+    radial-gradient(ellipse 50% 14% at 50% 94%, #7fd6cf38, transparent 72%),
+    radial-gradient(ellipse 20% 14% at 24% 72%, #4fb3b02e, transparent 72%),
+    radial-gradient(ellipse 22% 15% at 80% 58%, #4fb3b02a, transparent 72%),
+    radial-gradient(ellipse 24% 22% at 58% 30%, #3fa9a330, transparent 72%),
+    radial-gradient(ellipse 70% 70% at 50% 50%, #0b343b, #051b22);
+  -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 58%, transparent 100%);
+}
+
 /* The branch and concept buttons sit in layers over the canvas; only the buttons take pointers. */
 .branch-scene .tip-layer {
   inset: 0;
@@ -29,59 +48,107 @@
   position: absolute;
   pointer-events: auto;
 }
-.branch-art,
-.orbit {
+.branch-art {
   width: 100%;
   height: 100%;
   inset: 0;
-}
-.branch-art {
   cursor: grab;
   touch-action: pan-y;
 }
 .branch-art:active {
   cursor: grabbing;
 }
-.orbit-control {
-  width: 7%;
-  height: 23%;
-  border-radius: 50%;
+
+/* The skill's name: a glowing pill at the foot of the trunk. */
+.skill-pill {
+  left: 50%;
+  top: 86%;
+  translate: -50% -50%;
+  z-index: 1;
+  max-width: 62%;
+  padding: 0.5em 1.1em;
+  border: 1.5px solid #8ff0e0a6;
+  border-radius: 0.9em;
+  background: linear-gradient(180deg, #0f3a40e6, #0a2a30e6);
+  box-shadow:
+    0 0 22px #5fe3d28f,
+    0 0 4px #5fe3d270,
+    inset 0 0 14px #5fe3d230;
+  color: #ecfffc;
+  font-size: max(var(--text-caption), 2.3cqw);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px #5fe3d28c;
+  pointer-events: none;
 }
-.orbit-control:hover {
-  background: #92cfcd15;
-}
+
+/* Area names: large, faint capitals lying along their boughs. They are buttons, with no pill around them. */
 .branch-name {
-  border: 1px solid #9cdbe43b;
-  background: #102f38eb;
-  box-shadow: 0 0.6cqw 2cqw #00121788;
-}
-.branch-name {
-  border-radius: 4cqw;
-  min-height: 24px;
-  padding: 0.55cqw 1.25cqw;
+  z-index: 1;
+  min-height: 2rem;
+  padding: 0.25em 0.5em;
+  border: 0;
+  border-radius: 0.5em;
+  background: none;
+  color: #cfe9e7;
+  opacity: 0.72;
+  font-size: max(15px, 2.4cqw);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+  text-transform: uppercase;
   white-space: nowrap;
+  text-shadow:
+    0 0 4px #031015,
+    0 0 10px #031015cc,
+    0 1px 2px #000;
+  transition:
+    opacity 150ms ease-out,
+    color 180ms ease;
 }
 .branch-name:hover {
-  border-color: #92ead7;
+  opacity: 1;
+  color: #fff;
 }
 .branch-name.lit {
-  border-radius: 1.25cqw;
-  border-color: #efcc86;
-  background: linear-gradient(100deg, #574323f5, #3d301ef5);
-  box-shadow:
-    0 0 1.7cqw #ffbd526b,
-    inset 0 0 1.4cqw #ffbe5338;
-  color: #fff6da;
-  text-align: center;
-  padding: 0.75cqw 1.3cqw;
+  opacity: 1;
+  color: #f2fffd;
 }
-.branch-scene small {
-  font-size: max(var(--text-caption), 1.34cqw);
-  font-weight: 400;
+.branch-scene .branch-name small {
   display: block;
+  margin-top: 0.15em;
+  font-size: max(var(--text-caption), 1.45cqw);
+  font-weight: 500;
+  letter-spacing: 0.02em;
   text-transform: none;
-  color: #fff5d6;
+  color: #d5efe9;
 }
+/* A name with no clear stretch of bough goes quiet; hover or focus brings it back. It stays a button in the tab order. */
+.branch-name[data-quiet]:not(:hover, :focus-visible) {
+  opacity: 0;
+}
+.branch-scene .branch-name[data-short] small {
+  display: none;
+}
+.branch-scene.turning .branch-name {
+  opacity: 0.55;
+}
+@container (max-width:550px) {
+  .branch-name {
+    font-size: max(13px, 3.4cqw);
+    letter-spacing: 0.06em;
+    white-space: normal;
+    max-width: 40%;
+    text-align: center;
+  }
+  .branch-scene .branch-name small {
+    display: none;
+  }
+}
+
 .branch-info:focus {
   outline: none;
 }
@@ -109,71 +176,82 @@
   border-radius: 6px;
   margin-bottom: 0.75rem;
 }
-.branch-name {
-  z-index: 1;
-  transition:
-    opacity 150ms ease-out,
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    color 180ms ease;
-}
-.branch-scene.turning .branch-name {
-  opacity: 0.8;
-}
-@container (max-width:550px) {
-  .branch-name {
-    min-height: 24px;
-    font-size: max(var(--text-caption), 2.6cqw);
-    padding: 1cqw 1.4cqw;
-    max-width: 38%;
-    white-space: normal;
-  }
-  .branch-name small {
-    display: none;
-  }
-}
+
 .branch-info p + p {
   margin-top: 0.55em;
 }
 .stage-line {
   color: #ffdb91;
 }
+
+/*
+ * A concept marker: the plant drawing itself, large, sitting on its twig. The button keeps the click, the
+ * focus ring and the halo. The selected plant has a soft teal halo with a thin ring; a ready check has a
+ * saffron ring. Both are static.
+ */
 .branch-scene .growth-tip {
-  width: max(26px, 5cqw);
-  height: max(26px, 5cqw);
+  --accent: #cfe6e6;
+  width: max(44px, 10.2cqw);
+  height: max(44px, 10.2cqw);
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  /* A dark disc so the flat glyph reads against bark and sky. */
-  background: #0b2a32e6;
+  background: none;
+  overflow: visible;
 }
-/* The stage glyph (the same StageIcon the keys draw) fills the marker; the button keeps the click and the ring. */
 .growth-tip > svg {
   width: 100%;
   height: 100%;
-  padding: 4%;
+  overflow: visible;
   scale: var(--tip-scale, 1);
   pointer-events: none;
+  filter: drop-shadow(0 3px 4px #02101699);
 }
-.growth-tip:is(:hover, :focus-visible, [aria-pressed="true"]) {
-  box-shadow:
-    0 0 0 1.5px #ffe7a3,
-    0 0 14px #fbc4726e;
+/* Plants on the branches behind sit a little back. */
+.growth-tip:not([data-front]) > svg {
+  opacity: 0.8;
+  scale: calc(var(--tip-scale, 1) * 0.8);
+  filter: saturate(0.7) brightness(0.9) drop-shadow(0 3px 4px #02101699);
 }
-/* A check is ready: a saffron ring that stays on (not only on hover), with a dark
-   halo so it holds against bark and sky. Its name also says "check ready". Static,
-   so nothing changes under reduced motion. */
-.branch-scene .growth-tip[data-due] {
-  border: 2px solid var(--th-due);
-  box-shadow:
-    0 0 0 1.5px #04171ecc,
-    inset 0 0 0 1px #04171e99;
+.growth-tip:not([data-front]):is(:hover, :focus-visible) > svg {
+  opacity: 1;
 }
-.branch-scene .growth-tip[data-due]:is(:hover, :focus-visible, [aria-pressed="true"]) {
+.growth-tip::before,
+.growth-tip::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.growth-tip[aria-pressed="true"]::before {
+  inset: -42%;
+  background: radial-gradient(circle, #8ff8ec66 0, #4fd8cc3d 48%, #4fd8cc00 72%);
+  border: 1.5px solid #8ff5e8b3;
   box-shadow:
-    0 0 0 1.5px #04171ecc,
-    0 0 0 3.5px #ffe7a3,
-    0 0 14px #fbc4726e;
+    0 0 22px #4fd8cc80,
+    inset 0 0 18px #4fd8cc40;
+}
+.growth-tip:is(:hover, :focus-visible)::before {
+  inset: -30%;
+  background: radial-gradient(circle, #7ff5e62e 0, #4fd8cc14 60%, #4fd8cc00 72%);
+}
+.growth-tip[aria-pressed="true"]:is(:hover, :focus-visible)::before {
+  inset: -40%;
+}
+.branch-scene .growth-tip:focus-visible {
+  outline-offset: 5px;
+}
+/* A check is ready: a saffron ring that stays on (not only on hover), with a dark edge so it holds against bark
+   and sky. Its name also says "check ready". Static, so nothing changes under reduced motion. */
+.growth-tip[data-due]::after {
+  inset: -6%;
+  border: 2.5px solid var(--th-due);
+  box-shadow:
+    0 0 0 1.5px #04171eb3,
+    0 0 14px #f5a623aa,
+    inset 0 0 0 1px #04171e80;
 }
 .growth-tip span {
   opacity: 0;
@@ -182,20 +260,63 @@
   position: absolute;
   right: 100%;
   top: 50%;
-  translate: 0 -50%;
-  padding: 0.35cqw 0.65cqw;
-  border-radius: 0.65cqw;
-  background: #081e25cf;
-  font-size: max(var(--text-caption), 1.53cqw);
   text-align: right;
   width: max-content;
-  max-width: max(12rem, 26cqw);
-  line-height: 1.24;
-  /* Clear of the selection ring and its glow. */
-  margin-right: var(--ring-gap, 6px);
+  max-width: max(11rem, 25cqw);
+  translate: var(--nx, 0px) calc(-50% + var(--ny, 0px));
+  line-height: 1.2;
+  /* Clear of the halo's ring: the gap is --ring-gap plus the plant's glow. */
+  margin-right: var(--gap, 12px);
+  /* No pill: white and a dark outline, so the name reads over bark and leaves. */
+  text-shadow:
+    0 0 2px #031015,
+    0 0 3px #031015,
+    0 0 9px #031015e6,
+    0 1px 2px #000;
 }
-/* The selected concept and every check-ready concept on the branch in front say their name and stage. */
-.branch-scene:not(.turning, .off-axis) .growth-tip[data-label] span,
+.growth-tip span :is(b, small) {
+  width: fit-content;
+  margin-left: auto;
+}
+.growth-tip[data-side="r"] span :is(b, small) {
+  margin-left: 0;
+}
+.branch-scene .growth-tip[data-short] small {
+  display: none;
+}
+.growth-tip b {
+  display: block;
+  color: #fff;
+  font-size: max(var(--text-caption), 1.95cqw);
+  font-weight: 650;
+}
+.branch-scene .growth-tip small {
+  display: block;
+  color: var(--accent);
+  font-size: max(var(--text-caption), 1.55cqw);
+  font-weight: 600;
+}
+.growth-tip[data-stage="seed"] {
+  --accent: #f0cd96;
+}
+.growth-tip:is([data-stage="sprout"], [data-stage="seedling"], [data-stage="sapling"]) {
+  --accent: #a9eeb0;
+}
+.growth-tip[data-stage="blossom"] {
+  --accent: #ffdca8;
+}
+.growth-tip[data-stage="green-fruit"] {
+  --accent: #cdf28f;
+}
+.growth-tip[data-stage="ripe-fruit"] {
+  --accent: #ffae94;
+}
+.growth-tip[data-due] {
+  --accent: #ffd48a;
+}
+/* The branch in front names every plant that has room; the selected plant always does; hover and focus name any. */
+.branch-scene:not(.turning, .off-axis) .growth-tip[data-label]:not([data-crowded]) span,
+.growth-tip[aria-pressed="true"] span,
 .growth-tip:is(:hover, :focus-visible) span {
   opacity: 1;
 }
@@ -207,26 +328,48 @@
   right: auto;
   left: 100%;
   margin-right: 0;
-  margin-left: var(--ring-gap, 6px);
+  margin-left: var(--gap, 12px);
   text-align: left;
 }
 .branch-scene.turning .growth-tip {
   pointer-events: none;
 }
-@container (max-width:550px) {
-  .growth-tip span {
-    display: none;
-  }
+/* Names of dimmed plants on the branches behind dim with them. Still above AA on the dark scene. */
+.branch-scene:not(.turning, .off-axis) .growth-tip[data-label]:not([data-front], [data-crowded], :hover, :focus-visible) span {
+  opacity: 0.72;
 }
-.growth-tip b {
-  display: block;
-  font-weight: 600;
-}
-.growth-tip small {
-  font-size: max(var(--text-caption), 1.34cqw);
-}
-.branch-scene .growth-tip[data-label] {
+.branch-scene .growth-tip {
   z-index: 2;
+}
+.branch-scene .growth-tip[aria-pressed="true"] {
+  z-index: 3;
+}
+@container (max-width:550px) {
+  .skill-pill {
+    top: 91%;
+    font-size: max(13px, 2.8cqw);
+    padding: 0.35em 0.9em;
+  }
+  .growth-tip:not([data-front], :hover, :focus-visible) span {
+    opacity: 0 !important;
+  }
+  .branch-scene .growth-tip {
+    width: max(40px, 12cqw);
+    height: max(40px, 12cqw);
+  }
+  .growth-tip span {
+    max-width: 36cqw;
+    margin-right: var(--gap, 8px);
+  }
+  .growth-tip[data-side="r"] span {
+    margin-left: var(--gap, 8px);
+  }
+  .growth-tip b {
+    font-size: var(--text-caption);
+  }
+  .branch-scene .growth-tip small {
+    font-size: var(--text-caption);
+  }
 }
 
 .branch-scene :is(.branch-name, .growth-tip) {
@@ -241,39 +384,47 @@
 }
 
 /*
- * The controls bar: Rotate, Reset view, Customize and Flat view in one group. Bottom-right over the tree
- * on desktop; on phones it is a strip under the tree, clear of branches, markers and rotate arrows.
+ * The controls bar: Rotate, Reset view, Customize and Flat view in one translucent dark glass group,
+ * the same glass as the approved mockup. It sits just under the tree, clear of the trunk, the skill name
+ * and every plant.
  */
 .th-controls {
   position: absolute;
-  right: 1%;
-  bottom: 1%;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  translate: -50% 0;
   z-index: 2;
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
-  background: #0c2a32f2;
-  border: var(--line);
-  border-radius: 12px;
+  padding: 5px;
+  background: #0b2127b8;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid #96e6de38;
+  border-radius: 14px;
+  box-shadow:
+    0 10px 30px #0006,
+    inset 0 1px #ffffff0d;
   color: var(--color-on-deck);
   font: 500 0.875rem/1.2 var(--font-sans);
 }
 .rotate-pair {
   display: flex;
   gap: 2px;
-  padding-right: 3px;
-  margin-right: 1px;
-  border-right: var(--line);
+  padding: 2px;
+  margin-right: 4px;
+  border-radius: 10px;
+  background: #ffffff0f;
 }
 .th-controls :is(button, a).tree-control {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 2.25rem;
-  min-width: 2.25rem;
-  padding: 0.375rem 0.625rem;
+  min-height: 2.5rem;
+  min-width: 2.5rem;
+  padding: 0.375rem 0.75rem;
   border: 1px solid transparent;
   border-radius: 9px;
   background: transparent;
@@ -287,8 +438,8 @@
   padding: 0;
 }
 .th-controls :is(button, a).tree-control:is(:hover, [aria-expanded="true"]) {
-  background: #23535c;
-  border-color: #72d6bd;
+  background: #ffffff24;
+  border-color: #72d6bd80;
 }
 .th-controls :focus-visible {
   outline: 3px solid var(--color-on-deck);
@@ -306,17 +457,22 @@
   }
   .th-controls {
     position: static;
-    margin-top: 0.5rem;
+    translate: none;
+    margin: 0.5rem auto 0;
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
     flex-wrap: wrap;
-    justify-content: space-between;
+    justify-content: center;
+    padding: 6px;
   }
   .th-controls :is(button, a).tree-control {
     min-height: 2.75rem;
-    min-width: 2.75rem;
-    padding-inline: 0.375rem;
+    min-width: 2.5rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
   }
   .th-controls .rotate-pair {
-    padding-right: 0;
     margin-right: 0;
   }
   .th-controls .tree-customize svg {

@@ -24,6 +24,7 @@
 | Home baseline review. The visual reviewer's findings on the home before the pilot: hidden learning state and no lapse or first-visit framing are open; the phone-sheet, focus and planting defects are fixed on `/tree`. | [`design/2026-12-home-baseline-review.md`](design/2026-12-home-baseline-review.md) |
 | Skill trees. The 3D progress tree on Today, appearance controls, and the detailed catalog map and List view at `/tree`. | [`design/2026-12-skill-tree-home.md`](design/2026-12-skill-tree-home.md) |
 | Home pilot directions. Three home screens (A tree first, B today first, C skill beds first) with learner trade-offs; the founder approved a mix of B and C, now the Today home. | [`design/samples/pilot-home/README.md`](../design/samples/pilot-home/README.md) |
+| Tree look mockup. A painterly skill tree with large stage plants, a lit path, glass card, minimap and controls, matched to the founder's target with our honest stage words; desktop, phone and a reusable plant sprite. Approved and built on Today and `/tree`, with few muted background leaves. | [`design/samples/tree-look/README.md`](../design/samples/tree-look/README.md) |
 | Visual studies (historical, not design references). Field and orchard layout studies and the retired valley view. The app now uses the skill tree. | [`design/samples/field.html`](../design/samples/field.html), [`design/samples/orchard.html`](../design/samples/orchard.html), [`design/valley-in-app.png`](design/valley-in-app.png) |
 
 ## Research and evidence

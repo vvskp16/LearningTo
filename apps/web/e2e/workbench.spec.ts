@@ -143,8 +143,11 @@ test("sheet music uses the same catalog controls across every notation concept",
   for (const { id } of plot.concepts as { id: string }[]) {
     if (id === "treble-notes") continue;
     await page.goto(`/practice/${id}`);
-    await expect(notation).toBeVisible();
     await expect(page.getByRole("radio")).toHaveCount(4);
+    // Key signatures also asks the reverse question ("C major" -> which signature?), drawn as text.
+    const reverseKey = id === "key-signatures"
+      && await page.getByRole("heading", { level: 1, name: "Which key signature does this major key have?" }).isVisible();
+    if (!reverseKey) await expect(notation).toBeVisible();
   }
 });
 

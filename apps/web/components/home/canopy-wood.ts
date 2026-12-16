@@ -1,6 +1,6 @@
 import type { Piece, Point } from "./canopy-model";
 
-type Vertex = { position: Point; light: number; tone: number };
+type Vertex = { position: Point; light: number; tone: number; rim: number };
 export type BarkFace = readonly [Vertex, Vertex, Vertex, Vertex];
 
 const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y + a.z * b.z;
@@ -14,6 +14,8 @@ function unit(p: Point): Point {
   return { x: p.x / length, y: p.y / length, z: p.z / length };
 }
 const lightDirection = unit({ x: -0.48, y: -0.8, z: 0.35 });
+/** A cool light from the other side: a rim of teal along the edge of the wood that turns away from the warm light. */
+const rimDirection = unit({ x: 0.85, y: -0.25, z: -0.45 });
 
 /** Repeatable noise in [0, 1) for a pair of integers. */
 function hash(a: number, b: number) {
@@ -54,15 +56,16 @@ export function barkFaces(limb: Extract<Piece, { kind: "branch" }>): BarkFace[] 
       const fade = Math.min(1, Math.max(0, Math.sin(index * pace + hash(seed + side, 1) * 6.3) * 1.8 + 0.2));
       // Uneven spacing: some fissures sit side by side, others leave wide plates.
       const groove = hash(seed + side, 3) < 0.3 + 0.25 * Math.sin(side * 0.9 + seed) ** 2 ? fade : 0;
-      const ridge = 0.02 * Math.sin(7 * angle + index * 0.06) - furrow * 0.06 * groove;
+      const ridge = 0.006 * Math.sin(7 * angle + index * 0.06) - furrow * 0.015 * groove;
       const r = radius * (1 + ridge);
       // Wood is a little shaded where a limb leaves its parent.
       const collar = Math.min(1, 0.86 + index * 0.035);
-      const weather = Math.sin(index * 0.13 + side * 2.1) * Math.sin(index * 0.041 + side) * 0.05;
+      const weather = Math.sin(index * 0.13 + side * 2.1) * Math.sin(index * 0.041 + side) * 0.015;
       return {
         position: { x: center.x + r * normal.x, y: center.y + r * normal.y, z: center.z + r * normal.z },
         light: (0.55 + 0.54 * Math.max(0, dot(normal, lightDirection)) + weather) * collar,
         tone: furrow * groove,
+        rim: Math.max(0, dot(normal, rimDirection)) ** 3,
       };
     });
   });

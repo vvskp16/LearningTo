@@ -80,3 +80,14 @@ it("keeps one marker per concept and replaces it in place as evidence changes, r
     }
   });
 });
+
+it("gives every concept a lit path from the trunk and keeps the foliage the same on every build", () => {
+  const style = { branch: { color: "#123456", size: 1, amount: 1 }, leaf: { size: 1 }, fruit: { size: 1 }, flower: { size: 1 } };
+  const a = buildCanopy(style, catalogBranches(garden));
+  const b = buildCanopy(style, catalogBranches(garden));
+  expect(a.paths.size).toBe(13);
+  for (const path of a.paths.values()) expect(path.length).toBeGreaterThan(10);
+  expect(a.branchPaths).toHaveLength(a.anchors.length);
+  expect(a.foliage.length).toBeGreaterThan(50);
+  expect(a.foliage).toEqual(b.foliage);
+});

@@ -1,19 +1,25 @@
 "use client";
 /**
- * The skill tree drawn as a tree. The whole tree is always there, so it reads
- * as one living thing; only the level being explored carries signs. Selecting
- * a group moves the camera to fit it and its children, with its parent kept in
- * view. Signs are real buttons over a decorative drawing, so keyboard and
- * screen-reader users get the same choices as everyone else.
+ * The skill tree drawn as a painted tree on a dark scene. The whole tree is always there, so it reads as one living
+ * thing; only the level being explored carries signs. Concepts are large plants with their name and one status line,
+ * groups are faint names on their boughs, and the selected concept is lit from the foot of the trunk. Selecting a
+ * group moves the camera to fit it; selecting a concept keeps its whole skill in view, with room left for the info
+ * card. Signs are real buttons over a decorative drawing, so keyboard and screen-reader users get the same choices as
+ * everyone else. Nothing animates except the camera move on selection, which reduced motion turns into a jump.
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { countLine, KIND_LABEL, pathTo, type SkillTree, type TreeNode } from "@/lib/tree/catalog";
-import { fitCamera, focusBox, foliageScale, separate, shrinkToward, signAnchor, toScreen, type Camera, type Clump, type TreeGeometry } from "@/lib/tree/geometry";
+import { fitCamera, signAnchor, toScreen, type Box, type Camera, type TreeGeometry } from "@/lib/tree/geometry";
 import type { LeafStatus } from "@/lib/tree/leaf";
-import { BranchIcon, StageIcon, StageMark } from "./StageGlyph";
+import { PlantArt, PlantArtMark } from "./PlantArt";
+import { BranchIcon } from "./StageGlyph";
+import { TreeMiniMap, type MiniDot } from "./TreeMiniMap";
+import { accentFor, isFaded, statusLine } from "./treeLook";
+import { chainPath, chainPoints, paintTree, type Painted } from "./treePaint";
+import { layoutLabels, type AreaIn, type PlantIn, type Rect } from "./treeLayout";
 
-/** More signs than this at one level would crowd; the rest go behind a "more" sign. */
-const MAX_SIGNS = 8;
+/** More concept signs than this at one time would crowd; the rest go behind a "more" sign. */
+export const MAX_SIGNS = 14;
 const TWEEN_MS = 520;
 
 export interface TreeMapProps {
@@ -33,17 +39,219 @@ export interface TreeMapProps {
   reducedMotion: boolean;
   /** Bumped when the selection came from the map, to keep keyboard focus on it. */
   focusToken: number;
+  /** Where the selected concept's card sits over the scene: beside the tree, as a phone sheet, or not open. */
+  card: "side" | "sheet" | null;
 }
 
 interface Sign {
   node: TreeNode;
-  role: "focus" | "child" | "parent" | "more";
+  role: "focus" | "child" | "more";
+  look: "pill" | "area" | "plant";
   more?: number;
 }
 
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+const SQUASH = { x: 1.1, y: 0.84 };
 
-export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onShowList, needs, onFlat, reducedMotion, focusToken }: TreeMapProps) {
+/** The skill a concept, topic or skill sits in, or the selected area or root: what the camera frames. */
+function zoneOf(tree: SkillTree, selected: TreeNode): TreeNode {
+  if (selected.kind === "subarea" || selected.kind === "topic" || selected.kind === "skill") {
+    return pathTo(tree, selected.id).find((n) => n.kind === "subarea") ?? selected;
+  }
+  return selected;
+}
+
+function conceptsUnder(tree: SkillTree, id: string): TreeNode[] {
+  const out: TreeNode[] = [];
+  const walk = (nid: string) => {
+    const n = tree.nodes.get(nid)!;
+    if (n.kind === "skill") out.push(n);
+    else n.childIds.forEach(walk);
+  };
+  walk(id);
+  return out;
+}
+
+/** Everything the zone owns, and the boughs that lead to it: these stay bright, the rest of the tree falls back. */
+function nearSet(tree: SkillTree, zone: TreeNode): Set<string> | null {
+  if (zone.kind === "root") return null;
+  const out = new Set<string>(pathTo(tree, zone.id).map((n) => n.id));
+  const walk = (nid: string) => {
+    out.add(nid);
+    tree.nodes.get(nid)!.childIds.forEach(walk);
+  };
+  walk(zone.id);
+  return out;
+}
+
+function zoneBox(tree: SkillTree, geo: TreeGeometry, zone: TreeNode, pos: Map<string, { x: number; y: number }>, close = false): Box {
+  if (zone.kind === "root") return geo.bounds;
+  const box: Box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  const add = (x: number, y: number, pad: number) => {
+    box.x0 = Math.min(box.x0, x - pad);
+    box.y0 = Math.min(box.y0, y - pad);
+    box.x1 = Math.max(box.x1, x + pad);
+    box.y1 = Math.max(box.y1, y + pad);
+  };
+  const walk = (nid: string) => {
+    const p = pos.get(nid)!;
+    add(p.x, p.y, 44);
+    tree.nodes.get(nid)!.childIds.forEach(walk);
+  };
+  walk(zone.id);
+  // The foot of the trunk stays in view, so the lit path can be followed from where it starts; a close view keeps the fork.
+  if (close) add(0, -250, 40);
+  else add(0, 20, 30);
+  return box;
+}
+
+interface Inset { l: number; r: number; t: number; b: number }
+
+/** The camera that fits a box into the safe part of the scene: clear of the top bar, the info card and the controls. */
+function fitInset(box: Box, w: number, h: number, inset: Inset, pad: number, maxK: number): Camera {
+  const aw = Math.max(1, w - inset.l - inset.r);
+  const ah = Math.max(1, h - inset.t - inset.b);
+  const fit = fitCamera(box, aw, ah, pad, maxK);
+  // The fitted box's centre lands in the middle of the safe area, not the middle of the scene.
+  const sx = inset.l + aw / 2;
+  const sy = inset.t + ah / 2;
+  return { x: fit.x - (sx - w / 2) / fit.k, y: fit.y - (sy - h / 2) / fit.k, k: fit.k };
+}
+
+const dirDeg = (angle: number) => {
+  let deg = (Math.atan2(-Math.cos(angle) * SQUASH.y, Math.sin(angle) * SQUASH.x) * 180) / Math.PI;
+  if (deg < -90) deg += 180;
+  if (deg > 90) deg -= 180;
+  return Math.max(-38, Math.min(38, deg));
+};
+
+function quadPt(p0: { x: number; y: number }, c: { x: number; y: number }, p1: { x: number; y: number }, t: number) {
+  const u = 1 - t;
+  return { x: u * u * p0.x + 2 * u * t * c.x + t * t * p1.x, y: u * u * p0.y + 2 * u * t * c.y + t * t * p1.y };
+}
+/** Reading angle of a bough near its middle, kept legible. */
+function segDeg(p0: { x: number; y: number }, c: { x: number; y: number }, p1: { x: number; y: number }) {
+  const a = quadPt(p0, c, p1, 0.45);
+  const b = quadPt(p0, c, p1, 0.75);
+  let deg = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+  if (deg < -90) deg += 180;
+  if (deg > 90) deg -= 180;
+  return Math.max(-32, Math.min(32, deg));
+}
+
+// ---- the painted drawing, memoised: it only changes with the zone and the zoom's leaf size, not on every pan frame
+const LEAF = { 0: "#tm-leaf-a", 1: "#tm-leaf-b", 2: "#tm-leaf-c" } as const;
+
+const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: Painted; near: Set<string> | null; leafy: number; roots: string[] }) {
+  const isNear = (id: string) => near === null || near.has(id);
+  const parts = useMemo(() => {
+    const nearB = painted.boughs.filter((b) => isNear(b.id));
+    const farB = painted.boughs.filter((b) => !isNear(b.id));
+    const nearT = painted.twigs.filter((t) => isNear(t.owner));
+    const farT = painted.twigs.filter((t) => !isNear(t.owner));
+    const nearL = painted.leaves.filter((l) => isNear(l.owner));
+    const farL = painted.leaves.filter((l) => !isNear(l.owner));
+    return { nearB, farB, nearT, farT, nearL, farL };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [painted, near]);
+
+  const leafUse = (l: { x: number; y: number; rot: number; s: number; v: 0 | 1 | 2 }, i: number) => (
+    <use key={i} href={LEAF[l.v]} transform={`translate(${l.x} ${l.y}) rotate(${l.rot}) scale(${(l.s * leafy).toFixed(2)})`} />
+  );
+  const path = (d: string, key: string | number) => <path key={key} d={d} vectorEffect="non-scaling-stroke" />;
+
+  return (
+    <>
+      <defs>
+        <g id="tm-set-near">
+          {roots.map((d, i) => path(d, `r${i}`))}
+          {path(painted.trunk, "trunk")}
+          {parts.nearT.map((t, i) => path(t.d, `t${i}`))}
+          {parts.nearB.map((b) => path(b.d, b.id))}
+        </g>
+        <g id="tm-set-far">
+          {parts.farT.map((t, i) => path(t.d, `t${i}`))}
+          {parts.farB.map((b) => path(b.d, b.id))}
+        </g>
+        <mask id="tm-mask-near" maskUnits="userSpaceOnUse" x={-1400} y={-1200} width={2800} height={1500}>
+          <use href="#tm-set-near" fill="#fff" />
+        </mask>
+      </defs>
+
+      {/* Leaves sit behind the wood: opaque, muted, sparse. Far ones are darker still. */}
+      <g opacity={0.55}>{parts.farL.map(leafUse)}</g>
+      <g>{parts.nearL.map(leafUse)}</g>
+
+      {parts.farB.length > 0 && (
+        <g opacity={0.8}>
+          <use href="#tm-set-far" fill="#241811" stroke="#0f0806" strokeOpacity={0.5} strokeWidth={1} />
+          <use href="#tm-set-far" fill="#3b2a1e" transform="translate(-1.2 -1)" />
+        </g>
+      )}
+
+      {/* Near wood in layers: dark base, warm body with bark grain, a highlight on the lit side, a cool rim. */}
+      <use href="#tm-set-near" fill="#2a1d16" stroke="#0f0806" strokeOpacity={0.7} strokeWidth={1} />
+      <g mask="url(#tm-mask-near)">
+        <g filter="url(#tm-bark)">
+          <use href="#tm-set-near" fill="url(#tm-bark-grad)" />
+        </g>
+        <use href="#tm-set-near" fill="#d8b183" opacity={0.2} transform="translate(-3 -2)" filter="url(#tm-blur3)" />
+      </g>
+
+    </>
+  );
+});
+
+function SceneDefs() {
+  return (
+    <defs>
+      <linearGradient id="tm-bark-grad" gradientUnits="userSpaceOnUse" x1="0" y1="-720" x2="0" y2="20">
+        <stop offset="0" stopColor="#7a5a3c" />
+        <stop offset="0.5" stopColor="#4d3524" />
+        <stop offset="1" stopColor="#26190f" />
+      </linearGradient>
+      <linearGradient id="tm-lg-a" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#3f6b58" />
+        <stop offset="1" stopColor="#244a3d" />
+      </linearGradient>
+      <linearGradient id="tm-lg-b" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#37604f" />
+        <stop offset="1" stopColor="#1f4136" />
+      </linearGradient>
+      <linearGradient id="tm-lg-c" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#3a6568" />
+        <stop offset="1" stopColor="#223f48" />
+      </linearGradient>
+      <g id="tm-leaf-a">
+        <path d="M0 0C7-9 19-9 28 0C19 9 7 9 0 0Z" fill="url(#tm-lg-a)" />
+        <path d="M1 0H25" stroke="#7fa898" strokeOpacity=".2" strokeWidth=".8" />
+      </g>
+      <g id="tm-leaf-b">
+        <path d="M0 0C6-8 17-8 24 0C17 8 6 8 0 0Z" fill="url(#tm-lg-b)" />
+        <path d="M1 0H22" stroke="#8fc9b0" strokeOpacity=".2" strokeWidth=".8" />
+      </g>
+      <g id="tm-leaf-c">
+        <path d="M0 0C8-10 22-8 30 0C22 8 8 10 0 0Z" fill="url(#tm-lg-c)" />
+        <path d="M1 0H27" stroke="#8fc9b0" strokeOpacity=".2" strokeWidth=".8" />
+      </g>
+      <filter id="tm-blur2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.8" /></filter>
+      <filter id="tm-blur3" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3" /></filter>
+      <filter id="tm-tint" x="-5%" y="-5%" width="110%" height="110%">
+        <feColorMatrix type="matrix" values=".55 0 0 0 0  0 .7 0 0 .03  0 0 .8 0 .05  0 0 0 1 0" />
+      </filter>
+      <filter id="tm-bark" x="-3%" y="-3%" width="106%" height="106%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.022 0.1" numOctaves="2" seed="4" result="n" />
+        <feDiffuseLighting in="n" surfaceScale="2.4" diffuseConstant="1.15" lightingColor="#fff0dc" result="l">
+          <feDistantLight azimuth="235" elevation="50" />
+        </feDiffuseLighting>
+        <feComposite in="l" in2="SourceAlpha" operator="in" result="lc" />
+        <feBlend in="SourceGraphic" in2="lc" mode="multiply" />
+      </filter>
+    </defs>
+  );
+}
+
+export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onShowList, needs, onFlat, reducedMotion, focusToken, card }: TreeMapProps) {
   const frame = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [cam, setCam] = useState<Camera | null>(null);
@@ -52,12 +260,8 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
   const anim = useRef<number | null>(null);
 
   const selected = tree.nodes.get(selectedId) ?? tree.nodes.get(tree.rootId)!;
-  const focus = selected.kind === "skill" ? tree.nodes.get(selected.parentId!)! : selected;
-  const onPath = useMemo(() => new Set(pathTo(tree, selected.id).map((n) => n.id)), [tree, selected.id]);
-  const inFocus = useCallback(
-    (id: string) => focus.kind === "root" || pathTo(tree, id).some((n) => n.id === focus.id),
-    [tree, focus],
-  );
+  const zone = useMemo(() => zoneOf(tree, selected), [tree, selected]);
+  const near = useMemo(() => nearSet(tree, zone), [tree, zone]);
 
   // ---- size
   useLayoutEffect(() => {
@@ -70,17 +274,39 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     return () => ro.disconnect();
   }, []);
 
+  const phone = size.w > 0 && size.w < 640;
+  const inset = useMemo<Inset>(() => {
+    // The top bar floats over the scene on wide screens; the controls bar always sits along the bottom.
+    const t = size.w >= 960 ? 76 : 12;
+    const b = phone ? 10 : 84;
+    if (card === "side") return { l: size.w >= 1100 ? 364 : 330, r: 8, t, b };
+    return { l: phone ? 34 : 0, r: phone ? 34 : 8, t, b };
+  }, [card, size, phone]);
+
+  // Concept tips are spread so that, in the biggest skill's view, markers stand clear of each other and of the selection's halo.
+  const minGap = phone ? 70 : size.w >= 1100 ? 100 : 90;
+  const spread = useMemo(() => {
+    if (!size.w || !size.h) return 0;
+    const ref = [...tree.nodes.values()].filter((n) => n.kind === "subarea").sort((a, b) => b.leaves - a.leaves)[0];
+    if (!ref) return 0;
+    const refInset: Inset = { ...inset, l: phone ? inset.l : size.w >= 1100 ? 364 : 330 };
+    const k0 = fitInset(zoneBox(tree, geo, ref, geo.nodes), size.w, size.h, refInset, phone ? 30 : 44, 1.5).k;
+    const w1 = Math.min(420, minGap / k0);
+    // The spread widens the tree a little, so measure again with it.
+    const p1 = paintTree(tree, geo, w1);
+    const k1 = fitInset(zoneBox(tree, geo, ref, p1.pos), size.w, size.h, refInset, phone ? 30 : 44, 1.5).k;
+    return Math.round(Math.min(420, minGap / k1) / 8) * 8;
+  }, [tree, geo, size.w, size.h, inset, phone, minGap]);
+  const painted = useMemo(() => paintTree(tree, geo, spread), [tree, geo, spread]);
+
   const target = useMemo(() => {
     if (!size.w || !size.h) return null;
-    const root = focus.kind === "root";
-    return fitCamera(focusBox(tree, geo, focus.id), size.w, size.h, root ? 24 : 64, root ? 1.2 : 2.4);
-  }, [tree, geo, focus, size]);
-
-  // The whole-tree zoom, which foliage is drawn true to; closer views draw it smaller.
-  const wholeK = useMemo(
-    () => (size.w && size.h ? fitCamera(focusBox(tree, geo, tree.rootId), size.w, size.h, 24, 1.2).k : 0),
-    [tree, geo, size],
-  );
+    const root = zone.kind === "root";
+    // A phone shows the selected concept's own topic up close; the rest of the skill is a drag away.
+    const close = phone && selected.kind === "skill";
+    const box = { ...zoneBox(tree, geo, close ? tree.nodes.get(selected.parentId!)! : zone, painted.pos, close) };
+    return fitInset(box, size.w, size.h, inset, root ? 28 : phone ? 30 : 44, root ? 1.2 : 1.5);
+  }, [tree, geo, zone, size, inset, phone, painted, selected]);
 
   const flyTo = useCallback(
     (to: Camera) => {
@@ -172,32 +398,101 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
   // ---- signs for the level being explored
   const signs = useMemo<Sign[]>(() => {
     const out: Sign[] = [];
-    if (focus.kind !== "root") {
-      const parent = tree.nodes.get(focus.parentId!)!;
-      if (parent.kind !== "root") out.push({ node: parent, role: "parent" });
-      out.push({ node: focus, role: "focus" });
+    if (zone.kind === "root") {
+      for (const id of zone.childIds) out.push({ node: tree.nodes.get(id)!, role: "child", look: "area" });
+      return out;
     }
-    const kids = focus.childIds.map((id) => tree.nodes.get(id)!);
-    const shown = kids.length > MAX_SIGNS ? kids.slice(0, MAX_SIGNS - 1) : kids;
-    // A selected leaf stays signed even when it sits in the overflow.
+    out.push({ node: zone, role: "focus", look: "pill" });
+    if (zone.kind === "area") {
+      for (const id of zone.childIds) out.push({ node: tree.nodes.get(id)!, role: "child", look: "area" });
+      return out;
+    }
+    // A skill: its topics are named on their boughs, and every concept is a plant with its name.
+    for (const id of zone.childIds) {
+      const n = tree.nodes.get(id)!;
+      if (n.kind === "topic") out.push({ node: n, role: "child", look: "area" });
+    }
+    const all = conceptsUnder(tree, zone.id);
+    const shown = all.length > MAX_SIGNS ? all.slice(0, MAX_SIGNS - 1) : all;
+    // A selected concept stays signed even when it sits in the overflow.
     if (selected.kind === "skill" && !shown.includes(selected)) shown[shown.length - 1] = selected;
-    for (const node of shown) out.push({ node, role: "child" });
-    if (shown.length < kids.length) out.push({ node: focus, role: "more", more: kids.length - shown.length });
+    for (const node of shown) out.push({ node, role: "child", look: "plant" });
+    if (shown.length < all.length) out.push({ node: zone, role: "more", look: "area", more: all.length - shown.length });
     return out;
-  }, [tree, focus, selected]);
+  }, [tree, zone, selected]);
+
+  const plantPx = size.w >= 1100 ? 58 : size.w >= 800 ? 52 : size.w >= 600 ? 48 : 38;
+  const areaFont = size.w >= 900 ? 23 : size.w >= 600 ? 21 : 14;
 
   const placed = useMemo(() => {
     if (!cam || !size.w) return [];
-    const boxes = signs.map((s, i) => {
-      const p = s.role === "child" ? signAnchor(tree, geo, s.node.id) : geo.nodes.get(s.node.id)!;
-      const at = toScreen(cam, size.w, size.h, s.role === "more" ? { x: p.x, y: p.y + 70 } : p);
-      const sub = s.node.kind === "skill" ? (needs.get(s.node.conceptId!) ?? leaves.get(s.node.conceptId!)?.label ?? "") : countLine(tree, s.node.id);
-      const text = Math.max(s.node.title.length * 8, sub.length * 6.9, 70);
-      const w = Math.min(260, Math.max(120, 64 + text));
-      return { id: String(i), x: at.x, y: at.y, w, h: 50 };
+    const safe: Rect = { x0: inset.l, y0: inset.t, x1: size.w - inset.r, y1: size.h - inset.b };
+    const pillSign = signs.find((s) => s.look === "pill");
+    const base = toScreen(cam, size.w, size.h, geo.base);
+    const pillW = pillSign ? Math.min(300, pillSign.node.title.length * 11 + 60) : 190;
+    const pillTop = Math.min(base.y - 30, size.h - 40);
+    const obstacles: Rect[] = [{ x0: base.x - pillW / 2, y0: pillTop, x1: base.x + pillW / 2, y1: pillTop + 46 }];
+    if (!phone) obstacles.push({ x0: 0, y0: size.h - 160, x1: card ? 0 : 220, y1: size.h });
+
+    const plantIn: PlantIn[] = [];
+    const areaIn: AreaIn[] = [];
+    const info = new Map<string, { textW: number; labels: boolean; centre: { x: number; y: number }; rot: number; status: string }>();
+    // The lit path is an obstacle too: no name runs along it.
+    const soft: Rect[] = [];
+    const selCentre = selected.kind === "skill" && painted.pos.get(selected.id) ? toScreen(cam, size.w, size.h, painted.pos.get(selected.id)!) : null;
+    for (const w of chainPoints(tree, geo, selected.id, painted.pos)) {
+      const p = toScreen(cam, size.w, size.h, w);
+      if (selCentre && Math.hypot(p.x - selCentre.x, p.y - (selCentre.y - plantPx * 0.38)) < plantPx * 0.9) continue;
+      soft.push({ x0: p.x - 9, y0: p.y - 9, x1: p.x + 9, y1: p.y + 9 });
+    }
+    signs.forEach((s, i) => {
+      const n = s.node;
+      const id = String(i);
+      if (s.look === "plant") {
+        const at = toScreen(cam, size.w, size.h, painted.pos.get(n.id)!);
+        const leaf = leaves.get(n.conceptId!);
+        const current = n.id === selected.id;
+        const status = statusLine(leaf, needs.get(n.conceptId!), current && !phone);
+        const labels = !phone || current || !!leaf?.due;
+        const textW = labels ? Math.min(300, Math.max(n.title.length * 8.2, status.length * 6.6, 70)) : 0;
+        // The plant stands on its bough: the foot of the drawing is the node.
+        const centre = { x: at.x, y: at.y - plantPx * 0.38 };
+        info.set(id, { textW, labels, centre, rot: 0, status });
+        plantIn.push({
+          id, x: centre.x, y: centre.y, r: plantPx / 2, textW, textH: 40, optional: !current, vertical: true, priority: current ? 0 : leaf?.due ? 1 : n.parentId === selected.parentId || n.parentId === selected.id ? 2 : 3,
+          prefer: (at.x > (safe.x0 + safe.x1) / 2 + 60 ? -1 : 1) as 1 | -1,
+        });
+      } else if (s.look === "area") {
+        const seg = painted.segs.find((g) => g.id === n.id);
+        const mid = seg && n.kind === "topic" ? quadPt(seg.p0, seg.c, seg.p1, 0.88) : signAnchor(tree, geo, n.id);
+        const at = toScreen(cam, size.w, size.h, mid);
+        const w = Math.min(320, Math.max(n.title.length * areaFont * 0.78, countLine(tree, n.id).length * 7, 80)) + 16;
+        const rot = seg && n.kind === "topic" ? segDeg(seg.p0, seg.c, seg.p1) : dirDeg(geo.nodes.get(n.id)!.angle);
+        info.set(id, { textW: 0, labels: true, centre: at, rot, status: "" });
+        // A tilted name takes more room than its own box.
+        const h = areaFont + 30 + Math.abs(rot) * 0.9;
+        areaIn.push({ id, x: at.x, y: at.y, w: w * Math.cos((rot * Math.PI) / 180) + h * 0.3, h });
+      }
     });
-    return separate(boxes, size.w, size.h);
-  }, [signs, cam, size, geo, tree, leaves, needs]);
+    const out = layoutLabels({ plants: plantIn, areas: areaIn, obstacles, soft, safe });
+
+    return signs.map((s, i) => {
+      const id = String(i);
+      const none = { flip: false, rot: 0, textW: 0, labels: true, place: "right" as "right" | "left" | "up" | "down", dy: 0, status: "", hide: false };
+      if (s.role === "more") {
+        const at = toScreen(cam, size.w, size.h, { x: 0, y: -60 });
+        return { id, x: at.x, y: at.y, ...none };
+      }
+      if (s.look === "pill") return { id, x: base.x, y: pillTop, ...none, hidden: base.y - 30 > size.h - 40 || (phone && selected.kind === "skill") };
+      const f = info.get(id)!;
+      if (s.look === "area") {
+        const a = out.areas.get(id)!;
+        return { id, x: a.x, y: a.y, ...none, rot: f.rot, hidden: a.hidden };
+      }
+      const p = out.plants.get(id)!;
+      return { id, x: f.centre.x, y: f.centre.y, ...none, textW: f.textW, labels: f.labels, place: p.place, dy: p.dy, status: f.status, hide: p.hidden || !f.labels };
+    });
+  }, [signs, cam, size, geo, tree, painted, leaves, needs, selected, phone, plantPx, areaFont, inset, card]);
 
   // Keep keyboard focus on the sign the learner just chose.
   const signRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -209,187 +504,226 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
   const hint =
     selected.kind === "skill"
       ? `Showing ${selected.title}`
-      : focus.kind === "root"
+      : zone.kind === "root"
         ? "Choose an area to explore"
-        : focus.childIds.some((id) => tree.nodes.get(id)!.kind === "skill")
-          ? "Choose a concept to see its progress"
-          : focus.kind === "area"
-            ? "Choose a skill"
-            : "Choose a topic to see its concepts";
+        : zone.kind === "area"
+          ? "Choose a skill"
+          : "Choose a concept to see its progress";
 
   const viewBox = cam && size.w ? `${cam.x - size.w / 2 / cam.k} ${cam.y - size.h / 2 / cam.k} ${size.w / cam.k} ${size.h / cam.k}` : "0 0 1 1";
-  const dim = (owner: string) => (inFocus(owner) ? 1 : 0.38);
-  const leafy = cam ? foliageScale(cam.k, wholeK) : 1;
-  const clump = (c: Clump, i: number, fill: string) => {
-    const at = shrinkToward(c, c.anchor, leafy);
-    return <circle key={i} cx={at.x} cy={at.y} r={c.r * leafy} fill={fill} />;
-  };
+  const k = cam?.k ?? 1;
+  // Leaves keep a leaf's size on screen as the view zooms; the whole-tree view draws them at their true size.
+  const wholeK = useMemo(() => (size.w && size.h ? fitCamera(geo.bounds, size.w, size.h, 28, 1.2).k : 0), [geo, size]);
+  const leafy = Math.round(Math.min(1.5, Math.max(0.5, wholeK && k ? Math.pow(Math.max(wholeK, 0.2) / k, 0.5) * 1.1 : 1)) * 20) / 20;
   const recentSet = new Set(recent);
-  // A leaf with a sign shows its stage on the sign; rings around it would only peek out.
   const signed = new Set(signs.map((s) => s.node.id));
+  const lit = selected.kind === "root" ? null : chainPath(tree, geo, selected.id, painted.pos);
+  const litTo = painted.pos.get(selected.id);
+
+  const mini = useMemo<MiniDot[]>(
+    () =>
+      [...tree.nodes.values()]
+        .filter((n) => n.kind === "skill")
+        .map((n) => {
+          const p = painted.pos.get(n.id)!;
+          const nf = needs.has(n.conceptId!);
+          return { x: p.x, y: p.y, color: accentFor(leaves.get(n.conceptId!), nf), selected: n.id === selected.id };
+        }),
+    [tree, painted, leaves, needs, selected.id],
+  );
+
+  const reset = () => target && flyTo(target);
 
   return (
     <div className="tree-map-wrap">
-    <div
-      ref={frame}
-      className="tree-map"
-      role="group"
-      aria-label="Skill tree map"
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-    >
-      <svg className="absolute inset-0 size-full" viewBox={viewBox} aria-hidden="true" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="tree-bark" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0" stopColor="var(--tree-bark-dark)" />
-            <stop offset="0.55" stopColor="var(--tree-bark)" />
-            <stop offset="1" stopColor="var(--tree-bark-dark)" />
-          </linearGradient>
-          <radialGradient id="tree-ground" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="var(--tree-ground)" />
-            <stop offset="1" stopColor="var(--tree-ground)" stopOpacity="0" />
-          </radialGradient>
-        </defs>
+      <div
+        ref={frame}
+        className="tree-map"
+        role="group"
+        aria-label="Skill tree map"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        <svg className="absolute inset-0 size-full" viewBox={viewBox} aria-hidden="true" preserveAspectRatio="none">
+          <SceneDefs />
+          <Canopy painted={painted} near={near} leafy={leafy} roots={geo.roots} />
 
-        <ellipse cx={0} cy={18} rx={520} ry={70} fill="url(#tree-ground)" />
-        <path d="M -620 2 Q 0 -10 620 2" stroke="var(--tree-grass)" strokeWidth={3} fill="none" opacity={0.7} />
-        <g fill="var(--root)" opacity={0.85}>
-          {geo.roots.map((d, i) => <path key={i} d={d} />)}
-        </g>
-
-        {/* Solid colours, so overlapping clumps merge into one crown. Dim parts are paler, not see-through. */}
-        {(["shade", "back", "light"] as const).map((layer) => (
-          <g key={layer}>
-            {geo.clumps.filter((c) => c.layer === layer).map((c, i) => clump(c, i, `var(--tree-canopy-${layer}${inFocus(c.owner) ? "" : "-dim"})`))}
-          </g>
-        ))}
-        <g>
-          {geo.speckles.map((p, i) => {
-            const at = shrinkToward(p, p.anchor, leafy);
-            return (
-              <path key={i} d="M0 -7 C 4 -4 4 3 0 7 C -4 3 -4 -4 0 -7 Z" transform={`translate(${at.x} ${at.y}) rotate(${p.rot}) scale(${Math.sqrt(leafy)})`} fill={inFocus(p.owner) ? "var(--tree-speckle)" : "var(--tree-speckle-dim)"} />
-            );
-          })}
-        </g>
-
-        <path d={geo.trunk} fill="url(#tree-bark)" />
-        <g>
-          {geo.twigs.map((t, i) => (
-            <path key={i} d={t.d} fill="var(--tree-bark)" opacity={dim(t.owner) * 0.9} />
-          ))}
-          {geo.branches.map((b) => (
-            <path
-              key={b.id}
-              d={b.d}
-              fill={onPath.has(b.id) && selected.kind !== "root" ? "var(--tree-bark-on)" : b.kind === "skill" ? "var(--stem)" : "var(--tree-bark)"}
-              opacity={dim(b.id)}
-            />
-          ))}
-        </g>
-
-        <g>
-          {geo.clumps.filter((c) => c.layer === "front").map((c, i) => clump(c, i, inFocus(c.owner) ? "var(--tree-canopy-front)" : "var(--tree-canopy-front-dim)"))}
-        </g>
-
-        {[...tree.nodes.values()].filter((n) => n.kind === "skill").map((n) => {
-          const p = geo.nodes.get(n.id)!;
-          const leaf = leaves.get(n.conceptId!);
-          const isSel = n.id === selected.id;
-          return (
-            <g
-              key={n.id}
-              transform={`translate(${p.x} ${p.y})`}
-              opacity={dim(n.id)}
-              className="tree-leaf"
-              onClick={() => {
-                if (dragged.current < 6) onSelect(n.id);
-              }}
-            >
-              {recentSet.has(n.conceptId!) && !signed.has(n.id) && <circle r={22} fill="none" stroke="var(--tree-recent)" strokeWidth={3} strokeDasharray="5 3" />}
-              {isSel && !signed.has(n.id) && <circle r={25} fill="none" stroke="var(--color-deck)" strokeWidth={3} />}
-              <g transform={`scale(1.9)`}>
-                <StageMark stage={leaf?.stage ?? null} health={leaf?.health ?? null} />
-              </g>
-              {leaf?.due && !signed.has(n.id) && <circle cx={14} cy={-14} r={6} fill="var(--color-help)" stroke="#fff" strokeWidth={1.5} />}
+          {lit && litTo && cam && (
+            <g>
+              <defs>
+                <linearGradient id="tm-lit" gradientUnits="userSpaceOnUse" x1={0} y1={8} x2={litTo.x} y2={litTo.y}>
+                  <stop offset="0" stopColor="#ffcf8a" />
+                  <stop offset="0.5" stopColor="#b9f5d0" />
+                  <stop offset="1" stopColor="#6ff0e2" />
+                </linearGradient>
+                <filter id="tm-lit-blur" x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
+                  <feGaussianBlur stdDeviation={7 / k} />
+                </filter>
+              </defs>
+              <path d={lit} fill="none" stroke="url(#tm-lit)" strokeWidth={18 / k} strokeLinecap="round" opacity={0.55} filter="url(#tm-lit-blur)" />
+              <path d={lit} fill="none" stroke="url(#tm-lit)" strokeWidth={5 / k} strokeLinecap="round" opacity={0.9} />
+              <path d={lit} fill="none" stroke="#f4fffb" strokeWidth={1.8 / k} strokeLinecap="round" opacity={0.95} />
             </g>
-          );
-        })}
-      </svg>
+          )}
 
-      <p className="tree-hint" aria-live="polite">{hint}</p>
+          {/* Concepts that carry no sign at this level are small plants on their twigs. */}
+          {[...tree.nodes.values()]
+            .filter((n) => n.kind === "skill" && !signed.has(n.id))
+            .map((n) => {
+              const p = painted.pos.get(n.id)!;
+              const leaf = leaves.get(n.conceptId!);
+              return (
+                <g
+                  key={n.id}
+                  transform={`translate(${p.x} ${p.y}) scale(${(34 / (22 * k)).toFixed(3)})`}
+                  opacity={near === null || near.has(n.id) ? 1 : 0.7}
+                  className="tree-leaf"
+                  onClick={() => {
+                    if (dragged.current < 6) onSelect(n.id);
+                  }}
+                >
+                  {recentSet.has(n.conceptId!) && <circle r={15} fill="none" stroke="var(--tree-recent)" strokeWidth={1.6} strokeDasharray="3 2" />}
+                  <PlantArtMark stage={leaf?.stage ?? null} faded={isFaded(leaf?.health ?? null)} needsFirst={needs.has(n.conceptId!)} />
+                  {leaf?.due && <circle r={14} fill="none" stroke="var(--tree-ready)" strokeWidth={1.8} />}
+                </g>
+              );
+            })}
+        </svg>
+        <div className="tree-vig" aria-hidden="true" />
 
-      {focus.kind === "root" && cam && size.w > 0 && (() => {
-        const at = toScreen(cam, size.w, size.h, { x: geo.base.x, y: geo.base.y + 26 });
-        const root = tree.nodes.get(tree.rootId)!;
-        return (
-          <span className="tree-root-chip" style={{ left: at.x, top: Math.min(at.y, size.h - 30) }}>
-            <BranchIcon size={14} />
-            <span>
-              <span className="block text-sm font-semibold leading-tight">All skills</span>
-              <span className="block text-[13px] opacity-80">{root.leaves} concepts</span>
-            </span>
-          </span>
-        );
-      })()}
+        <p className="tree-hint" aria-live="polite">{hint}</p>
 
-      {placed.map((box, i) => {
-        const sign = signs[i];
-        const n = sign.node;
-        if (sign.role === "more") {
+        {zone.kind === "root" && cam && size.w > 0 && (() => {
+          const at = toScreen(cam, size.w, size.h, geo.base);
+          const root = tree.nodes.get(tree.rootId)!;
           return (
-            <button key="more" type="button" className="tree-sign tree-sign-more" style={{ left: box.x, top: box.y, width: box.w }} onClick={() => onShowList(n.id)}>
-              {sign.more} more {n.childIds.some((id) => tree.nodes.get(id)!.kind === "skill") ? "concepts" : "groups"} · list
+            <span className="tree-pill" data-static style={{ left: at.x, top: Math.min(at.y - 30, size.h - 40) }}>
+              <BranchIcon size={15} />
+              <span>
+                <span className="block text-sm font-bold uppercase leading-tight tracking-[0.12em]">All skills</span>
+                <span className="block text-[13px] font-normal normal-case tracking-normal opacity-90">{root.leaves} concepts</span>
+              </span>
+            </span>
+          );
+        })()}
+
+        {placed.map((box, i) => {
+          const sign = signs[i];
+          const n = sign.node;
+          const at = { left: box.x, top: box.y };
+          if (sign.role === "more") {
+            return (
+              <button key="more" type="button" className="tree-more" style={at} onClick={() => onShowList(n.id)}>
+                {sign.more} more concepts · list
+              </button>
+            );
+          }
+          const current = n.id === selected.id;
+          const setRef = (el: HTMLButtonElement | null) => {
+            if (el) signRefs.current.set(n.id, el);
+            else signRefs.current.delete(n.id);
+          };
+
+          if (sign.look === "pill") {
+            return (
+              <button key={n.id} ref={setRef} type="button" className="tree-pill" data-hidden={"hidden" in box && box.hidden ? "true" : undefined} style={at} aria-current={current ? "true" : undefined} title={n.title} onClick={() => onSelect(n.id)}>
+                <span className="block text-sm font-bold uppercase leading-tight tracking-[0.12em]">{n.title}</span>
+                <span className="sr-only">{countLine(tree, n.id)}, {KIND_LABEL[n.kind]}</span>
+              </button>
+            );
+          }
+
+          if (sign.look === "area") {
+            return (
+              <button
+                key={n.id}
+                ref={setRef}
+                type="button"
+                className="tree-area"
+                data-hidden={"hidden" in box && box.hidden ? "true" : undefined}
+                aria-current={current ? "true" : undefined}
+                title={n.title}
+                style={{ ...at, fontSize: areaFont, transform: `translate(-50%, -50%) rotate(${box.rot}deg)` }}
+                onClick={() => onSelect(n.id)}
+              >
+                <span className="tree-area-name block">{n.title}</span>
+                <span className="tree-area-count block">{countLine(tree, n.id)}</span>
+                <span className="sr-only">, {KIND_LABEL[n.kind]}</span>
+              </button>
+            );
+          }
+
+          const leaf = leaves.get(n.conceptId!);
+          const nf = needs.has(n.conceptId!);
+          const place = "place" in box ? box.place : "right";
+          const hide = "hide" in box && box.hide;
+          const textStyle: React.CSSProperties = { width: box.textW || undefined };
+          if (place === "right") Object.assign(textStyle, { left: plantPx + 10, top: `calc(50% + ${box.dy}px)`, transform: "translateY(-50%)" });
+          else if (place === "left") Object.assign(textStyle, { right: plantPx + 10, top: `calc(50% + ${box.dy}px)`, transform: "translateY(-50%)" });
+          else if (place === "up") Object.assign(textStyle, { left: "50%", bottom: plantPx + 2, transform: "translateX(-50%)" });
+          else Object.assign(textStyle, { left: "50%", top: plantPx + 2, transform: "translateX(-50%)" });
+          return (
+            <button
+              key={n.id}
+              ref={setRef}
+              type="button"
+              className="tree-plant"
+              data-place={place}
+              data-hide={hide ? "true" : undefined}
+              data-current={current ? "true" : undefined}
+              data-due={leaf?.due ? "true" : undefined}
+              data-recent={recentSet.has(n.conceptId!) ? "true" : undefined}
+              aria-current={current ? "true" : undefined}
+              title={n.title}
+              style={{ ...at, width: plantPx, height: plantPx, transform: "translate(-50%, -50%)" }}
+              onClick={() => onSelect(n.id)}
+            >
+              <span className="tree-plant-art" style={{ width: plantPx, height: plantPx }}>
+                <PlantArt stage={leaf?.stage ?? null} faded={isFaded(leaf?.health ?? null)} needsFirst={nf} size={plantPx} detail="full" />
+              </span>
+              <span className="tree-plant-text" style={textStyle}>
+                <span className="tree-plant-name block">{n.title}</span>
+                <span className="tree-plant-line block" style={{ color: accentFor(leaf, nf) }}>{"status" in box ? box.status : ""}</span>
+                <span className="sr-only">, {KIND_LABEL[n.kind]}</span>
+              </span>
             </button>
           );
-        }
-        const leaf = n.kind === "skill" ? leaves.get(n.conceptId!) : undefined;
-        const sub = n.kind === "skill" ? (needs.get(n.conceptId!) ?? leaf?.label ?? "") : countLine(tree, n.id);
-        const current = n.id === selected.id;
-        return (
-          <button
-            key={n.id}
-            ref={(el) => {
-              if (el) signRefs.current.set(n.id, el);
-              else signRefs.current.delete(n.id);
-            }}
-            type="button"
-            className="tree-sign"
-            data-role={sign.role}
-            aria-current={current ? "true" : undefined}
-            title={n.title}
-            style={{ left: box.x, top: box.y, width: box.w }}
-            onClick={() => onSelect(n.id)}
-          >
-            {n.kind === "skill" ? (
-              <span className={recentSet.has(n.conceptId!) ? "tree-recent-icon" : "contents"}>
-                <StageIcon stage={leaf?.stage ?? null} health={leaf?.health ?? null} size={22} />
-              </span>
-            ) : (
-              <span className="tree-sign-icon"><BranchIcon size={15} /></span>
-            )}
-            <span className="min-w-0 flex-1 text-left">
-              <span className="block truncate text-sm font-semibold leading-tight">{n.title}</span>
-              <span className="mt-0.5 block truncate text-[13px] leading-tight text-ink-3">{sub}</span>
-              <span className="sr-only">, {KIND_LABEL[n.kind]}</span>
-            </span>
-            {n.kind !== "skill" && sign.role !== "focus" && <span aria-hidden="true" className="text-ink-3">›</span>}
-          </button>
-        );
-      })}
-    </div>
+        })}
+      </div>
 
-    <div className="tree-controls" role="toolbar" aria-label="Tree view controls">
-      <button type="button" onClick={() => zoomBy(1 / 1.35)}>
-        <span aria-hidden="true" className="tree-controls-glyph">−</span> Zoom out
-      </button>
-      <button type="button" onClick={() => zoomBy(1.35)}>
-        <span aria-hidden="true" className="tree-controls-glyph">+</span> Zoom in
-      </button>
-      <button type="button" onClick={() => target && flyTo(target)}>Reset view</button>
-      <button type="button" onClick={onFlat}>Flat view</button>
-    </div>
+      <TreeMiniMap
+        painted={painted}
+        dots={mini}
+        bounds={geo.bounds}
+        cam={cam}
+        size={size}
+        onPan={(x, y) => {
+          if (anim.current) cancelAnimationFrame(anim.current);
+          setCam((c) => (c ? { ...c, x, y } : c));
+        }}
+        onReset={reset}
+      />
+
+      <div className="tree-controls" role="toolbar" aria-label="Tree view controls">
+        <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.35)}>
+          <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true"><path d="M4 10h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          <span className="tree-ctl-text">Zoom out</span>
+        </button>
+        <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.35)}>
+          <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          <span className="tree-ctl-text">Zoom in</span>
+        </button>
+        <button type="button" aria-label="Reset view" onClick={reset}>
+          <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10a6 6 0 1 0 2-4.5M4 3.5v3.2h3.2" /></svg>
+          <span className="tree-ctl-text">Reset view</span>
+        </button>
+        <button type="button" aria-label="Flat view" onClick={onFlat}>
+          <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 5h12M4 10h12M4 15h12" /></svg>
+          <span className="tree-ctl-text">Flat view</span>
+        </button>
+      </div>
     </div>
   );
 }

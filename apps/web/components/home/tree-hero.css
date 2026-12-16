@@ -109,7 +109,8 @@
     grid-row: 1 / 3;
     justify-self: center;
     /* As wide as the column allows, but short enough that the key stays on the first screen. */
-    width: min(100%, calc((100svh - 13rem) * 690 / 556));
+    width: min(100%, calc((100svh - 15rem) * 690 / 556));
+    margin-bottom: 3.5rem;
   }
   .th-legend {
     grid-column: 1;
