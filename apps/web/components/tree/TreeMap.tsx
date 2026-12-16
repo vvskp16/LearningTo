@@ -450,12 +450,12 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         const current = n.id === selected.id;
         const status = statusLine(leaf, needs.get(n.conceptId!), current && !phone);
         const labels = !phone || current || !!leaf?.due;
-        const textW = labels ? Math.min(300, Math.max(n.title.length * 8.6, status.length * 7, 70)) : 0;
+        const textW = labels ? Math.min(300, Math.max(n.title.length * 8.2, status.length * 6.6, 70)) : 0;
         // The plant stands on its bough: the foot of the drawing is the node.
         const centre = { x: at.x, y: at.y - plantPx * 0.38 };
         info.set(id, { textW, labels, centre, rot: 0, status });
         plantIn.push({
-          id, x: centre.x, y: centre.y, r: plantPx / 2, textW, textH: 40, optional: !current, vertical: phone,
+          id, x: centre.x, y: centre.y, r: plantPx / 2, textW, textH: 40, optional: !current, vertical: true, priority: current ? 0 : leaf?.due ? 1 : n.parentId === selected.parentId || n.parentId === selected.id ? 2 : 3,
           prefer: (at.x > (safe.x0 + safe.x1) / 2 + 60 ? -1 : 1) as 1 | -1,
         });
       } else if (s.look === "area") {

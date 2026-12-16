@@ -25,6 +25,8 @@ export interface PlantIn {
   vertical?: boolean;
   /** A label that may be hidden (shown on hover and focus) when there is no clear spot beside the plant. */
   optional?: boolean;
+  /** Lower numbers are placed first, so they get the clear spots: the selection, then check-ready and its topic, then the rest. */
+  priority?: number;
   /** The side a label tries first: 1 right, -1 left. */
   prefer: 1 | -1;
 }
@@ -66,7 +68,7 @@ export function layoutLabels({ plants, areas, obstacles, safe }: { plants: Plant
   // side with a small nudge up or down, or (when asked) above or below. A label with no clear spot is hidden, and shows
   // on hover and focus.
   const DYS = [0, -14, 14, -28, 28];
-  const order = [...plants].sort((p, q) => Number(!!p.optional) - Number(!!q.optional) || p.y - q.y || p.x - q.x);
+  const order = [...plants].sort((p, q) => Number(!!p.optional) - Number(!!q.optional) || (p.priority ?? 0) - (q.priority ?? 0) || p.y - q.y || p.x - q.x);
   for (const p of order) {
     if (p.textW <= 0) {
       out.plants.set(p.id, { place: p.prefer === 1 ? "right" : "left", dy: 0, hidden: false });
