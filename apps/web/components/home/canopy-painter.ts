@@ -138,7 +138,9 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
     }
     // Leaves reach a little past the wood.
     const width = hi - lo + 56;
-    return { scale: Math.min(1.3, Math.max(0.9, 620 / width)), middle: (lo + hi) / 2 - 345 };
+    // The trunk stays in the middle; the view fits whichever side reaches further.
+    const half = Math.max(345 - lo, hi - 345) + 30;
+    return { scale: Math.min(1.25, Math.max(0.85, 335 / half)), middle: 0 };
   });
   const frame = (yaw: number) => {
     const at = (((yaw / (Math.PI * 2)) % 1) + 1) % 1 * STEPS;
@@ -257,7 +259,7 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
         }
         const { a, b, c, d, color } = face;
         ctx.fillStyle = ctx.strokeStyle = color;
-        ctx.lineWidth = 1.1;
+        ctx.lineWidth = Math.max(1.1, 1.4 / scale);
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);

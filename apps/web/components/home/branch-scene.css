@@ -127,8 +127,11 @@
   color: #d5efe9;
 }
 /* A name with no clear stretch of bough goes quiet; hover or focus brings it back. It stays a button in the tab order. */
-.branch-name[data-quiet]:not(:hover, :focus-visible, .lit) {
+.branch-name[data-quiet]:not(:hover, :focus-visible) {
   opacity: 0;
+}
+.branch-name[data-short] small {
+  display: none;
 }
 .branch-scene.turning .branch-name {
   opacity: 0.55;
@@ -263,7 +266,7 @@
   translate: var(--nx, 0px) calc(-50% + var(--ny, 0px));
   line-height: 1.2;
   /* Clear of the halo's ring: the gap is --ring-gap plus the plant's glow. */
-  margin-right: calc(var(--ring-gap, 10px) + 2cqw);
+  margin-right: var(--ring-gap, 12px);
   /* No pill: white and a dark outline, so the name reads over bark and leaves. */
   text-shadow:
     0 0 2px #031015,
@@ -325,11 +328,15 @@
   right: auto;
   left: 100%;
   margin-right: 0;
-  margin-left: calc(var(--ring-gap, 10px) + 2cqw);
+  margin-left: var(--ring-gap, 12px);
   text-align: left;
 }
 .branch-scene.turning .growth-tip {
   pointer-events: none;
+}
+/* Names of dimmed plants on the branches behind dim with them. Still above AA on the dark scene. */
+.branch-scene:not(.turning, .off-axis) .growth-tip[data-label]:not([data-front], [data-crowded], :hover, :focus-visible) span {
+  opacity: 0.72;
 }
 .branch-scene .growth-tip {
   z-index: 2;
@@ -352,10 +359,10 @@
   }
   .growth-tip span {
     max-width: 36cqw;
-    margin-right: calc(var(--ring-gap, 10px) + 1.2cqw);
+    margin-right: 8px;
   }
   .growth-tip[data-side="r"] span {
-    margin-left: calc(var(--ring-gap, 10px) + 1.2cqw);
+    margin-left: 8px;
   }
   .growth-tip b {
     font-size: var(--text-caption);

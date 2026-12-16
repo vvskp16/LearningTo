@@ -583,3 +583,6 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 .tree-plant[data-wrap] .tree-plant-line { white-space: normal; }
 .tree-plant:not([data-wrap]) .tree-plant-line, .tree-plant:not([data-wrap]) .tree-plant-name { white-space: nowrap; }
 @media (max-width: 639px) { .tree-area-count { display: none; } }
+/* A group name that would cross a plant or its label stays for keyboards and screen readers only. */
+.tree-area[data-hidden] { opacity: 0; }
+.tree-area[data-hidden]:focus-visible { opacity: 1; z-index: 5; background: var(--glass); border-radius: 8px; }

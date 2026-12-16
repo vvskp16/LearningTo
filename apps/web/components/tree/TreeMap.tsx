@@ -84,7 +84,7 @@ function nearSet(tree: SkillTree, zone: TreeNode): Set<string> | null {
   return out;
 }
 
-function zoneBox(tree: SkillTree, geo: TreeGeometry, zone: TreeNode): Box {
+function zoneBox(tree: SkillTree, geo: TreeGeometry, zone: TreeNode, pos: Map<string, { x: number; y: number }>): Box {
   if (zone.kind === "root") return geo.bounds;
   const box: Box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   const add = (x: number, y: number, pad: number) => {
@@ -94,7 +94,7 @@ function zoneBox(tree: SkillTree, geo: TreeGeometry, zone: TreeNode): Box {
     box.y1 = Math.max(box.y1, y + pad);
   };
   const walk = (nid: string) => {
-    const p = geo.nodes.get(nid)!;
+    const p = pos.get(nid)!;
     add(p.x, p.y, 44);
     tree.nodes.get(nid)!.childIds.forEach(walk);
   };
@@ -210,28 +210,28 @@ function SceneDefs() {
         <stop offset="1" stopColor="#26190f" />
       </linearGradient>
       <linearGradient id="tm-lg-a" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#4f9a7a" />
-        <stop offset="1" stopColor="#1f5f55" />
+        <stop offset="0" stopColor="#3f6b58" />
+        <stop offset="1" stopColor="#244a3d" />
       </linearGradient>
       <linearGradient id="tm-lg-b" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#3f8a62" />
-        <stop offset="1" stopColor="#1a4f40" />
+        <stop offset="0" stopColor="#37604f" />
+        <stop offset="1" stopColor="#1f4136" />
       </linearGradient>
       <linearGradient id="tm-lg-c" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#3f8c8a" />
-        <stop offset="1" stopColor="#1c4f5a" />
+        <stop offset="0" stopColor="#3a6568" />
+        <stop offset="1" stopColor="#223f48" />
       </linearGradient>
       <g id="tm-leaf-a">
         <path d="M0 0C7-9 19-9 28 0C19 9 7 9 0 0Z" fill="url(#tm-lg-a)" />
-        <path d="M1 0H25" stroke="#8fc9b0" strokeOpacity=".35" strokeWidth=".8" />
+        <path d="M1 0H25" stroke="#7fa898" strokeOpacity=".2" strokeWidth=".8" />
       </g>
       <g id="tm-leaf-b">
         <path d="M0 0C6-8 17-8 24 0C17 8 6 8 0 0Z" fill="url(#tm-lg-b)" />
-        <path d="M1 0H22" stroke="#8fc9b0" strokeOpacity=".3" strokeWidth=".8" />
+        <path d="M1 0H22" stroke="#8fc9b0" strokeOpacity=".2" strokeWidth=".8" />
       </g>
       <g id="tm-leaf-c">
         <path d="M0 0C8-10 22-8 30 0C22 8 8 10 0 0Z" fill="url(#tm-lg-c)" />
-        <path d="M1 0H27" stroke="#8fc9b0" strokeOpacity=".3" strokeWidth=".8" />
+        <path d="M1 0H27" stroke="#8fc9b0" strokeOpacity=".2" strokeWidth=".8" />
       </g>
       <filter id="tm-blur2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.8" /></filter>
       <filter id="tm-blur3" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3" /></filter>
@@ -280,15 +280,15 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     const t = size.w >= 960 ? 76 : 12;
     const b = phone ? 10 : 84;
     if (card === "side") return { l: size.w >= 1100 ? 330 : 296, r: 8, t, b };
-    return { l: phone ? 6 : 0, r: phone ? 6 : 8, t, b };
+    return { l: phone ? 34 : 0, r: phone ? 34 : 8, t, b };
   }, [card, size, phone]);
 
   const target = useMemo(() => {
     if (!size.w || !size.h) return null;
     const root = zone.kind === "root";
-    const box = { ...zoneBox(tree, geo, zone) };
+    const box = { ...zoneBox(tree, geo, zone, painted.pos) };
     return fitInset(box, size.w, size.h, inset, root ? 28 : phone ? 30 : 44, root ? 1.2 : 1.5);
-  }, [tree, geo, zone, size, inset, phone]);
+  }, [tree, geo, zone, size, inset, phone, painted]);
 
   const flyTo = useCallback(
     (to: Camera) => {
@@ -403,8 +403,8 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     return out;
   }, [tree, zone, selected]);
 
-  const plantPx = size.w >= 1100 ? 58 : size.w >= 800 ? 52 : size.w >= 600 ? 48 : 44;
-  const areaFont = size.w >= 900 ? 23 : size.w >= 600 ? 21 : 16;
+  const plantPx = size.w >= 1100 ? 58 : size.w >= 800 ? 52 : size.w >= 600 ? 48 : 38;
+  const areaFont = size.w >= 900 ? 23 : size.w >= 600 ? 21 : 14;
 
   const placed = useMemo(() => {
     if (!cam || !size.w) return [];
@@ -423,7 +423,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
       const n = s.node;
       const id = String(i);
       if (s.look === "plant") {
-        const at = toScreen(cam, size.w, size.h, geo.nodes.get(n.id)!);
+        const at = toScreen(cam, size.w, size.h, painted.pos.get(n.id)!);
         const leaf = leaves.get(n.conceptId!);
         const sub = needs.get(n.conceptId!) ?? leaf?.label ?? "";
         const pic = pictureWord(leaf?.stage ?? null);
@@ -436,7 +436,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         // The plant stands on its bough: the foot of the drawing is the node.
         const centre = { x: at.x, y: at.y - plantPx * 0.38 };
         info.set(id, { textW, labels, compact, centre, rot: 0 });
-        plantIn.push({ id, x: centre.x, y: centre.y, r: plantPx / 2, textW, textH: phone ? 62 : 42, nameW: current || leaf?.due || !labels ? undefined : nameW, nameH: 24, prefer: (at.x > (safe.x0 + safe.x1) / 2 + 60 ? -1 : 1) as 1 | -1 });
+        plantIn.push({ id, x: centre.x, y: centre.y, r: plantPx / 2, textW, textH: phone ? 62 : 42, nameW: current || !labels ? undefined : nameW, nameH: 24, optional: phone && !current, prefer: (at.x > (safe.x0 + safe.x1) / 2 + 60 ? -1 : 1) as 1 | -1 });
       } else if (s.look === "area") {
         const seg = painted.segs.find((g) => g.id === n.id);
         const mid = seg && n.kind === "topic" ? quadPt(seg.p0, seg.c, seg.p1, 0.88) : signAnchor(tree, geo, n.id);
@@ -461,12 +461,12 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
       const f = info.get(id)!;
       if (s.look === "area") {
         const a = out.areas.get(id)!;
-        return { id, x: a.x, y: a.y, w: 0, h: 0, flip: false, rot: f.rot, textW: 0, labels: true, compact: false, dy: 0 };
+        return { id, x: a.x, y: a.y, w: 0, h: 0, flip: false, rot: f.rot, textW: 0, labels: true, compact: false, dy: 0, hidden: a.hidden };
       }
       const p = out.plants.get(id)!;
       const textW = p.compact ? Math.max(Math.min(300, (signs[i].node.title.length * 8.8)), 60) : f.textW;
-      const w = plantPx + (f.labels ? textW + 10 : 0);
-      return { id, x: f.centre.x + (p.side * (w - plantPx)) / 2, y: f.centre.y, w, h: plantPx, flip: p.side === -1, rot: 0, textW, labels: f.labels, compact: p.compact, dy: p.dy };
+      const w = plantPx + (f.labels && !p.hidden ? textW + 10 : 0);
+      return { id, x: f.centre.x + (p.side * (w - plantPx)) / 2, y: f.centre.y, w, h: plantPx, flip: p.side === -1, rot: 0, textW, labels: f.labels && !p.hidden, compact: p.compact, dy: p.dy };
     });
   }, [signs, cam, size, geo, tree, painted, leaves, needs, selected.id, phone, plantPx, areaFont, inset, card]);
 
@@ -493,19 +493,19 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
   const leafy = Math.round(Math.min(1.5, Math.max(0.5, wholeK && k ? Math.pow(Math.max(wholeK, 0.2) / k, 0.5) * 1.1 : 1)) * 20) / 20;
   const recentSet = new Set(recent);
   const signed = new Set(signs.map((s) => s.node.id));
-  const lit = selected.kind === "root" ? null : chainPath(tree, geo, selected.id);
-  const litTo = geo.nodes.get(selected.id);
+  const lit = selected.kind === "root" ? null : chainPath(tree, geo, selected.id, painted.pos);
+  const litTo = painted.pos.get(selected.id);
 
   const mini = useMemo<MiniDot[]>(
     () =>
       [...tree.nodes.values()]
         .filter((n) => n.kind === "skill")
         .map((n) => {
-          const p = geo.nodes.get(n.id)!;
+          const p = painted.pos.get(n.id)!;
           const nf = needs.has(n.conceptId!);
           return { x: p.x, y: p.y, color: accentFor(leaves.get(n.conceptId!), nf), selected: n.id === selected.id };
         }),
-    [tree, geo, leaves, needs, selected.id],
+    [tree, painted, leaves, needs, selected.id],
   );
 
   const reset = () => target && flyTo(target);
@@ -548,7 +548,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
           {[...tree.nodes.values()]
             .filter((n) => n.kind === "skill" && !signed.has(n.id))
             .map((n) => {
-              const p = geo.nodes.get(n.id)!;
+              const p = painted.pos.get(n.id)!;
               const leaf = leaves.get(n.conceptId!);
               return (
                 <g
@@ -618,6 +618,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
                 ref={setRef}
                 type="button"
                 className="tree-area"
+                data-hidden={"hidden" in box && box.hidden ? "true" : undefined}
                 aria-current={current ? "true" : undefined}
                 title={n.title}
                 style={{ ...at, fontSize: areaFont, transform: `translate(-50%, -50%) rotate(${box.rot}deg)` }}

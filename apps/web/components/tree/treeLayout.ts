@@ -24,6 +24,8 @@ export interface PlantIn {
   /** Width and height of the name alone: what stays when the status line has to go. 0 when the line must stay. */
   nameW?: number;
   nameH?: number;
+  /** A label that may be left off, to the screen reader only, when there is no clear spot beside the plant. */
+  optional?: boolean;
   /** The side a label tries first: 1 right, -1 left. */
   prefer: 1 | -1;
 }
@@ -37,8 +39,9 @@ export interface AreaIn {
 }
 
 export interface LabelLayout {
-  plants: Map<string, { side: 1 | -1; dy: number; compact: boolean }>;
-  areas: Map<string, { x: number; y: number }>;
+  plants: Map<string, { side: 1 | -1; dy: number; compact: boolean; hidden: boolean }>;
+  /** `hidden` when no spot on the bough misses every plant and label. */
+  areas: Map<string, { x: number; y: number; hidden: boolean }>;
 }
 
 const GAP = 8;
@@ -59,58 +62,66 @@ export function layoutLabels({ plants, areas, obstacles, safe }: { plants: Plant
   const circles = new Map(plants.map((p) => [p.id, centred(p.x, p.y, p.r * 2, p.r * 2)]));
   const placed: Rect[] = [...obstacles];
 
-  // Group names first: they are big and sit on boughs, so they pick a spot along it that misses the plants.
-  for (const a of areas) {
-    let best = { x: a.x, y: a.y, score: Infinity };
-    for (const dy of [0, -34, 34, -68, 68, -102, 102]) {
-      for (const dx of [0, -70, 70, -140, 140]) {
-        const r = centred(a.x + dx, a.y + dy, a.w, a.h);
-        let score = outside(r, safe) * 6 + (Math.abs(dx) + Math.abs(dy)) * 0.4;
-        for (const c of circles.values()) score += overlap(r, c) * 2;
-        for (const o of placed) score += overlap(r, o) * 2;
-        if (score < best.score) best = { x: a.x + dx, y: a.y + dy, score };
-      }
-    }
-    out.areas.set(a.id, { x: best.x, y: best.y });
-    placed.push(centred(best.x, best.y, a.w, a.h));
-  }
-
-  // Plant labels, top to bottom. Each tries both sides and vertical nudges; if the full label cannot find a clear spot
-  // and the plant may drop its status line, the name alone is tried.
-  const DYS = [0, -18, 18, -36, 36, -56, 56, -80, 80, -108, 108];
+  // Plant labels first, top to bottom: each stays right beside its plant (a small nudge up or down, either side). If the
+  // full label has no clear spot and the plant may drop its status line, the name alone is tried; a label that is
+  // still blocked and optional goes to the screen reader only.
+  const DYS = [0, -14, 14, -28, 28];
   const order = [...plants].sort((p, q) => p.y - q.y || p.x - q.x);
+  const labelRects: Rect[] = [];
   for (const p of order) {
     if (p.textW <= 0) {
-      out.plants.set(p.id, { side: p.prefer, dy: 0, compact: false });
+      out.plants.set(p.id, { side: p.prefer, dy: 0, compact: false, hidden: false });
       continue;
     }
     const attempt = (w: number, h: number) => {
-      let best: { side: 1 | -1; dy: number; score: number; rect: Rect } | null = null;
+      let best: { side: 1 | -1; dy: number; score: number; hit: number; rect: Rect } | null = null;
       for (const side of [p.prefer, (-p.prefer) as 1 | -1]) {
         for (const dy of DYS) {
           const x0 = side === 1 ? p.x + p.r + GAP : p.x - p.r - GAP - w;
           const rect = { x0, y0: p.y + dy - h / 2, x1: x0 + w, y1: p.y + dy + h / 2 };
-          let score = outside(rect, safe) * 6 + Math.abs(dy) * 0.3 + (side === p.prefer ? 0 : 4);
           let hit = 0;
           for (const o of placed) hit += overlap(rect, o);
           for (const [id, c] of circles) if (id !== p.id) hit += overlap(rect, c);
-          score += hit * 2;
-          if (!best || score < best.score) best = { side, dy, score, rect };
+          const score = outside(rect, safe) * 6 + Math.abs(dy) * 0.3 + (side === p.prefer ? 0 : 4) + hit * 2;
+          if (!best || score < best.score) best = { side, dy, score, hit, rect };
         }
       }
       return best!;
     };
     let best = attempt(p.textW, p.textH);
     let compact = false;
-    if (best.score > 40 && p.nameW && p.nameH) {
+    if (best.hit > 0 && p.nameW && p.nameH) {
       const alt = attempt(p.nameW, p.nameH);
       if (alt.score < best.score) {
         best = alt;
         compact = true;
       }
     }
-    out.plants.set(p.id, { side: best.side, dy: best.dy, compact });
-    placed.push(best.rect);
+    const hidden = !!p.optional && best.hit > 0;
+    out.plants.set(p.id, { side: best.side, dy: best.dy, compact, hidden });
+    if (!hidden) {
+      placed.push(best.rect);
+      labelRects.push(best.rect);
+    }
+  }
+
+  // Group names last. Plants and their labels are obstacles, so a name slides along its bough to a clear spot, and is
+  // left off the picture when there is none.
+  for (const a of areas) {
+    let best = { x: a.x, y: a.y, score: Infinity, hit: 0 };
+    for (const dy of [0, -30, 30, -60, 60, -90, 90]) {
+      for (const dx of [0, -60, 60, -120, 120, -180, 180]) {
+        const r = centred(a.x + dx, a.y + dy, a.w, a.h);
+        let hit = 0;
+        for (const c of circles.values()) hit += overlap(r, c);
+        for (const o of placed) hit += overlap(r, o);
+        const score = outside(r, safe) * 6 + (Math.abs(dx) + Math.abs(dy)) * 0.4 + hit * 4;
+        if (score < best.score) best = { x: a.x + dx, y: a.y + dy, score, hit };
+      }
+    }
+    const hidden = best.hit > 0 || outside(centred(best.x, best.y, a.w, a.h), safe) > 0;
+    out.areas.set(a.id, { x: best.x, y: best.y, hidden });
+    if (!hidden) placed.push(centred(best.x, best.y, a.w, a.h));
   }
   return out;
 }

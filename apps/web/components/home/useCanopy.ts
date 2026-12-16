@@ -5,7 +5,7 @@ import { orbit, catalogBranches } from "./canopy-model";
 import type { TreeStyle } from "./TreeSettings";
 
 /** Space between a marker and its name: the selection ring (3.5px) and a little air. Matches `--ring-gap` in branch-scene.css. */
-const RING_GAP = 10;
+const RING_GAP = 12;
 
 export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: number, concept?: string) => void, focusConcept?: string) {
   const scene = useRef<HTMLDivElement>(null);
@@ -69,12 +69,13 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
         ? [{ l: barRect.left - box.left - 24, t: barRect.top - box.top - 8, r: barRect.right - box.left + 24, b: barRect.bottom - box.top + 8 }]
         : [];
       const pill = host.querySelector<HTMLElement>(".skill-pill");
-      if (pill) {
-        const r = pill.getBoundingClientRect();
-        obstacles.push({ l: r.left - box.left - 6, t: r.top - box.top - 6, r: r.right - box.left + 6, b: r.bottom - box.top + 6 });
-      }
       const marker = (buttons.values().next().value as HTMLElement | undefined)?.offsetWidth ?? 0;
-      const sizes = labels.map((el) => ({ w: el.offsetWidth / 2, h: el.offsetHeight / 2, lit: el.classList.contains("lit") }));
+      for (const el of labels) delete el.dataset.short;
+      const sizes = labels.map((el) => {
+        const sub = el.querySelector("small");
+        const flat = sub ? sub.offsetHeight + 3 : 0;
+        return { w: el.offsetWidth / 2, h: el.offsetHeight / 2, hs: Math.max(8, (el.offsetHeight - flat) / 2), lit: el.classList.contains("lit") };
+      });
       const narrow = width < 550;
       const named = tips.flatMap((tip) => {
         const el = buttons.get(tip.id);
@@ -102,6 +103,23 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
         if (el) position(el, tip.x / 690, tip.y / 556);
       }
       const markers = spots.map((s) => ({ id: s.id, box: around(s.x * width, s.y * height, marker / 2, marker / 2, 2) }));
+      // The skill pill stays at the foot of the trunk but slides aside so no plant sits under it.
+      if (pill) {
+        const pw = pill.offsetWidth / 2 + 6,
+          ph = pill.offsetHeight / 2 + 6,
+          py = pill.offsetTop;
+        const home = (ground.x / 690) * width;
+        let px = home;
+        for (const dx of [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6].map((f) => f * pill.offsetWidth)) {
+          const box = { l: home + dx - pw, t: py - ph, r: home + dx + pw, b: py + ph };
+          if (box.l >= 0 && box.r <= width && !markers.some((m) => hits(box, m.box))) {
+            px = home + dx;
+            break;
+          }
+        }
+        pill.style.left = px + "px";
+        obstacles.push({ l: px - pw, t: py - ph, r: px + pw, b: py + ph });
+      }
       const free = (candidate: Box, own?: string) =>
         candidate.l >= 0 &&
         candidate.r <= width &&
@@ -112,18 +130,20 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
       // The selected concept is placed first, then the rest.
       const rank = (el: HTMLElement) => (el.getAttribute("aria-pressed") === "true" ? 2 : 0) + (el.dataset.due ? 1 : 0);
       named.sort((p, q) => rank(q.el) - rank(p.el));
-      const extra = narrow ? width * 0.012 : width * 0.02;
+      const extra = 0;
       for (const { el, tip, w, h, sw, sh } of named) {
         const x = (tip.x / 690) * width;
         const y = (tip.y / 556) * height;
         // The name starts past the selection ring and the plant's glow (the CSS margin), not at the marker's edge.
-        const gap = marker / 2 + RING_GAP + extra;
+        const gap = marker / 2 + (narrow ? 8 : RING_GAP) + extra;
         const boxFor = (side: string, bw: number, bh: number, dy: number): Box =>
           side === "l" ? { l: x - gap - bw, t: y - bh / 2 + dy, r: x - gap, b: y + bh / 2 + dy } : { l: x + gap, t: y - bh / 2 + dy, r: x + gap + bw, b: y + bh / 2 + dy };
         // Flip left or right, nudge up or down, and drop the status line only when nothing else fits.
         let pick: { side: string; box: Box; dy: number; short: boolean; nx: number } | null = null;
-        search: for (const [bw, bh, short] of [[w, h, false], [sw, sh, true]] as const) {
-          for (const dy of [0, -bh * 0.9, bh * 0.9, -bh * 1.8, bh * 1.8]) {
+        // Stay beside the plant: name-only before any nudge, and never further than a plant's half height.
+        const reach = marker * 0.4;
+        search: for (const [bw, bh, short, nudge] of [[w, h, false, 0], [sw, sh, true, 0], [w, h, false, 1], [sw, sh, true, 1]] as const) {
+          for (const dy of nudge ? [-bh * 0.5, bh * 0.5, -bh * 0.9, bh * 0.9].filter((d) => Math.abs(d) <= reach) : [0]) {
             for (const side of ["l", "r"]) {
               const box = boxFor(side, bw, bh, dy);
               if (free(box, tip.id)) {
@@ -167,47 +187,37 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
           .map((p) => ({ x: (p.x / 690) * width, y: (p.y / 556) * height, turn: width < 480 ? 0 : Math.max(-24, Math.min(24, (p.angle * 180) / Math.PI)) }))
           .flatMap((p) => [p, { ...p, y: p.y - h * 1.5 }, { ...p, y: p.y + h * 1.5 }, { ...p, y: p.y - h * 3 }, { ...p, y: p.y + h * 3 }])
           .sort((p, q) => Math.hypot(p.x - nominal.x, p.y - nominal.y) - Math.hypot(q.x - nominal.x, q.y - nominal.y));
-        let chosen: { x: number; y: number; turn: number; shrink: number } | null = null;
-        search: for (const shrink of [1, 0.82, 0.68]) {
+        let chosen: { x: number; y: number; turn: number; shrink: number; flat: boolean } | null = null;
+        // Full name with its subline, then the name alone, then smaller. Never over a plant, a plant name or the lit path.
+        search: for (const [shrink, flat] of [[1, false], [1, true], [0.82, true], [0.68, true]] as const) {
+          const bh = flat ? sizes[i].hs : h;
           for (const spot of spots) {
             const r = (spot.turn * Math.PI) / 180;
-            const hw = (w * Math.abs(Math.cos(r)) + h * Math.abs(Math.sin(r))) * shrink;
-            const hh = (w * Math.abs(Math.sin(r)) + h * Math.abs(Math.cos(r))) * shrink;
+            const hw = (w * Math.abs(Math.cos(r)) + bh * Math.abs(Math.sin(r))) * shrink;
+            const hh = (w * Math.abs(Math.sin(r)) + bh * Math.abs(Math.cos(r))) * shrink;
             if (spot.x - hw < 0 || spot.x + hw > width || spot.y - hh < 0 || spot.y + hh > height) continue;
-            if (free({ l: spot.x - hw - 2, t: spot.y - hh - 2, r: spot.x + hw + 2, b: spot.y + hh + 2 })) {
-              chosen = { ...spot, shrink };
+            if (free({ l: spot.x - hw - 4, t: spot.y - hh - 4, r: spot.x + hw + 4, b: spot.y + hh + 4 })) {
+              chosen = { ...spot, shrink, flat };
               break search;
             }
           }
         }
-        const clear = !!chosen;
-        if (!chosen) {
-          // Nowhere fully clear: at least keep off the plants and the lit path.
-          for (const shrink of [1, 0.82, 0.68]) {
-            const spot = spots.find((p) => {
-              const box = around(p.x, p.y, w * shrink, h * shrink, 2);
-              return box.l >= 0 && box.r <= width && !markers.some((m) => hits(box, m.box)) && !pathBoxes.some((o) => hits(box, o));
-            });
-            if (spot) {
-              chosen = { ...spot, shrink };
-              break;
-            }
-          }
-        }
-        chosen ??= { ...spots[0], shrink: 0.82 };
-        // The lit name always reads; any other name with no clear stretch dims.
-        if (clear || isLit) delete labels[i].dataset.quiet;
-        else labels[i].dataset.quiet = "";
+        // No clear stretch: the name goes quiet (hidden, still a focusable button) and takes no room.
+        if (!chosen) labels[i].dataset.quiet = "";
+        else delete labels[i].dataset.quiet;
+        chosen ??= { ...spots[0], shrink: 0.82, flat: true };
+        if (chosen.flat) labels[i].dataset.short = "";
+        const bh = chosen.flat ? sizes[i].hs : h;
         const r = (chosen.turn * Math.PI) / 180;
-        obstacles.push({
-          l: chosen.x - (w * Math.abs(Math.cos(r)) + h * Math.abs(Math.sin(r))) * chosen.shrink - 2,
-          t: chosen.y - (w * Math.abs(Math.sin(r)) + h * Math.abs(Math.cos(r))) * chosen.shrink - 2,
-          r: chosen.x + (w * Math.abs(Math.cos(r)) + h * Math.abs(Math.sin(r))) * chosen.shrink + 2,
-          b: chosen.y + (w * Math.abs(Math.sin(r)) + h * Math.abs(Math.cos(r))) * chosen.shrink + 2,
-        });
+        if (!labels[i].dataset.quiet)
+          obstacles.push({
+            l: chosen.x - (w * Math.abs(Math.cos(r)) + bh * Math.abs(Math.sin(r))) * chosen.shrink - 4,
+            t: chosen.y - (w * Math.abs(Math.sin(r)) + bh * Math.abs(Math.cos(r))) * chosen.shrink - 4,
+            r: chosen.x + (w * Math.abs(Math.cos(r)) + bh * Math.abs(Math.sin(r))) * chosen.shrink + 4,
+            b: chosen.y + (w * Math.abs(Math.sin(r)) + bh * Math.abs(Math.cos(r))) * chosen.shrink + 4,
+          });
         position(labels[i], chosen.x / width, chosen.y / height, chosen.turn, chosen.shrink);
       }
-      if (pill) pill.style.left = (ground.x / 690) * 100 + "%";
       canvas.dataset.yaw = String(state.yaw);
       const moving = pointer !== null || focus !== null || rotationVelocity !== 0 || state.zoom !== zoomTarget;
       host.classList.toggle("turning", moving);

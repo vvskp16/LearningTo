@@ -41,6 +41,8 @@ export interface Leaf {
 }
 
 export interface Painted {
+  /** Where each node stands in the painted tree: concepts are staggered along their twigs so neighbours do not touch. */
+  pos: Map<string, Pt>;
   trunk: string;
   segs: Seg[];
   boughs: { id: string; d: string }[];
@@ -74,7 +76,24 @@ function quad(p0: Pt, c: Pt, p1: Pt, t: number): { p: Pt; tx: number; ty: number
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
+/** How far, in world units, the tips of neighbouring concepts are pushed along their twigs. */
+const STAGGER = [-45, 10, 65, 120];
+
 export function paintTree(tree: SkillTree, geo: TreeGeometry): Painted {
+  const pos = new Map<string, Pt>();
+  for (const [id, n] of geo.nodes) {
+    let { x, y } = n;
+    const node = tree.nodes.get(id)!;
+    if (node.kind === "skill" && node.parentId) {
+      const i = tree.nodes.get(node.parentId)!.childIds.indexOf(id);
+      const d = dirOf(n.angle);
+      const len = Math.hypot(d.x, d.y) || 1;
+      const off = STAGGER[((i % 4) + 4) % 4];
+      x += (d.x / len) * off;
+      y += (d.y / len) * off;
+    }
+    pos.set(id, { x, y });
+  }
   const trunk = taper({ x: 0, y: 14 }, { x: -18, y: -TRUNK_HEIGHT * 0.5 }, { x: 0, y: -TRUNK_HEIGHT }, TRUNK_BASE, TRUNK_TOP, 22);
   const segs: Seg[] = [];
   const boughs: Painted["boughs"] = [];
@@ -89,7 +108,7 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry): Painted {
   for (const n of tree.nodes.values()) {
     if (!n.parentId) continue;
     const p = geo.nodes.get(n.parentId)!;
-    const c = geo.nodes.get(n.id)!;
+    const c = { ...geo.nodes.get(n.id)!, ...pos.get(n.id)! };
     const dist = Math.hypot(c.x - p.x, c.y - p.y);
     const out = p.kind === "root" ? { x: 0, y: -1 } : dirOf(p.angle);
     const ctrl = { x: p.x + out.x * dist * 0.45, y: p.y + out.y * dist * 0.45 };
@@ -100,7 +119,7 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry): Painted {
 
     const random = rand(`${n.id}:leaf`);
     // Leaves along the bough, on both sides, angled away from it.
-    const along = n.kind === "skill" ? 2 : Math.max(2, Math.round(dist / 26));
+    const along = n.kind === "skill" ? 1 : Math.max(1, Math.round(dist / 62));
     for (let i = 0; i < along; i++) {
       const t = 0.28 + 0.72 * random();
       const { p: at, tx, ty } = quad(p, ctrl, c, t);
@@ -117,7 +136,7 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry): Painted {
       });
     }
     // A cluster at the tip, so the end of every bough is leafy.
-    const around = n.kind === "skill" ? 3 : n.kind === "topic" ? 3 : 2;
+    const around = n.kind === "skill" ? 1 : n.kind === "topic" ? 2 : 1;
     const reach = n.kind === "skill" ? 52 : 40;
     for (let i = 0; i < around; i++) {
       const a = random() * Math.PI * 2;
@@ -134,20 +153,20 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry): Painted {
   }
   // The layout's own side twigs, kept slim.
   for (const t of geo.twigs) twigs.push(t);
-  return { trunk, segs, boughs, leaves, twigs };
+  return { pos, trunk, segs, boughs, leaves, twigs };
 }
 
 /**
  * The curve the lit path follows: up the trunk, then out along each bough to the node. Null for the root, which has
  * no path to light.
  */
-export function chainPath(tree: SkillTree, geo: TreeGeometry, id: string): string | null {
+export function chainPath(tree: SkillTree, geo: TreeGeometry, id: string, pos?: Map<string, Pt>): string | null {
   const chain = pathTo(tree, id);
   if (chain.length < 2) return null;
   let d = `M 0 8 Q -18 ${-TRUNK_HEIGHT * 0.5} 0 ${-TRUNK_HEIGHT}`;
   for (let i = 1; i < chain.length; i++) {
     const p = geo.nodes.get(chain[i - 1].id)!;
-    const c = geo.nodes.get(chain[i].id)!;
+    const c = pos?.get(chain[i].id) ?? geo.nodes.get(chain[i].id)!;
     const dist = Math.hypot(c.x - p.x, c.y - p.y);
     const out = p.kind === "root" ? { x: 0, y: -1 } : dirOf(p.angle);
     d += ` Q ${r1(p.x + out.x * dist * 0.45)} ${r1(p.y + out.y * dist * 0.45)} ${r1(c.x)} ${r1(c.y)}`;
