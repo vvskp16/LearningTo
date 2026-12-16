@@ -179,7 +179,7 @@ export function BranchScene({
                 data-branch={i}
                 data-stage={node.status.stage ?? "unplanted"}
                 data-due={node.status.due || undefined}
-                data-label={i === active || undefined}
+                data-label
                 data-front={i === active || undefined}
                 tabIndex={node.id === tipStop ? 0 : -1}
                 className="growth-tip"

@@ -7,9 +7,9 @@ export type Lit = { branch: number; concept?: string } | null;
 
 /** Leaf tints: mint, deep green and teal, translucent, as in the approved tree-look mockup. */
 const LEAF_TINTS: readonly (readonly [string, string])[] = [
-  ["#4c9a72", "#25634b"],
-  ["#3f8666", "#1d5440"],
-  ["#4a8f86", "#25606a"],
+  ["#3f6b58", "#244a3d"],
+  ["#37604f", "#1f4136"],
+  ["#3a6568", "#223f48"],
 ];
 const LEAF_W = 28;
 const LEAF_H = 16;
@@ -31,7 +31,7 @@ function leafSprites(): CanvasImageSource[] {
     g.bezierCurveTo(7, 0.5, 19, 0.5, LEAF_W - 0.5, LEAF_H / 2);
     g.bezierCurveTo(19, LEAF_H - 0.5, 7, LEAF_H - 0.5, 0.5, LEAF_H / 2);
     g.fill();
-    g.strokeStyle = "rgba(190,225,200,.45)";
+    g.strokeStyle = "rgba(150,190,170,.3)";
     g.lineWidth = 0.7;
     g.beginPath();
     g.moveTo(1.5, LEAF_H / 2);
@@ -52,7 +52,7 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
   const fissure = channels("#4a3226");
   const rimTint = [104, 188, 194];
   const TONES = 5;
-  const RIMS = 5;
+  const RIMS = 9;
   const plates = Array.from({ length: TONES }, (_, tone) => {
     const deep = tone / (TONES - 1);
     return bark.map((channel, i) => {
@@ -66,7 +66,7 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
     let color = shades.get(key);
     if (!color) {
       const l = light / 75;
-      const mix = (rim / (RIMS - 1)) * 0.5;
+      const mix = (rim / (RIMS - 1)) * 0.34;
       // Highlights drift warm; shadows stay a little cool.
       const warm = Math.max(0, l - 0.8) * 80;
       color =
@@ -112,7 +112,7 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
       const tone = (a.tone + b.tone + c.tone + d.tone) / 4;
       const rim = (a.rim + b.rim + c.rim + d.rim) / 4;
       const color = shade(
-        Math.min(TONES - 1, Math.round(tone * 0.6 * (TONES - 1))),
+        Math.min(TONES - 1, Math.round(tone * 0.12 * (TONES - 1))),
         Math.min(95, Math.round(light * 75)),
         Math.min(RIMS - 1, Math.round(rim * (RIMS - 1))),
       );
@@ -166,21 +166,19 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
     ctx.moveTo(first.x, first.y);
     for (const p of points.slice(1)) ctx.lineTo(p.x, p.y);
     ctx.save();
-    // Static glow: a wide soft stroke, then a bright core.
-    ctx.shadowColor = "rgba(110, 240, 225, 0.95)";
-    ctx.shadowBlur = 16 * scale;
+    // Static glow: a soft wide stroke, warm at the trunk base fading to cyan, then a thin bright core.
+    ctx.shadowColor = "rgba(110, 240, 225, 0.8)";
+    ctx.shadowBlur = 14 * scale;
     ctx.strokeStyle = gradient;
-    ctx.globalAlpha = 0.5;
-    ctx.lineWidth = 10 * zoom;
-    ctx.stroke();
-    ctx.shadowBlur = 6 * scale;
-    ctx.globalAlpha = 0.9;
-    ctx.lineWidth = 3.4 * zoom;
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 7 * zoom;
     ctx.stroke();
     ctx.restore();
     ctx.save();
-    ctx.strokeStyle = "rgba(240, 255, 250, 0.92)";
-    ctx.lineWidth = 1.6 * zoom;
+    ctx.strokeStyle = gradient;
+    ctx.shadowColor = "rgba(150, 245, 230, 0.7)";
+    ctx.shadowBlur = 4 * scale;
+    ctx.lineWidth = 2.4 * zoom;
     ctx.stroke();
     ctx.restore();
     return points;
@@ -259,7 +257,7 @@ export function painter(canvas: HTMLCanvasElement, style: TreeStyle, growth: Gro
         }
         const { a, b, c, d, color } = face;
         ctx.fillStyle = ctx.strokeStyle = color;
-        ctx.lineWidth = 0.46;
+        ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);

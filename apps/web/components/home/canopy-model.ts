@@ -399,11 +399,11 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
       fromSketch([459, 383, -116]),
       fromSketch([516, 446, -157]),
     ] as Curve;
-    limb(lowerLimb, 9.6, 0.5, 27, { from: 0.3, step: 5, size: 30 });
+    limb(lowerLimb, 9.6, 0.5, 27, { from: 0.7, step: 3, size: 30 });
     const fork = along(lowerLimb, 0.66);
-    limb([fork, along(lowerLimb, 0.8), fromSketch([474, 438, -152]), fromSketch([440, 454, -153])], 3.2, 0.4, 19, { from: 0.1, step: 5, size: 26 });
+    limb([fork, along(lowerLimb, 0.8), fromSketch([474, 438, -152]), fromSketch([440, 454, -153])], 3.2, 0.4, 19, { from: 0.7, step: 3, size: 26 });
     const tip = along(lowerLimb, 0.87);
-    limb([tip, along(lowerLimb, 0.94), fromSketch([522, 419, -155]), fromSketch([545, 438, -136])], 2.4, 0.35, 17, { from: 0.1, step: 5, size: 26 });
+    limb([tip, along(lowerLimb, 0.94), fromSketch([522, 419, -155]), fromSketch([545, 438, -136])], 2.4, 0.35, 17, { from: 0.7, step: 3, size: 26 });
   }
 
   // Boughs with no markers of their own fill out the crown, as in the target: full of leaves, never a stage.
@@ -418,10 +418,10 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
   fill.forEach(([section, join, a, b, c], index) => {
     const base = along(trunk[section], join);
     const curve = [base, ...[a, b, c].map(fromSketch)] as Curve;
-    limb(curve, 6.5, 0.5, 26, { from: 0.25, step: 6, size: 30 });
+    limb(curve, 6.5, 0.5, 26, { from: 0.7, step: 3, size: 30 });
     const fork = along(curve, 0.55);
     const side = index % 2 ? -1 : 1;
-    limb([fork, along(curve, 0.7), { x: curve[3].x + side * 24, y: curve[3].y - 12, z: curve[3].z + 20 }, { x: curve[3].x + side * 40, y: curve[3].y - 20, z: curve[3].z + 30 }], 2.4, 0.3, 14, { from: 0.1, step: 5, size: 26 });
+    limb([fork, along(curve, 0.7), { x: curve[3].x + side * 24, y: curve[3].y - 12, z: curve[3].z + 20 }, { x: curve[3].x + side * 40, y: curve[3].y - 20, z: curve[3].z + 30 }], 3.4, 0.4, 14, { from: 0.7, step: 3, size: 26 });
   });
 
   // The opening crown has four hand-shaped limbs. Additional catalog layouts
@@ -445,7 +445,7 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
     const stem = shape ? trunkTo(shape.trunk, shape.join) : trunkTo(1 + (id % 2), 0.2 + (0.64 * id) / growth.length);
     branchPaths.push(smooth([...stem, ...sample(leader, typeof label === "number" ? label : 0.72)]));
     anchorTracks.push(Array.from({ length: 11 }, (_, k) => along(leader, 0.3 + k * 0.06)));
-    limb(leader, shape?.radius ?? 12, 0.55, 32, { from: 0.2, step: 5, size: 32 });
+    limb(leader, shape?.radius ?? 12, 0.55, 32, { from: 0.7, step: 3, size: 32 });
 
     function shoot(tangentAt: number, tip: Point, radius: number, bend: number, marked = false) {
       const base = along(leader, tangentAt);
@@ -456,12 +456,12 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
         z: base.z + 0.64 * (tip.z - base.z),
       };
       const curve: Curve = [base, parentTangent, shoulder, tip];
-      limb(curve, radius, 0.39, 19, marked ? { from: 0.12, tail: 0.34, step: 5, size: 28 } : { from: 0.15, step: 5, size: 30 });
+      limb(curve, radius, 0.39, 19, marked ? { from: 0.7, step: 3, size: 28 } : { from: 0.7, step: 3, size: 30 });
       return curve;
     }
 
     // Bare forks add detail to the silhouette without adding stage markers.
-    const twigCount = Math.round(style.branch.amount * 3);
+    const twigCount = Math.round(style.branch.amount * 2);
     for (let index = 0; index < twigCount; index++) {
       const fraction = (index + 0.5) / twigCount;
       const profile = shape?.tips[index % 3];
@@ -473,21 +473,7 @@ export function buildCanopy(style: TreeStyle, growth: Growth) {
             profile[2] + variation * 24,
           ])
         : point(id, 190 + random() * 78, -75 - random() * 42, variation * (35 + random() * 37));
-      const twig = shoot(0.25 + fraction * 0.51, tip, 3.2 - fraction, variation * 21);
-      const joint = along(twig, 0.59);
-      const secondaryTip = { x: tip.x + variation * 22, y: tip.y - 16, z: tip.z - variation * 15 };
-      limb(
-        [
-          joint,
-          along(twig, 0.78),
-          { x: secondaryTip.x - variation * 8, y: secondaryTip.y + 18, z: secondaryTip.z },
-          secondaryTip,
-        ],
-        1.25,
-        0.26,
-        10,
-        { from: 0.1, step: 5, size: 26 },
-      );
+      shoot(0.25 + fraction * 0.51, tip, 3.6 - fraction, variation * 21);
     }
 
     branch.nodes.forEach(({ id: conceptId, status: { stage } }, index) => {
