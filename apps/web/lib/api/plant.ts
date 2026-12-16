@@ -7,7 +7,13 @@ export function plantFor(concept: ApiConcept, now: number, targetRecall = 0.9): 
   return derivePlant(
     {
       plantedAt: Date.parse(concept.planted_at),
-      attempts: concept.attempts.map((a) => ({ at: Date.parse(a.at), kind: a.kind, outcome: a.outcome })),
+      attempts: concept.attempts.map((a) => ({
+        at: Date.parse(a.at),
+        kind: a.kind,
+        outcome: a.outcome,
+        gapDays: a.gap_days,
+        fresh: a.fresh,
+      })),
     },
     now,
     {

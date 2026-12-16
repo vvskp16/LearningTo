@@ -17,6 +17,8 @@ const item = z.object({
   concept_id: z.string(),
   purpose: z.enum(["practice", "check"]),
   resolved: z.boolean(),
+  fresh: z.boolean().optional(),
+  gap_days: z.number().nullable().optional(),
 }).strict();
 
 const result = z.object({
@@ -33,6 +35,8 @@ const result = z.object({
   stability_after: z.number().optional(),
   next_due_at: z.string().optional(),
   next: z.enum(["similar", "another", "another-check", "practise"]).optional(),
+  fresh: z.boolean().optional(),
+  gap_days: z.number().nullable().optional(),
 }).strict();
 
 const state = z.object({ item, result: result.nullable(), ruledOut: z.array(z.string()) }).strict();

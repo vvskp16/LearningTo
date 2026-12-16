@@ -10,8 +10,8 @@ const MEANINGS = [
     group: "Earned, never lost",
     items: [
       ["Stem and branches", "How far the concept has come, from first try to first recall alone."],
-      ["Blossom", "You recalled it alone a day or more later."],
-      ["Fruit", "Sets once recall holds for a week, and ripens from green to red once it holds for a month."],
+      ["Blossom", "You recalled it alone on an unseen problem, a day or more after you last practised it."],
+      ["Fruit", "Sets when you recall it again on a later day, a week or more after you last practised it. Ripens from green to red when a recall holds for a month, with checks passed on three different days."],
     ],
   },
   {

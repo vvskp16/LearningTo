@@ -5,6 +5,10 @@ export interface ApiAttempt {
   at: string;
   kind: AttemptKind;
   outcome: Outcome;
+  /** Days since the last relevant exposure; older responses omit it. */
+  gap_days?: number | null;
+  /** False when the problem had been seen before; not sent yet. */
+  fresh?: boolean | null;
 }
 
 export interface ApiMemory {

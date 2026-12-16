@@ -110,7 +110,8 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   await expect(garden.getByText("1 recalled later", { exact: true })).toBeVisible();
   await garden.getByRole("button", { name: /^Math.*1\/1 practised/ }).click();
   await garden.getByRole("button", { name: /^Mental addition.*1\/1 practised/ }).click();
-  await expect(garden.getByRole("button", { name: /Two-digit addition.*Green fruit/ })).toBeVisible();
+  // One check a week after practice is a first recall, not yet a week's hold: that needs a second check on a later date.
+  await expect(garden.getByRole("button", { name: /Two-digit addition.*Blossom/ })).toBeVisible();
   expect(exceptions).toEqual([]);
   expect(agentRequests).toEqual([]);
 });

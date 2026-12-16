@@ -64,7 +64,8 @@ it("keeps one marker per concept and replaces it in place as evidence changes, r
   GROWTH_STAGES.forEach((stage, i) => {
     concept.attempts =
       i === 0 ? [] : [{ at: day(0), kind: "practice", outcome: i === 1 ? "not-yet" : i === 2 ? "with-help" : "alone" }];
-    if (i >= 4) concept.attempts.push({ at: day([1, 8, 31][i - 4]), kind: "check", outcome: "alone" });
+    // Fruit needs passes on separate dates after real gaps: day 1, then a week on, then a month on.
+    for (const d of [[1], [1, 9], [1, 9, 40]][i - 4] ?? []) concept.attempts.push({ at: day(d), kind: "check", outcome: "alone" });
     for (const density of [0, 1, 1.5]) {
       const grown = markers(planted, density).filter((p) => p.kind !== "empty");
       expect(grown).toHaveLength(1);

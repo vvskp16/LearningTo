@@ -47,7 +47,9 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
   const state = useMemo(() => derivePlant({ plantedAt: START, attempts }, now), [attempts, now]);
   const day = Math.floor((now - START) / DAY_MS);
   const firstSolve = attempts.find((a) => a.outcome !== "not-yet");
-  const checkOpensAt = firstSolve ? firstSolve.at + MIN_CHECK_GAP_DAYS * DAY_MS : null;
+  // A check only counts a day after the last exposure, so it opens then.
+  const lastAttempt = attempts.at(-1);
+  const checkOpensAt = firstSolve && lastAttempt ? lastAttempt.at + MIN_CHECK_GAP_DAYS * DAY_MS : null;
   const canCheck = checkOpensAt !== null && now >= checkOpensAt;
   const dueInDays = state.dueAt === null ? null : (state.dueAt - now) / DAY_MS;
 
@@ -146,7 +148,7 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
             </div>
             {!canCheck && (
               <p className="mt-2 text-sm text-ink-3">
-                {firstSolve ? "Checks open a day after you first solve it." : "Solve it once first, with or without help."}
+                {firstSolve ? "Checks open a day after you last practise it." : "Solve it once first, with or without help."}
               </p>
             )}
           </fieldset>
