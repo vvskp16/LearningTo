@@ -222,7 +222,9 @@ test("the skill tree browses, searches, remembers the route and recovers from a 
   await page.getByRole("combobox").fill("xylophone");
   await expect(page.getByText("No matches for “xylophone”.")).toBeVisible();
   await page.getByRole("button", { name: "Browse areas" }).click();
-  await expect(page.getByRole("heading", { name: "Browse areas" })).toBeFocused();
+  // In List view the list is what the learner is working in, so focus lands on its root heading.
+  await expect(page.getByRole("heading", { level: 2, name: "All skills", exact: true })).toBeFocused();
+  await expect(page.getByRole("button", { name: /^Math.*concepts?/ }).first()).toBeVisible();
 
   // A link from before the tree moved to /tree still lands on the tree.
   await page.goto("/?at=k-no-such-skill");
@@ -242,7 +244,7 @@ test("on a phone, List view can plant the skill on screen and nothing is due say
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.goto("/check");
   await expect(page.getByRole("heading", { name: "Nothing to check yet" })).toBeVisible();
-  await expect(page.getByText("Solve a concept once and its first check opens a day later.")).toBeVisible();
+  await expect(page.getByText("Solve a concept once. Its first check opens no sooner than a day after you last practise it.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Practise Two-digit addition" })).toBeVisible();
   expect(exceptions).toEqual([]);
 });
@@ -278,15 +280,16 @@ test("a new learner chooses their first skill on Today, and focus lands on what 
   await page.getByRole("button", { name: "Plant Mental addition" }).click();
   await expect(page.getByRole("heading", { name: "Mental addition is planted" })).toBeFocused();
   await expect(page.getByRole("status").filter({ hasText: "Planted Mental addition." })).toBeAttached();
-  // The mission in the hero carries the saffron step; the card below repeats it as a secondary link.
-  await expect(page.getByRole("heading", { level: 1, name: "Start with Two-digit addition" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Try a problem: Two-digit addition" })).toHaveCount(2);
-  const practice = page
-    .getByRole("region", { name: "Mental addition is planted" })
-    .getByRole("link", { name: "Try a problem: Two-digit addition" });
+  // The mission in the hero carries the one "Try a problem" action; the card below names the concept without repeating it.
+  const mission = page.getByRole("heading", { level: 1, name: "Start with Two-digit addition" });
+  await expect(mission).toBeVisible();
+  const practice = page.getByRole("link", { name: "Try a problem: Two-digit addition" });
+  await expect(practice).toHaveCount(1);
   await expect(practice).toHaveAttribute("href", "/practice/add-two-digit-numbers");
-  const title = await page.getByRole("heading", { name: /Up next: Two-digit addition/ }).boundingBox();
+  await expect(page.getByRole("region", { name: "Mental addition is planted" }).getByRole("link")).toHaveCount(0);
+  const title = await mission.boundingBox();
   const action = await practice.boundingBox();
   expect(action!.y).toBeGreaterThan(title!.y + title!.height);
+  await expect(page.getByRole("heading", { name: /Up next: Two-digit addition/ })).toBeVisible();
   expect(exceptions).toEqual([]);
 });

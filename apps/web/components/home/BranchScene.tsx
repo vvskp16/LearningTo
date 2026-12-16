@@ -185,6 +185,7 @@ export function BranchScene({
                 key={node.id}
                 type="button"
                 data-concept-id={node.id}
+                data-branch={i}
                 data-stage={node.status.stage ?? "unplanted"}
                 data-due={node.status.due || undefined}
                 data-label={(i === active && (topic === node.id || node.status.due)) || undefined}

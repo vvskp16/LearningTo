@@ -78,7 +78,11 @@ test("phone taps select the exact concept in front even when far branches overla
     await branch.click();
     await expect(branch).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator(".branch-scene")).not.toHaveClass(/turning/);
-    for (const node of await page.locator(".focused-tip").all()) {
+    // Markers are buttons now; the ones on the branch in front are those tagged with its index.
+    const front = await branch.getAttribute("data-branch");
+    const markers = await page.locator(`.growth-tip[data-branch="${front}"]`).all();
+    expect(markers.length).toBeGreaterThan(0);
+    for (const node of markers) {
       const id = (await node.getAttribute("data-concept-id"))!;
       await node.click({ timeout: 2500 });
       await expect(page.locator(".branch-info select")).toHaveValue(id);
