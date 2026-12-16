@@ -22,6 +22,10 @@ function roving(key: string, index: number, count: number): number | null {
   return null;
 }
 
+/** The stage word, except a concept with only misses so far, which is "Tried, not solved yet". */
+const stageText = (s: { stage: Parameters<typeof heroStageWord>[0]; state: { stageIndex: number } | null }) =>
+  s.state?.stageIndex === 1 ? "Tried, not solved yet" : heroStageWord(s.stage);
+
 /** The flat (list) view of the skill tree. The tree remembers the choice under this key; `?view=list` says it in the URL. */
 const FLAT_VIEW = { href: "/tree?view=list", storageKey: "learningto.treeView" };
 
@@ -69,7 +73,7 @@ export function BranchScene({
   if (!branch) return <p>No skills available yet.</p>;
   const { nodes, skill, planted } = branch;
   const concept = nodes.find((n) => n.id === topic);
-  const practiced = nodes.filter((n) => n.status.stage && n.status.stage !== "seed").length;
+  const practiced = nodes.filter((n) => (n.status.state?.stageIndex ?? 0) > 1).length;
   const progress = planted ? practiced + " of " + nodes.length + " practised" : "Not planted";
   const dueHere = nodes.filter((n) => n.status.due).length;
   const tips = branches.flatMap((item, i) => item.nodes.map((node) => ({ node, branch: i })));
@@ -177,7 +181,7 @@ export function BranchScene({
                 <span>
                   <b>{node.title}</b>
                   <small>
-                    {heroStageWord(node.status.stage)}
+                    {stageText(node.status)}
                     {node.status.due && " · Check ready"}
                   </small>
                 </span>
@@ -241,7 +245,7 @@ export function BranchScene({
         <h2 className="info-title">{concept ? concept.title : branch.title}</h2>
         {concept ? (
           <>
-            <p className="stage-line">{concept.status.stage ? stageName(concept.status.stage) : heroStageWord(null)}</p>
+            <p className="stage-line">{concept.status.stage && concept.status.state?.stageIndex !== 1 ? stageName(concept.status.stage) : stageText(concept.status)}</p>
             <p>{concept.status.checkLine ?? concept.status.earned}</p>
             <ConceptLinks
               links={conceptLinks(garden, concept.id)}
