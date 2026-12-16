@@ -21,6 +21,9 @@ export interface PlantIn {
   /** Size of the label beside it; 0 when the plant carries no visible label. */
   textW: number;
   textH: number;
+  /** Width and height of the name alone: what stays when the status line has to go. 0 when the line must stay. */
+  nameW?: number;
+  nameH?: number;
   /** The side a label tries first: 1 right, -1 left. */
   prefer: 1 | -1;
 }
@@ -34,7 +37,7 @@ export interface AreaIn {
 }
 
 export interface LabelLayout {
-  plants: Map<string, { side: 1 | -1; dy: number }>;
+  plants: Map<string, { side: 1 | -1; dy: number; compact: boolean }>;
   areas: Map<string, { x: number; y: number }>;
 }
 
@@ -72,26 +75,42 @@ export function layoutLabels({ plants, areas, obstacles, safe }: { plants: Plant
     placed.push(centred(best.x, best.y, a.w, a.h));
   }
 
-  // Plant labels, top to bottom. Each tries both sides and a few small vertical nudges.
+  // Plant labels, top to bottom. Each tries both sides and vertical nudges; if the full label cannot find a clear spot
+  // and the plant may drop its status line, the name alone is tried.
+  const DYS = [0, -18, 18, -36, 36, -56, 56, -80, 80, -108, 108];
   const order = [...plants].sort((p, q) => p.y - q.y || p.x - q.x);
   for (const p of order) {
     if (p.textW <= 0) {
-      out.plants.set(p.id, { side: p.prefer, dy: 0 });
+      out.plants.set(p.id, { side: p.prefer, dy: 0, compact: false });
       continue;
     }
-    let best: { side: 1 | -1; dy: number; score: number; rect: Rect } | null = null;
-    for (const side of [p.prefer, (-p.prefer) as 1 | -1]) {
-      for (const dy of [0, -16, 16, -30, 30]) {
-        const x0 = side === 1 ? p.x + p.r + GAP : p.x - p.r - GAP - p.textW;
-        const rect = { x0, y0: p.y + dy - p.textH / 2, x1: x0 + p.textW, y1: p.y + dy + p.textH / 2 };
-        let score = outside(rect, safe) * 6 + Math.abs(dy) * 0.5 + (side === p.prefer ? 0 : 6);
-        for (const o of placed) score += overlap(rect, o) * 2;
-        for (const [id, c] of circles) if (id !== p.id) score += overlap(rect, c) * 2;
-        if (!best || score < best.score) best = { side, dy, score, rect };
+    const attempt = (w: number, h: number) => {
+      let best: { side: 1 | -1; dy: number; score: number; rect: Rect } | null = null;
+      for (const side of [p.prefer, (-p.prefer) as 1 | -1]) {
+        for (const dy of DYS) {
+          const x0 = side === 1 ? p.x + p.r + GAP : p.x - p.r - GAP - w;
+          const rect = { x0, y0: p.y + dy - h / 2, x1: x0 + w, y1: p.y + dy + h / 2 };
+          let score = outside(rect, safe) * 6 + Math.abs(dy) * 0.3 + (side === p.prefer ? 0 : 4);
+          let hit = 0;
+          for (const o of placed) hit += overlap(rect, o);
+          for (const [id, c] of circles) if (id !== p.id) hit += overlap(rect, c);
+          score += hit * 2;
+          if (!best || score < best.score) best = { side, dy, score, rect };
+        }
+      }
+      return best!;
+    };
+    let best = attempt(p.textW, p.textH);
+    let compact = false;
+    if (best.score > 40 && p.nameW && p.nameH) {
+      const alt = attempt(p.nameW, p.nameH);
+      if (alt.score < best.score) {
+        best = alt;
+        compact = true;
       }
     }
-    out.plants.set(p.id, { side: best!.side, dy: best!.dy });
-    placed.push(best!.rect);
+    out.plants.set(p.id, { side: best.side, dy: best.dy, compact });
+    placed.push(best.rect);
   }
   return out;
 }

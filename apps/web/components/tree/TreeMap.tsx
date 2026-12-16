@@ -204,7 +204,7 @@ const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: 
 function SceneDefs() {
   return (
     <defs>
-      <linearGradient id="tm-bark-grad" x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id="tm-bark-grad" gradientUnits="userSpaceOnUse" x1="0" y1="-720" x2="0" y2="20">
         <stop offset="0" stopColor="#7a5a3c" />
         <stop offset="0.5" stopColor="#4d3524" />
         <stop offset="1" stopColor="#26190f" />
@@ -279,15 +279,15 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     // The top bar floats over the scene on wide screens; the controls bar always sits along the bottom.
     const t = size.w >= 960 ? 76 : 12;
     const b = phone ? 10 : 84;
-    if (card === "side") return { l: size.w >= 1100 ? 360 : 318, r: 12, t, b };
-    return { l: 0, r: 12, t, b };
+    if (card === "side") return { l: size.w >= 1100 ? 330 : 296, r: 8, t, b };
+    return { l: phone ? 6 : 0, r: phone ? 6 : 8, t, b };
   }, [card, size, phone]);
 
   const target = useMemo(() => {
     if (!size.w || !size.h) return null;
     const root = zone.kind === "root";
     const box = { ...zoneBox(tree, geo, zone) };
-    return fitInset(box, size.w, size.h, inset, root ? 28 : phone ? 30 : 56, root ? 1.2 : 1.5);
+    return fitInset(box, size.w, size.h, inset, root ? 28 : phone ? 30 : 44, root ? 1.2 : 1.5);
   }, [tree, geo, zone, size, inset, phone]);
 
   const flyTo = useCallback(
@@ -429,13 +429,14 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         const pic = pictureWord(leaf?.stage ?? null);
         const current = n.id === selected.id;
         const labels = !phone || current || !!leaf?.due;
-        const compact = !phone && safe.x1 - safe.x0 < 700 && !current && !leaf?.due;
+        const compact = false;
         const full = (pic ? pic.length + 3 : 0) + sub.length;
-        const textW = labels ? Math.min(300, Math.max(n.title.length * 8.8, compact ? 0 : full * 7.2, 80)) : 0;
+        const nameW = Math.max(n.title.length * 8.8, 60);
+        const textW = labels ? Math.min(300, Math.max(nameW, full * 7.2, 80)) : 0;
         // The plant stands on its bough: the foot of the drawing is the node.
         const centre = { x: at.x, y: at.y - plantPx * 0.38 };
         info.set(id, { textW, labels, compact, centre, rot: 0 });
-        plantIn.push({ id, x: centre.x, y: centre.y, r: plantPx / 2, textW, textH: compact ? 24 : 42, prefer: (at.x > (safe.x0 + safe.x1) / 2 + 60 ? -1 : 1) as 1 | -1 });
+        plantIn.push({ id, x: centre.x, y: centre.y, r: plantPx / 2, textW, textH: 42, nameW: current || leaf?.due || !labels ? undefined : nameW, nameH: 24, prefer: (at.x > (safe.x0 + safe.x1) / 2 + 60 ? -1 : 1) as 1 | -1 });
       } else if (s.look === "area") {
         const seg = painted.segs.find((g) => g.id === n.id);
         const mid = seg && n.kind === "topic" ? quadPt(seg.p0, seg.c, seg.p1, 0.88) : signAnchor(tree, geo, n.id);
@@ -463,8 +464,9 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         return { id, x: a.x, y: a.y, w: 0, h: 0, flip: false, rot: f.rot, textW: 0, labels: true, compact: false, dy: 0 };
       }
       const p = out.plants.get(id)!;
-      const w = plantPx + (f.labels ? f.textW + 10 : 0);
-      return { id, x: f.centre.x + (p.side * (w - plantPx)) / 2, y: f.centre.y, w, h: plantPx, flip: p.side === -1, rot: 0, textW: f.textW, labels: f.labels, compact: f.compact, dy: p.dy };
+      const textW = p.compact ? Math.max(Math.min(300, (signs[i].node.title.length * 8.8)), 60) : f.textW;
+      const w = plantPx + (f.labels ? textW + 10 : 0);
+      return { id, x: f.centre.x + (p.side * (w - plantPx)) / 2, y: f.centre.y, w, h: plantPx, flip: p.side === -1, rot: 0, textW, labels: f.labels, compact: p.compact, dy: p.dy };
     });
   }, [signs, cam, size, geo, tree, painted, leaves, needs, selected.id, phone, plantPx, areaFont, inset, card]);
 
