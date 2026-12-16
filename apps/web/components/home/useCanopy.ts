@@ -53,14 +53,14 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
     let previous = performance.now();
     let focus: { start: number; goal: number; velocity: number; time: number } | null = null;
 
-    function position(element: HTMLElement, x: number, y: number, turn = 0) {
-      element.style.transform = `translate3d(${x * width}px, ${y * height}px, 0) translate(-50%, -50%)${turn ? ` rotate(${turn.toFixed(1)}deg)` : ""}`;
+    function position(element: HTMLElement, x: number, y: number, turn = 0, shrink = 1) {
+      element.style.transform = `translate3d(${x * width}px, ${y * height}px, 0) translate(-50%, -50%)${turn ? ` rotate(${turn.toFixed(1)}deg)` : ""}${shrink < 1 ? ` scale(${shrink})` : ""}`;
     }
     type Box = { l: number; t: number; r: number; b: number };
     const hits = (a: Box, b: Box) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
     const around = (x: number, y: number, w: number, h: number, pad = 0): Box => ({ l: x - w - pad, t: y - h - pad, r: x + w + pad, b: y + h + pad });
     function paint() {
-      const { labels: points, tips, heading } = draw(state.yaw, state.zoom, lit.current);
+      const { labels: points, tips, tracks, track, ground } = draw(state.yaw, state.zoom, lit.current);
       // Measure everything first, then move things, so each frame lays out once.
       const box = host.getBoundingClientRect();
       const barRect = bar && bar.offsetWidth > 0 ? bar.getBoundingClientRect() : null;
@@ -81,6 +81,14 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
         return el && text && el.dataset.label ? [{ el, tip, w: text.offsetWidth, h: text.offsetHeight }] : [];
       });
 
+      const end = tips.find((t) => t.id === lit.current?.concept) ?? null;
+      track.forEach((p, k) => {
+        if (k % 2) return;
+        const x = (p.x / 690) * width,
+          y = (p.y / 556) * height;
+        if (end && Math.hypot(x - (end.x / 690) * width, y - (end.y / 556) * height) < marker * 1.1) return;
+        obstacles.push(around(x, y, 9, 9));
+      });
       const spots = tips.map((tip) => ({ id: tip.id, x: tip.x / 690, y: tip.y / 556 }));
       for (const tip of tips) {
         const el = buttons.get(tip.id);
@@ -114,32 +122,43 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
         obstacles.push(side === "l" ? left : right);
       }
 
-      // Branch labels: the lit one first. Each steps aside to the nearest free spot.
+      // Area names lie along their own bough, on the stretch that is clear of plants, plant names, the lit path and
+      // other area names. A name with no clear stretch shrinks, then goes quiet (still a focusable button).
       const order = points.map((_, i) => i).sort((i, j) => Number(sizes[j].lit) - Number(sizes[i].lit));
       for (const i of order) {
-        const p = points[i];
-        const { w, h } = sizes[i];
-        const x0 = Math.min(0.81, Math.max(0.19, p.x / 690)) * width;
-        const y0 = Math.min(0.74, Math.max(0.13, p.y / 556)) * height;
-        const stepY = h * 2 + 6;
-        const tries: [number, number][] = [[0, 0]];
-        for (let k = 1; k <= 8; k++) tries.push([0, -k * stepY], [0, k * stepY], [-k * 36, 0], [k * 36, 0], [-k * 30, -k * stepY], [k * 30, -k * stepY], [-k * 30, k * stepY], [k * 30, k * stepY]);
-        let at = { x: x0, y: y0 };
-        for (const [dx, dy] of tries) {
-          const x = Math.min(width - w, Math.max(w, x0 + dx));
-          const y = Math.min(height - h, Math.max(h, y0 + dy));
-          if (free(around(x, y, w, h, 2))) {
-            at = { x, y };
-            break;
+        const { w, h, lit: isLit } = sizes[i];
+        const nominal = { x: (points[i].x / 690) * width, y: (points[i].y / 556) * height };
+        const spots = tracks[i]
+          .map((p) => ({ x: (p.x / 690) * width, y: (p.y / 556) * height, turn: Math.max(-24, Math.min(24, (p.angle * 180) / Math.PI)) }))
+          .sort((p, q) => Math.hypot(p.x - nominal.x, p.y - nominal.y) - Math.hypot(q.x - nominal.x, q.y - nominal.y));
+        let chosen: { x: number; y: number; turn: number; shrink: number } | null = null;
+        search: for (const shrink of [1, 0.82]) {
+          for (const spot of spots) {
+            const r = (spot.turn * Math.PI) / 180;
+            const hw = (w * Math.abs(Math.cos(r)) + h * Math.abs(Math.sin(r))) * shrink;
+            const hh = (w * Math.abs(Math.sin(r)) + h * Math.abs(Math.cos(r))) * shrink;
+            if (spot.x - hw < 0 || spot.x + hw > width || spot.y - hh < 0 || spot.y + hh > height) continue;
+            if (free({ l: spot.x - hw - 2, t: spot.y - hh - 2, r: spot.x + hw + 2, b: spot.y + hh + 2 })) {
+              chosen = { ...spot, shrink };
+              break search;
+            }
           }
         }
-        obstacles.push(around(at.x, at.y, w, h, 2));
-        // Each area name lies along its bough, never steeper than a gentle slope.
-        let turn = (heading[i] * 180) / Math.PI;
-        if (turn > 90) turn -= 180;
-        if (turn < -90) turn += 180;
-        position(labels[i], at.x / width, at.y / height, Math.max(-24, Math.min(24, turn)));
+        if (!chosen) {
+          const spot = spots[0];
+          chosen = { ...spot, shrink: isLit ? 1 : 0.82 };
+          if (!isLit) labels[i].dataset.quiet = "";
+        } else delete labels[i].dataset.quiet;
+        const r = (chosen.turn * Math.PI) / 180;
+        obstacles.push({
+          l: chosen.x - (w * Math.abs(Math.cos(r)) + h * Math.abs(Math.sin(r))) * chosen.shrink - 2,
+          t: chosen.y - (w * Math.abs(Math.sin(r)) + h * Math.abs(Math.cos(r))) * chosen.shrink - 2,
+          r: chosen.x + (w * Math.abs(Math.cos(r)) + h * Math.abs(Math.sin(r))) * chosen.shrink + 2,
+          b: chosen.y + (w * Math.abs(Math.sin(r)) + h * Math.abs(Math.cos(r))) * chosen.shrink + 2,
+        });
+        position(labels[i], chosen.x / width, chosen.y / height, chosen.turn, chosen.shrink);
       }
+      if (pill) pill.style.left = (ground.x / 690) * 100 + "%";
       canvas.dataset.yaw = String(state.yaw);
       const moving = pointer !== null || focus !== null || rotationVelocity !== 0 || state.zoom !== zoomTarget;
       host.classList.toggle("turning", moving);

@@ -265,7 +265,7 @@ export function BranchScene({
         <h2 className="info-title">{concept ? concept.title : branch.title}</h2>
         {concept ? (
           <>
-            <p className="stage-line">{concept.status.stage && concept.status.state?.stageIndex !== 1 ? stageName(concept.status.stage) : stageText(concept.status)}</p>
+            <p className="stage-line">{labelLine({ ...concept.status, due: false })}</p>
             <p>{concept.status.checkLine ?? concept.status.earned}</p>
             <ConceptLinks
               links={conceptLinks(garden, concept.id)}
