@@ -205,10 +205,11 @@ function Btn({
       onClick={onClick}
       disabled={disabled}
       className={[
-        "min-h-10 rounded-md border px-3.5 font-display text-[15px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-45",
+        "min-h-10 rounded-md border px-3.5 font-display text-[15px] font-bold transition-colors disabled:cursor-not-allowed",
+        // A primary that can't be used yet is recessed, not faded saffron, so it never reads as active.
         primary
-          ? "border-action-edge bg-action text-on-action enabled:hover:bg-[#e8981a]"
-          : "border-rule-strong bg-surface text-ink enabled:hover:bg-sunk",
+          ? "border-action-edge bg-action text-on-action enabled:hover:bg-[#e8981a] disabled:border-rule disabled:bg-sunk disabled:text-ink-3"
+          : "border-rule-strong bg-surface text-ink enabled:hover:bg-sunk disabled:opacity-45",
       ].join(" ")}
     >
       {children}

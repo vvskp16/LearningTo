@@ -17,6 +17,8 @@ export interface ApiMemory {
   first_solved_at: string;
   last_review_at: string;
   last_recall_at: string;
+  /** When the learner last practised or saw the answer; a check counts only a day after it. Older APIs omit it. */
+  last_exposure_at?: string;
   due_at: string;
   checks: number;
   lapses: number;

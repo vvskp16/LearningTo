@@ -5,7 +5,7 @@ export default async function CheckPage({ searchParams }: { searchParams: Promis
   const { concept } = await searchParams;
   return (
     <>
-      <AppHeader current="today" />
+      <AppHeader />
       <CheckRun conceptId={concept ?? null} />
     </>
   );

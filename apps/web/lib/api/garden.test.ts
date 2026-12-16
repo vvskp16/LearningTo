@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildTree, searchTree } from "@/lib/tree/catalog";
 import { layoutTree } from "@/lib/tree/geometry";
-import { FALLBACK_DOMAIN, normalizeGarden } from "./garden";
-import type { ApiGarden } from "./types";
+import { FALLBACK_DOMAIN, checkIdle, normalizeGarden, skillForConcept } from "./garden";
+import type { ApiConcept, ApiGarden } from "./types";
 
 /** A garden as the API sent it before the skill tree: catalog entries without domain, areas or outline. */
 function oldGarden(planted: boolean): ApiGarden {
@@ -60,5 +60,41 @@ describe("normalizeGarden", () => {
     const skill = { ...current.catalog[0], domain: "Music", areas: [], outline: [{ id: "c", title: "C", summary: "" }] };
     current.catalog = [skill];
     expect(normalizeGarden(current).catalog[0]).toEqual(skill);
+  });
+});
+
+describe("skillForConcept", () => {
+  it("finds the catalog skill a concept belongs to, planted or not", () => {
+    const g = oldGarden(false);
+    g.catalog = [{ ...g.catalog[1], domain: "Math", areas: [], outline: [{ id: "add-tens", title: "Add tens", summary: "" }] }];
+    const found = skillForConcept(normalizeGarden(g), "add-tens");
+    expect(found?.skill.id).toBe("mental-addition");
+    expect(found?.skill.planted).toBe(false);
+    expect(found?.concept.title).toBe("Add tens");
+    expect(skillForConcept(normalizeGarden(g), "no-such-concept")).toBeNull();
+  });
+});
+
+describe("checkIdle", () => {
+  const memory = (due_at: string) => ({ due_at }) as unknown as ApiConcept["memory"];
+
+  it("tells a learner with no beds to choose a skill", () => {
+    expect(checkIdle(normalizeGarden(oldGarden(false)))).toEqual({ kind: "unplanted" });
+  });
+
+  it("names the first concept to solve when nothing has been solved yet", () => {
+    const g = normalizeGarden(oldGarden(true));
+    g.beds[0].suggested = "add-tens";
+    g.beds[0].concepts = g.beds[0].concepts.map((c) => ({ ...c, memory: null }) as ApiConcept);
+    expect(checkIdle(g)).toEqual({ kind: "unstarted", practice: { id: "add-tens", title: "Add tens" } });
+  });
+
+  it("names the soonest check when memories are waiting", () => {
+    const g = normalizeGarden(oldGarden(true));
+    g.beds[0].concepts = [
+      { ...g.beds[0].concepts[0], memory: memory("2026-12-20T00:00:00Z") },
+      { ...g.beds[0].concepts[1], memory: memory("2026-12-17T00:00:00Z") },
+    ] as ApiConcept[];
+    expect(checkIdle(g)).toEqual({ kind: "waiting", next: Date.parse("2026-12-17T00:00:00Z"), practice: null });
   });
 });

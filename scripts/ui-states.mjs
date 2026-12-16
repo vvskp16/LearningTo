@@ -3,7 +3,8 @@
 // { text } or { css }, then does click (default), hover, focus, fill (with value) or press (with key).
 // A step with only { press, times } presses keys on the page, e.g. Tab to show keyboard focus.
 // States marked `mutates` change the seeded learner (an answer is recorded); ui-shot runs them only
-// with --mutating. Restart scripts/review-stack.sh to get the original seed back.
+// with --mutating. Restart scripts/review-stack.sh to get the original seed back. `seeds` limits a state to
+// the --seed learners it applies to.
 // Add a state here when a screen gains one that a reviewer should see.
 const focusRing = { name: "keyboard-focus", steps: [{ press: "Tab", times: 4 }] };
 
@@ -21,15 +22,16 @@ export const STATES = {
     { name: "area-open", steps: [{ role: "button", name: /^Music\b/ }] },
     focusRing,
   ],
+  // The seeded new learner hasn't planted Read sheet music, so practice asks first and /check has nothing to answer.
   "/practice/treble-notes": [
-    { name: "choice-hover", steps: [{ css: "fieldset label", do: "hover" }] },
-    { name: "choice-selected", steps: [{ css: "fieldset label" }] },
-    { name: "help-open", steps: [{ role: "button", name: "Show the key idea" }] },
-    { name: "answered", mutates: true, steps: [{ css: "fieldset label" }, { role: "button", name: "Check answer", wait: 800 }] },
+    { name: "choice-hover", seeds: ["growing", "lapsed"], steps: [{ css: "fieldset label", do: "hover" }] },
+    { name: "choice-selected", seeds: ["growing", "lapsed"], steps: [{ css: "fieldset label" }] },
+    { name: "help-open", seeds: ["growing", "lapsed"], steps: [{ role: "button", name: "Show the key idea" }] },
+    { name: "answered", mutates: true, seeds: ["growing", "lapsed"], steps: [{ css: "fieldset label" }, { role: "button", name: "Check answer", wait: 800 }] },
     focusRing,
   ],
   "/check": [
-    { name: "choice-selected", steps: [{ css: "fieldset label" }] },
+    { name: "choice-selected", seeds: ["growing", "lapsed"], steps: [{ css: "fieldset label" }] },
     focusRing,
   ],
 };

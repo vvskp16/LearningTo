@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loading, Problem } from "@/components/app/States";
 import { api } from "@/lib/api/client";
+import { skillForConcept } from "@/lib/api/garden";
 import { isMissingLearner, useLearner } from "@/lib/api/learner";
 import { whenDue } from "@/lib/api/plant";
 import type { ApiConcept } from "@/lib/api/types";
@@ -12,6 +13,10 @@ import { downloadCheckEvent } from "@/lib/calendar";
 import { btn } from "@/lib/ui";
 import { ExerciseSurface, useExerciseSurfaces } from "./ExerciseSurface";
 import { PlantCard } from "./PlantCard";
+import { afterLayout, reducedMotion, reveal } from "./reveal";
+
+/** An unplanted skill: practice waits until the learner chooses to plant it (the app never plants on its own). */
+type Gate = { skillId: string; skillTitle: string; concepts: number; conceptTitle: string; conceptSummary: string };
 
 export function Workbench({ conceptId }: { conceptId: string }) {
   const { learnerId, error: learnerError, reset } = useLearner();
@@ -26,6 +31,8 @@ export function Workbench({ conceptId }: { conceptId: string }) {
   const [why, setWhy] = useState<string | null>(null);
   const [waterKey, setWaterKey] = useState(0);
   const [pulseKey, setPulseKey] = useState(0);
+  const [gate, setGate] = useState<Gate | null>(null);
+  const [planted, setPlanted] = useState<string | null>(null);
   const pending = useRef(false);
   const started = useRef<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -53,7 +60,7 @@ export function Workbench({ conceptId }: { conceptId: string }) {
       if (!openedHelp) setWhy(next.result?.why ?? null);
       setFrame(next);
       if (!openedHelp) await refreshPlant(lid, next.item.skill_id);
-      if (!action) window.scrollTo({ top: 0, behavior: "smooth" });
+      if (!action) window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
       if (next.result?.correct) {
         setWaterKey((key) => key + 1);
         if (next.result.outcome === "alone") setPulseKey((key) => key + 1);
@@ -72,28 +79,91 @@ export function Workbench({ conceptId }: { conceptId: string }) {
     }
   }, [conceptId, refreshPlant, reset]);
 
+  // Opening a practice link must not plant anything: look the concept's skill up first, and if it isn't
+  // planted, ask. Practice only starts (and the API only plants) once the learner says so.
+  const begin = useCallback(async (lid: string) => {
+    setError(null);
+    let found: ReturnType<typeof skillForConcept> = null;
+    try {
+      found = skillForConcept(await api.garden(lid), conceptId);
+    } catch (cause) {
+      if (isMissingLearner(cause)) reset();
+      else setError(cause instanceof Error ? cause.message : "Something went wrong.");
+      return;
+    }
+    if (found && !found.skill.planted) {
+      setGate({
+        skillId: found.skill.id, skillTitle: found.skill.title,
+        concepts: found.skill.concepts, conceptTitle: found.concept.title, conceptSummary: found.concept.summary,
+      });
+      return;
+    }
+    await play(lid);
+  }, [conceptId, play, reset]);
+
+  const plantAndStart = useCallback(async (lid: string, chosen: Gate) => {
+    if (pending.current) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.plant(lid, chosen.skillId);
+    } catch (cause) {
+      setBusy(false);
+      if (isMissingLearner(cause)) reset();
+      else setError(cause instanceof Error ? cause.message : "Something went wrong.");
+      return;
+    }
+    setPlanted(chosen.skillTitle);
+    setGate(null);
+    await play(lid);
+  }, [play, reset]);
+
   useEffect(() => {
     if (learnerId && started.current !== learnerId) {
       started.current = learnerId;
-      void play(learnerId);
+      void begin(learnerId);
     }
-  }, [learnerId, play]);
+  }, [learnerId, begin]);
 
   const rendered = useExerciseSurfaces(frame, (action) => {
     if (learnerId) void play(learnerId, action);
   }, focusHint);
 
   useEffect(() => {
-    if (rendered?.surfaces && rendered.frame.result?.correct) resultRef.current?.focus();
+    if (rendered?.surfaces && rendered.frame.result?.correct) reveal(resultRef.current);
   }, [rendered]);
+
+  // After planting, the first problem replaces the button that was focused: put focus on its heading.
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const plantedFocus = useRef(false);
+  useEffect(() => {
+    if (!planted || plantedFocus.current || !rendered?.surfaces) return;
+    plantedFocus.current = true;
+    afterLayout(() => {
+      const heading = surfaceRef.current?.querySelector<HTMLElement>("h1");
+      if (!heading) return;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    });
+  }, [planted, rendered]);
 
   const retryButton = (primary: boolean) => (
     <button type="button" className={primary ? btn.primary : btn.secondary} disabled={busy}
-      onClick={() => learnerId && play(learnerId, retry?.action, retry?.send)}>Try again</button>
+      onClick={() => {
+        if (!learnerId) return;
+        // Nothing loaded yet and no request to resend: start over, which checks the skill is planted.
+        if (!frame && !retry) void begin(learnerId);
+        else void play(learnerId, retry?.action, retry?.send);
+      }}>Try again</button>
   );
 
-  const loadError = rendered?.error ?? (!frame ? error : null);
+  const loadError = rendered?.error ?? (!frame && !gate ? error : null);
   if (learnerError) return <Shell><Problem message={learnerError} /></Shell>;
+  if (gate) return (
+    <Shell>
+      <PlantFirst gate={gate} busy={busy} error={error} onPlant={() => learnerId && plantAndStart(learnerId, gate)} />
+    </Shell>
+  );
   if (loadError) return (
     <Shell>
       <Problem message={loadError}>
@@ -117,11 +187,12 @@ export function Workbench({ conceptId }: { conceptId: string }) {
           ← {item.concept_title}
         </Link>
       </nav>
+      {planted && <p role="status" className="sr-only">Planted {planted}. Here is your first problem.</p>}
       <div className="mt-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="rounded-lg border border-rule bg-surface">
+        <div ref={surfaceRef} className="rounded-lg border border-rule bg-surface">
           <ExerciseSurface busy={busy || !!retry} surface={rendered.surfaces.main} feedback={feedback} />
           {(result?.resolved || error) && (
-            <div className="space-y-4 px-5 pb-5 md:px-6">
+            <div className="space-y-4 px-4 pb-5 sm:px-5 md:px-6">
               {result?.resolved && (
                 <Outcome result={result} onNext={() => learnerId && play(learnerId)} busy={busy}
                   skillId={item.skill_id} conceptId={item.concept_id} concept={concept} now={now}
@@ -144,7 +215,7 @@ export function Workbench({ conceptId }: { conceptId: string }) {
 function WrongFeedback({ why, focus, ruledOut }: { why: string | null; focus: boolean; ruledOut: number }) {
   const status = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (focus) status.current?.focus();
+    if (focus) reveal(status.current);
   }, [focus, why]);
   return (
     <div ref={status} tabIndex={-1} role="status" className="space-y-2 rounded-md border-l-[3px] border-attn bg-[color-mix(in_oklab,var(--color-action)_10%,white)] px-3 py-2 text-ink outline-none">
@@ -160,7 +231,45 @@ function WrongFeedback({ why, focus, ruledOut }: { why: string | null; focus: bo
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto max-w-6xl px-4 py-6 md:px-6">{children}</main>;
+  return <main className="mx-auto max-w-6xl px-4 py-4 sm:py-6 md:px-6">{children}</main>;
+}
+
+/** Shown instead of a problem when the concept's skill isn't planted: what planting means, and an explicit choice. */
+function PlantFirst({ gate, busy, error, onPlant }: { gate: Gate; busy: boolean; error: string | null; onPlant: () => void }) {
+  return (
+    <>
+      <nav aria-label="Breadcrumb" className="text-sm text-ink-3">
+        <Link className="inline-flex min-h-6 items-center hover:underline" href={`/skills/${gate.skillId}`}>
+          ← {gate.skillTitle}
+        </Link>
+      </nav>
+      <section aria-labelledby="plant-first-h" className="mt-3 max-w-2xl rounded-lg border border-rule bg-surface">
+        <div className="border-b border-rule px-4 py-3 sm:px-5 sm:py-4 md:px-6">
+          <p className="font-mono text-caption uppercase tracking-wide text-ink-3">Practice · help allowed</p>
+          <h1 id="plant-first-h" className="mt-1 font-display text-2xl font-bold md:text-3xl">{gate.conceptTitle}</h1>
+          {gate.conceptSummary && <p className="mt-1 text-ink-2">{gate.conceptSummary}</p>}
+        </div>
+        <div className="space-y-4 px-4 py-4 sm:px-5 sm:py-5 md:px-6">
+          <p className="text-ink-2">
+            This concept is part of <span className="font-medium text-ink">{gate.skillTitle}</span>, which you haven&apos;t
+            planted yet.{" "}
+            {gate.concepts > 1
+              ? `Planting it adds its ${gate.concepts} concepts to your garden, starting with this one.`
+              : "Planting it adds it to your garden."}{" "}
+            Nothing is planted until you choose.
+          </p>
+          {error && <p role="alert" className="text-attn">{error}</p>}
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" className={`${btn.primary} min-h-11 aria-disabled:cursor-wait`} aria-disabled={busy || undefined}
+              onClick={() => !busy && onPlant()}>
+              Plant {gate.skillTitle} and start
+            </button>
+            <Link className={btn.secondary} href={`/skills/${gate.skillId}`}>See the skill first</Link>
+          </div>
+        </div>
+      </section>
+    </>
+  );
 }
 
 function Outcome({

@@ -11,7 +11,7 @@ export default async function SkillPage({
   const [{ skillId }, { c }] = await Promise.all([params, searchParams]);
   return (
     <>
-      <AppHeader current="today" />
+      <AppHeader />
       <SkillBed skillId={skillId} initial={c ?? null} />
     </>
   );
