@@ -64,12 +64,13 @@ export default function GardenExplainer() {
         <div className="mx-auto max-w-6xl px-6 py-10">
           <h2 id="life-h" className="font-display text-2xl font-bold">From seed to ripe fruit</h2>
           <p className="mt-1 text-ink-3">Each stage is earned by one thing you did. Growth is never taken away.</p>
-          {/* On phones this row scrolls sideways, so it takes focus and arrow keys like any scroller. */}
-          <ol tabIndex={0} aria-label="The seven growth stages" className="mt-8 -mx-6 flex snap-x gap-2 overflow-x-auto px-6 pb-2 focus-visible:outline-2 focus-visible:outline-action md:mx-0 md:grid md:grid-cols-7 md:overflow-visible md:px-0">
+          {/* On phones this row scrolls sideways inside the page gutter, so it takes focus and arrow keys like any
+              scroller; the next card peeks in at the edge. From 768 px it is a grid: four across, then seven. */}
+          <ol tabIndex={0} aria-label="The seven growth stages" className="mt-8 flex snap-x gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-x-4 md:gap-y-8 md:overflow-visible md:pb-0 lg:grid-cols-7 lg:gap-x-3">
             {stages.map(({ stage, state }, i) => (
-              <li key={stage} className="w-40 shrink-0 snap-start md:w-auto">
+              <li key={stage} className="w-36 shrink-0 snap-start md:w-auto">
                 <Plant state={state} name="An example concept" seed="garden-example" phase={i * 0.45} size={180} className="mx-auto h-auto w-full" />
-                <p className="mt-2 font-mono text-xs text-ink-3">{i + 1}</p>
+                <p className="mt-2 font-mono text-caption text-ink-3">{i + 1}</p>
                 <h3 className="font-display text-lg font-bold leading-tight">{STAGE_LABEL[stage]}</h3>
                 <p className="mt-0.5 text-sm text-ink-2">{STAGE_EARNED_BY[stage]}</p>
               </li>
@@ -86,7 +87,8 @@ export default function GardenExplainer() {
             One concept, last recalled on day 9, then left alone. The leaves dull and droop first, then fall. The roots
             hold, so nothing is lost.
           </p>
-          <ol className="mt-8 -mx-6 flex snap-x gap-3 overflow-x-auto px-6 pb-2 md:mx-0 md:grid md:grid-cols-6 md:overflow-visible md:px-0">
+          {/* Scrolls sideways on phones like the stages above; three across from 768 px, six from 1024 px. */}
+          <ol tabIndex={0} aria-label="Fading over time, then one check later" className="mt-8 flex snap-x gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:gap-x-4 md:gap-y-8 md:overflow-visible md:pb-0 lg:grid-cols-6 lg:gap-x-3">
             {decline.map(({ daysSinceRecall, revived, state }) => (
               <li
                 key={revived ? "revived" : daysSinceRecall}
