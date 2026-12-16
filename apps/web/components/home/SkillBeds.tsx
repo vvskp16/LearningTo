@@ -7,9 +7,10 @@
 import Link from "next/link";
 import { Plant } from "@/components/plant/Plant";
 import { BranchIcon } from "@/components/tree/StageGlyph";
-import { plantFor, whenDue } from "@/lib/api/plant";
+import { checkOpensAt } from "@/lib/api/garden";
+import { plantFor } from "@/lib/api/plant";
 import type { ApiCatalogSkill, ApiConcept, ApiPlot } from "@/lib/api/types";
-import { bedCounts, bedTopics, countParts, plural, stateWords } from "@/lib/home/today";
+import { bedCounts, bedTopics, countParts, opensWhen, plural, stateWords } from "@/lib/home/today";
 import { btn } from "@/lib/ui";
 
 export const bedHeadingId = (skillId: string) => `bed-${skillId}-h`;
@@ -152,7 +153,7 @@ function Tile({
 }) {
   const state = plantFor(concept, now, target);
   const m = concept.memory;
-  const nextCheck = m && !concept.due ? `Next check ${whenDue(Date.parse(m.due_at), now)}` : null;
+  const nextCheck = m && !concept.due ? `Next check ${opensWhen(checkOpensAt(m), now)}` : null;
   return (
     <Link
       href={`/skills/${skillId}?c=${concept.id}`}

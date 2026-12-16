@@ -10,13 +10,12 @@ import {
   HEALTH_MEANING,
   MIN_CHECK_GAP_DAYS,
   nextGrowthStep,
-  STAGE_EARNED_BY,
-  STAGE_LABEL,
   type Attempt,
   type AttemptKind,
   type Outcome,
 } from "@/lib/plant/lifecycle";
 import { DAY_MS } from "@/lib/plant/recall";
+import { STAGE_EARNED_BY, stageName } from "@/lib/plant/stage-words";
 import { btn } from "@/lib/ui";
 
 const START = Date.UTC(2026, 0, 5, 9);
@@ -94,7 +93,7 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
         </div>
         <Plant state={state} name={name} size={400} waterKey={waterKey} pulseKey={pulseKey} className="h-auto w-full max-w-100" />
         <p className="sr-only" aria-live="polite">
-          {`${STAGE_LABEL[state.stage]}, ${HEALTH_LABEL[state.health].toLowerCase()}.`}
+          {`${stageName(state.stage)}, ${HEALTH_LABEL[state.health].toLowerCase()}.`}
         </p>
       </div>
 
@@ -110,9 +109,9 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
                 />
               ))}
             </ol>
-            <h3 className="font-display text-xl font-bold">{STAGE_LABEL[state.stage]}</h3>
+            <h3 className="font-display text-xl font-bold">{stageName(state.stage)}</h3>
             <p className="text-sm text-ink-2">{STAGE_EARNED_BY[state.stage]}.</p>
-            {next && <p className="mt-1 text-sm text-ink-3">To grow: {next.charAt(0).toLowerCase() + next.slice(1)}.</p>}
+            {next && <p className="mt-1 text-sm text-ink-3">{next}</p>}
           </div>
           <div className="rounded-md bg-sunk px-3 py-2">
             <p className="font-medium">{HEALTH_LABEL[state.health]}</p>

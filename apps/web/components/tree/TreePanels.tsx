@@ -5,7 +5,8 @@ import type { ApiCatalogSkill, ApiConcept } from "@/lib/api/types";
 import { countLine, countParts, KIND_LABEL, type SkillTree, type TreeNode } from "@/lib/tree/catalog";
 import type { LeafStatus } from "@/lib/tree/leaf";
 import { openedWhen, type RecentEntry } from "@/lib/tree/recent";
-import { GROWTH_STAGES, STAGE_LABEL } from "@/lib/plant/lifecycle";
+import { GROWTH_STAGES } from "@/lib/plant/lifecycle";
+import { NOT_PLANTED, STAGE_PICTURE, stageName } from "@/lib/plant/stage-words";
 import { btn } from "@/lib/ui";
 import { BranchIcon, StageIcon } from "./StageGlyph";
 
@@ -182,14 +183,14 @@ export function LeafDetail({
       <div className={`mt-3 flex items-center gap-3 rounded-lg p-3 ${leaf.stage ? "bg-[var(--tree-stage-bg)]" : "bg-sunk"}`}>
         <StageIcon stage={leaf.stage} health={leaf.health} size={34} />
         <div className="min-w-0">
-          <p className="text-sm font-semibold">{leaf.stage ? STAGE_LABEL[leaf.stage] : "Not started"}</p>
+          <p className="text-sm font-semibold">{leaf.stage ? stageName(leaf.stage) : NOT_PLANTED}</p>
           <p className="text-[13px] text-ink-2">{leaf.earned}</p>
         </div>
       </div>
       {leaf.state && (
         <ol className="mt-2 grid grid-cols-7 gap-1" aria-label={`Growth stage ${leaf.state.stageIndex + 1} of 7`}>
           {GROWTH_STAGES.map((g, i) => (
-            <li key={g} title={STAGE_LABEL[g]} className={`h-1.5 rounded-full ${i <= leaf.state!.stageIndex ? "bg-grow" : "bg-rule"}`} />
+            <li key={g} title={STAGE_PICTURE[g]} className={`h-1.5 rounded-full ${i <= leaf.state!.stageIndex ? "bg-grow" : "bg-rule"}`} />
           ))}
         </ol>
       )}

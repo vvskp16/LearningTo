@@ -16,12 +16,13 @@ import {
   type CheckStage,
 } from "./lifecycle";
 import { DAY_MS } from "./recall";
+import { stageName } from "./stage-words";
 
-/** The stage words the learner reads on the tree key, for the stages only checks can earn. */
+/** The shared stage words ("Blossom — recalled") for the stages only checks can earn. */
 export const CHECK_STAGE_WORD: Record<CheckStage, string> = {
-  blossom: "Recalled",
-  "green-fruit": "Held a week",
-  "ripe-fruit": "Held a month",
+  blossom: stageName("blossom"),
+  "green-fruit": stageName("green-fruit"),
+  "ripe-fruit": stageName("ripe-fruit"),
 };
 
 export const SEEN_BEFORE = "Seen before — doesn't count";

@@ -7,6 +7,7 @@
 import Link from "next/link";
 import type { ApiGarden } from "@/lib/api/types";
 import type { Mission } from "@/lib/home/mission";
+import { stageWord } from "@/lib/plant/stage-words";
 import { btn } from "@/lib/ui";
 import { useTreeStyle, type TreeStyle } from "./TreeSettings";
 import { BranchScene } from "./BranchScene";
@@ -23,18 +24,18 @@ const APPLE = "M0 -5C-2 -8 -9 -7 -8 0C-7 6 -3 8 0 7C3 8 7 6 8 0C9 -7 2 -8 0 -5Z"
  */
 function Legend({ style, due }: { style: TreeStyle; due: boolean }) {
   const keys: [string, React.ReactNode][] = [
-    ["Not planted", <circle key="o" r="5" fill="#15353b" stroke="#93bec3" strokeWidth="1.4" />],
-    ["Planted", <path key="b" d={LEAF} fill="#c6e38e" transform="scale(0.55 0.85)" />],
-    ["Practised", <path key="l" d={LEAF} fill={style.leaf.color} />],
+    [stageWord(null), <circle key="o" r="5" fill="#15353b" stroke="#93bec3" strokeWidth="1.4" />],
+    [stageWord("seed"), <path key="b" d={LEAF} fill="#c6e38e" transform="scale(0.55 0.85)" />],
+    [stageWord("sapling"), <path key="l" d={LEAF} fill={style.leaf.color} />],
     [
-      "Recalled",
+      stageWord("blossom"),
       <g key="f" fill={style.flower.color}>
         {[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cy="-4.4" rx="3" ry="4.2" transform={`rotate(${r})`} />)}
         <circle r="2" fill="#f0b52e" />
       </g>,
     ],
-    ["Held a week", <path key="g" d={APPLE} fill="#9bc657" />],
-    ["Held a month", <path key="r" d={APPLE} fill={style.fruit.color} />],
+    [stageWord("green-fruit"), <path key="g" d={APPLE} fill="#9bc657" />],
+    [stageWord("ripe-fruit"), <path key="r" d={APPLE} fill={style.fruit.color} />],
   ];
   if (due)
     keys.push([
@@ -59,6 +60,13 @@ function Legend({ style, due }: { style: TreeStyle; due: boolean }) {
   );
 }
 
+/** Hyphenated words ("Two-digit") never break at the hyphen in the heading. */
+function keepTogether(text: string) {
+  return text.split(/(\S+-\S+)/).map((part, i) =>
+    i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part,
+  );
+}
+
 function MissionCard({ mission, date }: { mission: Mission; date: string }) {
   const { heading, body, detail, cta } = mission;
   const action = btn.primary + " mt-4 min-h-11 w-full text-base";
@@ -70,7 +78,7 @@ function MissionCard({ mission, date }: { mission: Mission; date: string }) {
           tabIndex={-1}
           className="font-display text-2xl font-bold leading-tight text-balance text-on-deck outline-none sm:text-3xl"
         >
-          {heading}
+          {keepTogether(heading)}
         </h1>
         <p className="order-first mb-1 text-sm text-on-deck-2">{date}</p>
       </div>
@@ -113,6 +121,7 @@ export function TreeHero({ garden, mission, date }: Props) {
           garden={garden}
           style={style}
           setStyle={setStyle}
+          focusConcept={mission.conceptId}
           lead={<MissionCard mission={mission} date={date} />}
           legend={<Legend style={style} due={due} />}
         />

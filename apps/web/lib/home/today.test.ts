@@ -173,13 +173,20 @@ describe("bedTopics", () => {
 });
 
 describe("stateWords", () => {
-  it("says stage and health in words", () => {
-    const strong = solved("a", day(13), day(24));
-    expect(stateWords(strong, plantFor(strong, NOW))).toBe("Sapling, recall strong");
+  it("says stage in the key's words, and health only once a check has held", () => {
+    const practised = solved("a", day(13), day(24));
+    expect(stateWords(practised, plantFor(practised, NOW))).toBe("Practised, no check held yet");
+    const recalled = solved("r", day(3), day(24), {
+      attempts: [
+        { at: day(3), kind: "practice", outcome: "alone" },
+        { at: day(13), kind: "check", outcome: "alone" },
+      ],
+    });
+    expect(stateWords(recalled, plantFor(recalled, NOW))).toMatch(/^Recalled, /);
     const seed = concept("s");
-    expect(stateWords(seed, plantFor(seed, NOW))).toBe("Seed, not tried yet");
+    expect(stateWords(seed, plantFor(seed, NOW))).toBe("Planted, not tried yet");
     const next = concept("n", { suggested: true });
-    expect(stateWords(next, plantFor(next, NOW))).toBe("Seed, suggested next");
+    expect(stateWords(next, plantFor(next, NOW))).toBe("Planted, suggested next");
   });
 });
 

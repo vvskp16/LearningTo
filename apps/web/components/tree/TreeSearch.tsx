@@ -7,7 +7,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { KIND_LABEL, searchTree, type SkillTree } from "@/lib/tree/catalog";
 import type { LeafStatus } from "@/lib/tree/leaf";
-import { STAGE_LABEL } from "@/lib/plant/lifecycle";
+import { stageWord } from "@/lib/plant/stage-words";
 import { BranchIcon, StageIcon } from "./StageGlyph";
 
 export function TreeSearch({
@@ -164,7 +164,7 @@ export function TreeSearch({
                     </span>
                     {/* A concept shows where it stands; groups say what kind of group they are. */}
                     <span className={`shrink-0 rounded px-1.5 py-0.5 text-[13px] font-medium ${leaf?.due ? "bg-help-bg text-help" : "bg-sunk text-ink-2"}`}>
-                      {hit.node.kind !== "skill" ? KIND_LABEL[hit.node.kind] : leaf?.due ? "Check ready" : leaf?.stage ? STAGE_LABEL[leaf.stage] : "Not planted"}
+                      {hit.node.kind !== "skill" ? KIND_LABEL[hit.node.kind] : leaf?.due ? "Check ready" : stageWord(leaf?.stage ?? null)}
                     </span>
                   </li>
                 );

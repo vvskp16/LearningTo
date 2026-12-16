@@ -36,8 +36,12 @@
   align-items: center;
   gap: 1rem;
 }
+/* Panels share the page container's width, so the heading lines up with "Your progress" below; only the tree is capped. */
 .th-stage > * {
-  width: min(100%, 40rem);
+  width: 100%;
+}
+.th-stage > .th-scene {
+  max-width: 40rem;
 }
 .th-panel {
   background: linear-gradient(130deg, #153b42b0, #14343cdb);

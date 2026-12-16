@@ -5,24 +5,34 @@
  * opens details; these phrases never carry them.
  */
 import type { ApiConcept } from "@/lib/api/types";
-import { HEALTH_WORDS, STAGE_LABEL, type HealthBand, type PlantState } from "@/lib/plant/lifecycle";
+import { HEALTH_WORDS, recallChecked, type HealthBand, type PlantState } from "@/lib/plant/lifecycle";
+import { NO_CHECK_HELD, stageWord } from "@/lib/plant/stage-words";
 
 /** Health in plain words; defined beside the lifecycle so plant labels share it. */
 export { HEALTH_WORDS };
 
 /** Health on its own, as a sentence start: "Faded a lot, roots hold". */
 export function healthPhrase(health: HealthBand): string {
-  const w = HEALTH_WORDS[health];
-  return w.charAt(0).toUpperCase() + w.slice(1);
+  return sentence(HEALTH_WORDS[health]);
 }
 
-/** Stage and health together: "Sapling, recall strong", "Seed, not tried yet", "Sprout, not solved yet". */
+/** Health as the learner may read it: the health words once a check has held, "No check held yet" before. */
+export function recallPhrase(state: PlantState): string {
+  return recallChecked(state) ? healthPhrase(state.health) : sentence(NO_CHECK_HELD);
+}
+
+const sentence = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
+/**
+ * Stage and health together, in the tree key's words: "Recalled, recall strong", "Planted, not tried yet",
+ * "Practised, not solved yet". Health is only claimed once a check has held; before that it is "no check held yet".
+ */
 export function statusPhrase(concept: ApiConcept, state: PlantState): string {
-  const stage = STAGE_LABEL[state.stage];
-  if (concept.memory) return `${stage}, ${HEALTH_WORDS[state.health]}`;
-  if (state.stageIndex === 0) return concept.suggested ? "Seed, suggested next" : "Seed, not tried yet";
-  if (state.stageIndex === 1) return `${stage}, not solved yet`;
-  return `${stage}, no check yet`;
+  const stage = stageWord(state.stage);
+  if (state.stageIndex === 0) return `${stage}, ${concept.suggested ? "suggested next" : "not tried yet"}`;
+  if (!concept.memory && state.stageIndex === 1) return `${stage}, not solved yet`;
+  if (!concept.memory || !recallChecked(state)) return `${stage}, ${NO_CHECK_HELD}`;
+  return `${stage}, ${HEALTH_WORDS[state.health]}`;
 }
 
 export type StatusTone = "due" | "start" | "quiet" | "plain";
@@ -35,6 +45,7 @@ export function plantStatus(c: ApiConcept, s: PlantState): { text: string; tone:
     if (!c.ready) return { text: "See prerequisites", tone: "quiet" };
     return c.suggested ? { text: "Start here", tone: "start" } : { text: "Not tried yet", tone: "quiet" };
   }
+  if (!recallChecked(s)) return { text: sentence(NO_CHECK_HELD), tone: "quiet" };
   return { text: healthPhrase(s.health), tone: "plain" };
 }
 

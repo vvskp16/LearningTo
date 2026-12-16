@@ -12,12 +12,11 @@ import { layoutTree, type TreeGeometry } from "@/lib/tree/geometry";
 import type { LeafStatus } from "@/lib/tree/leaf";
 import type { RecentEntry } from "@/lib/tree/recent";
 import { BranchIcon, StageIcon, StageMark } from "./StageGlyph";
+import { KEY_STAGES, stageWord } from "@/lib/plant/stage-words";
 import "./home-garden.css";
 
 const GardenScene = dynamic(() => import("./GardenScene").then((module) => module.GardenScene), { ssr: false });
-const STAGES = [
-  ["seed", "Planted"], ["sapling", "Practised"], ["blossom", "Recalled"], ["green-fruit", "Held a week"], ["ripe-fruit", "Held a month"],
-] as const;
+const STAGES = KEY_STAGES.filter((s) => s !== null).map((s) => [s, stageWord(s)] as const);
 const PARTS: BotanicalPart[] = ["leaf", "flower", "fruit"];
 const PALETTE_KEY = "learningto.treePalette";
 

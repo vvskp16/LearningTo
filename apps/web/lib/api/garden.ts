@@ -6,7 +6,8 @@
  * without `domain`, `areas` or `outline`. Without them the skill tree would crash. With these
  * defaults it draws every skill and fills in leaves from the learner's planted beds.
  */
-import type { ApiArea, ApiCatalogSkill, ApiGarden } from "./types";
+import { firstCheckOpensAt } from "@/lib/plant/evidence";
+import type { ApiArea, ApiCatalogSkill, ApiGarden, ApiMemory } from "./types";
 
 export const FALLBACK_DOMAIN = "Other";
 
@@ -49,6 +50,17 @@ export function skillForConcept(
   return null;
 }
 
+/**
+ * When a concept's next check really opens: the later of the scheduler's due time and a day after
+ * the last practice or answer seen (the API's rule). Practising moves the second, so this can be
+ * later than `memory.due_at`. Every sentence naming when a check opens reads this.
+ */
+export function checkOpensAt(memory: ApiMemory): number {
+  const due = Date.parse(memory.due_at);
+  const gap = firstCheckOpensAt(memory);
+  return gap !== null && Number.isFinite(gap) ? Math.max(due, gap) : due;
+}
+
 /** Why there's no check to take right now, so the empty state can say something true for this learner. */
 export type CheckIdle =
   | { kind: "unplanted" }
@@ -62,9 +74,8 @@ export function checkIdle(garden: ApiGarden): CheckIdle {
   const practice = fresh ? { id: fresh.id, title: fresh.title } : null;
   const next = garden.beds
     .flatMap((b) => b.concepts)
-    .map((c) => c.memory?.due_at)
-    .filter((d): d is string => !!d)
-    .map(Date.parse)
+    .map((c) => (c.memory ? checkOpensAt(c.memory) : null))
+    .filter((d): d is number => d !== null)
     .sort((a, b) => a - b)[0];
   return next === undefined ? { kind: "unstarted", practice } : { kind: "waiting", next, practice };
 }

@@ -1,15 +1,15 @@
 /** What a leaf shows: its existing growth stage, or that it has not started. */
 import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiConcept } from "@/lib/api/types";
-import { STAGE_EARNED_BY, STAGE_LABEL, type GrowthStage, type HealthBand, type PlantState } from "@/lib/plant/lifecycle";
+import type { GrowthStage, HealthBand, PlantState } from "@/lib/plant/lifecycle";
+import { NOT_PLANTED, STAGE_EARNED_BY, stageWord } from "@/lib/plant/stage-words";
 import { statusPhrase } from "@/lib/plant/status";
-import { pct } from "@/lib/ui";
 
 export interface LeafStatus {
   /** Null until the learner plants the skill this leaf belongs to. */
   stage: GrowthStage | null;
   health: HealthBand | null;
-  /** Short text beside the leaf's name, in the words Today uses: "Sapling, recall strong", "Seedling, check ready", "Not started". */
+  /** Short text beside the leaf's name, in the words Today uses: "Recalled, recall strong", "Practised, check ready", "Not planted". */
   label: string;
   /** What earned the stage, or how to begin. */
   earned: string;
@@ -24,7 +24,7 @@ export function leafStatus(concept: ApiConcept | undefined, now: number, target:
     return {
       stage: null,
       health: null,
-      label: "Not started",
+      label: NOT_PLANTED,
       earned: "Plant its skill to start growing it.",
       due: false,
       checkLine: null,
@@ -32,7 +32,7 @@ export function leafStatus(concept: ApiConcept | undefined, now: number, target:
     };
   }
   const state = plantFor(concept, now, target);
-  const stage = STAGE_LABEL[state.stage];
+  const stage = stageWord(state.stage);
   const m = concept.memory;
   const health = m ? state.health : null;
   return {
@@ -44,7 +44,7 @@ export function leafStatus(concept: ApiConcept | undefined, now: number, target:
     checkLine: !m
       ? null
       : concept.due
-        ? `Recall check ready now · recall about ${pct(state.recall)}`
+        ? "Recall check ready now"
         : `Next check ${whenDue(Date.parse(m.due_at), now)}`,
     state,
   };
