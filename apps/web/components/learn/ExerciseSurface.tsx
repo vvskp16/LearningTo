@@ -45,10 +45,10 @@ const prompt = createComponentImplementation({
       <p className={`flex flex-wrap gap-x-1.5 font-mono text-caption uppercase tracking-wide ${isCheck ? "text-sky" : "text-ink-3"}`}>
         {isCheck ? (
           <>
-            {/* Each part stays whole when the line wraps, so "no help" never splits across lines. */}
-            <span className="whitespace-nowrap">Check{position ? ` ${position}` : ""} ·</span>
-            <span>{props.context} ·</span>
-            <span className="whitespace-nowrap">no help</span>
+            {/* A separator always travels with the text after it, so a wrap never leaves "·" at a line end. */}
+            <span className="whitespace-nowrap">Check{position ? ` ${position}` : ""}</span>
+            <span>· {props.context}</span>
+            <span className="whitespace-nowrap">· no help</span>
           </>
         ) : "Practice · help allowed"}
       </p>
