@@ -283,18 +283,18 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
   }, [card, size, phone]);
 
   // Concept tips are spread so that, in the biggest skill's view, markers stand clear of each other and of the selection's halo.
-  const minGap = phone ? 52 : size.w >= 1100 ? 78 : 72;
+  const minGap = phone ? 62 : size.w >= 1100 ? 100 : 90;
   const spread = useMemo(() => {
     if (!size.w || !size.h) return 0;
     const ref = [...tree.nodes.values()].filter((n) => n.kind === "subarea").sort((a, b) => b.leaves - a.leaves)[0];
     if (!ref) return 0;
     const refInset: Inset = { ...inset, l: phone ? inset.l : size.w >= 1100 ? 330 : 296 };
     const k0 = fitInset(zoneBox(tree, geo, ref, geo.nodes), size.w, size.h, refInset, phone ? 30 : 44, 1.5).k;
-    const w1 = Math.min(300, minGap / k0);
+    const w1 = Math.min(420, minGap / k0);
     // The spread widens the tree a little, so measure again with it.
     const p1 = paintTree(tree, geo, w1);
     const k1 = fitInset(zoneBox(tree, geo, ref, p1.pos), size.w, size.h, refInset, phone ? 30 : 44, 1.5).k;
-    return Math.round(Math.min(300, minGap / k1) / 8) * 8;
+    return Math.round(Math.min(420, minGap / k1) / 8) * 8;
   }, [tree, geo, size.w, size.h, inset, phone, minGap]);
   const painted = useMemo(() => paintTree(tree, geo, spread), [tree, geo, spread]);
 

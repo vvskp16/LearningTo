@@ -122,9 +122,9 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
         const p = pos.get(id)!;
         const h = home.get(id)!;
         const off = Math.hypot(p.x - h.x, p.y - h.y);
-        if (off > 190) {
-          p.x = h.x + ((p.x - h.x) / off) * 190;
-          p.y = h.y + ((p.y - h.y) / off) * 190;
+        if (off > 280) {
+          p.x = h.x + ((p.x - h.x) / off) * 280;
+          p.y = h.y + ((p.y - h.y) / off) * 280;
         }
       }
       if (!moved) break;
