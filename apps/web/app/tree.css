@@ -598,6 +598,8 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 .tree-plant[data-hide]:hover .tree-plant-text, .tree-plant[data-hide]:focus-visible .tree-plant-text {
   opacity: 1; z-index: 9; background: var(--glass); box-shadow: 0 0 0 5px var(--glass); border-radius: 6px;
 }
+/* the selected label keeps its own backing, so it reads cleanly where it meets the lit path */
+.tree-plant[data-current="true"] .tree-plant-text { background: var(--glass); box-shadow: 0 0 0 5px var(--glass); border-radius: 6px; }
 /* a smaller halo, so it never reaches the next marker */
 .tree-plant[data-current="true"] .tree-plant-art::before { inset: -14px; }
 .tree-plant[data-current="true"] .tree-plant-art::after { inset: -8px; }

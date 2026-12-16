@@ -98,7 +98,7 @@ export function layoutLabels({ plants, areas, obstacles, soft = [], safe }: { pl
       let softHit = 0;
       for (const o of soft) softHit += overlap(c.rect, o);
       if (p.optional) hit += softHit;
-      const score = outside(c.rect, safe) * 6 + c.extra + hit * 2 + (p.optional ? 0 : softHit * 0.4);
+      const score = outside(c.rect, safe) * 6 + c.extra + hit * 2 + (p.optional ? 0 : softHit * 1.5);
       if (!best || score < best.score) best = { c, hit, score };
     }
     const clear = best!.hit === 0 && outside(best!.c.rect, safe) === 0;
