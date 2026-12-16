@@ -142,11 +142,17 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
         let pick: { side: string; box: Box; dy: number; short: boolean; nx: number } | null = null;
         // Stay beside the plant: name-only before any nudge, and never further than a plant's half height.
         const reach = marker * 0.4;
-        search: for (const [bw, bh, short, nudge] of [[w, h, false, 0], [sw, sh, true, 0], [w, h, false, 1], [sw, sh, true, 1]] as const) {
+        // The selected plant keeps its status line: its own lit path arrives from one side, so that path does not count against it.
+        const chosenOne = rank(el) >= 2;
+        const clearOf = (box: Box) => (chosenOne ? !obstacles.some((o) => !pathBoxes.includes(o) && hits(box, o)) && box.l >= 0 && box.r <= width && !markers.some((m) => m.id !== tip.id && hits(box, m.box)) : free(box, tip.id));
+        const order = chosenOne
+          ? ([[w, h, false, 0], [w, h, false, 1], [sw, sh, true, 0], [sw, sh, true, 1]] as const)
+          : ([[w, h, false, 0], [sw, sh, true, 0], [w, h, false, 1], [sw, sh, true, 1]] as const);
+        search: for (const [bw, bh, short, nudge] of order) {
           for (const dy of nudge ? [-bh * 0.5, bh * 0.5, -bh * 0.9, bh * 0.9].filter((d) => Math.abs(d) <= reach) : [0]) {
             for (const side of ["l", "r"]) {
               const box = boxFor(side, bw, bh, dy);
-              if (free(box, tip.id)) {
+              if (clearOf(box)) {
                 pick = { side, box, dy, short, nx: 0 };
                 break search;
               }

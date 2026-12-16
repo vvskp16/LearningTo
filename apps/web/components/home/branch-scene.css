@@ -130,7 +130,7 @@
 .branch-name[data-quiet]:not(:hover, :focus-visible) {
   opacity: 0;
 }
-.branch-name[data-short] small {
+.branch-scene .branch-name[data-short] small {
   display: none;
 }
 .branch-scene.turning .branch-name {
@@ -281,7 +281,7 @@
 .growth-tip[data-side="r"] span :is(b, small) {
   margin-left: 0;
 }
-.growth-tip[data-short] small {
+.branch-scene .growth-tip[data-short] small {
   display: none;
 }
 .growth-tip b {
