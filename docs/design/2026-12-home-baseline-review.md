@@ -2,6 +2,14 @@
 
 Status: findings from the visual-reviewer agent on the current home (`/`), before the pilot redesign. Date: 2026-12-14.
 
+Status update, 2026-12-16: Today is now the home at `/`, and the reviewed skill tree screen lives at `/tree`. Commit `02bdb92` resolves these findings on `/tree`. Neither the visual reviewer nor a screen reader has rechecked them.
+
+- **Finding 4, phone sheet.** Below 1024 px the concept sheet is a labelled modal dialog. It focuses its heading, makes the page behind it inert, keeps Tab inside and returns focus to its opener on close.
+- **Finding 5, focus and planting.** Moving between levels focuses the new level's heading. Planting is announced ("Planted Mental addition: 1 concept is now a seed.").
+- **Finding 8, page side only.** The page uses the header's 72rem container, so the page title shares the logo's left edge, and the page uses the app's one canvas colour. The header's own alignment, including where the nav and search end, is left for the header work.
+- **Tests.** `apps/web/e2e/tree-sheet.spec.ts` covers findings 4 and 5 at 390 px. Those tests do not cover wider widths.
+- **Still open.** Findings 1–3, 6, 7 and 9–12.
+
 ## At a glance
 
 - **Verdict: needs changes.** A returning learner can start checks, a new learner can plant a skill, and search works with the keyboard. But the screen hides learning state and does not explain itself.
@@ -9,7 +17,7 @@ Status: findings from the visual-reviewer agent on the current home (`/`), befor
   - Due checks and fading show only in the banner, not on the rows or the tree (J3, J5).
   - Coming back after a lapse looks the same as an ordinary return (J4).
   - A first visit gets no explanation, and the primary action plants a skill the learner did not choose (J1).
-- **Accessibility defects to fix in any direction.**
+- **Accessibility defects to fix in any direction.** All three were fixed on `/tree` on 2026-12-16 (see the status update above).
   - The phone skill sheet is not a modal dialog.
   - Focus is lost after selecting a level or planting.
   - Planting is not announced.

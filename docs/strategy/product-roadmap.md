@@ -5,7 +5,7 @@
 ## At a glance
 
 - **Destination.** Establish that an adult can still perform a valuable capability on a fresh unaided task after 30 days.
-- **Current stage.** Thesis and demo are in place. Select one repeatable use case with checkable outcomes.
+- **Current stage.** Thesis and demo are in place, and the demo now records each check's exposure gap and whether its problem was unseen. Select one repeatable use case with checkable outcomes.
 - **Next gate.** Run the loop manually with likely learners and establish a grading rule, verified variants, and actual exposure timestamps.
 - **Sequence.** Instrument the evidence loop, validate 30-day outcomes, test adaptation, replicate in a second domain, then scale.
 - **Stop or revise.** Use demand, assessment validity, missed follow-ups, and workload to decide whether to advance.
@@ -18,7 +18,7 @@ The first meaningful promise is narrower and testable. **A learner can still do 
 
 ## Where we are
 
-We have a product thesis, research behind spaced retrieval, and a working demo for sheet music and mental addition. The demo exercises shared widgets, help, scheduling, and saved progress. The interactive unit-price mockup explores constructed responses, relearning after a miss, and a longer-gap application check. Those builds establish feasibility. We have yet to establish durable learning in real learners, a first use case they will return for, or an advantage from a more personalized scheduler. [Working app](../../README.md) · [Interactive mockup](../../design/samples/recall-cycle.html)
+We have a product thesis, research behind spaced retrieval, and a working demo for sheet music and mental addition. The demo exercises shared widgets, help, scheduling, and saved progress. The interactive unit-price mockup explores constructed responses, relearning after a miss, and a longer-gap application check. Those builds establish feasibility. Since 16 December 2026 the demo also applies part of the stage 4 evidence rules: it measures each check's gap from the last relevant exposure, marks whether the problem was unseen, earns stages only from unseen unaided passes on separate dates, and exposes a read-only evidence audit route. Those are implementation changes with tests, not learner evidence. We have yet to establish durable learning in real learners, a first use case they will return for, or an advantage from a more personalized scheduler. [Working app](../../README.md) · [Interactive mockup](../../design/samples/recall-cycle.html)
 
 ## Stages and decision gates
 
@@ -48,4 +48,4 @@ Stages 3 and 4 can overlap. Draft and hand-score a few tasks while testing the u
 
 ## The next decision
 
-Pick the first capability with a recurring use and an observable success condition. Run it manually from initial attempt to delayed check with a small group of likely learners. Establish how we will grade fresh examples and capture the exposure gap before committing to a larger build. The app's current gap uses the last scheduler review, and its fruit stages count from the first solve. Align those rules with actual exposure before treating demo progress as durable-recall evidence. [Evidence rules and current implementation gap](2026-12-recall-product.md#product-theory-and-scheduling)
+Pick the first capability with a recurring use and an observable success condition. Run it manually from initial attempt to delayed check with a small group of likely learners. Establish how we will grade fresh examples and capture the exposure gap before committing to a larger build. The app now measures the gap from the last relevant exposure and earns stages only from unseen, unaided passes. Before treating demo progress as durable-recall evidence, decide whether a solve with help may schedule a check, and add a check format other than multiple choice, a review path for ambiguous grades, and application tasks. [Evidence rules and remaining implementation gaps](2026-12-recall-product.md#product-theory-and-scheduling)

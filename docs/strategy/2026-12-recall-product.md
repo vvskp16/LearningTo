@@ -8,7 +8,7 @@ December 2026 · Research brief and first product specification
 - **Practice dose.** Retrieval and spacing support durable learning. Individual practice needs depend on the learner, the material, and the desired retention gap.
 - **Evidence.** Record the first unaided response on an unseen comparable task after the last relevant exposure. Keep assistance and evidence separate.
 - **Experience.** Show earned progress in the orchard and offer relearning after a miss. The unit-price mockup walks through the full cycle.
-- **Pilot gap.** The demo uses scheduler review time and first-solve age. Record actual exposure and enforce fresh assessments before claiming a durable hold.
+- **Pilot gap.** As of 16 December 2026 the demo measures each check's gap from the last relevant exposure, records whether its problem was unseen, and earns stages only from unseen unaided passes. Still open: a solve with help also schedules a check (founder decision pending), an exhausted item bank serves a check that earns nothing instead of deferring it, checks are multiple choice, ambiguous grades have no review path, and there are no application tasks. These are implementation changes, not learner evidence.
 - **Validation.** Compare the adaptive loop with fixed spacing on delayed recall and test the orchard's contribution independently.
 
 The [Product Vision and Strategy](product-vision-and-strategy.md) captures the product direction, requirements, and success measures.
@@ -48,7 +48,15 @@ Use the existing FSRS-5 implementation as a **starting scheduler**, with its 90%
 
 Keep an **exposure record** separate from the **evidence record**. Record concept, item family and version, prompt format, time, result, hints or solution seen, and grader confidence or adjudication. Intentional concept-relevant practice, feedback and answer exposure reset the clean gap for measuring durability. Simply viewing the orchard does not. Use an unseen, comparable, independently graded item, with an explicit “I don’t know yet” option and no answer alternatives for production tasks. Score the first committed response. A response after any disclosure becomes practice. If all suitable items were seen, offer practice and postpone the evidence check. In the pilot, off-app study can be self-reported and reported separately from observed in-app spacing.
 
-**What's different from the present app.** The current gate uses the last scheduler review, and the later fruit stages measure elapsed time since the first solve. A recent practice session can therefore precede a check that looks like a month-long hold. Before claiming such a hold, the gate and stage must use the last relevant exposure, preserve its timestamp on the scored attempt, and require a genuinely unseen assessment. Current multiple-choice items can stay in practice. For a named recall claim, add independently graded short answers or performance tasks.
+**What the present app does, as of 16 December 2026.** The gap is measured from the last relevant exposure: a practice answer, opened help or a shown check answer. A check opens a day or more after it, and each check attempt records its `gap_days` and whether its problem was `fresh`. Practice or help on the concept voids an open check. Re-sending the same answer replays the stored decision, and a different answer to a resolved item returns `409`. Stages come only from qualifying passes: unaided, correct, on an unseen problem, at a gap of at least one day. Recalled (blossom) needs one. Held a week (green fruit) needs a later pass at a gap of at least seven days, on another date. Held a month (ripe fruit) needs a pass at a gap of at least 30 days and passes on at least three dates. `GET /api/learners/{id}/evidence` lists each closed check with its gap, freshness and whether it counts, for audit. These rules are implemented and tested in code. They have not yet been observed with learners. [Stage rule](../../apps/web/lib/plant/lifecycle.ts) · [Loop rules](../../apps/api/learningto_api/services/loop.py) · [Evidence audit route](../../apps/api/README.md#evidence-audit)
+
+**What still differs from this specification.**
+
+- **Help and scheduling.** A solve with help still starts the memory and schedules a check. The flow below schedules one only after an independent success. This awaits a founder decision.
+- **Exhausted item bank.** When every problem has been seen, the app still serves a check and updates the schedule, marking it not fresh so it earns no stage. The specification offers practice and postpones the check.
+- **Response format.** Checks are multiple choice. Multiple choice can stay in practice. For a named recall claim, add independently graded short answers or performance tasks.
+- **Grading review.** There is no review path for an ambiguous item or an uncertain grade before it can advance a milestone.
+- **Application.** No application tasks exist, so Held a month does not yet require application in a changed context, as the Tree milestone does.
 
 ## End-to-end user flow
 
