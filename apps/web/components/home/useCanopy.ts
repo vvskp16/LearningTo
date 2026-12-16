@@ -75,19 +75,26 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
       }
       const marker = (buttons.values().next().value as HTMLElement | undefined)?.offsetWidth ?? 0;
       const sizes = labels.map((el) => ({ w: el.offsetWidth / 2, h: el.offsetHeight / 2, lit: el.classList.contains("lit") }));
+      const narrow = width < 550;
       const named = tips.flatMap((tip) => {
         const el = buttons.get(tip.id);
         const text = el?.querySelector("span") ?? null;
-        return el && text && el.dataset.label ? [{ el, tip, w: text.offsetWidth, h: text.offsetHeight }] : [];
+        if (!el || !text || !el.dataset.label || (narrow && !el.dataset.front)) return [];
+        delete el.dataset.short;
+        const name = text.querySelector("b");
+        return [{ el, tip, w: text.offsetWidth, h: text.offsetHeight, sw: name?.offsetWidth ?? text.offsetWidth, sh: name?.offsetHeight ?? text.offsetHeight }];
       });
 
+      const pathBoxes: Box[] = [];
       const end = tips.find((t) => t.id === lit.current?.concept) ?? null;
       track.forEach((p, k) => {
         if (k % 2) return;
         const x = (p.x / 690) * width,
           y = (p.y / 556) * height;
         if (end && Math.hypot(x - (end.x / 690) * width, y - (end.y / 556) * height) < marker * 1.1) return;
-        obstacles.push(around(x, y, 9, 9));
+        const box = around(x, y, 9, 9);
+        obstacles.push(box);
+        pathBoxes.push(box);
       });
       const spots = tips.map((tip) => ({ id: tip.id, x: tip.x / 690, y: tip.y / 556 }));
       for (const tip of tips) {
@@ -105,21 +112,49 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
       // The selected concept is placed first, then the rest.
       const rank = (el: HTMLElement) => (el.getAttribute("aria-pressed") === "true" ? 2 : 0) + (el.dataset.due ? 1 : 0);
       named.sort((p, q) => rank(q.el) - rank(p.el));
-      for (const { el, tip, w, h } of named) {
-        const x = tip.x / 690 * width;
-        const y = tip.y / 556 * height;
-        // The name starts past the selection ring (the CSS margin `--ring-gap`), not at the marker's edge.
-        const gap = marker / 2 + RING_GAP;
-        const left = { l: x - gap - w, t: y - h / 2, r: x - gap, b: y + h / 2 };
-        const right = { l: x + gap, t: y - h / 2, r: x + gap + w, b: y + h / 2 };
-        const fits = free(left, tip.id) ? "l" : free(right, tip.id) ? "r" : "";
-        // Where neither side is clear (a phone), the name waits for a tap or focus; the selection always says its name.
-        const crowded = !fits && rank(el) < 2;
-        const side = fits || "l";
-        if (el.dataset.side !== side) el.dataset.side = side;
+      const extra = narrow ? width * 0.012 : width * 0.02;
+      for (const { el, tip, w, h, sw, sh } of named) {
+        const x = (tip.x / 690) * width;
+        const y = (tip.y / 556) * height;
+        // The name starts past the selection ring and the plant's glow (the CSS margin), not at the marker's edge.
+        const gap = marker / 2 + RING_GAP + extra;
+        const boxFor = (side: string, bw: number, bh: number, dy: number): Box =>
+          side === "l" ? { l: x - gap - bw, t: y - bh / 2 + dy, r: x - gap, b: y + bh / 2 + dy } : { l: x + gap, t: y - bh / 2 + dy, r: x + gap + bw, b: y + bh / 2 + dy };
+        // Flip left or right, nudge up or down, and drop the status line only when nothing else fits.
+        let pick: { side: string; box: Box; dy: number; short: boolean; nx: number } | null = null;
+        search: for (const [bw, bh, short] of [[w, h, false], [sw, sh, true]] as const) {
+          for (const dy of [0, -bh * 0.9, bh * 0.9, -bh * 1.8, bh * 1.8]) {
+            for (const side of ["l", "r"]) {
+              const box = boxFor(side, bw, bh, dy);
+              if (free(box, tip.id)) {
+                pick = { side, box, dy, short, nx: 0 };
+                break search;
+              }
+            }
+          }
+        }
+        let crowded = false;
+        if (!pick) {
+          if (rank(el) >= 2) {
+            // The selection always says its name: on the roomier side, shifted to stay inside the scene.
+            const side = x - gap >= width - x - gap ? "l" : "r";
+            const box = boxFor(side, w, h, 0);
+            const nx = box.l < 0 ? -box.l : box.r > width ? width - box.r : 0;
+            pick = { side, box: { l: box.l + nx, t: box.t, r: box.r + nx, b: box.b }, dy: 0, short: false, nx };
+          } else {
+            crowded = true;
+            pick = { side: "l", box: boxFor("l", w, h, 0), dy: 0, short: false, nx: 0 };
+          }
+        }
+        if (el.dataset.side !== pick.side) el.dataset.side = pick.side;
+        if (pick.short) el.dataset.short = "";
+        el.style.setProperty("--nx", pick.nx + "px");
+        el.style.setProperty("--ny", pick.dy.toFixed(1) + "px");
         if (crowded) el.dataset.crowded = "";
-        else delete el.dataset.crowded;
-        obstacles.push(side === "l" ? left : right);
+        else {
+          delete el.dataset.crowded;
+          obstacles.push(pick.box);
+        }
       }
 
       // Area names lie along their own bough, on the stretch that is clear of plants, plant names, the lit path and
@@ -129,7 +164,8 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
         const { w, h, lit: isLit } = sizes[i];
         const nominal = { x: (points[i].x / 690) * width, y: (points[i].y / 556) * height };
         const spots = tracks[i]
-          .map((p) => ({ x: (p.x / 690) * width, y: (p.y / 556) * height, turn: Math.max(-24, Math.min(24, (p.angle * 180) / Math.PI)) }))
+          .map((p) => ({ x: (p.x / 690) * width, y: (p.y / 556) * height, turn: width < 480 ? 0 : Math.max(-24, Math.min(24, (p.angle * 180) / Math.PI)) }))
+          .flatMap((p) => [p, { ...p, y: p.y - h * 1.5 }, { ...p, y: p.y + h * 1.5 }])
           .sort((p, q) => Math.hypot(p.x - nominal.x, p.y - nominal.y) - Math.hypot(q.x - nominal.x, q.y - nominal.y));
         let chosen: { x: number; y: number; turn: number; shrink: number } | null = null;
         search: for (const shrink of [1, 0.82, 0.68]) {
@@ -146,11 +182,11 @@ export function useCanopy(garden: ApiGarden, style: TreeStyle, activate: (id: nu
         }
         const clear = !!chosen;
         if (!chosen) {
-          // Nowhere fully clear: at least keep off the plants.
+          // Nowhere fully clear: at least keep off the plants and the lit path.
           for (const shrink of [1, 0.82, 0.68]) {
             const spot = spots.find((p) => {
               const box = around(p.x, p.y, w * shrink, h * shrink, 2);
-              return box.l >= 0 && box.r <= width && !markers.some((m) => hits(box, m.box));
+              return box.l >= 0 && box.r <= width && !markers.some((m) => hits(box, m.box)) && !pathBoxes.some((o) => hits(box, o));
             });
             if (spot) {
               chosen = { ...spot, shrink };

@@ -579,3 +579,7 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   .tree-info[data-peek] .tree-glass-card header { margin-top: 0; }
   .tree-info[data-peek] .tree-glass-card .tree-close { position: absolute; right: 14px; top: 38px; }
 }
+
+.tree-plant[data-wrap] .tree-plant-line { white-space: normal; }
+.tree-plant:not([data-wrap]) .tree-plant-line, .tree-plant:not([data-wrap]) .tree-plant-name { white-space: nowrap; }
+@media (max-width: 639px) { .tree-area-count { display: none; } }
