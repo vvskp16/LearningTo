@@ -1,8 +1,11 @@
 /**
  * A calendar reminder for the next check, made in the browser: no account and
  * no server needed. The learner's clock can run ahead in the demo, so the
- * event is placed on the real calendar by removing that offset.
+ * event is placed on the real calendar by removing that offset. The demo skips
+ * whole days, so the offset is counted in whole days: the minutes between
+ * loading the page and clicking, or a little clock skew, never move the event.
  */
+const DAY_MS = 86_400_000;
 const pad = (n: number) => String(n).padStart(2, "0");
 const date = (d: Date) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
 const stamp = (d: Date) =>
@@ -10,8 +13,11 @@ const stamp = (d: Date) =>
 const text = (s: string) => s.replace(/[\\,;]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
 
 export function checkEvent(dueAt: number, learnerNow: number, origin: string, count = 1): string {
-  const real = new Date(dueAt - (learnerNow - Date.now()));
-  const allDay = real.getHours() === 0 && real.getMinutes() === 0;
+  // Checks fall due at the start of the learner's day: decide that on their clock, before shifting.
+  const due = new Date(dueAt);
+  const allDay = due.getHours() === 0 && due.getMinutes() === 0;
+  const real = new Date(due);
+  real.setDate(real.getDate() - Math.round((learnerNow - Date.now()) / DAY_MS));
   const next = new Date(real);
   next.setDate(next.getDate() + 1);
   const when = allDay
