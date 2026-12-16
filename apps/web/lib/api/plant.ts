@@ -1,19 +1,24 @@
 /** Turn an API concept into a plant, using the scheduler's memory. */
-import { derivePlant, type PlantState } from "@/lib/plant/lifecycle";
+import { derivePlant, type Attempt, type PlantState } from "@/lib/plant/lifecycle";
 import type { ApiConcept } from "./types";
+
+/** A concept's attempts as the lifecycle reads them. */
+export function attemptsOf(concept: ApiConcept): Attempt[] {
+  return concept.attempts.map((a) => ({
+    at: Date.parse(a.at),
+    kind: a.kind,
+    outcome: a.outcome,
+    gapDays: a.gap_days,
+    fresh: a.fresh,
+  }));
+}
 
 export function plantFor(concept: ApiConcept, now: number, targetRecall = 0.9): PlantState {
   const m = concept.memory;
   return derivePlant(
     {
       plantedAt: Date.parse(concept.planted_at),
-      attempts: concept.attempts.map((a) => ({
-        at: Date.parse(a.at),
-        kind: a.kind,
-        outcome: a.outcome,
-        gapDays: a.gap_days,
-        fresh: a.fresh,
-      })),
+      attempts: attemptsOf(concept),
     },
     now,
     {

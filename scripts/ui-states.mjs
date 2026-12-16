@@ -30,6 +30,34 @@ export const STATES = {
     { name: "answered", mutates: true, seeds: ["growing", "lapsed"], steps: [{ css: "fieldset label" }, { role: "button", name: "Check answer", wait: 800 }] },
     focusRing,
   ],
+  // The "Grow one yourself" sandbox runs in the browser only; clicking it never records anything for the learner.
+  // Seven Tabs pass the header (logo, three links, Day, Night) and land on the stage strip.
+  "/garden": [
+    {
+      name: "sandbox-grown",
+      steps: [
+        { role: "button", name: "Solve with help" },
+        { role: "button", name: "A day" },
+        // The plant grows leaf by leaf, about 3 s a stage; seed to blossom needs the long wait.
+        { role: "button", name: "Recalled it", wait: 13000 },
+      ],
+    },
+    { name: "keyboard-focus", steps: [{ press: "Tab", times: 7 }] },
+  ],
+  // A skill's bed. The growing and lapsed learners have one check on Lines and spaces, so selecting it
+  // shows "Your checks" with a row; phones select from the list, wider screens from the map.
+  "/skills/read-sheet-music": [
+    {
+      name: "concept-with-checks",
+      seeds: ["growing", "lapsed"],
+      steps: [{ css: 'button[aria-pressed]:visible:has-text("Lines and spaces")', wait: 400 }],
+    },
+    {
+      name: "selected-focus",
+      seeds: ["growing", "lapsed"],
+      steps: [{ css: 'main button[aria-pressed="true"]:visible', do: "focus" }],
+    },
+  ],
   "/check": [
     { name: "choice-selected", seeds: ["growing", "lapsed"], steps: [{ css: "fieldset label" }] },
     focusRing,

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loading, Problem } from "@/components/app/States";
 import { RecallGauge, RootsGauge } from "@/components/garden/Gauges";
 import { Plant } from "@/components/plant/Plant";
+import { CheckLog } from "@/components/skill/CheckLog";
 import { api, ApiError } from "@/lib/api/client";
 import { useLearner } from "@/lib/api/learner";
 import { plantFor, whenDue } from "@/lib/api/plant";
@@ -15,6 +16,7 @@ import {
   nextGrowthStep,
   type PlantState,
 } from "@/lib/plant/lifecycle";
+import { firstCheckOpensAt } from "@/lib/plant/evidence";
 import { STATUS_CLASS, healthPhrase, plantStatus } from "@/lib/plant/status";
 import { btn, pct } from "@/lib/ui";
 
@@ -173,7 +175,7 @@ function Tile({
       aria-pressed={selected}
       style={style}
       className={`absolute flex flex-col items-center rounded-lg border-2 bg-surface px-1.5 pb-2 pt-1 text-center transition-colors ${
-        selected ? "border-action shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-action)_25%,transparent)]" : "border-transparent hover:border-rule"
+        selected ? "border-deck bg-sunk" : "border-transparent hover:border-rule"
       }`}
     >
       <Plant state={state} name={concept.title} seed={concept.id} size={92} />
@@ -225,7 +227,7 @@ function ConceptList({
                     aria-pressed={isSelected}
                     onClick={() => onSelect(c.id)}
                     className={`flex w-full items-center gap-3 rounded-lg border-2 px-2 py-1 text-left transition-colors ${
-                      isSelected ? "border-action bg-sunk" : "border-transparent hover:border-rule"
+                      isSelected ? "border-deck bg-sunk" : "border-transparent hover:border-rule"
                     }`}
                   >
                     <Plant state={state} name={c.title} seed={c.id} size={64} className="shrink-0" />
@@ -267,10 +269,12 @@ function Detail({
   const m = concept.memory;
   const next = nextGrowthStep(state);
   const missing = concept.prerequisites.filter((p) => !byId.get(p)?.memory);
-  const checkReason = !m
-    ? "Solve it once first. Its first check opens a day later."
-    : !concept.can_check
-      ? `Checks are a day or more apart. The next one opens ${whenDue(Date.parse(m.last_review_at) + 86_400_000, now)}.`
+  // Before the first check, "Your checks" says when it opens; this line explains a later wait.
+  const hasChecks = concept.attempts.some((a) => a.kind === "check");
+  const opensAt = firstCheckOpensAt(m);
+  const checkReason =
+    m && hasChecks && !concept.can_check && opensAt !== null
+      ? `Checks are a day or more after you last practise. The next one opens ${whenDue(opensAt, now)}.`
       : null;
 
   return (
@@ -351,6 +355,8 @@ function Detail({
           )}
         </div>
         {checkReason && <p className="text-caption text-ink-3">{checkReason}</p>}
+
+        <CheckLog concept={concept} now={now} />
       </div>
     </aside>
   );

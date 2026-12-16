@@ -116,21 +116,47 @@ function localDate(t: number): string {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 }
 
-interface QualifyingPass {
+export interface QualifyingPass {
+  /** Position of the attempt in the time-ordered list it came from. */
+  index: number;
   gap: number;
+  /** The learner's local calendar date of the check. */
   date: string;
 }
 
-/** Checks answered alone, correct, on an unseen problem, a day or more after the last exposure. */
-function qualifyingPasses(attempts: readonly Attempt[]): QualifyingPass[] {
+/**
+ * Checks answered alone, correct, on an unseen problem, a day or more after the last exposure.
+ * `attempts` must be one concept's attempts in time order.
+ */
+export function qualifyingPasses(attempts: readonly Attempt[]): QualifyingPass[] {
   const passes: QualifyingPass[] = [];
   attempts.forEach((a, i) => {
     if (a.kind !== "check" || a.outcome !== "alone" || a.fresh === false) return;
     const gap = gapDaysFor(attempts, i);
     if (gap === null || gap < MIN_CHECK_GAP_DAYS) return;
-    passes.push({ gap, date: localDate(a.at) });
+    passes.push({ index: i, gap, date: localDate(a.at) });
   });
   return passes;
+}
+
+/** The stages only qualifying passes can earn. */
+export type CheckStage = "blossom" | "green-fruit" | "ripe-fruit";
+
+/**
+ * The highest stage these qualifying passes earn, or null when there are none.
+ * Recalled (blossom) needs one pass. Held a week (green fruit) needs a pass a week or more
+ * after its exposure, following an earlier pass on another date. Held a month (ripe fruit)
+ * needs a pass a month or more after its exposure and passes on three dates.
+ */
+export function stageFromPasses(passes: readonly QualifyingPass[]): CheckStage | null {
+  if (passes.length === 0) return null;
+  const heldMonth =
+    passes.some((p) => p.gap >= RIPE_GAP_DAYS) && new Set(passes.map((p) => p.date)).size >= RIPE_DISTINCT_DATES;
+  if (heldMonth) return "ripe-fruit";
+  const firstPassDate = passes[0].date;
+  // A week's hold only counts after an earlier pass on another date.
+  const heldWeek = passes.some((p, i) => i > 0 && p.date !== firstPassDate && p.gap >= FRUIT_GAP_DAYS);
+  return heldWeek ? "green-fruit" : "blossom";
 }
 
 export function derivePlant(
@@ -145,19 +171,13 @@ export function derivePlant(
 
   // ---- Growth: earned from qualifying passes, never lost
   const passes = qualifyingPasses(attempts);
-  const firstPassDate = passes[0]?.date;
-  // A week's hold only counts after an earlier pass on another date.
-  const heldWeek = passes.some((p, i) => i > 0 && p.date !== firstPassDate && p.gap >= FRUIT_GAP_DAYS);
-  const heldMonth =
-    passes.some((p) => p.gap >= RIPE_GAP_DAYS) && new Set(passes.map((p) => p.date)).size >= RIPE_DISTINCT_DATES;
+  const checkStage = stageFromPasses(passes);
 
   let stageIndex = 0;
   if (attempts.length > 0) stageIndex = 1;
   if (firstSolve) stageIndex = 2;
   if (attempts.some((a) => a.kind === "practice" && a.outcome === "alone")) stageIndex = 3;
-  if (passes.length > 0) stageIndex = 4;
-  if (heldWeek) stageIndex = 5;
-  if (heldMonth) stageIndex = 6;
+  if (checkStage) stageIndex = GROWTH_STAGES.indexOf(checkStage);
 
   // ---- Health: predicted recall today
   if (firstSolveAt === null) {
