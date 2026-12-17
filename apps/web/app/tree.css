@@ -517,11 +517,11 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
     grid-template-areas: "browser browser" "today side";
     align-items: start;
   }
-  .tree-layout[data-view="tree"] .tree-info { display: block; grid-area: browser; z-index: 7; align-self: start; justify-self: start; margin: 76px 0 0 16px; width: 330px; pointer-events: none; }
+  .tree-layout[data-view="tree"] .tree-info { display: block; grid-area: browser; z-index: 7; align-self: start; justify-self: start; margin: 84px 0 0 16px; width: 330px; pointer-events: none; }
   .tree-layout[data-view="tree"] .tree-sheet { position: static; pointer-events: auto; }
 }
 @media (min-width: 1024px) and (max-width: 1180px) {
-  .tree-layout[data-view="tree"] .tree-info { width: 290px; }
+  .tree-layout[data-view="tree"] .tree-info { width: 272px; }
 }
 
 /* the glass info card */
@@ -644,10 +644,14 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   .tree-night .tree-browser .tree-bar nav ol { flex-wrap: nowrap; overflow: hidden; }
   .tree-night .tree-browser .tree-bar nav li { min-width: 0; flex: 0 1 auto; }
   .tree-night .tree-browser .tree-bar nav li:last-child { flex-shrink: 0; }
-  .tree-night .tree-browser .tree-bar nav li > button { max-width: 17ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tree-night .tree-browser .tree-bar nav li > button { max-width: 17ch; min-width: 3ch; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tree-night .tree-browser .tree-bar nav li > span:not([aria-hidden]) { white-space: nowrap; }
   .tree-bar-search { flex: 0 1 240px; min-width: 150px; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .tree-bar-meter { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1359px) {
+  /* Room is tight: keep the first crumb, the parent and where you are; the middle ones are one click up. */
+  .tree-night .tree-browser .tree-bar nav li:not(:first-child):not(:nth-last-child(-n+2)) { display: none; }
 }

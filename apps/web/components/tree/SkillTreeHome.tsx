@@ -364,6 +364,44 @@ export function SkillTreeHome() {
   const earnedMax = conceptLeaves.length * 7;
   const wide = night && !narrow;
   const search = <TreeSearch tree={tree} leaves={leaves} onChoose={(id) => select(id, "search")} onBrowse={() => select(ROOT_ID, "search")} />;
+  const searchBar = <TreeSearch tree={tree} leaves={leaves} onChoose={(id) => select(id, "search")} onBrowse={() => select(ROOT_ID, "search")} placeholder="Search skills" />;
+
+  // On wide screens the card comes before the map in reading order (it sits left of it); phones keep it under the map.
+  const info = leafNode && (
+    <div className="tree-info" data-glass={view === "tree" ? "true" : undefined} data-peek={peek ? "true" : undefined}>
+      {!peek && <div className="tree-sheet-backdrop lg:hidden" data-sheet-backdrop aria-hidden="true" onClick={() => select(leafNode.parentId!, "panel")} />}
+      <div
+        ref={sheetRef}
+        className="tree-sheet"
+        role={sheetOpen ? "dialog" : undefined}
+        aria-modal={sheetOpen ? true : undefined}
+        aria-labelledby={sheetOpen ? "tree-leaf-h" : undefined}
+        onKeyDown={trapTab}
+      >
+        {sheetOpen && actionError && <Problem message={actionError} />}
+        <LeafDetail
+          tree={tree}
+          node={leafNode}
+          leaf={leaves.get(leafNode.conceptId!)!}
+          concept={progress.get(leafNode.conceptId!)}
+          skill={catalogSkill(leafNode.skillId)!}
+          relations={conceptRelations(leafNode.conceptId!, progress, (id) => {
+            const st = leaves.get(id)?.stage;
+            return !!st && st !== "seed";
+          })}
+          busy={busy}
+          onSelect={(id) => select(id, "panel")}
+          onClose={() => select(leafNode.parentId!, "panel")}
+          onPlant={plant}
+          onOpenAction={() => learnerId && recordRecent(learnerId, leafNode.conceptId!, now)}
+          headingRef={leafHeading}
+          glass={view === "tree"}
+          peek={peek}
+          onToggleSheet={narrow && view === "tree" ? () => setExpanded((e) => !e) : undefined}
+        />
+      </div>
+    </div>
+  );
 
   return (
     <main className={"tree-frame pb-12" + (night ? " tree-night" : "")} data-look={night ? "night" : undefined} data-peek={peek ? "true" : undefined}>
@@ -384,7 +422,8 @@ export function SkillTreeHome() {
       )}
 
       <div className="tree-layout mt-6" data-info={leafNode ? "open" : undefined} data-view={view}>
-        <TodayCard garden={garden} now={now} />
+        {!wide && <TodayCard garden={garden} now={now} />}
+        {wide && info}
 
         <section aria-label="Skill browser" className="tree-card tree-browser flex min-w-0 flex-col overflow-hidden">
           <div className="tree-bar flex flex-wrap items-center gap-2 border-b border-rule/70 px-4 py-2.5">
@@ -408,9 +447,9 @@ export function SkillTreeHome() {
                 )}
               </ol>
             </nav>
-            {wide && <div className="tree-bar-search">{search}</div>}
+            {wide && <div className="tree-bar-search">{searchBar}</div>}
             {wide && earnedMax > 0 && (
-              <div className="tree-bar-stats" role="group" aria-label="Whole tree">
+              <div className="tree-bar-stats" role="group" aria-label="Your progress">
                 <span className="tree-bar-earned">
                   <span>Stages earned: <strong>{earnedTotal}</strong> of {earnedMax}</span>
                   <span className="tree-bar-meter" aria-hidden="true"><span style={{ width: `${Math.round((earnedTotal / earnedMax) * 100)}%` }} /></span>
@@ -477,41 +516,8 @@ export function SkillTreeHome() {
           </div>
         </section>
 
-        {leafNode && (
-          <div className="tree-info" data-glass={view === "tree" ? "true" : undefined} data-peek={peek ? "true" : undefined}>
-            {!peek && <div className="tree-sheet-backdrop lg:hidden" data-sheet-backdrop aria-hidden="true" onClick={() => select(leafNode.parentId!, "panel")} />}
-            <div
-              ref={sheetRef}
-              className="tree-sheet"
-              role={sheetOpen ? "dialog" : undefined}
-              aria-modal={sheetOpen ? true : undefined}
-              aria-labelledby={sheetOpen ? "tree-leaf-h" : undefined}
-              onKeyDown={trapTab}
-            >
-              {sheetOpen && actionError && <Problem message={actionError} />}
-              <LeafDetail
-                tree={tree}
-                node={leafNode}
-                leaf={leaves.get(leafNode.conceptId!)!}
-                concept={progress.get(leafNode.conceptId!)}
-                skill={catalogSkill(leafNode.skillId)!}
-                relations={conceptRelations(leafNode.conceptId!, progress, (id) => {
-                  const st = leaves.get(id)?.stage;
-                  return !!st && st !== "seed";
-                })}
-                busy={busy}
-                onSelect={(id) => select(id, "panel")}
-                onClose={() => select(leafNode.parentId!, "panel")}
-                onPlant={plant}
-                onOpenAction={() => learnerId && recordRecent(learnerId, leafNode.conceptId!, now)}
-                headingRef={leafHeading}
-                glass={view === "tree"}
-                peek={peek}
-                onToggleSheet={narrow && view === "tree" ? () => setExpanded((e) => !e) : undefined}
-              />
-            </div>
-          </div>
-        )}
+        {wide && <TodayCard garden={garden} now={now} />}
+        {!wide && info}
 
         <div className="tree-side flex min-w-0 flex-col gap-4">
           <div className={view === "list" || leafNode ? "hidden lg:block" : ""}>
