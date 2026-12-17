@@ -50,7 +50,7 @@ The **check** is the product's proof. Its success measure is 30-day unaided succ
 ## Visual identity
 
 **Approved.**
-- Plants are drawn from shapes by `components/plant/engine.ts`, from the learner's real lifecycle state. They are the product's distinctive element.
+- Plants are drawn from shapes by `components/plant/engine.ts`, from the learner's real lifecycle state. They are the product's distinctive element. On `/tree` the [tree screen spec](tree-screen-spec.md) replaces this with painted stage images.
 - Saffron (`action`) is reserved for the single primary action on a screen.
 - Help uses its own teal-blue (`help`, `help-bg`), so asking for help never looks like the main action.
 - Space Grotesk for display headings, IBM Plex Sans for everything else.
@@ -272,7 +272,7 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 
 **Approved.**
 - Illustration shows state: stage, health and due.
-- Plants are drawn in code, not from stock imagery or photos.
+- Plants are drawn in code, not from stock imagery or photos. Exception: `/tree` uses a painted art kit made for the app (see the [tree screen spec](tree-screen-spec.md)).
 - During a task, the only illustration is the concept's own plant beside the problem.
 - Motion explains a change (growth after an earned stage, a panel opening) and is skipped under reduced motion.
 - No looping or ambient animation.
