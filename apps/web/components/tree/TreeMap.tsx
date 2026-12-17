@@ -623,6 +623,17 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
           );
         })()}
 
+        {/* In a skill's view its name stands at the foot of the tree, clear of the controls. */}
+        {zone.kind !== "root" && !phone && cam && size.w > 0 && (() => {
+          const at = toScreen(cam, size.w, size.h, geo.base);
+          const x = Math.max(size.w * 0.3, Math.min(at.x, size.w - 680));
+          return (
+            <span className="tree-pill tree-zone-pill" data-static aria-hidden="true" style={{ left: x, top: size.h - 50 }}>
+              <span className="block text-sm font-bold uppercase leading-tight tracking-[0.12em]">{zone.title}</span>
+            </span>
+          );
+        })()}
+
         {placed.map((box, i) => {
           const sign = signs[i];
           const n = sign.node;
