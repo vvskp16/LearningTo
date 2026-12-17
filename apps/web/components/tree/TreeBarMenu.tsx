@@ -25,14 +25,17 @@ export function TreeBarMenu() {
     };
     const esc = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
+      // This Escape closes the menu and nothing else: the tree's own Escape (back to the area) must not also run.
+      e.preventDefault();
+      e.stopPropagation();
       setOpen(false);
       button.current?.focus();
     };
     document.addEventListener("pointerdown", away);
-    document.addEventListener("keydown", esc);
+    document.addEventListener("keydown", esc, true);
     return () => {
       document.removeEventListener("pointerdown", away);
-      document.removeEventListener("keydown", esc);
+      document.removeEventListener("keydown", esc, true);
     };
   }, [open]);
 

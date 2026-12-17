@@ -33,6 +33,8 @@ export interface PlantIn {
 
 export interface AreaIn {
   id: string;
+  /** The name of where the learner is: always drawn, at its best spot. */
+  required?: boolean;
   x: number;
   y: number;
   w: number;
@@ -124,7 +126,7 @@ export function layoutLabels({ plants, areas, obstacles, soft = [], safe }: { pl
         if (score < best.score) best = { x: a.x + dx, y: a.y + dy, score, hit };
       }
     }
-    const hidden = best.hit > 0 || outside(centred(best.x, best.y, a.w, a.h), safe) > 0;
+    const hidden = !a.required && (best.hit > 0 || outside(centred(best.x, best.y, a.w, a.h), safe) > 0);
     out.areas.set(a.id, { x: best.x, y: best.y, hidden });
     if (!hidden) placed.push(centred(best.x, best.y, a.w, a.h));
   }

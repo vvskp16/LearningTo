@@ -426,8 +426,6 @@ export function SkillTreeHome() {
 
       <div className="tree-layout mt-6" data-info={leafNode ? "open" : undefined} data-view={view}>
         {!wide && <TodayCard garden={garden} now={now} />}
-        {wide && info}
-
         <section aria-label="Skill browser" className="tree-card tree-browser flex min-w-0 flex-col overflow-hidden">
           <div className="tree-bar flex flex-wrap items-center gap-2 border-b border-rule/70 px-4 py-2.5">
             {!showToggle && (
@@ -478,6 +476,8 @@ export function SkillTreeHome() {
             )}
             {!showToggle && <TreeBarMenu />}
           </div>
+
+          {wide && info}
 
           {view === "tree" ? (
             <TreeMap

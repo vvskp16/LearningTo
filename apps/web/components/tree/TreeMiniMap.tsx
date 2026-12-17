@@ -69,7 +69,7 @@ export function TreeMiniMap({
             <circle key={i} cx={d.x} cy={d.y} r={d.selected ? 26 : 17} fill={d.color} stroke={d.selected ? "#fff" : "none"} strokeWidth={6} style={{ filter: `drop-shadow(0 0 8px ${d.color})` }} />
           ))}
           {view && (
-            <rect x={view.x} y={view.y} width={view.w} height={view.h} fill="rgba(80,170,230,.14)" stroke="#6fc4f2" strokeWidth={14} rx={18} />
+            <rect x={view.x} y={view.y} width={view.w} height={view.h} fill="rgba(80,170,230,.08)" stroke="#6fc4f2" strokeWidth={8} rx={18} />
           )}
         </svg>
       </button>

@@ -184,9 +184,9 @@ const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: 
       <g>{parts.nearL.map(leafUse)}</g>
 
       {parts.farB.length > 0 && (
-        <g opacity={0.8}>
+        <g>
           <use href="#tm-set-far" fill="#241811" stroke="#0f0806" strokeOpacity={0.5} strokeWidth={1} />
-          <use href="#tm-set-far" fill="#3b2a1e" transform="translate(-1.2 -1)" />
+          <use href="#tm-set-far" fill="#33241a" transform="translate(-1.2 -1)" />
         </g>
       )}
 
@@ -249,7 +249,7 @@ function SceneDefs() {
       </filter>
       <filter id="tm-bark" x="-3%" y="-3%" width="106%" height="106%">
         <feTurbulence type="fractalNoise" baseFrequency="0.025 0.1" numOctaves="3" seed="4" result="n" />
-        <feDiffuseLighting in="n" surfaceScale="2.6" diffuseConstant="1.15" lightingColor="#fff0dc" result="l">
+        <feDiffuseLighting in="n" surfaceScale="3.8" diffuseConstant="1.2" lightingColor="#fff0dc" result="l">
           <feDistantLight azimuth="235" elevation="50" />
         </feDiffuseLighting>
         <feComposite in="l" in2="SourceAlpha" operator="in" result="lc" />
@@ -430,7 +430,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
   }, [tree, zone, selected]);
 
   const plantPx = size.w >= 1100 ? 72 : size.w >= 800 ? 62 : size.w >= 600 ? 52 : 38;
-  const areaFont = size.w >= 900 ? 23 : size.w >= 600 ? 21 : 14;
+  const areaFont = size.w >= 900 ? 27 : size.w >= 600 ? 22 : 14;
 
   const placed = useMemo(() => {
     if (!cam || !size.w) return [];
@@ -482,7 +482,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         info.set(id, { textW: 0, labels: true, centre: at, rot, status: "" });
         // A tilted name takes more room than its own box.
         const h = areaFont + 30 + Math.abs(rot) * 0.9;
-        areaIn.push({ id, x: at.x, y: at.y, w: w * Math.cos((rot * Math.PI) / 180) + h * 0.3, h });
+        areaIn.push({ id, x: at.x, y: at.y, w: w * Math.cos((rot * Math.PI) / 180) + h * 0.3, h, required: n.id === selected.id || n.id === selected.parentId });
       }
     });
     const out = layoutLabels({ plants: plantIn, areas: areaIn, obstacles, soft, safe });
@@ -654,6 +654,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
                 type="button"
                 className="tree-area"
                 data-hidden={"hidden" in box && box.hidden ? "true" : undefined}
+                tabIndex={"hidden" in box && box.hidden ? -1 : undefined}
                 aria-current={current ? "true" : undefined}
                 title={n.title}
                 style={{ ...at, fontSize: areaFont, transform: `translate(-50%, -50%) rotate(${box.rot}deg)` }}

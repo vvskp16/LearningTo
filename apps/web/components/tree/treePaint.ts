@@ -13,8 +13,8 @@ const dirOf = (angle: number): Pt => ({ x: Math.sin(angle) * SQUASH.x, y: -Math.
 
 /** Painted thickness against the layout's: the layout's widths suit a flat sketch, a painted tree needs wood. */
 const WOOD: Record<Exclude<NodeKind, "root">, number> = { area: 2.9, subarea: 2.7, topic: 2.6, skill: 2.9 };
-export const TRUNK_BASE = 146;
-export const TRUNK_TOP = 92;
+export const TRUNK_BASE = 176;
+export const TRUNK_TOP = 108;
 const TRUNK_HEIGHT = 250;
 
 export interface Seg {
@@ -84,12 +84,11 @@ const TRUNK_CTRL: Pt = { x: -70, y: -TRUNK_HEIGHT * 0.5 };
 /** The owner id of the scenery boughs: they always stay bright. */
 export const DECOR_ID = "decor";
 const DECOR: { from: [number, number]; ctrl: [number, number]; to: [number, number]; w: number }[] = [
-  { from: [-20, -150], ctrl: [-300, -140], to: [-580, -270], w: 34 },
-  { from: [-10, -225], ctrl: [-110, -470], to: [-480, -710], w: 26 },
-  { from: [0, -235], ctrl: [70, -500], to: [-150, -760], w: 22 },
-  { from: [10, -190], ctrl: [270, -330], to: [570, -640], w: 28 },
-  { from: [10, -165], ctrl: [280, -110], to: [560, -160], w: 28 },
-  { from: [0, -215], ctrl: [160, -480], to: [340, -760], w: 20 },
+  { from: [-20, -140], ctrl: [-340, -80], to: [-610, -320], w: 56 },
+  { from: [-10, -225], ctrl: [-230, -400], to: [-440, -750], w: 42 },
+  { from: [0, -235], ctrl: [130, -520], to: [70, -790], w: 32 },
+  { from: [10, -190], ctrl: [340, -290], to: [590, -570], w: 46 },
+  { from: [10, -160], ctrl: [310, -50], to: [590, -190], w: 46 },
 ];
 
 /** A stable number from 0 to 1 for a node, so every bough keeps the same bend between renders. */
@@ -188,7 +187,7 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
 
     const random = rand(`${n.id}:leaf`);
     // Leaves along the bough, on both sides, angled away from it.
-    const along = n.kind === "skill" ? 3 : Math.max(3, Math.round(dist / 26));
+    const along = n.kind === "skill" ? 2 : Math.max(3, Math.round(dist / 70));
     for (let i = 0; i < along; i++) {
       const t = 0.2 + 0.8 * random();
       const { p: at, tx, ty } = quad(p, ctrl, c, t);
@@ -199,15 +198,15 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
         x: r1(at.x - ty * off),
         y: r1(at.y + tx * off),
         rot: r1(heading + side * (30 + random() * 60)),
-        s: r1(0.95 + random() * 0.5),
+        s: r1(1.2 + random() * 0.6),
         v: Math.floor(random() * 3) as 0 | 1 | 2,
         owner: n.id,
         front: random() < 0.16,
       });
     }
     // A cluster at the tip, so the end of every bough is leafy.
-    const around = n.kind === "skill" ? 4 : n.kind === "topic" ? 6 : 5;
-    const reach = n.kind === "skill" ? 56 : 48;
+    const around = n.kind === "skill" ? 2 : 3;
+    const reach = n.kind === "skill" ? 26 : 30;
     for (let i = 0; i < around; i++) {
       const a = random() * Math.PI * 2;
       const d = Math.sqrt(random()) * reach;
@@ -215,7 +214,7 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
         x: r1(c.x + Math.cos(a) * d),
         y: r1(c.y + Math.sin(a) * d * 0.8),
         rot: r1((a * 180) / Math.PI + (random() - 0.5) * 50),
-        s: r1(1 + random() * 0.5),
+        s: r1(1.25 + random() * 0.55),
         v: Math.floor(random() * 3) as 0 | 1 | 2,
         owner: n.id,
         front: random() < 0.14,
@@ -232,7 +231,7 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
     twigs.push({ d: taper(p0, c, p1, b.w, 5, 18), owner: DECOR_ID });
     const random = rand(`decor:${i}`);
     const len = Math.hypot(p1.x - p0.x, p1.y - p0.y);
-    const count = Math.round(len / 30);
+    const count = Math.round(len / 80);
     for (let k = 0; k < count; k++) {
       const t = 0.3 + 0.7 * ((k + random() * 0.8) / count);
       const { p: at, tx, ty } = quad(p0, c, p1, t);
@@ -243,7 +242,7 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
         x: r1(at.x - ty * off),
         y: r1(at.y + tx * off),
         rot: r1(heading + side * (30 + random() * 60)),
-        s: r1(0.95 + random() * 0.5),
+        s: r1(1.2 + random() * 0.6),
         v: Math.floor(random() * 3) as 0 | 1 | 2,
         owner: DECOR_ID,
         front: random() < 0.12,
@@ -251,8 +250,8 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
     }
     for (let k = 0; k < 5; k++) {
       const a = random() * Math.PI * 2;
-      const d = Math.sqrt(random()) * 40;
-      leaves.push({ x: r1(p1.x + Math.cos(a) * d), y: r1(p1.y + Math.sin(a) * d * 0.8), rot: r1((a * 180) / Math.PI), s: r1(1 + random() * 0.5), v: Math.floor(random() * 3) as 0 | 1 | 2, owner: DECOR_ID });
+      const d = Math.sqrt(random()) * 22;
+      leaves.push({ x: r1(p1.x + Math.cos(a) * d), y: r1(p1.y + Math.sin(a) * d * 0.8), rot: r1((a * 180) / Math.PI), s: r1(1.25 + random() * 0.55), v: Math.floor(random() * 3) as 0 | 1 | 2, owner: DECOR_ID });
     }
   });
   return { pos, trunk, segs, boughs, leaves, twigs };
