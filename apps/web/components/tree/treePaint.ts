@@ -248,6 +248,23 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
         front: random() < 0.12,
       });
     }
+    // Thin curving forks off each scenery bough, each ending in a small leaf tuft: the fine branching of the target.
+    for (let k = 0; k < 3; k++) {
+      const t = 0.32 + k * 0.22 + random() * 0.08;
+      const { p: at, tx, ty } = quad(p0, c, p1, t);
+      const side = (k + i) % 2 === 0 ? -1 : 1;
+      const ang = Math.atan2(ty, tx) + side * (0.45 + random() * 0.45);
+      const flen = 110 + random() * 120;
+      const f1 = { x: at.x + Math.cos(ang) * flen, y: at.y + Math.sin(ang) * flen };
+      const bendAng = ang - side * 0.55;
+      const fc = { x: at.x + Math.cos(bendAng) * flen * 0.55, y: at.y + Math.sin(bendAng) * flen * 0.55 };
+      twigs.push({ d: taper(at, fc, f1, Math.max(8, b.w * 0.3), 3, 14), owner: DECOR_ID });
+      for (let q = 0; q < 3; q++) {
+        const a = random() * Math.PI * 2;
+        const d = Math.sqrt(random()) * 20;
+        leaves.push({ x: r1(f1.x + Math.cos(a) * d), y: r1(f1.y + Math.sin(a) * d * 0.8), rot: r1((a * 180) / Math.PI), s: r1(1.15 + random() * 0.5), v: Math.floor(random() * 3) as 0 | 1 | 2, owner: DECOR_ID });
+      }
+    }
     for (let k = 0; k < 5; k++) {
       const a = random() * Math.PI * 2;
       const d = Math.sqrt(random()) * 22;

@@ -34,6 +34,8 @@ export interface TreeMapProps {
   onShowList: (id: string) => void;
   /** Concept id to "Needs <X> first", for concepts not practised whose prerequisites are not either. */
   needs: Map<string, string>;
+  /** Concept ids the selected concept builds on or opens next: their names are always shown. */
+  related?: Set<string>;
   /** Switch to the flat List view. */
   onFlat: () => void;
   reducedMotion: boolean;
@@ -185,8 +187,8 @@ const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: 
 
       {parts.farB.length > 0 && (
         <g>
-          <use href="#tm-set-far" fill="#241811" stroke="#0f0806" strokeOpacity={0.5} strokeWidth={1} />
-          <use href="#tm-set-far" fill="#33241a" transform="translate(-1.2 -1)" />
+          <use href="#tm-set-far" fill="#3a2819" stroke="#0f0806" strokeOpacity={0.5} strokeWidth={1} />
+          <use href="#tm-set-far" fill="#5a3d29" transform="translate(-1.2 -1)" />
         </g>
       )}
 
@@ -259,7 +261,7 @@ function SceneDefs() {
   );
 }
 
-export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onShowList, needs, onFlat, reducedMotion, focusToken, card }: TreeMapProps) {
+export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onShowList, needs, related, onFlat, reducedMotion, focusToken, card }: TreeMapProps) {
   const frame = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [cam, setCam] = useState<Camera | null>(null);
@@ -288,7 +290,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     const t = size.w >= 960 ? 76 : 12;
     const b = phone ? 10 : 84;
     if (card === "side") return { l: size.w >= 1100 ? 364 : 304, r: 8, t, b };
-    return { l: phone ? 34 : 0, r: phone ? 34 : 8, t, b };
+    return { l: phone ? 24 : 0, r: phone ? 72 : 8, t, b };
   }, [card, size, phone]);
 
   // Concept tips are spread so that, in the biggest skill's view, markers stand clear of each other and of the selection's halo.
@@ -429,7 +431,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     return out;
   }, [tree, zone, selected]);
 
-  const plantPx = size.w >= 1100 ? 72 : size.w >= 800 ? 62 : size.w >= 600 ? 52 : 38;
+  const plantPx = size.w >= 1100 ? 82 : size.w >= 800 ? 66 : size.w >= 600 ? 52 : 38;
   const areaFont = size.w >= 900 ? 27 : size.w >= 600 ? 22 : 14;
 
   const placed = useMemo(() => {
@@ -470,7 +472,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         const centre = { x: at.x, y: at.y - plantPx * 0.38 };
         info.set(id, { textW, labels, centre, rot: 0, status });
         plantIn.push({
-          id, x: centre.x, y: centre.y, r: plantPx / 2, textW, textH: 40, optional: !current, vertical: true, priority: current ? 0 : leaf?.due ? 1 : n.parentId === selected.parentId || n.parentId === selected.id ? 2 : 3,
+          id, x: centre.x, y: centre.y, r: plantPx / 2 + (current ? 16 : 0), textW, textH: 40, optional: !(current || (!phone && (n.parentId === selected.parentId || n.parentId === selected.id || !!related?.has(n.conceptId!)))), vertical: true, priority: current ? 0 : leaf?.due ? 1 : n.parentId === selected.parentId || n.parentId === selected.id ? 2 : 3,
           prefer: (at.x > (safe.x0 + safe.x1) / 2 + 60 ? -1 : 1) as 1 | -1,
         });
       } else if (s.look === "area") {
@@ -503,7 +505,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
       const p = out.plants.get(id)!;
       return { id, x: f.centre.x, y: f.centre.y, ...none, textW: f.textW, labels: f.labels, place: p.place, dy: p.dy, status: f.status, hide: p.hidden || !f.labels };
     });
-  }, [signs, cam, size, geo, tree, painted, leaves, needs, selected, phone, plantPx, areaFont, inset, card]);
+  }, [signs, cam, size, geo, tree, painted, leaves, needs, related, selected, phone, plantPx, areaFont, inset, card]);
 
   // Keep keyboard focus on the sign the learner just chose.
   const signRefs = useRef(new Map<string, HTMLButtonElement>());

@@ -357,6 +357,13 @@ export function SkillTreeHome() {
   const crumbs = pathTo(tree, group.id);
   const catalogSkill = (id: string | null) => garden.catalog.find((s) => s.id === id) ?? null;
   const leafNode = selected.kind === "skill" ? selected : null;
+  // The concepts the selected one builds on or opens next keep their names on the map.
+  const related = new Set<string>();
+  if (leafNode?.conceptId) {
+    const sel = progress.get(leafNode.conceptId);
+    for (const id of sel?.prerequisites ?? []) related.add(id);
+    for (const c of progress.values()) if (c.prerequisites.includes(leafNode.conceptId)) related.add(c.id);
+  }
   const night = view === "tree";
   const started = garden.beds.some((b) => b.concepts.some((c) => c.memory));
   // The tree's top bar says how far the whole tree has grown: each concept's stages earned out of 7, and the checks ready.
@@ -488,6 +495,7 @@ export function SkillTreeHome() {
               recent={recent.slice(0, SHOWN).map((r) => r.conceptId)}
               onSelect={(id) => select(id, "map")}
               needs={needs}
+              related={related}
               onFlat={() => chooseView("list")}
               onShowList={(id) => {
                 select(id, "list");
