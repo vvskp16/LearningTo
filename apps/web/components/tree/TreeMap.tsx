@@ -208,6 +208,8 @@ const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: 
       {/* Near wood: painted bark, shaded from a warm crown to a dark foot, with a soft rim on the lit side. */}
       <use href="#tm-set-near" fill="url(#tm-bark-pat)" stroke="#120a06" strokeOpacity={0.75} strokeWidth={1.2} />
       <use href="#tm-set-near" fill="url(#tm-bark-shade)" />
+      {/* night bark sits darker, so the leaves, plants and names carry the light */}
+      <use href="#tm-set-near" fill="#0b0604" opacity={0.3} />
       <g mask="url(#tm-mask-near)">
         <use href="#tm-set-near" fill="#ffd9a8" opacity={0.16} transform="translate(-3 -2)" filter="url(#tm-blur3)" />
       </g>
@@ -414,8 +416,10 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     const pillSign = signs.find((s) => s.look === "pill");
     const base = toScreen(cam, size.w, size.h, geo.base);
     const pillW = pillSign ? Math.min(300, pillSign.node.title.length * 11 + 60) : 190;
-    const pillTop = Math.min(base.y - 30, size.h - 40);
-    const obstacles: Rect[] = [{ x0: base.x - pillW / 2, y0: pillTop, x1: base.x + pillW / 2, y1: pillTop + 46 }];
+    const pillTop = Math.min(base.y - 30, size.h - (phone ? 40 : 66));
+    // On wide screens the skill's name sits at the foot of the scene, left of the controls bar, as in the target.
+    const pillX = phone ? base.x : Math.max(size.w * 0.3, Math.min(base.x, size.w - 690));
+    const obstacles: Rect[] = [{ x0: pillX - pillW / 2, y0: pillTop, x1: pillX + pillW / 2, y1: pillTop + 46 }];
     if (!phone) obstacles.push({ x0: 0, y0: size.h - 160, x1: card ? 0 : 220, y1: size.h });
 
     const plantIn: PlantIn[] = [];
@@ -467,7 +471,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         const at = toScreen(cam, size.w, size.h, { x: 0, y: -60 });
         return { id, x: at.x, y: at.y, ...none };
       }
-      if (s.look === "pill") return { id, x: base.x, y: pillTop, ...none, hidden: base.y - 30 > size.h - 40 || (phone && selected.kind === "skill") };
+      if (s.look === "pill") return { id, x: pillX, y: pillTop, ...none, hidden: (phone && base.y - 30 > size.h - 40) || (phone && selected.kind === "skill") };
       const f = info.get(id)!;
       if (s.look === "area") {
         const a = out.areas.get(id)!;
@@ -619,17 +623,6 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
                 <span className="block text-sm font-bold uppercase leading-tight tracking-[0.12em]">All skills</span>
                 <span className="block text-[13px] font-normal normal-case tracking-normal opacity-90">{root.leaves} concepts</span>
               </span>
-            </span>
-          );
-        })()}
-
-        {/* In a skill's view its name stands at the foot of the tree, clear of the controls. */}
-        {zone.kind !== "root" && !phone && cam && size.w > 0 && (() => {
-          const at = toScreen(cam, size.w, size.h, geo.base);
-          const x = Math.max(size.w * 0.3, Math.min(at.x, size.w - 680));
-          return (
-            <span className="tree-pill tree-zone-pill" data-static aria-hidden="true" style={{ left: x, top: size.h - 50 }}>
-              <span className="block text-sm font-bold uppercase leading-tight tracking-[0.12em]">{zone.title}</span>
             </span>
           );
         })()}

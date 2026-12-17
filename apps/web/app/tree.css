@@ -675,3 +675,8 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 @media (min-width: 1024px) { .tree-night .tree-hud { display: flex; } }
 .tree-zone-pill { min-height: 46px; padding: 0 1.4rem; }
 .tree-zone-pill > span { font-size: 18px; letter-spacing: 0.1em; }
+@media (min-width: 1024px) {
+  /* the target's deep teal button: the glow belongs to the tree, not the card */
+  .tree-night .tree-act-primary { background: #1d7f95; color: #fff; border-color: #2a96ad; box-shadow: none; }
+  .tree-night .tree-act-primary:hover { background: #2390a8; }
+}

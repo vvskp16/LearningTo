@@ -41,7 +41,7 @@ export function TreeHud({
   const path = pathTo(tree, at);
   const scope = path.find((n) => n.kind === "subarea") ?? path[path.length - 1];
   const { earned, total } = stagesEarned(tree, leaves, scope.id);
-  const initial = name.trim().charAt(0).toUpperCase() || "?";
+  const initial = name.trim().charAt(0).toUpperCase();
   return (
     <div className="tree-hud" aria-label="Progress and checks">
       {total > 0 && (
@@ -63,8 +63,10 @@ export function TreeHud({
       ) : (
         <span className="tree-hud-checks" data-none="true">No checks due</span>
       )}
-      <Link href="/" className="tree-hud-me" aria-label={`Today, ${name}`} title="Today">
-        {initial}
+      <Link href="/" className="tree-hud-me" aria-label={name.trim() ? `Today, ${name}` : "Today"} title="Today">
+        {initial || (
+          <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true" fill="currentColor"><circle cx="10" cy="7" r="3.6" /><path d="M3.5 17.5a6.5 6.5 0 0 1 13 0z" /></svg>
+        )}
       </Link>
     </div>
   );
