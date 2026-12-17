@@ -1,6 +1,6 @@
 # Tree look mockup
 
-Status: Approved and built (2026-12-16). The look is in `apps/web` on Today (`components/home/`) and `/tree` (`components/tree/`); see the design-system decision of 2026-12-16. Built change from this mockup: leaves are few, opaque and muted behind the wood (the mockup's 2.5x translucent leaves were dropped at the founder's request).
+Status: Approved and built (2026-12-16). The look is in `apps/web` on Today (`components/home/`) and `/tree` (`components/tree/`); see the design-system decision of 2026-12-16. Built change from this mockup: leaves were first few, opaque and muted behind the wood (the mockup's 2.5x translucent leaves were dropped at the founder's request). On 2026-12-17 the founder asked for the richer look, so `/tree` now has a dense, glossy, opaque canopy, and the scene fills the window (see the design-system decision).
 
 ## At a glance
 

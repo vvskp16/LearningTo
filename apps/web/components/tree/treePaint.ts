@@ -13,8 +13,8 @@ const dirOf = (angle: number): Pt => ({ x: Math.sin(angle) * SQUASH.x, y: -Math.
 
 /** Painted thickness against the layout's: the layout's widths suit a flat sketch, a painted tree needs wood. */
 const WOOD: Record<Exclude<NodeKind, "root">, number> = { area: 2.9, subarea: 2.7, topic: 2.6, skill: 2.9 };
-export const TRUNK_BASE = 170;
-export const TRUNK_TOP = 104;
+export const TRUNK_BASE = 146;
+export const TRUNK_TOP = 92;
 const TRUNK_HEIGHT = 250;
 
 export interface Seg {
@@ -38,6 +38,8 @@ export interface Leaf {
   v: 0 | 1 | 2;
   /** The node whose bough carries it, for dimming. */
   owner: string;
+  /** Drawn over the wood rather than behind it, so boughs read as passing through the foliage. */
+  front?: boolean;
 }
 
 export interface Painted {
@@ -155,25 +157,26 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
 
     const random = rand(`${n.id}:leaf`);
     // Leaves along the bough, on both sides, angled away from it.
-    const along = n.kind === "skill" ? 1 : Math.max(1, Math.round(dist / 62));
+    const along = n.kind === "skill" ? 3 : Math.max(3, Math.round(dist / 24));
     for (let i = 0; i < along; i++) {
-      const t = 0.28 + 0.72 * random();
+      const t = 0.2 + 0.8 * random();
       const { p: at, tx, ty } = quad(p, ctrl, c, t);
       const side = random() < 0.5 ? -1 : 1;
-      const off = side * (w1 / 2 + 3 + random() * 16);
+      const off = side * (w1 / 2 + 2 + random() * 14);
       const heading = (Math.atan2(ty, tx) * 180) / Math.PI;
       leaves.push({
         x: r1(at.x - ty * off),
         y: r1(at.y + tx * off),
-        rot: r1(heading + side * (38 + random() * 55)),
-        s: r1(0.7 + random() * 0.6),
+        rot: r1(heading + side * (30 + random() * 60)),
+        s: r1(0.75 + random() * 0.65),
         v: Math.floor(random() * 3) as 0 | 1 | 2,
         owner: n.id,
+        front: random() < 0.22,
       });
     }
     // A cluster at the tip, so the end of every bough is leafy.
-    const around = n.kind === "skill" ? 1 : n.kind === "topic" ? 2 : 1;
-    const reach = n.kind === "skill" ? 52 : 40;
+    const around = n.kind === "skill" ? 5 : n.kind === "topic" ? 7 : 6;
+    const reach = n.kind === "skill" ? 56 : 48;
     for (let i = 0; i < around; i++) {
       const a = random() * Math.PI * 2;
       const d = Math.sqrt(random()) * reach;
@@ -181,9 +184,10 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
         x: r1(c.x + Math.cos(a) * d),
         y: r1(c.y + Math.sin(a) * d * 0.8),
         rot: r1((a * 180) / Math.PI + (random() - 0.5) * 50),
-        s: r1(0.75 + random() * 0.55),
+        s: r1(0.8 + random() * 0.6),
         v: Math.floor(random() * 3) as 0 | 1 | 2,
         owner: n.id,
+        front: random() < 0.18,
       });
     }
   }

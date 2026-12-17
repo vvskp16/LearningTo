@@ -149,9 +149,10 @@ const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: 
     const farB = painted.boughs.filter((b) => !isNear(b.id));
     const nearT = painted.twigs.filter((t) => isNear(t.owner));
     const farT = painted.twigs.filter((t) => !isNear(t.owner));
-    const nearL = painted.leaves.filter((l) => isNear(l.owner));
+    const nearL = painted.leaves.filter((l) => isNear(l.owner) && !l.front);
+    const frontL = painted.leaves.filter((l) => isNear(l.owner) && l.front);
     const farL = painted.leaves.filter((l) => !isNear(l.owner));
-    return { nearB, farB, nearT, farT, nearL, farL };
+    return { nearB, farB, nearT, farT, nearL, frontL, farL };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [painted, near]);
 
@@ -178,8 +179,8 @@ const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: 
         </mask>
       </defs>
 
-      {/* Leaves sit behind the wood: opaque, muted, sparse. Far ones are darker still. */}
-      <g opacity={0.55}>{parts.farL.map(leafUse)}</g>
+      {/* Dense glossy leaves: most sit behind the wood, a few cross in front of it. Leaves on dimmed boughs recede. */}
+      <g opacity={0.5}>{parts.farL.map(leafUse)}</g>
       <g>{parts.nearL.map(leafUse)}</g>
 
       {parts.farB.length > 0 && (
@@ -195,8 +196,9 @@ const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: 
         <g filter="url(#tm-bark)">
           <use href="#tm-set-near" fill="url(#tm-bark-grad)" />
         </g>
-        <use href="#tm-set-near" fill="#d8b183" opacity={0.2} transform="translate(-3 -2)" filter="url(#tm-blur3)" />
+        <use href="#tm-set-near" fill="#e6bf8c" opacity={0.3} transform="translate(-3 -2)" filter="url(#tm-blur3)" />
       </g>
+      <g>{parts.frontL.map(leafUse)}</g>
 
     </>
   );
@@ -206,33 +208,39 @@ function SceneDefs() {
   return (
     <defs>
       <linearGradient id="tm-bark-grad" gradientUnits="userSpaceOnUse" x1="0" y1="-720" x2="0" y2="20">
-        <stop offset="0" stopColor="#7a5a3c" />
-        <stop offset="0.5" stopColor="#4d3524" />
-        <stop offset="1" stopColor="#26190f" />
+        <stop offset="0" stopColor="#9a7048" />
+        <stop offset="0.5" stopColor="#5e4029" />
+        <stop offset="1" stopColor="#2a1c12" />
       </linearGradient>
       <linearGradient id="tm-lg-a" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#3f6b58" />
-        <stop offset="1" stopColor="#244a3d" />
+        <stop offset="0" stopColor="#8fd98a" />
+        <stop offset="0.55" stopColor="#4fae6c" />
+        <stop offset="1" stopColor="#2c7656" />
       </linearGradient>
       <linearGradient id="tm-lg-b" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#37604f" />
-        <stop offset="1" stopColor="#1f4136" />
+        <stop offset="0" stopColor="#7fd0a0" />
+        <stop offset="0.55" stopColor="#3f9e7a" />
+        <stop offset="1" stopColor="#25705f" />
       </linearGradient>
       <linearGradient id="tm-lg-c" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#3a6568" />
-        <stop offset="1" stopColor="#223f48" />
+        <stop offset="0" stopColor="#a6dd86" />
+        <stop offset="0.55" stopColor="#5fae62" />
+        <stop offset="1" stopColor="#35794f" />
       </linearGradient>
       <g id="tm-leaf-a">
-        <path d="M0 0C7-9 19-9 28 0C19 9 7 9 0 0Z" fill="url(#tm-lg-a)" />
-        <path d="M1 0H25" stroke="#7fa898" strokeOpacity=".2" strokeWidth=".8" />
+        <path d="M0 0C7-9 19-9 28 0C19 9 7 9 0 0Z" fill="url(#tm-lg-a)" stroke="#143d2e" strokeOpacity=".55" strokeWidth=".7" />
+        <path d="M3 -1C9-6 17-6 24-1C17-3 9-3 3-1Z" fill="#fff" fillOpacity=".22" />
+        <path d="M1 0H25" stroke="#d6f5c9" strokeOpacity=".5" strokeWidth=".8" />
       </g>
       <g id="tm-leaf-b">
-        <path d="M0 0C6-8 17-8 24 0C17 8 6 8 0 0Z" fill="url(#tm-lg-b)" />
-        <path d="M1 0H22" stroke="#8fc9b0" strokeOpacity=".2" strokeWidth=".8" />
+        <path d="M0 0C6-8 17-8 24 0C17 8 6 8 0 0Z" fill="url(#tm-lg-b)" stroke="#123a30" strokeOpacity=".55" strokeWidth=".7" />
+        <path d="M3 -1C8-5 15-5 21-1C15-3 8-3 3-1Z" fill="#fff" fillOpacity=".2" />
+        <path d="M1 0H22" stroke="#cdf2de" strokeOpacity=".5" strokeWidth=".8" />
       </g>
       <g id="tm-leaf-c">
-        <path d="M0 0C8-10 22-8 30 0C22 8 8 10 0 0Z" fill="url(#tm-lg-c)" />
-        <path d="M1 0H27" stroke="#8fc9b0" strokeOpacity=".2" strokeWidth=".8" />
+        <path d="M0 0C8-10 22-8 30 0C22 8 8 10 0 0Z" fill="url(#tm-lg-c)" stroke="#173f2b" strokeOpacity=".55" strokeWidth=".7" />
+        <path d="M4 -1C11-7 20-6 27-1C20-4 11-4 4-1Z" fill="#fff" fillOpacity=".22" />
+        <path d="M1 0H27" stroke="#e0f8c8" strokeOpacity=".5" strokeWidth=".8" />
       </g>
       <filter id="tm-blur2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.8" /></filter>
       <filter id="tm-blur3" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3" /></filter>
@@ -240,8 +248,8 @@ function SceneDefs() {
         <feColorMatrix type="matrix" values=".55 0 0 0 0  0 .7 0 0 .03  0 0 .8 0 .05  0 0 0 1 0" />
       </filter>
       <filter id="tm-bark" x="-3%" y="-3%" width="106%" height="106%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.022 0.1" numOctaves="2" seed="4" result="n" />
-        <feDiffuseLighting in="n" surfaceScale="2.4" diffuseConstant="1.15" lightingColor="#fff0dc" result="l">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03 0.14" numOctaves="3" seed="4" result="n" />
+        <feDiffuseLighting in="n" surfaceScale="4.2" diffuseConstant="1.2" lightingColor="#fff0dc" result="l">
           <feDistantLight azimuth="235" elevation="50" />
         </feDiffuseLighting>
         <feComposite in="l" in2="SourceAlpha" operator="in" result="lc" />
@@ -452,7 +460,8 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         const at = toScreen(cam, size.w, size.h, painted.pos.get(n.id)!);
         const leaf = leaves.get(n.conceptId!);
         const current = n.id === selected.id;
-        const status = statusLine(leaf, needs.get(n.conceptId!), current && !phone);
+        // The long qualifier ("holding well") lives on the info card; on the tree the selected label stays as short as its neighbours so it never runs behind them.
+        const status = statusLine(leaf, needs.get(n.conceptId!), false);
         const labels = !phone || current || !!leaf?.due;
         const textW = labels ? Math.min(300, Math.max(n.title.length * 8.2, status.length * 6.6, 70)) : 0;
         // The plant stands on its bough: the foot of the drawing is the node.

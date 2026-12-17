@@ -358,17 +358,24 @@ export function SkillTreeHome() {
   const leafNode = selected.kind === "skill" ? selected : null;
   const night = view === "tree";
   const started = garden.beds.some((b) => b.concepts.some((c) => c.memory));
+  // The tree's top bar says how far the whole tree has grown: each concept's stages earned out of 7, and the checks ready.
+  const conceptLeaves = [...tree.nodes.values()].filter((n) => n.kind === "skill" && n.conceptId).map((n) => leaves.get(n.conceptId!));
+  const earnedTotal = conceptLeaves.reduce((sum, l) => sum + (l?.state ? l.state.stageIndex + 1 : 0), 0);
+  const earnedMax = conceptLeaves.length * 7;
+  const wide = night && !narrow;
+  const search = <TreeSearch tree={tree} leaves={leaves} onChoose={(id) => select(id, "search")} onBrowse={() => select(ROOT_ID, "search")} />;
 
   return (
     <main className={"tree-frame pb-12" + (night ? " tree-night" : "")} data-look={night ? "night" : undefined} data-peek={peek ? "true" : undefined}>
       <p className="sr-only" role="status" aria-live="polite">{announce}</p>
 
-      <div className="tree-top flex flex-col gap-4 pt-7 sm:flex-row sm:items-end sm:justify-between">
+      {/* On wide screens the tree fills the window: the title stays for screen readers and the search moves into the scene's glass bar. */}
+      <div className={wide ? "sr-only" : "tree-top flex flex-col gap-4 pt-7 sm:flex-row sm:items-end sm:justify-between"}>
         <div>
           <h1 className="tree-title">Your skill tree</h1>
           <p className="mt-1.5 text-[15px] text-ink-2">Explore what you can learn and pick up where you left off.</p>
         </div>
-        <TreeSearch tree={tree} leaves={leaves} onChoose={(id) => select(id, "search")} onBrowse={() => select(ROOT_ID, "search")} />
+        {!wide && search}
       </div>
 
       {actionError && !sheetOpen && <Problem message={actionError} />}
@@ -401,6 +408,16 @@ export function SkillTreeHome() {
                 )}
               </ol>
             </nav>
+            {wide && <div className="tree-bar-search">{search}</div>}
+            {wide && earnedMax > 0 && (
+              <div className="tree-bar-stats" role="group" aria-label="Whole tree">
+                <span className="tree-bar-earned">
+                  <span>Stages earned: <strong>{earnedTotal}</strong> of {earnedMax}</span>
+                  <span className="tree-bar-meter" aria-hidden="true"><span style={{ width: `${Math.round((earnedTotal / earnedMax) * 100)}%` }} /></span>
+                </span>
+                {garden.due.length > 0 && <Link href="/check" className="tree-bar-ready">{checksReady(garden.due.length)}</Link>}
+              </div>
+            )}
             <div role="group" aria-label="View" className="tree-toggle">
               <button type="button" aria-pressed={view === "tree"} onClick={() => chooseView("tree")}>
                 <BranchIcon size={13} /> Tree

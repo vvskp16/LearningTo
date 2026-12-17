@@ -610,3 +610,44 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 }
 .tree-pill[data-hidden] { opacity: 0; }
 .tree-pill[data-hidden]:focus-visible { opacity: 1; }
+
+/* ---- full-window tree: from 1024px the scene runs edge to edge under the app header, as in the founder's target.
+   The title stays for screen readers; the search, the whole tree's progress and the ready checks sit in the glass bar. */
+@media (min-width: 1024px) {
+  .tree-shell:has(.tree-night) { overflow-x: clip; }
+  .tree-night .tree-layout[data-view="tree"] { --scene-h: max(560px, calc(100dvh - 64px)); margin-top: 0; }
+  .tree-night .tree-frame, .tree-frame.tree-night { padding-inline: 0; max-width: none; }
+  .tree-night .tree-layout[data-view="tree"] > .tree-browser,
+  .tree-night .tree-layout[data-view="tree"] .tree-browser {
+    width: 100vw; margin-left: calc(50% - 50vw); border-radius: 0; border-inline-width: 0; border-top-width: 0;
+  }
+  .tree-night .tree-layout[data-view="tree"] > .tree-today,
+  .tree-night .tree-layout[data-view="tree"] > .tree-side { margin-inline: auto; }
+  .tree-bar-search { flex: 0 1 280px; min-width: 200px; }
+  .tree-bar-search .tree-search { max-width: none; }
+  .tree-bar-stats { display: flex; align-items: center; gap: 0.75rem; }
+  .tree-bar-earned { display: flex; align-items: center; gap: 0.6rem; font-size: 13px; color: var(--color-ink-2); white-space: nowrap; }
+  .tree-bar-earned strong { color: var(--color-ink); font-weight: 700; }
+  .tree-bar-meter { display: block; width: 110px; height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.16); overflow: hidden; }
+  .tree-bar-meter > span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #2fd0bd, #a6f09a); }
+  .tree-bar-ready {
+    display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; white-space: nowrap;
+    font-size: 14px; font-weight: 700; color: #ffd48a; border: 1px solid rgb(245 177 58 / 0.6); background: rgb(245 177 58 / 0.12);
+  }
+  .tree-bar-ready:hover { background: rgb(245 177 58 / 0.22); }
+}
+
+/* The bar is one line: long breadcrumbs shorten rather than wrap into the card below. */
+@media (min-width: 1024px) {
+  .tree-night .tree-browser .tree-bar { flex-wrap: nowrap; }
+  .tree-night .tree-browser .tree-bar nav { flex: 1 1 0; min-width: 0; }
+  .tree-night .tree-browser .tree-bar nav ol { flex-wrap: nowrap; overflow: hidden; }
+  .tree-night .tree-browser .tree-bar nav li { min-width: 0; flex: 0 1 auto; }
+  .tree-night .tree-browser .tree-bar nav li:last-child { flex-shrink: 0; }
+  .tree-night .tree-browser .tree-bar nav li > button { max-width: 17ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tree-night .tree-browser .tree-bar nav li > span:not([aria-hidden]) { white-space: nowrap; }
+  .tree-bar-search { flex: 0 1 240px; min-width: 150px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .tree-bar-meter { display: none; }
+}

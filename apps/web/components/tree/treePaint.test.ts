@@ -14,10 +14,14 @@ describe("paintTree", () => {
     expect(paintTree(tree, geo).leaves).toEqual(a.leaves);
   });
 
-  it("keeps leaves sparse: a few per bough, not a canopy", () => {
+  it("grows a full canopy without becoming heavy: several leaves per bough, a bounded total", () => {
     const p = paintTree(tree, geo);
-    expect(p.leaves.length).toBeGreaterThan(40);
-    expect(p.leaves.length / tree.nodes.size).toBeLessThan(14);
+    expect(p.leaves.length / tree.nodes.size).toBeGreaterThan(8);
+    expect(p.leaves.length / tree.nodes.size).toBeLessThan(40);
+    // Some leaves cross in front of the wood, most stay behind it.
+    const front = p.leaves.filter((l) => l.front).length;
+    expect(front).toBeGreaterThan(0);
+    expect(front).toBeLessThan(p.leaves.length / 2);
   });
 
   it("lights a path from the trunk to a concept, and none for the root", () => {
