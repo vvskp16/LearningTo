@@ -37,3 +37,4 @@ a new look gets new file names, so they can be cached forever.
 | cluster-2, cluster-3 | leaves at bough tips, drawn in front of the wood |
 | bark | a pattern fill on the engine's trunk and bough shapes |
 | sparkle | the selected concept's glow |
+| trunk | the skill view on wide screens: a painted trunk and boughs, 1536 x 864, made with Figma's image tool in the file "LearningTo tree trunk art" (node 1:2). Plants stand on the slots listed in `TRUNK_ART` in `apps/web/components/tree/kit.ts`, snapped to the top edge of the wood. The whole tree, an area, and phones keep the engine-drawn wood. |

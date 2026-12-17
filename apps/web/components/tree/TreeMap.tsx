@@ -11,7 +11,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { countLine, KIND_LABEL, pathTo, type SkillTree, type TreeNode } from "@/lib/tree/catalog";
 import { fitCamera, signAnchor, toScreen, type Box, type Camera, type TreeGeometry } from "@/lib/tree/geometry";
 import type { LeafStatus } from "@/lib/tree/leaf";
-import { FAR_LEAF, kitPlantName, kitSrc, NEAR_LEAF, TIP_LEAF } from "./kit";
+import { FAR_LEAF, kitPlantName, kitSrc, NEAR_LEAF, TIP_LEAF, TRUNK_ART } from "./kit";
 import { KitPlant } from "./KitPlant";
 import { BranchIcon } from "./StageGlyph";
 import { TreeMiniMap, type MiniDot } from "./TreeMiniMap";
@@ -294,6 +294,24 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     return fitInset(box, size.w, size.h, inset, root ? 28 : phone ? 30 : 44, root ? 1.2 : phone ? 1.5 : 2.4);
   }, [tree, geo, zone, size, inset, phone, painted, selected]);
 
+  // ---- a skill on a wide screen is drawn on the painted trunk: placed in the world where the skill's own view puts it,
+  // so it pans and zooms with the map, and every plant stands on one of its boughs.
+  const artMode = !phone && size.w >= 1024 && zone.kind !== "root" && zone.kind !== "area";
+  const art = useMemo(() => {
+    if (!artMode || !target) return null;
+    const ah = size.h * 0.9;
+    const aw = (ah * TRUNK_ART.w) / TRUNK_ART.h;
+    const sx = size.w * 0.48 - TRUNK_ART.foot * aw;
+    const sy = size.h - ah + 8;
+    const k = target.k;
+    const x = target.x + (sx - size.w / 2) / k;
+    const y = target.y + (sy - size.h / 2) / k;
+    const w = aw / k;
+    const h = ah / k;
+    const at = (px: number, py: number) => ({ x: x + (px / TRUNK_ART.w) * w, y: y + (py / TRUNK_ART.h) * h });
+    return { x, y, w, h, at };
+  }, [artMode, target, size]);
+
   const flyTo = useCallback(
     (to: Camera) => {
       if (anim.current) cancelAnimationFrame(anim.current);
@@ -428,16 +446,26 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     // The lit path is an obstacle too: no name runs along it.
     const soft: Rect[] = [];
     const selCentre = selected.kind === "skill" && painted.pos.get(selected.id) ? toScreen(cam, size.w, size.h, painted.pos.get(selected.id)!) : null;
-    for (const w of chainPoints(tree, geo, selected.id, painted.pos)) {
+    for (const w of art ? [] : chainPoints(tree, geo, selected.id, painted.pos)) {
       const p = toScreen(cam, size.w, size.h, w);
       if (selCentre && Math.hypot(p.x - selCentre.x, p.y - (selCentre.y - plantPx * 0.38)) < plantPx * 0.9) continue;
       soft.push({ x0: p.x - 9, y0: p.y - 9, x1: p.x + 9, y1: p.y + 9 });
     }
+    // On the painted trunk the selected concept takes the best slot, the others the next ones in the skill's order.
+    const slotOf = new Map<string, number>();
+    const topicOf = new Map<string, number>();
+    if (art) {
+      const plants = signs.filter((s) => s.look === "plant").map((s) => s.node.id);
+      const order = [...plants.filter((id) => id === selected.id), ...plants.filter((id) => id !== selected.id)];
+      order.forEach((id, i) => slotOf.set(id, i));
+      signs.filter((s) => s.look === "area" && s.node.kind === "topic").forEach((s, i) => topicOf.set(s.node.id, i));
+    }
     signs.forEach((s, i) => {
       const n = s.node;
       const id = String(i);
+      const slot = art ? TRUNK_ART.slots[slotOf.get(n.id) ?? -1] : undefined;
       if (s.look === "plant") {
-        const at = toScreen(cam, size.w, size.h, painted.pos.get(n.id)!);
+        const at = toScreen(cam, size.w, size.h, slot && art ? art.at(slot[0], slot[1]) : painted.pos.get(n.id)!);
         const leaf = leaves.get(n.conceptId!);
         const current = n.id === selected.id;
         const status = statusLine(leaf, needs.get(n.conceptId!), current && !phone);
@@ -452,10 +480,11 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         });
       } else if (s.look === "area") {
         const seg = painted.segs.find((g) => g.id === n.id);
-        const mid = seg && n.kind === "topic" ? quadPt(seg.p0, seg.c, seg.p1, 0.88) : signAnchor(tree, geo, n.id);
+        const onArt = art ? TRUNK_ART.topics[topicOf.get(n.id) ?? -1] : undefined;
+        const mid = onArt && art ? art.at(onArt[0], onArt[1]) : seg && n.kind === "topic" ? quadPt(seg.p0, seg.c, seg.p1, 0.88) : signAnchor(tree, geo, n.id);
         const at = toScreen(cam, size.w, size.h, mid);
         const w = Math.min(320, Math.max(n.title.length * areaFont * 0.78, countLine(tree, n.id).length * 7, 80)) + 16;
-        const rot = seg && n.kind === "topic" ? segDeg(seg.p0, seg.c, seg.p1) : dirDeg(geo.nodes.get(n.id)!.angle);
+        const rot = onArt ? onArt[2] : seg && n.kind === "topic" ? segDeg(seg.p0, seg.c, seg.p1) : dirDeg(geo.nodes.get(n.id)!.angle);
         info.set(id, { textW: 0, labels: true, centre: at, rot, status: "" });
         // A tilted name takes more room than its own box.
         const h = areaFont + 30 + Math.abs(rot) * 0.9;
@@ -480,7 +509,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
       const p = out.plants.get(id)!;
       return { id, x: f.centre.x, y: f.centre.y, ...none, textW: f.textW, labels: f.labels, place: p.place, dy: p.dy, status: f.status, hide: p.hidden || !f.labels };
     });
-  }, [signs, cam, size, geo, tree, painted, leaves, needs, selected, phone, plantPx, areaFont, inset, card]);
+  }, [signs, cam, size, geo, tree, painted, leaves, needs, selected, phone, plantPx, areaFont, inset, card, art]);
 
   // Keep keyboard focus on the sign the learner just chose.
   const signRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -558,9 +587,13 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
       >
         <svg className="absolute inset-0 size-full" viewBox={viewBox} aria-hidden="true" preserveAspectRatio="none">
           <SceneDefs />
-          <Canopy painted={painted} near={near} leafy={leafy} roots={geo.roots} />
+          {art ? (
+            <image href={kitSrc(TRUNK_ART.src)} x={art.x} y={art.y} width={art.w} height={art.h} preserveAspectRatio="none" />
+          ) : (
+            <Canopy painted={painted} near={near} leafy={leafy} roots={geo.roots} />
+          )}
 
-          {lit && litTo && cam && (
+          {!art && lit && litTo && cam && (
             <g>
               <defs>
                 <linearGradient id="tm-lit" gradientUnits="userSpaceOnUse" x1={0} y1={8} x2={litTo.x} y2={litTo.y}>
@@ -580,7 +613,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
 
           {/* Concepts that carry no sign at this level are small plants on their twigs. */}
           {[...tree.nodes.values()]
-            .filter((n) => n.kind === "skill" && !signed.has(n.id))
+            .filter((n) => !art && n.kind === "skill" && !signed.has(n.id))
             .map((n) => {
               const p = painted.pos.get(n.id)!;
               const leaf = leaves.get(n.conceptId!);
