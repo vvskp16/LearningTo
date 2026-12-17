@@ -8,6 +8,7 @@ Status: active. Used by the visual-reviewer agent and by anyone reviewing a Lear
 - **Machines check the measurable.** `ui-shot.mjs` reports page errors, failed requests, stuck loading, sideways overflow, unnamed controls, missing focus indicators, small text, low contrast and small targets. A clean report does not mean the design is good.
 - **People judge the rest.** Usability, hierarchy, consistency, craft and interaction quality need a reviewer's eyes, using the questions below.
 - **Report by severity.** Blocker, Major or Minor, each with the screenshot, what is wrong, why it matters to a learner, and a concrete fix.
+- **A screen with a target image must match it.** Below the target's minimum score, or below an 85% estimate by eye, is a Blocker.
 
 ## How to run a review
 
@@ -36,6 +37,15 @@ Status: active. Used by the visual-reviewer agent and by anyone reviewing a Lear
 | Targets under 24 × 24 px | None, except inline text links |
 | Heading outline | One h1, no skipped levels |
 | Tab order | Follows reading order. Primary action reachable early |
+
+## Target match (when the screen has a target image)
+
+| Check | Threshold |
+| --- | --- |
+| `node scripts/ui-target-check.mjs <name>` score | At least the target's `min` in [`design/reference/targets.json`](../../design/reference/targets.json) (80 for the tree) |
+| Reviewer's own estimate of the match, from the side-by-side | At least 85% |
+
+Either below its bar is a Blocker. Report the number in the verdict line, for example "Needs changes: target 68 of 80, estimate 60%". Never write "close" or "matches" below the bar. Places where the target breaks an Approved rule are judged against the screen's spec, not counted as misses.
 
 ## Judged by the reviewer
 
@@ -74,7 +84,7 @@ Status: active. Used by the visual-reviewer agent and by anyone reviewing a Lear
 ## Report format
 
 ```
-Verdict: Ready | Needs changes | Blocked
+Verdict: Ready | Needs changes | Blocked (with a target: score N of min, estimate N%)
 Blocker / Major / Minor
 - [screen @ width, state] What is wrong. Why it matters to a learner. Fix: concrete change. Evidence: <png path>
 Automated report: <path to report.md>, failures: <n>
