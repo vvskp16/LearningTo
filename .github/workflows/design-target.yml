@@ -36,6 +36,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
+          # The app's API keeps running in the background, so pruning the cache at the end can wait on its lock.
+          prune-cache: false
 
       - name: Install web packages
         working-directory: apps/web
@@ -83,3 +85,7 @@ jobs:
           path: .ui-shots/target/
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Stop the app
+        if: always()
+        run: pkill -f review-stack.sh || true; pkill -f uvicorn || true; pkill -f "next start" || true
