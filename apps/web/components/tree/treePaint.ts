@@ -157,7 +157,7 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
 
     const random = rand(`${n.id}:leaf`);
     // Leaves along the bough, on both sides, angled away from it.
-    const along = n.kind === "skill" ? 1 : Math.max(1, Math.round(dist / 62));
+    const along = n.kind === "skill" ? 3 : Math.max(2, Math.round(dist / 24));
     for (let i = 0; i < along; i++) {
       const t = 0.28 + 0.72 * random();
       const { p: at, tx, ty } = quad(p, ctrl, c, t);
@@ -174,7 +174,7 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
       });
     }
     // A cluster at the tip, so the end of every bough is leafy.
-    const around = n.kind === "skill" ? 1 : n.kind === "topic" ? 2 : 1;
+    const around = n.kind === "skill" ? 2 : n.kind === "topic" ? 4 : 2;
     const reach = n.kind === "skill" ? 52 : 40;
     for (let i = 0; i < around; i++) {
       const a = random() * Math.PI * 2;

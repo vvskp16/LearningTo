@@ -644,6 +644,8 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
     flex-wrap: nowrap; padding: 0;
   }
   .tree-night .tree-bar nav ol { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+  .tree-night .tree-browser .tree-bar nav, .tree-night .tree-browser .tree-bar nav button { color: #cfe3e6; }
+  .tree-night .tree-browser .tree-bar nav [aria-current] { color: #fff; }
   .tree-night .tree-bar nav li:not(:nth-last-child(-n + 3)) { display: none; }
   .tree-night .tree-layout[data-view="tree"] .tree-info { position: absolute; z-index: 5; left: 12px; top: 26px; margin: 0; width: 330px; }
   .tree-night .tree-today { width: min(69rem, calc(100% - 3rem)); margin: 1.5rem auto 0; }
