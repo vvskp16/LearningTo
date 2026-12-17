@@ -632,9 +632,10 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   .tree-night .tree-top .tree-search { max-width: none; }
   .tree-night .tree-layout { display: flex; flex-direction: column; margin-top: 0; position: relative; --scene-h: calc(100vh - 56px); }
   .tree-night .tree-browser { order: -1; border: 0; border-radius: 0; overflow: visible; }
-  .tree-night .tree-bar {
-    position: absolute; z-index: 7; top: -50px; left: 190px; width: calc(46% - 210px);
-    border: 0; background: transparent; flex-wrap: nowrap; padding: 0;
+  .tree-night .tree-browser .tree-bar {
+    position: absolute; z-index: 7; top: -50px; left: 190px; right: auto; width: calc(46% - 210px);
+    border: 0; border-radius: 0; background: transparent; backdrop-filter: none; box-shadow: none; min-height: 44px;
+    flex-wrap: nowrap; padding: 0;
   }
   .tree-night .tree-bar nav ol { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
   .tree-night .tree-bar nav li:not(:nth-last-child(-n + 3)) { display: none; }

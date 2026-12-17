@@ -101,8 +101,9 @@ function zoneBox(tree: SkillTree, geo: TreeGeometry, zone: TreeNode, pos: Map<st
   };
   walk(zone.id);
   // The foot of the trunk stays in view, so the lit path can be followed from where it starts; a close view keeps the fork.
+  // On wide screens the trunk's foot runs off the bottom edge, as in the target, so the crown gets the room.
   if (close) add(0, -250, 40);
-  else add(0, 20, 30);
+  else add(0, -70, 0);
   return box;
 }
 
@@ -259,9 +260,9 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
 
   const phone = size.w > 0 && size.w < 640;
   const inset = useMemo<Inset>(() => {
-    // The top bar floats over the scene on wide screens; the controls bar always sits along the bottom.
-    const t = size.w >= 960 ? 76 : 12;
-    const b = phone ? 10 : 84;
+    // The top bar sits in the page header now; the trunk may run under the controls bar and off the bottom edge.
+    const t = 12;
+    const b = phone ? 10 : 24;
     if (card === "side") return { l: size.w >= 1100 ? 364 : 330, r: 8, t, b };
     return { l: phone ? 34 : 0, r: phone ? 34 : 8, t, b };
   }, [card, size, phone]);
@@ -288,7 +289,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     // A phone shows the selected concept's own topic up close; the rest of the skill is a drag away.
     const close = phone && selected.kind === "skill";
     const box = { ...zoneBox(tree, geo, close ? tree.nodes.get(selected.parentId!)! : zone, painted.pos, close) };
-    return fitInset(box, size.w, size.h, inset, root ? 28 : phone ? 30 : 44, root ? 1.2 : 1.5);
+    return fitInset(box, size.w, size.h, inset, root ? 28 : phone ? 30 : 44, root ? 1.2 : phone ? 1.5 : 2.4);
   }, [tree, geo, zone, size, inset, phone, painted, selected]);
 
   const flyTo = useCallback(
