@@ -624,7 +624,7 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 @media (min-width: 1024px) {
   .tree-shell:has(.tree-night) { background: #05131d; }
   .tree-shell:has(.tree-night) > header {
-    position: relative; z-index: 6; margin: 8px 12px 0; border-radius: 14px;
+    position: relative; z-index: auto; margin: 8px 12px 0; border-radius: 14px;
     background: rgb(22 42 56 / 0.94); border: 1px solid rgb(150 220 230 / 0.18);
   }
   .tree-shell:has(.tree-night) > header > div { max-width: none; height: 52px; padding-block: 0; }
