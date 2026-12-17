@@ -1,0 +1,16 @@
+{
+  "about": "Target images that screens are built to match. scripts/ui-target-check.mjs captures each route at the target's size and fails below min. See design/reference/README.md.",
+  "targets": [
+    {
+      "name": "tree",
+      "image": "design/reference/tree/minimum-target.webp",
+      "route": "/tree?at=k-treble-notes",
+      "seed": "growing",
+      "width": 1344,
+      "height": 756,
+      "min": 80,
+      "source": "Founder, 2026-12-17: the minimum the tree must reach (\"atleast like the second image\").",
+      "spec": "docs/design/tree-screen-spec.md"
+    }
+  ]
+}
