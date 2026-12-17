@@ -21,13 +21,12 @@ import { KEY_ENTRIES, stageWord } from "@/lib/plant/stage-words";
 import { checksReady, startChecks } from "@/lib/home/mission";
 import { statusPhrase } from "@/lib/plant/status";
 import { buildTree, countLine, KIND_LABEL, pathTo, progressByConcept, ROOT_ID } from "@/lib/tree/catalog";
-import { layoutTree } from "@/lib/tree/geometry";
 import { leafStatus, type LeafStatus } from "@/lib/tree/leaf";
 import { conceptRelations, softNeedsLine } from "@/lib/tree/relations";
 import { loadRecent, recordRecent, SHOWN, type RecentEntry } from "@/lib/tree/recent";
 import { btn, pct } from "@/lib/ui";
 import { GroupPanel, LeafDetail, NodeRows, RecentPanel, SkillAction } from "./TreePanels";
-import { TreeMap } from "./TreeMap";
+import { IslandPlanet } from "@/components/planet/IslandPlanet";
 import { TreeSearch } from "./TreeSearch";
 import { TreeHud } from "./TreeHud";
 import { BranchIcon, KeyIcon, StageIcon } from "./StageGlyph";
@@ -94,7 +93,6 @@ export function SkillTreeHome() {
   const [view, setView] = useState<View>("tree");
   const [recent, setRecent] = useState<RecentEntry[]>([]);
   const [announce, setAnnounce] = useState("");
-  const [mapFocus, setMapFocus] = useState(0);
   const reducedMotion = useReducedMotion();
   const narrow = useNarrow();
   // Where focus goes after a selection renders: the new level's heading, the sheet, or back to what opened the sheet.
@@ -147,7 +145,6 @@ export function SkillTreeHome() {
   };
 
   const tree = useMemo(() => (garden ? buildTree(garden.catalog) : null), [garden]);
-  const geo = useMemo(() => (tree ? layoutTree(tree, { mirror: true }) : null), [tree]);
   const now = garden ? Date.parse(garden.now) : 0;
   const progress = useMemo(() => (garden ? progressByConcept(garden) : new Map()), [garden]);
   const leaves = useMemo(() => {
@@ -209,7 +206,6 @@ export function SkillTreeHome() {
       if (url.href !== window.location.href) window.history.pushState(window.history.state, "", url);
       if (node.kind === "skill" && learnerId && node.conceptId) setRecent(recordRecent(learnerId, node.conceptId, now));
       setAnnounce(node.kind === "skill" ? `${node.title}. ${leaves.get(node.conceptId!)?.label ?? ""}` : `${node.title}. ${KIND_LABEL[node.kind]}. ${countLine(tree, id)}.`);
-      if (how === "map") setMapFocus((t) => t + 1);
       // Every other way of choosing hands focus to the new level's heading, as the content changes around it.
       focusAfter.current = how;
       setFocusTick((t) => t + 1);
@@ -350,7 +346,7 @@ export function SkillTreeHome() {
       </Wrap>
     );
   }
-  if (!garden || !tree || !geo) return <Wrap><Loading label="Growing your skill tree" /></Wrap>;
+  if (!garden || !tree) return <Wrap><Loading label="Growing your skill tree" /></Wrap>;
 
   const selected = tree.nodes.get(selectedId) ?? tree.nodes.get(ROOT_ID)!;
   const group = selected.kind === "skill" ? tree.nodes.get(selected.parentId!)! : selected;
@@ -414,21 +410,13 @@ export function SkillTreeHome() {
           </div>
 
           {view === "tree" ? (
-            <TreeMap
+            <IslandPlanet
               tree={tree}
-              geo={geo}
               selectedId={selected.id}
               leaves={leaves}
-              recent={recent.slice(0, SHOWN).map((r) => r.conceptId)}
-              onSelect={(id) => select(id, "map")}
               needs={needs}
-              onFlat={() => chooseView("list")}
-              onShowList={(id) => {
-                select(id, "list");
-                chooseView("list");
-              }}
+              onSelect={(id) => select(id, "map")}
               reducedMotion={reducedMotion}
-              focusToken={mapFocus}
               card={leafNode && !narrow ? "side" : null}
             />
           ) : (

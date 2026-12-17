@@ -1,6 +1,7 @@
 import { AppHeader } from "@/components/app/AppHeader";
 import { SkillTreeHome } from "@/components/tree/SkillTreeHome";
 import "../tree.css";
+import "@/components/planet/planet.css";
 
 export const metadata = { title: "Skill tree · LearningTo" };
 

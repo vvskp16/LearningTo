@@ -61,9 +61,19 @@ Rows 4 to 6 come from the Gemini image only. Rows 1 to 3 move the target score b
 - Phone layout is not in the target. Phones use the same kit with the phone backdrop; the tree-look `phone.html` mockup is the layout reference.
 - Who makes the art: the founder hasn't said yet whether to generate the kit with an image tool or supply it.
 
-## Decisions
+## Decision 3: island planet (proposed)
+
+On 2026-12-17 the founder saw the painted tree in production and said "this is like patch work, the main tree looks ugly and focus tree looks dead". After three prototypes he picked "Island planet": each skill area is an island on a small globe you can turn, and each skill is a plant on its island that grows from seed to fruit tree as it is learned. His last notes on the prototype were that every stage looked the same size ("how will fruit exist without a tree") and that the island should be seen at an angle, not straight from above. Both are built in.
+
+- **Where it lives.** `lib/planet` turns the catalog into islands and plants (pure, tested). `components/planet/PlanetScene.ts` draws and animates the globe in one SVG; `IslandPlanet.tsx` connects it to the page. `SkillTreeHome` uses it in place of `TreeMap`.
+- **Scales.** Islands are sized and spaced from the number of areas, so 3 or 15 fit the same globe. All art is vector drawn in code, so there is nothing extra to download.
+- **Calm by default.** The globe only animates while something moves, stops when the tab is hidden, and honours reduced motion.
+- **Gate.** The `tree` and `tree-systems-style` targets in `design/reference/targets.json` score against painted-tree images and no longer fit this design. If the founder approves, those targets should be replaced with a planet reference; until then this design will score low on them.
+- **Left in place.** `TreeMap`, `treePaint`, `treeLayout` and the kit are still used by the home garden, so they stay. They can go once nothing uses them.
+
 
 | Date | Decision | Status |
 | --- | --- | --- |
 | 2026-12-17 | Spec opened with the target, the gate and the conflicts above | Superseded |
 | 2026-12-17 | Founder: "I dont have a rule, I want efficient, beautiful design which can scale for multi users". Painted art kit placed by the layout engine; conflicts settled as above | Decided, not built |
+| 2026-12-17 | Founder picked "Island planet" after the painted tree; plants grow from seed to fruit tree and the island is seen at an angle | Proposed, on a branch |
