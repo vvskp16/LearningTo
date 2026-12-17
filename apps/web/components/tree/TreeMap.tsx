@@ -568,9 +568,9 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
                   <feGaussianBlur stdDeviation={7 / k} />
                 </filter>
               </defs>
-              <path d={lit} fill="none" stroke="url(#tm-lit)" strokeWidth={18 / k} strokeLinecap="round" opacity={0.55} filter="url(#tm-lit-blur)" />
-              <path d={lit} fill="none" stroke="url(#tm-lit)" strokeWidth={5 / k} strokeLinecap="round" opacity={0.9} />
-              <path d={lit} fill="none" stroke="#f4fffb" strokeWidth={1.8 / k} strokeLinecap="round" opacity={0.95} />
+              <path d={lit} fill="none" stroke="url(#tm-lit)" strokeWidth={14 / k} strokeLinecap="round" opacity={0.3} filter="url(#tm-lit-blur)" />
+              <path d={lit} fill="none" stroke="url(#tm-lit)" strokeWidth={3 / k} strokeLinecap="round" opacity={0.55} />
+              <path d={lit} fill="none" stroke="#f4fffb" strokeWidth={1.2 / k} strokeLinecap="round" opacity={0.7} />
             </g>
           )}
 
