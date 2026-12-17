@@ -72,7 +72,7 @@ jobs:
           for f in .ui-shots/target/*-shot.png; do
             [ -f "$f" ] || continue
             echo "SHOT-BASE64 $f"
-            convert "$f" -resize 672x378 -quality 80 jpg:- | base64 -w0; echo
+            uv run --no-project --with pillow python -c "import sys,io,base64; from PIL import Image; b=io.BytesIO(); Image.open(sys.argv[1]).convert('RGB').resize((672,378)).save(b,'JPEG',quality=80); print(base64.b64encode(b.getvalue()).decode())" "$f"
           done
 
       - name: Keep the side-by-side images
