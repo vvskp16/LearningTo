@@ -180,7 +180,7 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
     const c = { ...geo.nodes.get(n.id)!, ...pos.get(n.id)! };
     const dist = Math.hypot(c.x - p.x, c.y - p.y);
     const ctrl = boughCtrl(p, c, n.id);
-    const w1 = Math.max(n.kind === "skill" ? 15 : 5, widthOf(n.id));
+    const w1 = Math.max(n.kind === "skill" ? 22 : 5, widthOf(n.id));
     const w0 = Math.max(w1, Math.min(widthOf(n.parentId), w1 * 1.35));
     segs.push({ id: n.id, kind: n.kind, p0: { x: p.x, y: p.y }, c: ctrl, p1: { x: c.x, y: c.y }, w0, w1 });
     boughs.push({ id: n.id, d: taper(p, ctrl, c, w0, w1, 18) });
@@ -222,7 +222,9 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
     }
   }
   // The layout's own side twigs, kept slim.
-  for (const t of geo.twigs) twigs.push(t);
+  geo.twigs.forEach((t, i) => {
+    if (i % 2 === 0) twigs.push(t);
+  });
   // Long bare boughs that sweep out to every side, so the scene reads as one big tree whichever part is in view.
   DECOR.forEach((b, i) => {
     const p0 = { x: b.from[0], y: b.from[1] };
