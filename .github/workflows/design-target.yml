@@ -68,6 +68,12 @@ jobs:
         run: |
           if [ -f .ui-shots/target/target.md ]; then cat .ui-shots/target/target.md >> "$GITHUB_STEP_SUMMARY"; fi
           if [ -f review-stack.log ]; then tail -n 40 review-stack.log; fi
+          # A small copy of each capture in the log, so it can be checked without downloading the artifact.
+          for f in .ui-shots/target/*-shot.png; do
+            [ -f "$f" ] || continue
+            echo "SHOT-BASE64 $f"
+            convert "$f" -resize 672x378 -quality 80 jpg:- | base64 -w0; echo
+          done
 
       - name: Keep the side-by-side images
         if: always()
