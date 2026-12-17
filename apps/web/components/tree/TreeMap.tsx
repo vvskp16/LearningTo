@@ -472,8 +472,8 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         const centre = { x: at.x, y: at.y - plantPx * 0.38 };
         info.set(id, { textW, labels, centre, rot: 0, status });
         plantIn.push({
-          id, x: centre.x, y: centre.y, r: plantPx / 2 + (current ? 16 : 0), textW, textH: 40, optional: !(current || (!phone && (n.parentId === selected.parentId || n.parentId === selected.id || !!related?.has(n.conceptId!)))), vertical: true, priority: current ? 0 : leaf?.due ? 1 : n.parentId === selected.parentId || n.parentId === selected.id ? 2 : 3,
-          prefer: (at.x > (safe.x0 + safe.x1) / 2 + 60 ? -1 : 1) as 1 | -1,
+          id, x: centre.x, y: centre.y, r: plantPx / 2 + (current ? 16 : leaf?.due ? 8 : 0), textW, textH: 40, optional: !(current || leaf?.due || (!phone && (n.parentId === selected.parentId || n.parentId === selected.id || !!related?.has(n.conceptId!)))), vertical: true, priority: current ? 0 : leaf?.due ? 1 : n.parentId === selected.parentId || n.parentId === selected.id ? 2 : 3,
+          prefer: 1 as 1 | -1,
         });
       } else if (s.look === "area") {
         const seg = painted.segs.find((g) => g.id === n.id);

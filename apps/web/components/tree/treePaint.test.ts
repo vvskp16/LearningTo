@@ -16,7 +16,8 @@ describe("paintTree", () => {
 
   it("grows a full canopy without becoming heavy: several leaves per bough, a bounded total", () => {
     const p = paintTree(tree, geo);
-    expect(p.leaves.length / tree.nodes.size).toBeGreaterThan(8);
+    // Sparser than the first dense canopy, on purpose: the target leaves dark ground around every name.
+    expect(p.leaves.length / tree.nodes.size).toBeGreaterThan(5);
     expect(p.leaves.length / tree.nodes.size).toBeLessThan(40);
     // Some leaves cross in front of the wood, most stay behind it.
     const front = p.leaves.filter((l) => l.front).length;
