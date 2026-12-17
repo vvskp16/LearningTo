@@ -1,0 +1,91 @@
+# Builds the app with seeded test learners and scores each screen against its target design
+# (design/reference/targets.json). The job fails when a screen scores below its minimum.
+# It only reads the repo: no secrets, no deploys, nothing written back.
+name: Design target score
+
+on:
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - "apps/api/**"
+      - "design/reference/**"
+      - "scripts/**"
+      - ".github/workflows/design-target.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: design-target-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          # The app's API keeps running in the background, so pruning the cache at the end can wait on its lock.
+          prune-cache: false
+
+      - name: Install web packages
+        working-directory: apps/web
+        run: npm ci
+
+      - name: Install the test browser
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium
+
+      - name: Start the app with seeded learners
+        run: |
+          scripts/review-stack.sh --prod > review-stack.log 2>&1 &
+          for i in $(seq 1 120); do
+            if [ -f .ui-shots/learners.json ] && curl -sf -o /dev/null http://localhost:3100/tree; then
+              echo "App is up"; exit 0
+            fi
+            sleep 5
+          done
+          echo "The app did not start in 10 minutes"; tail -n 80 review-stack.log; exit 1
+
+      - name: Score against the targets
+        run: |
+          set -o pipefail
+          node scripts/ui-target-check.mjs 2>&1 | tee score.txt
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f .ui-shots/target/target.md ]; then cat .ui-shots/target/target.md >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f review-stack.log ]; then tail -n 40 review-stack.log; fi
+          # A small copy of each capture in the log, so it can be checked without downloading the artifact.
+          for f in .ui-shots/target/*-shot.png; do
+            [ -f "$f" ] || continue
+            echo "SHOT-BASE64 $f"
+            uv run --no-project --with pillow python -c "import sys,io,base64; from PIL import Image; b=io.BytesIO(); Image.open(sys.argv[1]).convert('RGB').resize((672,378)).save(b,'JPEG',quality=80); print(base64.b64encode(b.getvalue()).decode())" "$f"
+          done
+
+      - name: Keep the side-by-side images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-target
+          path: .ui-shots/target/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Stop the app
+        if: always()
+        run: pkill -f review-stack.sh || true; pkill -f uvicorn || true; pkill -f "next start" || true

@@ -29,6 +29,7 @@ import { btn, pct } from "@/lib/ui";
 import { GroupPanel, LeafDetail, NodeRows, RecentPanel, SkillAction } from "./TreePanels";
 import { TreeMap } from "./TreeMap";
 import { TreeSearch } from "./TreeSearch";
+import { TreeHud } from "./TreeHud";
 import { BranchIcon, KeyIcon, StageIcon } from "./StageGlyph";
 
 type View = "tree" | "list";
@@ -146,7 +147,7 @@ export function SkillTreeHome() {
   };
 
   const tree = useMemo(() => (garden ? buildTree(garden.catalog) : null), [garden]);
-  const geo = useMemo(() => (tree ? layoutTree(tree) : null), [tree]);
+  const geo = useMemo(() => (tree ? layoutTree(tree, { mirror: true }) : null), [tree]);
   const now = garden ? Date.parse(garden.now) : 0;
   const progress = useMemo(() => (garden ? progressByConcept(garden) : new Map()), [garden]);
   const leaves = useMemo(() => {
@@ -370,6 +371,7 @@ export function SkillTreeHome() {
         </div>
         <TreeSearch tree={tree} leaves={leaves} onChoose={(id) => select(id, "search")} onBrowse={() => select(ROOT_ID, "search")} />
       </div>
+      {night && <TreeHud tree={tree} leaves={leaves} at={selected.id} due={garden.due.length} name={garden.learner.name} />}
 
       {actionError && !sheetOpen && <Problem message={actionError} />}
       {notice && (

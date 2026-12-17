@@ -207,6 +207,11 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 .tree-plant[data-flip="true"] { flex-direction: row-reverse; text-align: right; }
 .tree-plant-art { position: relative; flex: none; display: block; }
 .tree-plant-art svg { display: block; position: relative; z-index: 1; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.45)); }
+/* the painted kit's plant: the sprite stands on its foot, badges sit at its lower right */
+.tree-kit-plant { position: relative; z-index: 1; display: block; }
+.tree-kit-plant > img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.5)); pointer-events: none; }
+.tree-kit-badge { position: absolute; right: -14%; bottom: -6%; width: 46% !important; height: 46% !important; }
+.tree-kit-sparkle { position: absolute; right: -10%; top: -12%; width: 34% !important; height: 34% !important; filter: drop-shadow(0 0 6px rgb(190 255 245 / 0.9)) !important; }
 .tree-plant-text { display: block; min-width: 0; }
 .tree-plant-name { font-size: 15px; font-weight: 600; line-height: 1.2; color: #fff; }
 .tree-plant-line { font-size: 13px; line-height: 1.25; font-weight: 500; }
@@ -292,6 +297,8 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   font-size: 14px; font-weight: 500; color: #dcefed; background: transparent;
 }
 .tree-controls button:hover { background: rgb(255 255 255 / 0.12); color: #fff; }
+.tree-controls button[aria-pressed="true"] { background: rgb(127 245 230 / 0.18); color: #fff; box-shadow: inset 0 0 0 1px rgb(127 245 230 / 0.55); }
+.tree-map[data-pan="true"]:focus-visible { outline: 2px solid rgb(127 245 230 / 0.75); outline-offset: -2px; }
 .tree-controls button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 @media (max-width: 639px) {
   .tree-controls { right: 0.6rem; bottom: 0.6rem; flex-direction: column; padding: 4px; gap: 2px; }
@@ -610,3 +617,66 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 }
 .tree-pill[data-hidden] { opacity: 0; }
 .tree-pill[data-hidden]:focus-visible { opacity: 1; }
+
+/* ---- night, wide screens: the tree fills the screen like the target (design/reference/tree/minimum-target.webp).
+   One slim top bar carries the logo, breadcrumb, search and main links; the concept card, mini-map and controls float
+   over the scene; "what to do now", the legend and the side panels follow below the first screen. */
+@media (min-width: 1024px) {
+  .tree-shell:has(.tree-night) { background: #05131d; }
+  .tree-shell:has(.tree-night) > header {
+    position: relative; z-index: auto; margin: 8px 12px 0; border-radius: 14px;
+    background: rgb(22 42 56 / 0.94); border: 1px solid rgb(150 220 230 / 0.18);
+  }
+  .tree-shell:has(.tree-night) > header > div { max-width: none; height: 52px; padding-block: 0; }
+  .tree-frame.tree-night { --glass: rgb(24 43 58 / 0.88); --glass-edge: rgb(150 220 230 / 0.2); --color-surface: rgb(24 43 58 / 0.9); }
+  .tree-night .tree-map { background-color: #061826; }
+  .tree-frame.tree-night { max-width: none; padding: 0 0 3rem; position: relative; }
+  .tree-night .tree-top { position: absolute; z-index: 7; top: -46px; left: 36.6%; width: min(262px, 20vw); display: block; padding: 0; }
+  .tree-night .tree-top > div:first-child {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .tree-night .tree-top .tree-search { max-width: none; }
+  .tree-night .tree-layout { display: flex; flex-direction: column; margin-top: 0; position: relative; --scene-h: calc(100vh - 62px); }
+  .tree-night .tree-browser { order: -1; border: 0; border-radius: 0; overflow: visible; }
+  .tree-night .tree-browser .tree-bar {
+    position: absolute; z-index: 7; top: -50px; left: 180px; right: auto; width: calc(36.6% - 196px);
+    border: 0; border-radius: 0; background: transparent; backdrop-filter: none; box-shadow: none; min-height: 44px;
+    flex-wrap: nowrap; padding: 0;
+  }
+  .tree-night .tree-bar nav ol { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+  .tree-night .tree-browser .tree-bar nav, .tree-night .tree-browser .tree-bar nav button { color: #cfe3e6; }
+  .tree-night .tree-browser .tree-bar nav [aria-current] { color: #fff; }
+  .tree-night .tree-bar nav li:not(:nth-last-child(-n + 3)) { display: none; }
+  .tree-night .tree-layout[data-view="tree"] .tree-info { position: absolute; z-index: 5; left: 16px; top: 26px; margin: 0; width: 344px; }
+  .tree-night .tree-today { width: min(69rem, calc(100% - 3rem)); margin: 1.5rem auto 0; }
+  .tree-night .tree-side { width: min(72rem, 100%); margin: 1.5rem auto 0; padding-inline: 1.5rem; }
+  /* the main links give way to the progress line, the checks and the learner, as in the target; Today stays one tap away */
+  .tree-shell:has(.tree-night) > header nav[aria-label="Main"] { display: none; }
+  .tree-night .tree-hud {
+    position: absolute; z-index: 7; top: -50px; right: 28px; height: 44px;
+    display: flex; align-items: center; gap: 18px; color: #cfe3e6; font-size: 14px;
+  }
+  .tree-hud-stages { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .tree-hud-stages b { color: #fff; font-weight: 600; }
+  .tree-hud-bar { display: block; width: 124px; height: 6px; border-radius: 3px; background: rgb(150 220 230 / 0.18); overflow: hidden; }
+  .tree-hud-bar > span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #6fe0c8, #c7f0a0); }
+  .tree-hud-checks {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 9px; white-space: nowrap;
+    font-weight: 600; color: #f6c76a; background: rgb(246 199 106 / 0.12); border: 1px solid rgb(246 199 106 / 0.6);
+  }
+  a.tree-hud-checks:hover { background: rgb(246 199 106 / 0.2); }
+  .tree-hud-checks[data-none] { color: #cfe3e6; background: transparent; border-color: rgb(150 220 230 / 0.25); font-weight: 500; }
+  .tree-hud-me {
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+    background: #2a9bc0; color: #fff; font-weight: 700; font-size: 15px;
+  }
+}
+.tree-hud { display: none; }
+@media (min-width: 1024px) { .tree-night .tree-hud { display: flex; } }
+.tree-zone-pill { min-height: 46px; padding: 0 1.4rem; }
+.tree-zone-pill > span { font-size: 18px; letter-spacing: 0.1em; }
+@media (min-width: 1024px) {
+  /* the target's deep teal button: the glow belongs to the tree, not the card */
+  .tree-night .tree-act-primary { background: #1d7f95; color: #fff; border-color: #2a96ad; box-shadow: none; }
+  .tree-night .tree-act-primary:hover { background: #2390a8; }
+}

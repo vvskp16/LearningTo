@@ -136,7 +136,11 @@ export function taper(p0: Pt, c: Pt, p1: Pt, w0: number, w1: number, steps = 14)
 
 const dirOf = (angle: number): Pt => ({ x: Math.sin(angle) * SQUASH.x, y: -Math.cos(angle) * SQUASH.y });
 
-export function layoutTree(tree: SkillTree): TreeGeometry {
+/**
+ * `mirror` grows the first areas on the right instead of the left. The skill tree page uses it so the open skill's
+ * concepts fan out to the right of the trunk, clear of the concept card on the left.
+ */
+export function layoutTree(tree: SkillTree, { mirror = false }: { mirror?: boolean } = {}): TreeGeometry {
   const nodes = new Map<string, PlacedNode>();
   const root = tree.nodes.get(tree.rootId)!;
   const rootWidth = widthFor("root", root.leaves);
@@ -166,7 +170,8 @@ export function layoutTree(tree: SkillTree): TreeGeometry {
       at += span;
     });
   };
-  place(root.id, -ARC, ARC, 0);
+  if (mirror) place(root.id, ARC, -ARC, 0);
+  else place(root.id, -ARC, ARC, 0);
 
   // ---- branches: each leaves its parent along the parent's own direction, then bends out
   const branches: Branch[] = [];
