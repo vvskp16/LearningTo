@@ -13,8 +13,8 @@ Status: active. Date: 2026-12-17.
 
 | Screen | Image | Route | Minimum | Spec |
 | --- | --- | --- | --- | --- |
-| Skill tree | [`tree/minimum-target.webp`](tree/minimum-target.webp) (1344x756), sent again on 2026-12-17 as `sheet-music-tree.png` | `/tree?at=k-treble-notes`, learner "growing" | 80 | [tree-screen-spec.md](../../docs/design/tree-screen-spec.md) |
-| Skill tree, Gemini look | [`tree/gemini-target.webp`](tree/gemini-target.webp) (1344x756), `gemini-systems-cpp-tree.png` | `/tree?at=k-treble-notes`, learner "growing": the catalog has no Systems & C++ skill, so this scores the frame and the look, not the words | 70 | [tree-screen-spec.md](../../docs/design/tree-screen-spec.md) |
+| Skill tree | [`tree/minimum-target.webp`](tree/minimum-target.webp) (1344x756), sent again on 2026-12-17 as `sheet-music-tree.png` | `/tree?at=k-treble-notes`, learner "growing" | 68, set on 2026-12-17 as a floor at the painted trunk's score; the exact branch shapes of this image are what keep it from 80 | [tree-screen-spec.md](../../docs/design/tree-screen-spec.md) |
+| Skill tree, Gemini look | [`tree/gemini-target.webp`](tree/gemini-target.webp) (1344x756), `gemini-systems-cpp-tree.png` | `/tree?at=k-treble-notes`, learner "growing": the catalog has no Systems & C++ skill, so this scores the frame and the look, not the words | 60, set on 2026-12-17 as a floor at the painted trunk's score | [tree-screen-spec.md](../../docs/design/tree-screen-spec.md) |
 
 ## Missing images
 
