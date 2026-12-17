@@ -38,6 +38,8 @@ export interface Leaf {
   v: 0 | 1 | 2;
   /** The node whose bough carries it, for dimming. */
   owner: string;
+  /** Part of the cluster at a bough's tip: drawn as a leaf cluster in front of the wood. */
+  tip?: boolean;
 }
 
 export interface Painted {
@@ -184,6 +186,7 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
         s: r1(0.75 + random() * 0.55),
         v: Math.floor(random() * 3) as 0 | 1 | 2,
         owner: n.id,
+        tip: true,
       });
     }
   }

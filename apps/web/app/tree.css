@@ -207,6 +207,11 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 .tree-plant[data-flip="true"] { flex-direction: row-reverse; text-align: right; }
 .tree-plant-art { position: relative; flex: none; display: block; }
 .tree-plant-art svg { display: block; position: relative; z-index: 1; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.45)); }
+/* the painted kit's plant: the sprite stands on its foot, badges sit at its lower right */
+.tree-kit-plant { position: relative; z-index: 1; display: block; }
+.tree-kit-plant > img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.5)); pointer-events: none; }
+.tree-kit-badge { position: absolute; right: -14%; bottom: -6%; width: 46% !important; height: 46% !important; }
+.tree-kit-sparkle { position: absolute; right: -10%; top: -12%; width: 34% !important; height: 34% !important; filter: drop-shadow(0 0 6px rgb(190 255 245 / 0.9)) !important; }
 .tree-plant-text { display: block; min-width: 0; }
 .tree-plant-name { font-size: 15px; font-weight: 600; line-height: 1.2; color: #fff; }
 .tree-plant-line { font-size: 13px; line-height: 1.25; font-weight: 500; }
@@ -292,6 +297,8 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   font-size: 14px; font-weight: 500; color: #dcefed; background: transparent;
 }
 .tree-controls button:hover { background: rgb(255 255 255 / 0.12); color: #fff; }
+.tree-controls button[aria-pressed="true"] { background: rgb(127 245 230 / 0.18); color: #fff; box-shadow: inset 0 0 0 1px rgb(127 245 230 / 0.55); }
+.tree-map[data-pan="true"]:focus-visible { outline: 2px solid rgb(127 245 230 / 0.75); outline-offset: -2px; }
 .tree-controls button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 @media (max-width: 639px) {
   .tree-controls { right: 0.6rem; bottom: 0.6rem; flex-direction: column; padding: 4px; gap: 2px; }

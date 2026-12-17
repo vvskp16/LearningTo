@@ -11,7 +11,8 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { countLine, KIND_LABEL, pathTo, type SkillTree, type TreeNode } from "@/lib/tree/catalog";
 import { fitCamera, signAnchor, toScreen, type Box, type Camera, type TreeGeometry } from "@/lib/tree/geometry";
 import type { LeafStatus } from "@/lib/tree/leaf";
-import { PlantArt, PlantArtMark } from "./PlantArt";
+import { FAR_LEAF, kitPlantName, kitSrc, NEAR_LEAF, TIP_LEAF } from "./kit";
+import { KitPlant } from "./KitPlant";
 import { BranchIcon } from "./StageGlyph";
 import { TreeMiniMap, type MiniDot } from "./TreeMiniMap";
 import { accentFor, isFaded, statusLine } from "./treeLook";
@@ -140,7 +141,11 @@ function segDeg(p0: { x: number; y: number }, c: { x: number; y: number }, p1: {
 }
 
 // ---- the painted drawing, memoised: it only changes with the zone and the zoom's leaf size, not on every pan frame
-const LEAF = { 0: "#tm-leaf-a", 1: "#tm-leaf-b", 2: "#tm-leaf-c" } as const;
+/** Leaf sprites stand on their stem at 0,0 and point up; the engine's leaves point along +x, so they turn a quarter. */
+const LEAF_LEN = 30;
+const TIP_LEN = 44;
+
+type PaintedLeaf = Painted["leaves"][number];
 
 const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: Painted; near: Set<string> | null; leafy: number; roots: string[] }) {
   const isNear = (id: string) => near === null || near.has(id);
@@ -149,14 +154,23 @@ const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: 
     const farB = painted.boughs.filter((b) => !isNear(b.id));
     const nearT = painted.twigs.filter((t) => isNear(t.owner));
     const farT = painted.twigs.filter((t) => !isNear(t.owner));
-    const nearL = painted.leaves.filter((l) => isNear(l.owner));
+    const nearL = painted.leaves.filter((l) => isNear(l.owner) && !l.tip);
+    const tipL = painted.leaves.filter((l) => isNear(l.owner) && l.tip);
     const farL = painted.leaves.filter((l) => !isNear(l.owner));
-    return { nearB, farB, nearT, farT, nearL, farL };
+    return { nearB, farB, nearT, farT, nearL, tipL, farL };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [painted, near]);
 
-  const leafUse = (l: { x: number; y: number; rot: number; s: number; v: 0 | 1 | 2 }, i: number) => (
-    <use key={i} href={LEAF[l.v]} transform={`translate(${l.x} ${l.y}) rotate(${l.rot}) scale(${(l.s * leafy).toFixed(2)})`} />
+  const leafImg = (names: readonly string[], len: number) => (l: PaintedLeaf, i: number) => (
+    <image
+      key={i}
+      href={kitSrc(names[l.v])}
+      x={-len / 2}
+      y={-len}
+      width={len}
+      height={len}
+      transform={`translate(${l.x} ${l.y}) rotate(${l.rot + 90}) scale(${(l.s * leafy).toFixed(2)})`}
+    />
   );
   const path = (d: string, key: string | number) => <path key={key} d={d} vectorEffect="non-scaling-stroke" />;
 
@@ -178,26 +192,27 @@ const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: 
         </mask>
       </defs>
 
-      {/* Leaves sit behind the wood: opaque, muted, sparse. Far ones are darker still. */}
-      <g opacity={0.55}>{parts.farL.map(leafUse)}</g>
-      <g>{parts.nearL.map(leafUse)}</g>
-
+      {/* Far boughs and their leaves fall back into the dark; the zone being explored stays bright. */}
+      <g opacity={0.5}>{parts.farL.map(leafImg(FAR_LEAF, LEAF_LEN))}</g>
       {parts.farB.length > 0 && (
-        <g opacity={0.8}>
-          <use href="#tm-set-far" fill="#241811" stroke="#0f0806" strokeOpacity={0.5} strokeWidth={1} />
-          <use href="#tm-set-far" fill="#3b2a1e" transform="translate(-1.2 -1)" />
+        <g opacity={0.62}>
+          <use href="#tm-set-far" fill="url(#tm-bark-pat)" stroke="#0f0806" strokeOpacity={0.5} strokeWidth={1} />
+          <use href="#tm-set-far" fill="#06141b" opacity={0.35} />
         </g>
       )}
 
-      {/* Near wood in layers: dark base, warm body with bark grain, a highlight on the lit side, a cool rim. */}
-      <use href="#tm-set-near" fill="#2a1d16" stroke="#0f0806" strokeOpacity={0.7} strokeWidth={1} />
+      {/* Leaves along the boughs sit behind the wood. */}
+      <g>{parts.nearL.map(leafImg(NEAR_LEAF, LEAF_LEN))}</g>
+
+      {/* Near wood: painted bark, shaded from a warm crown to a dark foot, with a soft rim on the lit side. */}
+      <use href="#tm-set-near" fill="url(#tm-bark-pat)" stroke="#120a06" strokeOpacity={0.75} strokeWidth={1.2} />
+      <use href="#tm-set-near" fill="url(#tm-bark-shade)" />
       <g mask="url(#tm-mask-near)">
-        <g filter="url(#tm-bark)">
-          <use href="#tm-set-near" fill="url(#tm-bark-grad)" />
-        </g>
-        <use href="#tm-set-near" fill="#d8b183" opacity={0.2} transform="translate(-3 -2)" filter="url(#tm-blur3)" />
+        <use href="#tm-set-near" fill="#ffd9a8" opacity={0.16} transform="translate(-3 -2)" filter="url(#tm-blur3)" />
       </g>
 
+      {/* Clusters at the bough tips come in front, so every bough ends in leaves. */}
+      <g>{parts.tipL.map(leafImg(TIP_LEAF, TIP_LEN))}</g>
     </>
   );
 });
@@ -205,48 +220,16 @@ const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: 
 function SceneDefs() {
   return (
     <defs>
-      <linearGradient id="tm-bark-grad" gradientUnits="userSpaceOnUse" x1="0" y1="-720" x2="0" y2="20">
-        <stop offset="0" stopColor="#7a5a3c" />
-        <stop offset="0.5" stopColor="#4d3524" />
-        <stop offset="1" stopColor="#26190f" />
+      {/* The kit's bark tiles along the wood; its grain runs up the trunk. */}
+      <pattern id="tm-bark-pat" patternUnits="userSpaceOnUse" width={96} height={96}>
+        <image href={kitSrc("bark")} width={96} height={96} preserveAspectRatio="none" />
+      </pattern>
+      <linearGradient id="tm-bark-shade" gradientUnits="userSpaceOnUse" x1="0" y1="-720" x2="0" y2="20">
+        <stop offset="0" stopColor="#ffcf96" stopOpacity="0.12" />
+        <stop offset="0.55" stopColor="#1a0f08" stopOpacity="0.12" />
+        <stop offset="1" stopColor="#0c0604" stopOpacity="0.55" />
       </linearGradient>
-      <linearGradient id="tm-lg-a" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#3f6b58" />
-        <stop offset="1" stopColor="#244a3d" />
-      </linearGradient>
-      <linearGradient id="tm-lg-b" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#37604f" />
-        <stop offset="1" stopColor="#1f4136" />
-      </linearGradient>
-      <linearGradient id="tm-lg-c" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#3a6568" />
-        <stop offset="1" stopColor="#223f48" />
-      </linearGradient>
-      <g id="tm-leaf-a">
-        <path d="M0 0C7-9 19-9 28 0C19 9 7 9 0 0Z" fill="url(#tm-lg-a)" />
-        <path d="M1 0H25" stroke="#7fa898" strokeOpacity=".2" strokeWidth=".8" />
-      </g>
-      <g id="tm-leaf-b">
-        <path d="M0 0C6-8 17-8 24 0C17 8 6 8 0 0Z" fill="url(#tm-lg-b)" />
-        <path d="M1 0H22" stroke="#8fc9b0" strokeOpacity=".2" strokeWidth=".8" />
-      </g>
-      <g id="tm-leaf-c">
-        <path d="M0 0C8-10 22-8 30 0C22 8 8 10 0 0Z" fill="url(#tm-lg-c)" />
-        <path d="M1 0H27" stroke="#8fc9b0" strokeOpacity=".2" strokeWidth=".8" />
-      </g>
-      <filter id="tm-blur2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.8" /></filter>
       <filter id="tm-blur3" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3" /></filter>
-      <filter id="tm-tint" x="-5%" y="-5%" width="110%" height="110%">
-        <feColorMatrix type="matrix" values=".55 0 0 0 0  0 .7 0 0 .03  0 0 .8 0 .05  0 0 0 1 0" />
-      </filter>
-      <filter id="tm-bark" x="-3%" y="-3%" width="106%" height="106%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.022 0.1" numOctaves="2" seed="4" result="n" />
-        <feDiffuseLighting in="n" surfaceScale="2.4" diffuseConstant="1.15" lightingColor="#fff0dc" result="l">
-          <feDistantLight azimuth="235" elevation="50" />
-        </feDiffuseLighting>
-        <feComposite in="l" in2="SourceAlpha" operator="in" result="lc" />
-        <feBlend in="SourceGraphic" in2="lc" mode="multiply" />
-      </filter>
     </defs>
   );
 }
@@ -534,6 +517,25 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
 
   const reset = () => target && flyTo(target);
 
+  // Pan: drag always moves the map; the Pan button also lets the arrow keys move it, for keyboard users.
+  const [panMode, setPanMode] = useState(false);
+  const panBy = (dx: number, dy: number) => {
+    const c = camRef.current;
+    if (!c) return;
+    if (anim.current) cancelAnimationFrame(anim.current);
+    setCam({ ...c, x: c.x + dx / c.k, y: c.y + dy / c.k });
+  };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!panMode) return;
+    const step = e.shiftKey ? 240 : 80;
+    const move: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    const m = move[e.key];
+    if (m) {
+      e.preventDefault();
+      panBy(m[0], m[1]);
+    } else if (e.key === "Escape") setPanMode(false);
+  };
+
   return (
     <div className="tree-map-wrap">
       <div
@@ -545,6 +547,9 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onKeyDown={onKeyDown}
+        tabIndex={panMode ? 0 : undefined}
+        data-pan={panMode ? "true" : undefined}
       >
         <svg className="absolute inset-0 size-full" viewBox={viewBox} aria-hidden="true" preserveAspectRatio="none">
           <SceneDefs />
@@ -585,7 +590,15 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
                   }}
                 >
                   {recentSet.has(n.conceptId!) && <circle r={15} fill="none" stroke="var(--tree-recent)" strokeWidth={1.6} strokeDasharray="3 2" />}
-                  <PlantArtMark stage={leaf?.stage ?? null} faded={isFaded(leaf?.health ?? null)} needsFirst={needs.has(n.conceptId!)} />
+                  <image
+                    href={kitSrc(needs.has(n.conceptId!) ? "seed" : kitPlantName(leaf?.stage ?? null, isFaded(leaf?.health ?? null)))}
+                    x={-12}
+                    y={-14}
+                    width={24}
+                    height={24}
+                    opacity={needs.has(n.conceptId!) || !leaf ? 0.7 : 1}
+                  />
+                  {needs.has(n.conceptId!) && <image href={kitSrc("lock")} x={2} y={-2} width={11} height={11} />}
                   {leaf?.due && <circle r={14} fill="none" stroke="var(--tree-ready)" strokeWidth={1.8} />}
                 </g>
               );
@@ -593,7 +606,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         </svg>
         <div className="tree-vig" aria-hidden="true" />
 
-        <p className="tree-hint" aria-live="polite">{hint}</p>
+        <p className="tree-hint" aria-live="polite">{panMode ? "Drag, or use the arrow keys, to move around. Esc stops." : hint}</p>
 
         {zone.kind === "root" && cam && size.w > 0 && (() => {
           const at = toScreen(cam, size.w, size.h, geo.base);
@@ -681,7 +694,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
               onClick={() => onSelect(n.id)}
             >
               <span className="tree-plant-art" style={{ width: plantPx, height: plantPx }}>
-                <PlantArt stage={leaf?.stage ?? null} faded={isFaded(leaf?.health ?? null)} needsFirst={nf} size={plantPx} detail="full" />
+                <KitPlant stage={leaf?.stage ?? null} faded={isFaded(leaf?.health ?? null)} needsFirst={nf} size={plantPx} current={current} />
               </span>
               <span className="tree-plant-text" style={textStyle}>
                 <span className="tree-plant-name block">{n.title}</span>
@@ -714,6 +727,19 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.35)}>
           <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           <span className="tree-ctl-text">Zoom in</span>
+        </button>
+        <button
+          type="button"
+          aria-label="Pan"
+          aria-pressed={panMode}
+          onClick={() => {
+            const on = !panMode;
+            setPanMode(on);
+            if (on) requestAnimationFrame(() => frame.current?.focus({ preventScroll: true }));
+          }}
+        >
+          <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2v16M2 10h16M10 2 7.5 4.5M10 2l2.5 2.5M10 18l-2.5-2.5M10 18l2.5-2.5M2 10l2.5-2.5M2 10l2.5 2.5M18 10l-2.5-2.5M18 10l-2.5 2.5" /></svg>
+          <span className="tree-ctl-text">Pan</span>
         </button>
         <button type="button" aria-label="Reset view" onClick={reset}>
           <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10a6 6 0 1 0 2-4.5M4 3.5v3.2h3.2" /></svg>
