@@ -230,9 +230,12 @@ export function TodayHome() {
                 />
               )}
               {/* The 3D tree: drag or use the buttons to turn it, pinch or + / − to zoom, pick an area or concept to fly into that branch. */}
-              <div className="mt-6">
-                <HomeGarden garden={garden} tree={tree} leaves={leaves} recent={recent} next={next?.concept.id} onOpen={opened} />
-              </div>
+              {/* A learner with nothing planted has nothing to show on it, and "Your first session" already offers the same choice. */}
+              {!isNew && (
+                <div className="mt-6">
+                  <HomeGarden garden={garden} tree={tree} leaves={leaves} recent={recent} next={next?.concept.id} onOpen={opened} />
+                </div>
+              )}
             </div>
             <div className="flex min-w-0 flex-col gap-4">
               <AreaProgress areas={areaSummaries(tree, leaves)} />

@@ -105,7 +105,8 @@
 }
 
 .home-garden-view button:hover { background: var(--color-deck-2); border-color: var(--color-on-deck-2); }
-.home-garden-view button:disabled { color: var(--color-on-deck-2); }
+.home-garden-view button:disabled,
+.home-garden-view button[aria-disabled="true"] { color: var(--color-on-deck-2); cursor: default; }
 .home-garden-view .home-garden-fit { padding-inline: 0.65rem; font-size: 0.8125rem; font-weight: 600; }
 
 .home-garden-legend {
@@ -170,6 +171,6 @@
 .home-garden-authoring legend { text-transform: capitalize; }
 
 @media (max-width: 639px) {
-  .home-garden-stage { height: 17rem; }
+  .home-garden-stage { height: 21rem; }
   .home-garden-nodes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
 }

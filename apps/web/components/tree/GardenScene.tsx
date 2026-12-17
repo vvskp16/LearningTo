@@ -100,9 +100,12 @@ export function GardenScene({ tree, geometry, leaves, palette, recent, selected,
       const overview = view.selected === tree.rootId || !branch;
       const bearing = MathUtils.clamp((branch?.x ?? 0) * -0.11, -0.5, 0.5);
       const nextYaw = 0.12 + bearing + view.rotation;
-      const nextZoom = (overview ? 1 : 1.13) * view.zoom;
+      // A concept is magnified and centred so its leaf fills the stage; an area or skill is framed more loosely.
+      const closeUp = tree.nodes.get(view.selected)?.kind === "skill";
+      const nextZoom = (overview ? 1 : closeUp ? 2.1 : 1.45) * view.zoom;
       const factor = fresh || view.reducedMotion ? 1 : 0.155;
-      target.set(overview ? 0 : branch.x * 0.46, overview ? center : MathUtils.lerp(center, branch.y, 0.46), overview ? 0 : branch.z * 0.35);
+      const aim = closeUp ? 1 : 0.8;
+      target.set(overview ? 0 : branch.x * aim, overview ? center : MathUtils.lerp(center, branch.y, aim), overview ? 0 : branch.z * aim);
       yaw = MathUtils.lerp(yaw, nextYaw, factor);
       magnification = MathUtils.lerp(magnification, nextZoom, factor);
       lookAt.lerp(target, factor);

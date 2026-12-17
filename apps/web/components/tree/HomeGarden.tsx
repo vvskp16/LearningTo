@@ -19,7 +19,7 @@ const GardenScene = dynamic(() => import("./GardenScene").then((module) => modul
 const STAGES = KEY_STAGES.filter((s) => s !== null).map((s) => [s, stageWord(s)] as const);
 const PARTS: BotanicalPart[] = ["leaf", "flower", "fruit"];
 const MIN_ZOOM = 0.75;
-const MAX_ZOOM = 3;
+const MAX_ZOOM = 2.4;
 const PALETTE_KEY = "learningto.treePalette";
 
 interface Props {
@@ -108,9 +108,9 @@ export function HomeGarden({ garden, tree, leaves, recent, next, onOpen }: Props
           <div role="group" aria-label="Tree view controls" className="home-garden-view">
             <button type="button" aria-label="Rotate tree left" onClick={() => rotate(-Math.PI / 7)}>↶</button>
             <button type="button" aria-label="Rotate tree right" onClick={() => rotate(Math.PI / 7)}>↷</button>
-            <button type="button" aria-label="Zoom out of tree" onClick={() => zoomBy(1 / 1.25)} disabled={zoom <= MIN_ZOOM}>−</button>
-            <button type="button" aria-label="Zoom in on tree" onClick={() => zoomBy(1.25)} disabled={zoom >= MAX_ZOOM}>+</button>
-            <button type="button" onClick={() => { setZoom(1); setRotation(0); }} className="home-garden-fit">Reset view</button>
+            <button type="button" aria-label="Zoom out of tree" onClick={() => zoomBy(1 / 1.25)} aria-disabled={zoom <= MIN_ZOOM || undefined}>−</button>
+            <button type="button" aria-label="Zoom in on tree" onClick={() => zoomBy(1.25)} aria-disabled={zoom >= MAX_ZOOM || undefined}>+</button>
+            <button type="button" onClick={() => { setZoom(1); setRotation(0); }} className="home-garden-fit" aria-label="Reset view of this tree">Reset view</button>
           </div>
         )}
       </div>
