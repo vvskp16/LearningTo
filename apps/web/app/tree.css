@@ -630,8 +630,8 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
   .tree-night .tree-top .tree-search { max-width: none; }
-  .tree-night .tree-layout { display: block; margin-top: 0; position: relative; --scene-h: calc(100vh - 56px); }
-  .tree-night .tree-browser { border: 0; border-radius: 0; overflow: visible; }
+  .tree-night .tree-layout { display: flex; flex-direction: column; margin-top: 0; position: relative; --scene-h: calc(100vh - 56px); }
+  .tree-night .tree-browser { order: -1; border: 0; border-radius: 0; overflow: visible; }
   .tree-night .tree-bar {
     position: absolute; z-index: 7; top: -50px; left: 190px; width: calc(46% - 210px);
     border: 0; background: transparent; flex-wrap: nowrap; padding: 0;
@@ -639,6 +639,6 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   .tree-night .tree-bar nav ol { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
   .tree-night .tree-bar nav li:not(:nth-last-child(-n + 3)) { display: none; }
   .tree-night .tree-info { position: absolute; z-index: 5; left: 16px; top: 16px; width: 316px; }
-  .tree-night .tree-today { max-width: 69rem; margin: 1.5rem auto 0; }
-  .tree-night .tree-side { max-width: 72rem; margin: 1.5rem auto 0; padding-inline: 1.5rem; }
+  .tree-night .tree-today { width: min(69rem, calc(100% - 3rem)); margin: 1.5rem auto 0; }
+  .tree-night .tree-side { width: min(72rem, 100%); margin: 1.5rem auto 0; padding-inline: 1.5rem; }
 }
