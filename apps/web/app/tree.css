@@ -607,6 +607,8 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 .tree-plant[data-current="true"][data-due="true"] .tree-plant-art::after { inset: -8px; }
 @media (max-width: 1023px) {
   .tree-frame[data-peek] { padding-bottom: 340px; }
+  /* the key would sit half-hidden behind the sheet, so it waits until the sheet is closed */
+  .tree-frame[data-peek] .tree-legend { display: none; }
 }
 .tree-pill[data-hidden] { opacity: 0; }
 .tree-pill[data-hidden]:focus-visible { opacity: 1; }

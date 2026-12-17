@@ -521,7 +521,7 @@ export function SkillTreeHome() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-rule/70 px-4 py-2.5 text-[13px] text-ink-3">
+          <div className="tree-legend flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-rule/70 px-4 py-2.5 text-[13px] text-ink-3">
             <span className="flex items-center gap-1.5"><BranchIcon size={13} /> Branch · group</span>
             {KEY_ENTRIES.map((entry) => (
               <span key={entry.label} className="flex items-center gap-1.5">
