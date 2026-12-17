@@ -44,7 +44,7 @@ function wiltedSprout(): string {
   );
 }
 
-const CAN =
+export const CAN =
   '<g class="pl-can" transform="translate(-24,-4)"><path d="M-9,-10 h13 a2,2 0 0 1 2,2 v10 a2,2 0 0 1 -2,2 h-13 a2,2 0 0 1 -2,-2 v-10 a2,2 0 0 1 2,-2Z" fill="#8fb6c8"/>' +
   '<path d="M6,-6 L14,-13" stroke="#8fb6c8" stroke-width="2.6" stroke-linecap="round"/><path d="M-9,-10 a6,6 0 0 1 9,-4" stroke="#6f97aa" stroke-width="2" fill="none"/><circle cx="15" cy="-14" r="2.2" fill="#6f97aa"/></g>';
 

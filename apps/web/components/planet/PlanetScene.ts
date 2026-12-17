@@ -9,7 +9,8 @@
  */
 import { clamp, dot3, inCoast, makeIsland, mulberry32, onSphere, TAU, wrapAngle, type Frame, type IslandShape, type Stand, type Vec3 } from "@/lib/planet/geometry";
 import type { PlanetIsland, PlanetModel, PlanetPlant, PlanetView } from "@/lib/planet/model";
-import { PLANET_DEFS, plantArt, plantHeight, SCENERY } from "./plantArt";
+import { gardenPlantArt, gardenPlantHeight } from "./gardenArt";
+import { CAN, PLANET_DEFS, SCENERY } from "./plantArt";
 
 const NS = "http://www.w3.org/2000/svg";
 const f1 = (n: number) => Math.round(n * 10) / 10;
@@ -120,6 +121,31 @@ interface Wave {
   L: number;
 }
 
+/** A small fish swimming a loop in the sea around the island you are looking at. */
+interface Fish {
+  g: SVGGElement;
+  tail: SVGPathElement;
+  /** Loop size, as a multiple of the island's half widths. */
+  k: number;
+  a0: number;
+  spd: number;
+  ph: number;
+}
+
+/** A bird circling over the island you are looking at, with its shadow on the ground. */
+interface Bird {
+  g: SVGGElement;
+  wing: SVGPathElement;
+  line: SVGPathElement;
+  shadow: SVGEllipseElement;
+  k: number;
+  a0: number;
+  spd: number;
+  /** Height above the ground, in planet radii. */
+  h: number;
+  ph: number;
+}
+
 interface Cloud {
   f: Frame;
   U: number[];
@@ -165,7 +191,7 @@ const layoutKey = (m: PlanetModel) => m.islands.map((i) => `${i.id}:${i.plants.l
 export class PlanetScene {
   private svg: SVGSVGElement;
   private ev: SceneEvents;
-  private L: Record<"stars" | "isles" | "stand" | "leaves" | "clouds" | "plants" | "labels", SVGGElement>;
+  private L: Record<"stars" | "fish" | "isles" | "stand" | "shadows" | "leaves" | "clouds" | "plants" | "birds" | "labels", SVGGElement>;
   private ocean: SVGCircleElement;
   private atmo: SVGCircleElement;
   private shade: SVGCircleElement;
@@ -191,6 +217,8 @@ export class PlanetScene {
   private stand: StandItem[] = [];
   private waveList: Wave[] = [];
   private clouds: Cloud[] = [];
+  private fish: Fish[] = [];
+  private birds: Bird[] = [];
   private falling: Falling[] = [];
 
   private view: PlanetView = { mode: "overview", islands: [] };
@@ -228,15 +256,18 @@ export class PlanetScene {
     this.ocean = el("circle", { fill: "url(#pl-ocean)" }, globe);
     this.waves = el("path", { fill: "none", stroke: "#bfefff", "stroke-linecap": "round", opacity: 0.32 }, globe);
     const isles = el("g", {}, globe);
+    const fish = el("g", { "pointer-events": "none" }, globe);
     const stand = el("g", {}, globe);
+    const shadows = el("g", { "pointer-events": "none" }, globe);
     const leaves = el("g", {}, globe);
     const clouds = el("g", {}, globe);
     this.shade = el("circle", { fill: "url(#pl-shade)", "pointer-events": "none" }, globe);
     this.spec = el("ellipse", { fill: "url(#pl-spec)", "pointer-events": "none" }, globe);
     this.rim = el("circle", { fill: "none", stroke: "#9fe6ff", "stroke-opacity": 0.28, "stroke-width": 1.5, "pointer-events": "none" }, globe);
     const plants = el("g", {}, svg);
+    const birds = el("g", { "pointer-events": "none" }, svg);
     const labels = el("g", {}, svg);
-    this.L = { stars, isles, stand, leaves, clouds, plants, labels };
+    this.L = { stars, fish, isles, stand, shadows, leaves, clouds, plants, birds, labels };
 
     const rnd = mulberry32(99);
     for (let i = 0; i < 150; i++) {
@@ -248,6 +279,7 @@ export class PlanetScene {
       }
     }
     this.makeSea();
+    this.makeLife();
 
     const r = svg.getBoundingClientRect();
     this.W = r.width || 800;
@@ -411,6 +443,113 @@ export class PlanetScene {
     }
   }
 
+  /** A few fish and birds. They live around whichever island you are looking at, once you are close. */
+  private makeLife() {
+    const rnd = mulberry32(5150);
+    const FISH = [
+      ["#ff8f3a", "#ffd1a1"],
+      ["#f4c247", "#fff0b8"],
+      ["#ff8f3a", "#ffffff"],
+      ["#cfe4ea", "#ffffff"],
+      ["#ff6f52", "#ffd7c8"],
+      ["#f4c247", "#fff0b8"],
+    ];
+    FISH.forEach(([body, belly], i) => {
+      const g = el("g", { display: "none" }, this.L.fish);
+      el("ellipse", { cx: 1.5, cy: 3.4, rx: 7, ry: 2.2, fill: "#06324a", opacity: 0.18 }, g);
+      const tail = el("path", { d: "M-5,0 L-11,-4 L-9.5,0 L-11,4Z", fill: body }, g);
+      el("path", { d: "M8,0 C5,-3.4 -2,-3.6 -6,0 C-2,3.6 5,3.4 8,0Z", fill: body }, g);
+      el("path", { d: "M7,.3 C4,1.9 -1,2.2 -4,.6 C-1,1.2 4,1 7,.3Z", fill: belly, opacity: 0.85 }, g);
+      el("circle", { cx: 5, cy: -0.9, r: 0.8, fill: "#10202a" }, g);
+      this.fish.push({ g, tail, k: 1.38 + rnd() * 0.24, a0: rnd() * TAU, spd: (0.1 + rnd() * 0.08) * (i % 2 ? -1 : 1), ph: rnd() * TAU });
+    });
+    for (let i = 0; i < 4; i++) {
+      const shadow = el("ellipse", { rx: 7, ry: 2.2, fill: "#000", opacity: 0.14, display: "none" }, this.L.shadows);
+      const g = el("g", { display: "none" }, this.L.birds);
+      const line = el("path", { fill: "none", stroke: "#1d3a44", "stroke-opacity": 0.35, "stroke-width": 3.6, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+      const wing = el("path", { fill: "none", stroke: "#ffffff", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+      this.birds.push({ g, wing, line, shadow, k: 0.45 + rnd() * 0.75, a0: rnd() * TAU, spd: (0.16 + rnd() * 0.1) * (i % 2 ? 1 : -1), h: 0.045 + rnd() * 0.035, ph: rnd() * TAU });
+    }
+  }
+
+  private hideLife() {
+    for (const f of this.fish) f.g.setAttribute("display", "none");
+    for (const b of this.birds) {
+      b.g.setAttribute("display", "none");
+      b.shadow.setAttribute("display", "none");
+    }
+  }
+
+  /** Fish and birds around one island, fading in as plants do. */
+  private renderLife(iv: IslandView | undefined, ps: number) {
+    const op = clamp((this.plantsOn - 0.3) / 0.4, 0, 1);
+    if (!iv || !iv.vis || op <= 0) return this.hideLife();
+    const I = iv.shape;
+    const T = this.T;
+    const at = (u: number, v: number, lift: number) => {
+      const p = onSphere(I, u, v);
+      return this.rotP([p[0] * lift, p[1] * lift, p[2] * lift]);
+    };
+    for (const f of this.fish) {
+      const a = f.a0 + T * f.spd;
+      const wob = 1 + 0.06 * Math.sin(T * 0.7 + f.ph);
+      const q = at(Math.cos(a) * I.rx * f.k * wob, Math.sin(a) * I.ry * f.k * wob, 1);
+      const da = 0.02 * Math.sign(f.spd);
+      const q2 = at(Math.cos(a + da) * I.rx * f.k * wob, Math.sin(a + da) * I.ry * f.k * wob, 1);
+      const vis = clamp((q[2] - 0.2) / 0.2, 0, 1);
+      if (vis <= 0) {
+        f.g.setAttribute("display", "none");
+        continue;
+      }
+      const [x, y] = this.scr(q);
+      const [x2, y2] = this.scr(q2);
+      const deg = (Math.atan2(y2 - y, x2 - x) * 180) / Math.PI;
+      // Now and then a fish swims deeper and fades, then comes back up.
+      const dive = 0.35 + 0.65 * clamp(0.5 + Math.sin(T * 0.45 + f.ph) * 1.4, 0, 1);
+      f.g.removeAttribute("display");
+      f.g.setAttribute("transform", `translate(${f1(x)},${f1(y)}) rotate(${f1(deg)}) scale(${(ps * 1.1).toFixed(3)},${(ps * 1.1 * (0.55 + 0.45 * q[2])).toFixed(3)})`);
+      f.g.setAttribute("opacity", (op * vis * dive).toFixed(2));
+      if (!this.RM) f.tail.setAttribute("transform", `rotate(${f1(18 * Math.sin(T * 9 + f.ph))},-5,0)`);
+    }
+    for (const b of this.birds) {
+      const a = b.a0 + T * b.spd;
+      const u = Math.cos(a) * I.rx * b.k;
+      const v = Math.sin(a) * I.ry * b.k * 1.15;
+      const q = at(u, v, 1 + b.h);
+      const ground = at(u, v, LAND);
+      const da = 0.02 * Math.sign(b.spd);
+      const q2 = at(Math.cos(a + da) * I.rx * b.k, Math.sin(a + da) * I.ry * b.k * 1.15, 1 + b.h);
+      const vis = clamp((q[2] - 0.15) / 0.2, 0, 1);
+      if (vis <= 0) {
+        b.g.setAttribute("display", "none");
+        b.shadow.setAttribute("display", "none");
+        continue;
+      }
+      const [x, y] = this.scr(q);
+      const [x2, y2] = this.scr(q2);
+      const [gx, gy] = this.scr(ground);
+      // Wings stay level, banking a little into the turn, so the bird reads from above at any heading.
+      const len = Math.hypot(x2 - x, y2 - y) || 1;
+      const deg = (22 * (x2 - x)) / len;
+      // Flap in bursts, glide in between.
+      const flapping = Math.sin(T * 0.55 + b.ph) > -0.25;
+      const wy = this.RM ? 4 : flapping ? 2.5 + 5.5 * Math.sin(T * 10 + b.ph) : 3;
+      const d = `M-13,${f1(-wy * 0.35 + 1)} Q-7,${f1(-wy - 1)} 0,1.5 Q7,${f1(-wy - 1)} 13,${f1(-wy * 0.35 + 1)}`;
+      const s = ps * 1.05;
+      b.wing.setAttribute("d", d);
+      b.line.setAttribute("d", d);
+      b.g.removeAttribute("display");
+      b.g.setAttribute("transform", `translate(${f1(x)},${f1(y)}) rotate(${f1(deg)}) scale(${s.toFixed(3)})`);
+      b.g.setAttribute("opacity", (op * vis).toFixed(2));
+      b.shadow.removeAttribute("display");
+      b.shadow.setAttribute("cx", String(f1(gx)));
+      b.shadow.setAttribute("cy", String(f1(gy)));
+      b.shadow.setAttribute("rx", String(f1(7 * s)));
+      b.shadow.setAttribute("ry", String(f1(2.2 * s)));
+      b.shadow.setAttribute("opacity", (0.14 * op * vis).toFixed(2));
+    }
+  }
+
   private build(model: PlanetModel) {
     for (const k of ["isles", "stand", "plants", "labels", "leaves"] as const) this.L[k].innerHTML = "";
     this.islands = [];
@@ -497,8 +636,8 @@ export class PlanetScene {
 
   private paintPlant(pv: PlantView) {
     const p = pv.p;
-    pv.art.innerHTML = plantArt(p);
-    const h = plantHeight(p);
+    pv.art.innerHTML = gardenPlantArt(p) + (p.wilted ? CAN : "");
+    const h = gardenPlantHeight(p);
     const hw = Math.max(26, h * 0.42);
     pv.halo.setAttribute("cy", String(f1(-h * 0.55)));
     pv.halo.setAttribute("r", String(f1(Math.max(34, h * 0.62))));
@@ -868,6 +1007,10 @@ export class PlanetScene {
       C.p.setAttribute("d", d + "Z");
       C.sh.setAttribute("d", d + "Z");
     }
+
+    let near: IslandView | undefined = focus ? this.byId.get(focus) : undefined;
+    if (!near && plantsOn > 0) for (const iv of this.islands) if (iv.vis && (!near || iv.zc > near.zc)) near = iv;
+    this.renderLife(near, ps);
   }
 
   private hidePlant(pv: PlantView) {
@@ -901,13 +1044,13 @@ export class PlanetScene {
     let x0: number, y0: number, dist: number;
     if (o.petal) {
       el("ellipse", { rx: 4.5, ry: 7, fill: "#ffe8de" }, g);
-      const h = plantHeight({ stage: 5 });
+      const h = gardenPlantHeight({ stage: 5 });
       x0 = (Math.random() - 0.5) * 36;
       y0 = -h * 0.7;
       dist = h * 0.75;
     } else if (o.plant) {
       el("path", { d: LEAF, fill: "url(#pl-leaf-b)", transform: "translate(-15,0)" }, g);
-      const h = plantHeight(o.plant.p);
+      const h = gardenPlantHeight(o.plant.p);
       x0 = (Math.random() - 0.5) * 40;
       y0 = -h * 0.62;
       dist = h * 0.7;
