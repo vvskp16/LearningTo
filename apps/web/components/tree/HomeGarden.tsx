@@ -18,6 +18,8 @@ import "./home-garden.css";
 const GardenScene = dynamic(() => import("./GardenScene").then((module) => module.GardenScene), { ssr: false });
 const STAGES = KEY_STAGES.filter((s) => s !== null).map((s) => [s, stageWord(s)] as const);
 const PARTS: BotanicalPart[] = ["leaf", "flower", "fruit"];
+const MIN_ZOOM = 0.75;
+const MAX_ZOOM = 3;
 const PALETTE_KEY = "learningto.treePalette";
 
 interface Props {
@@ -62,6 +64,7 @@ export function HomeGarden({ garden, tree, leaves, recent, next, onOpen }: Props
     moveFocus.current = false;
     heading.current?.focus({ preventScroll: true });
   }, [selected]);
+  const zoomBy = useCallback((factor: number) => setZoom((last) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, last * factor))), []);
   const rotate = useCallback((radians: number) => setRotation((last) => (last + radians) % (2 * Math.PI)), []);
   const visit = useCallback((id: string) => {
     if (id === selected) return;
@@ -99,13 +102,14 @@ export function HomeGarden({ garden, tree, leaves, recent, next, onOpen }: Props
         <GardenScene
           tree={tree} geometry={geometry} leaves={leaves} palette={palette} recent={recentSet}
           selected={node.id} rotation={rotation} zoom={zoom} reducedMotion={reducedMotion}
-          onReady={setAvailable} onPick={visit} onRotate={rotate}
+          onReady={setAvailable} onPick={visit} onRotate={rotate} onZoom={zoomBy}
         />
         {available && (
           <div role="group" aria-label="Tree view controls" className="home-garden-view">
             <button type="button" aria-label="Rotate tree left" onClick={() => rotate(-Math.PI / 7)}>↶</button>
             <button type="button" aria-label="Rotate tree right" onClick={() => rotate(Math.PI / 7)}>↷</button>
-            <button type="button" aria-label="Zoom in on tree" onClick={() => setZoom((last) => Math.min(last * 1.2, 2))} disabled={zoom >= 2}>+</button>
+            <button type="button" aria-label="Zoom out of tree" onClick={() => zoomBy(1 / 1.25)} disabled={zoom <= MIN_ZOOM}>−</button>
+            <button type="button" aria-label="Zoom in on tree" onClick={() => zoomBy(1.25)} disabled={zoom >= MAX_ZOOM}>+</button>
             <button type="button" onClick={() => { setZoom(1); setRotation(0); }} className="home-garden-fit">Reset view</button>
           </div>
         )}

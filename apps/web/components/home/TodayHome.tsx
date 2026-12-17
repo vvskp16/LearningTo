@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppHeader } from "@/components/app/AppHeader";
 import { Loading, Problem } from "@/components/app/States";
 import { DemoClock } from "@/components/tree/DemoClock";
+import { HomeGarden } from "@/components/tree/HomeGarden";
 import { KeepGarden } from "@/components/tree/KeepGarden";
 import { TreeSearch } from "@/components/tree/TreeSearch";
 import { api } from "@/lib/api/client";
@@ -228,6 +229,10 @@ export function TodayHome() {
                   now={now}
                 />
               )}
+              {/* The 3D tree: drag or use the buttons to turn it, pinch or + / − to zoom, pick an area or concept to fly into that branch. */}
+              <div className="mt-6">
+                <HomeGarden garden={garden} tree={tree} leaves={leaves} recent={recent} next={next?.concept.id} onOpen={opened} />
+              </div>
             </div>
             <div className="flex min-w-0 flex-col gap-4">
               <AreaProgress areas={areaSummaries(tree, leaves)} />

@@ -27,14 +27,16 @@ export interface GardenSceneProps extends View {
   onReady: (ready: boolean) => void;
   onPick: (id: string) => void;
   onRotate: (radians: number) => void;
+  /** Multiply the zoom by this factor: from a two-finger pinch or ctrl/trackpad-pinch wheel. */
+  onZoom: (factor: number) => void;
 }
 
-export function GardenScene({ tree, geometry, leaves, palette, recent, selected, rotation, zoom, reducedMotion, onReady, onPick, onRotate }: GardenSceneProps) {
+export function GardenScene({ tree, geometry, leaves, palette, recent, selected, rotation, zoom, reducedMotion, onReady, onPick, onRotate, onZoom }: GardenSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controller = useRef<((view: View) => void) | null>(null);
   const initialView = useRef<View>({ selected, rotation, zoom, reducedMotion });
-  const onInteraction = useRef({ onPick, onRotate });
-  useEffect(() => { onInteraction.current = { onPick, onRotate }; }, [onPick, onRotate]);
+  const onInteraction = useRef({ onPick, onRotate, onZoom });
+  useEffect(() => { onInteraction.current = { onPick, onRotate, onZoom }; }, [onPick, onRotate, onZoom]);
   useEffect(() => {
     initialView.current = { selected, rotation, zoom, reducedMotion };
     controller.current?.(initialView.current);
@@ -83,6 +85,13 @@ export function GardenScene({ tree, geometry, leaves, palette, recent, selected,
     let fresh = true;
     let painted = "";
     let drag: { id: number; x: number; y: number; travelled: number } | null = null;
+    // Fingers (or the mouse) currently down, so two of them can pinch.
+    const down = new Map<number, { x: number; y: number }>();
+    let pinch = 0;
+    const spread = () => {
+      const [a, b] = [...down.values()];
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
 
     function frame() {
       animation = 0;
@@ -142,10 +151,24 @@ export function GardenScene({ tree, geometry, leaves, palette, recent, selected,
       schedule();
     };
     const start = (event: PointerEvent) => {
+      down.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (down.size === 2) {
+        // A second finger turns the gesture into a pinch and ends any drag.
+        drag = null;
+        pinch = spread();
+        return;
+      }
       if (!event.isPrimary || event.button !== 0) return;
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, travelled: 0 };
     };
     const move = (event: PointerEvent) => {
+      if (down.has(event.pointerId)) down.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (down.size === 2) {
+        const now = spread();
+        if (pinch > 0 && now > 0) onInteraction.current.onZoom(now / pinch);
+        pinch = now;
+        return;
+      }
       if (!drag || drag.id !== event.pointerId) return;
       const distance = event.clientX - drag.x;
       const vertical = event.clientY - drag.y;
@@ -157,8 +180,20 @@ export function GardenScene({ tree, geometry, leaves, palette, recent, selected,
       drag.y = event.clientY;
       onInteraction.current.onRotate(-distance * 0.008);
     };
-    const cancel = () => { drag = null; };
+    const cancel = (event: PointerEvent) => {
+      down.delete(event.pointerId);
+      pinch = 0;
+      drag = null;
+    };
+    const wheel = (event: WheelEvent) => {
+      // A trackpad pinch arrives as a ctrl-wheel; a plain wheel still scrolls the page.
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      onInteraction.current.onZoom(Math.exp(-event.deltaY * 0.01));
+    };
     const pick = (event: PointerEvent) => {
+      down.delete(event.pointerId);
+      pinch = 0;
       if (!drag || event.pointerId !== drag.id) return;
       const click = drag.travelled < 6 && Math.abs(event.clientY - drag.y) < 6;
       drag = null;
@@ -176,6 +211,7 @@ export function GardenScene({ tree, geometry, leaves, palette, recent, selected,
     canvas.addEventListener("pointerup", pick);
     canvas.addEventListener("pointercancel", cancel);
     canvas.addEventListener("pointerleave", cancel);
+    canvas.addEventListener("wheel", wheel, { passive: false });
     controller.current = (next) => { view = next; schedule(); };
     resize();
 
@@ -190,6 +226,7 @@ export function GardenScene({ tree, geometry, leaves, palette, recent, selected,
       canvas.removeEventListener("pointerup", pick);
       canvas.removeEventListener("pointercancel", cancel);
       canvas.removeEventListener("pointerleave", cancel);
+      canvas.removeEventListener("wheel", wheel);
       model.dispose();
       renderer.dispose();
     };

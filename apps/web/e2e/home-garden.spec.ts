@@ -1,7 +1,7 @@
 import { chromium, expect, test } from "@playwright/test";
 
-// Today's tree is drawn on a 2D canvas, with its branches and concept markers as real buttons above it.
-// (The old "Your skill tree" card on Today, components/tree/HomeGarden.tsx, is no longer rendered.)
+// Today's hero tree is drawn on a 2D canvas, with its branches and concept markers as real buttons above it.
+// The lower "Your skill tree" card (components/tree/HomeGarden.tsx) is a WebGL scene with a 2D fallback.
 
 test("the homepage tree remains browsable with WebGL disabled", async ({ baseURL }) => {
   const browser = await chromium.launch({

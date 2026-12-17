@@ -4,7 +4,7 @@
 
 - **Product.** Help adults build capabilities they can still use independently after time away.
 - **Evidence.** Start with a fresh, unaided check after a known gap. Use the research dossiers to see where the evidence ends and the pilot questions begin.
-- **Current stage.** A working demo covers sheet music and mental addition. Today includes an interactive 3D skill tree and the next learning action. The next gate is choosing and testing a first real use case.
+- **Current stage.** A working demo covers sheet music and mental addition. Today includes a painted hero tree, a rotatable and zoomable 3D skill tree card, and the next learning action. The next gate is choosing and testing a first real use case.
 - **Navigation.** Find your topic below, open its file, and read `At a glance` before following relevant sections or code.
 
 ## Product direction and design
