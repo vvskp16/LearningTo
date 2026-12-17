@@ -80,7 +80,7 @@ export function layoutLabels({ plants, areas, obstacles, soft = [], safe }: { pl
     type Cand = { place: "right" | "left" | "up" | "down"; dy: number; rect: Rect; extra: number };
     const cands: Cand[] = [];
     for (const side of [p.prefer, (-p.prefer) as 1 | -1]) {
-      for (const dy of p.optional ? DYS : FAR_DYS) {
+      for (const dy of FAR_DYS) {
         const x0 = side === 1 ? p.x + p.r + GAP : p.x - p.r - GAP - w;
         cands.push({ place: side === 1 ? "right" : "left", dy, rect: { x0, y0: p.y + dy - h / 2, x1: x0 + w, y1: p.y + dy + h / 2 }, extra: (side === p.prefer ? 0 : 4) + Math.abs(dy) * 0.3 });
       }
@@ -97,11 +97,12 @@ export function layoutLabels({ plants, areas, obstacles, soft = [], safe }: { pl
       // Soft obstacles (the lit path) count fully against a label that may be hidden, but only lightly against one that must show.
       let softHit = 0;
       for (const o of soft) softHit += overlap(c.rect, o);
-      if (p.optional) hit += softHit;
-      const score = outside(c.rect, safe) * 6 + c.extra + hit * 2 + (p.optional ? 0 : softHit * 1.5);
+      // The lit path is faint: a label may cross it, but would rather not.
+      const score = outside(c.rect, safe) * 6 + c.extra + hit * 2 + softHit * (p.optional ? 0.8 : 1.5);
       if (!best || score < best.score) best = { c, hit, score };
     }
-    const clear = best!.hit === 0 && outside(best!.c.rect, safe) === 0;
+    // Label boxes are a little wider than their words, so a graze of a neighbour's box does not hide a name.
+    const clear = best!.hit <= 300 && outside(best!.c.rect, safe) === 0;
     // A required label is kept at its best spot even if it is not clear; an optional one is hidden.
     const hidden = !clear && !!p.optional;
     out.plants.set(p.id, { place: best!.c.place, dy: best!.c.dy, hidden });

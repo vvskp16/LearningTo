@@ -40,6 +40,27 @@ SCENARIOS: dict[str, dict] = {
             ("add-two-digit-numbers", 40, "alone"),
         ],
     },
+    # A learner well along: some concepts hold for weeks (fruit), some are only just started, one has slipped.
+    "thriving": {
+        "plant": ["read-sheet-music"],
+        "history": [
+            ("lines-spaces", 80, "alone"),
+            ("lines-spaces", 66, "check-right"),
+            ("lines-spaces", 48, "check-right"),
+            ("lines-spaces", 28, "check-right"),
+            ("lines-spaces", 4, "check-right"),
+            ("treble-notes", 60, "alone"),
+            ("treble-notes", 40, "check-right"),
+            ("treble-notes", 20, "check-right"),
+            ("treble-notes", 2, "check-right"),
+            ("note-values", 30, "alone"),
+            ("note-values", 22, "check-right"),
+            ("note-values", 8, "check-right"),
+            ("bass-notes", 50, "alone"),
+            ("bass-notes", 44, "check-right"),
+            ("ledger-lines", 3, "tried"),
+        ],
+    },
     # A returning learner after two months away: everything due, most plants wilting.
     "lapsed": {
         "plant": ["read-sheet-music"],

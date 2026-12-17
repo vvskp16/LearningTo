@@ -214,7 +214,7 @@ export function LeafDetail({
             <span className="tree-grab-text">{peek ? "More" : "Less"}</span>
           </button>
         )}
-        <div className="flex items-center justify-between gap-2">
+        <div className="tree-glass-top flex items-center justify-between gap-2">
           <button type="button" className="tree-back tree-detail-more" onClick={() => onSelect(parent.id)}>
             <span aria-hidden="true">←</span> {parent.title}
           </button>
@@ -243,7 +243,7 @@ export function LeafDetail({
         <dl className="tree-detail-more mt-3 space-y-2 text-sm">
           {relations.needsFirst.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <dt className="tree-rel-k">Needs first</dt>
+              <dt className="tree-rel-k">Builds on</dt>
               <dd className="contents">{chips(relations.needsFirst, false)}</dd>
             </div>
           )}
@@ -269,7 +269,7 @@ export function LeafDetail({
           )}
           {concept && (
             <Link href={`/skills/${skill.id}?c=${concept.id}`} className="tree-act tree-act-secondary tree-detail-more">
-              Open in skill bed <span aria-hidden="true">→</span>
+              Open skill
             </Link>
           )}
         </div>

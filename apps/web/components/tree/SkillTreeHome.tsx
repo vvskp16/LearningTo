@@ -28,6 +28,7 @@ import { loadRecent, recordRecent, SHOWN, type RecentEntry } from "@/lib/tree/re
 import { btn, pct } from "@/lib/ui";
 import { GroupPanel, LeafDetail, NodeRows, RecentPanel, SkillAction } from "./TreePanels";
 import { TreeMap } from "./TreeMap";
+import { TreeBarMenu } from "./TreeBarMenu";
 import { TreeSearch } from "./TreeSearch";
 import { BranchIcon, KeyIcon, StageIcon } from "./StageGlyph";
 
@@ -364,7 +365,9 @@ export function SkillTreeHome() {
   const earnedMax = conceptLeaves.length * 7;
   const wide = night && !narrow;
   const search = <TreeSearch tree={tree} leaves={leaves} onChoose={(id) => select(id, "search")} onBrowse={() => select(ROOT_ID, "search")} />;
-  const searchBar = <TreeSearch tree={tree} leaves={leaves} onChoose={(id) => select(id, "search")} onBrowse={() => select(ROOT_ID, "search")} placeholder="Search skills" />;
+  // Wide screens in the tree view give the window to the scene: the glass bar carries the brand and menu, and Flat view is in the controls.
+  const showToggle = !wide;
+  const searchBar = <TreeSearch tree={tree} leaves={leaves} onChoose={(id) => select(id, "search")} onBrowse={() => select(ROOT_ID, "search")} placeholder="Search skills and concepts" />;
 
   // On wide screens the card comes before the map in reading order (it sits left of it); phones keep it under the map.
   const info = leafNode && (
@@ -427,6 +430,12 @@ export function SkillTreeHome() {
 
         <section aria-label="Skill browser" className="tree-card tree-browser flex min-w-0 flex-col overflow-hidden">
           <div className="tree-bar flex flex-wrap items-center gap-2 border-b border-rule/70 px-4 py-2.5">
+            {!showToggle && (
+              <Link href="/" className="tree-bar-brand" aria-label="LearningTo, Today">
+                <svg className="tree-bar-logo" viewBox="0 0 24 24" width={24} height={24} aria-hidden="true" fill="none" stroke="#5fd9a8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21v-9" /><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7Z" /><path d="M12 14c0-4 3-6 8-6 0 4-3 6-8 6Z" /></svg>
+                <span>LearningTo</span>
+              </Link>
+            )}
             <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
               <ol className="flex flex-wrap items-center gap-1 text-sm">
                 {crumbs.map((c, i) => (
@@ -454,17 +463,20 @@ export function SkillTreeHome() {
                   <span>Stages earned: <strong>{earnedTotal}</strong> of {earnedMax}</span>
                   <span className="tree-bar-meter" aria-hidden="true"><span style={{ width: `${Math.round((earnedTotal / earnedMax) * 100)}%` }} /></span>
                 </span>
-                {garden.due.length > 0 && <Link href="/check" className="tree-bar-ready">{checksReady(garden.due.length)}</Link>}
+                {garden.due.length > 0 && <Link href="/check" className="tree-bar-ready"><span aria-hidden="true" className="tree-bar-dot" />{checksReady(garden.due.length)}</Link>}
               </div>
             )}
-            <div role="group" aria-label="View" className="tree-toggle">
-              <button type="button" aria-pressed={view === "tree"} onClick={() => chooseView("tree")}>
-                <BranchIcon size={13} /> Tree
-              </button>
-              <button type="button" aria-pressed={view === "list"} onClick={() => chooseView("list")}>
-                <span aria-hidden="true">☰</span> List
-              </button>
-            </div>
+            {showToggle && (
+              <div role="group" aria-label="View" className="tree-toggle">
+                <button type="button" aria-pressed={view === "tree"} onClick={() => chooseView("tree")}>
+                  <BranchIcon size={13} /> Tree
+                </button>
+                <button type="button" aria-pressed={view === "list"} onClick={() => chooseView("list")}>
+                  <span aria-hidden="true">☰</span> List
+                </button>
+              </div>
+            )}
+            {!showToggle && <TreeBarMenu />}
           </div>
 
           {view === "tree" ? (

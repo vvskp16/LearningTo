@@ -78,6 +78,38 @@ function quad(p0: Pt, c: Pt, p1: Pt, t: number): { p: Pt; tx: number; ty: number
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
+/** The trunk bows to one side and straightens, so it reads as grown rather than drawn with a ruler. */
+const TRUNK_CTRL: Pt = { x: -70, y: -TRUNK_HEIGHT * 0.5 };
+
+/** The owner id of the scenery boughs: they always stay bright. */
+export const DECOR_ID = "decor";
+const DECOR: { from: [number, number]; ctrl: [number, number]; to: [number, number]; w: number }[] = [
+  { from: [-20, -150], ctrl: [-300, -140], to: [-580, -270], w: 34 },
+  { from: [-10, -225], ctrl: [-110, -470], to: [-480, -710], w: 26 },
+  { from: [0, -235], ctrl: [70, -500], to: [-150, -760], w: 22 },
+  { from: [10, -190], ctrl: [270, -330], to: [570, -640], w: 28 },
+  { from: [10, -165], ctrl: [280, -110], to: [560, -160], w: 28 },
+  { from: [0, -215], ctrl: [160, -480], to: [340, -760], w: 20 },
+];
+
+/** A stable number from 0 to 1 for a node, so every bough keeps the same bend between renders. */
+function unit(seed: string): number {
+  return rand(seed)();
+}
+
+/**
+ * The control point of a bough: out along its parent's direction, then pulled to one side by an amount that
+ * depends on the bough, so neighbours sweep in graceful, different curves.
+ */
+export function boughCtrl(p: Pt & { kind: NodeKind; angle: number }, c: Pt, id: string): Pt {
+  const dist = Math.hypot(c.x - p.x, c.y - p.y) || 1;
+  const out = p.kind === "root" ? { x: 0, y: -1 } : dirOf(p.angle);
+  const nx = -(c.y - p.y) / dist;
+  const ny = (c.x - p.x) / dist;
+  const bend = (0.16 + unit(`${id}:bend`) * 0.2) * (unit(`${id}:side`) < 0.5 ? -1 : 1);
+  return { x: p.x + out.x * dist * 0.45 + nx * dist * bend, y: p.y + out.y * dist * 0.45 + ny * dist * bend };
+}
+
 /** How far, in world units, the tips of neighbouring concepts are pushed along their twigs. */
 const STAGGER = [-45, 10, 65, 120];
 
@@ -132,7 +164,7 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
       if (!moved) break;
     }
   }
-  const trunk = taper({ x: 0, y: 14 }, { x: -18, y: -TRUNK_HEIGHT * 0.5 }, { x: 0, y: -TRUNK_HEIGHT }, TRUNK_BASE, TRUNK_TOP, 22);
+  const trunk = taper({ x: 0, y: 14 }, TRUNK_CTRL, { x: 0, y: -TRUNK_HEIGHT }, TRUNK_BASE, TRUNK_TOP, 22);
   const segs: Seg[] = [];
   const boughs: Painted["boughs"] = [];
   const leaves: Leaf[] = [];
@@ -148,8 +180,7 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
     const p = geo.nodes.get(n.parentId)!;
     const c = { ...geo.nodes.get(n.id)!, ...pos.get(n.id)! };
     const dist = Math.hypot(c.x - p.x, c.y - p.y);
-    const out = p.kind === "root" ? { x: 0, y: -1 } : dirOf(p.angle);
-    const ctrl = { x: p.x + out.x * dist * 0.45, y: p.y + out.y * dist * 0.45 };
+    const ctrl = boughCtrl(p, c, n.id);
     const w1 = Math.max(5, widthOf(n.id));
     const w0 = Math.max(w1, Math.min(widthOf(n.parentId), w1 * 1.35));
     segs.push({ id: n.id, kind: n.kind, p0: { x: p.x, y: p.y }, c: ctrl, p1: { x: c.x, y: c.y }, w0, w1 });
@@ -157,7 +188,7 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
 
     const random = rand(`${n.id}:leaf`);
     // Leaves along the bough, on both sides, angled away from it.
-    const along = n.kind === "skill" ? 3 : Math.max(3, Math.round(dist / 24));
+    const along = n.kind === "skill" ? 3 : Math.max(3, Math.round(dist / 26));
     for (let i = 0; i < along; i++) {
       const t = 0.2 + 0.8 * random();
       const { p: at, tx, ty } = quad(p, ctrl, c, t);
@@ -168,14 +199,14 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
         x: r1(at.x - ty * off),
         y: r1(at.y + tx * off),
         rot: r1(heading + side * (30 + random() * 60)),
-        s: r1(0.75 + random() * 0.65),
+        s: r1(0.95 + random() * 0.5),
         v: Math.floor(random() * 3) as 0 | 1 | 2,
         owner: n.id,
-        front: random() < 0.22,
+        front: random() < 0.16,
       });
     }
     // A cluster at the tip, so the end of every bough is leafy.
-    const around = n.kind === "skill" ? 5 : n.kind === "topic" ? 7 : 6;
+    const around = n.kind === "skill" ? 4 : n.kind === "topic" ? 6 : 5;
     const reach = n.kind === "skill" ? 56 : 48;
     for (let i = 0; i < around; i++) {
       const a = random() * Math.PI * 2;
@@ -184,15 +215,46 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
         x: r1(c.x + Math.cos(a) * d),
         y: r1(c.y + Math.sin(a) * d * 0.8),
         rot: r1((a * 180) / Math.PI + (random() - 0.5) * 50),
-        s: r1(0.8 + random() * 0.6),
+        s: r1(1 + random() * 0.5),
         v: Math.floor(random() * 3) as 0 | 1 | 2,
         owner: n.id,
-        front: random() < 0.18,
+        front: random() < 0.14,
       });
     }
   }
   // The layout's own side twigs, kept slim.
   for (const t of geo.twigs) twigs.push(t);
+  // Long bare boughs that sweep out to every side, so the scene reads as one big tree whichever part is in view.
+  DECOR.forEach((b, i) => {
+    const p0 = { x: b.from[0], y: b.from[1] };
+    const c = { x: b.ctrl[0], y: b.ctrl[1] };
+    const p1 = { x: b.to[0], y: b.to[1] };
+    twigs.push({ d: taper(p0, c, p1, b.w, 5, 18), owner: DECOR_ID });
+    const random = rand(`decor:${i}`);
+    const len = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+    const count = Math.round(len / 30);
+    for (let k = 0; k < count; k++) {
+      const t = 0.3 + 0.7 * ((k + random() * 0.8) / count);
+      const { p: at, tx, ty } = quad(p0, c, p1, t);
+      const side = random() < 0.5 ? -1 : 1;
+      const off = side * (4 + random() * 16);
+      const heading = (Math.atan2(ty, tx) * 180) / Math.PI;
+      leaves.push({
+        x: r1(at.x - ty * off),
+        y: r1(at.y + tx * off),
+        rot: r1(heading + side * (30 + random() * 60)),
+        s: r1(0.95 + random() * 0.5),
+        v: Math.floor(random() * 3) as 0 | 1 | 2,
+        owner: DECOR_ID,
+        front: random() < 0.12,
+      });
+    }
+    for (let k = 0; k < 5; k++) {
+      const a = random() * Math.PI * 2;
+      const d = Math.sqrt(random()) * 40;
+      leaves.push({ x: r1(p1.x + Math.cos(a) * d), y: r1(p1.y + Math.sin(a) * d * 0.8), rot: r1((a * 180) / Math.PI), s: r1(1 + random() * 0.5), v: Math.floor(random() * 3) as 0 | 1 | 2, owner: DECOR_ID });
+    }
+  });
   return { pos, trunk, segs, boughs, leaves, twigs };
 }
 
@@ -203,13 +265,12 @@ export function paintTree(tree: SkillTree, geo: TreeGeometry, spread = 0): Paint
 export function chainPath(tree: SkillTree, geo: TreeGeometry, id: string, pos?: Map<string, Pt>): string | null {
   const chain = pathTo(tree, id);
   if (chain.length < 2) return null;
-  let d = `M 0 8 Q -18 ${-TRUNK_HEIGHT * 0.5} 0 ${-TRUNK_HEIGHT}`;
+  let d = `M 0 8 Q ${TRUNK_CTRL.x} ${TRUNK_CTRL.y} 0 ${-TRUNK_HEIGHT}`;
   for (let i = 1; i < chain.length; i++) {
     const p = geo.nodes.get(chain[i - 1].id)!;
     const c = pos?.get(chain[i].id) ?? geo.nodes.get(chain[i].id)!;
-    const dist = Math.hypot(c.x - p.x, c.y - p.y);
-    const out = p.kind === "root" ? { x: 0, y: -1 } : dirOf(p.angle);
-    d += ` Q ${r1(p.x + out.x * dist * 0.45)} ${r1(p.y + out.y * dist * 0.45)} ${r1(c.x)} ${r1(c.y)}`;
+    const k = boughCtrl(p, c, chain[i].id);
+    d += ` Q ${r1(k.x)} ${r1(k.y)} ${r1(c.x)} ${r1(c.y)}`;
   }
   return d;
 }
@@ -224,13 +285,11 @@ export function chainPoints(tree: SkillTree, geo: TreeGeometry, id: string, pos?
     const n = Math.max(2, Math.round(len / step));
     for (let i = 0; i <= n; i++) out.push(quad(p0, c, p1, i / n).p);
   };
-  sample({ x: 0, y: 8 }, { x: -18, y: -TRUNK_HEIGHT * 0.5 }, { x: 0, y: -TRUNK_HEIGHT });
+  sample({ x: 0, y: 8 }, TRUNK_CTRL, { x: 0, y: -TRUNK_HEIGHT });
   for (let i = 1; i < chain.length; i++) {
     const p = geo.nodes.get(chain[i - 1].id)!;
     const c = pos?.get(chain[i].id) ?? geo.nodes.get(chain[i].id)!;
-    const dist = Math.hypot(c.x - p.x, c.y - p.y);
-    const out2 = p.kind === "root" ? { x: 0, y: -1 } : dirOf(p.angle);
-    sample({ x: p.x, y: p.y }, { x: p.x + out2.x * dist * 0.45, y: p.y + out2.y * dist * 0.45 }, c);
+    sample({ x: p.x, y: p.y }, boughCtrl(p, c, chain[i].id), c);
   }
   return out;
 }

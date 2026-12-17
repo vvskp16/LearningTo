@@ -216,7 +216,8 @@ test("the skill tree browses, searches, remembers the route and recovers from a 
   // Back restores the previous selection; the same route works in List view.
   await page.goBack();
   await expect(page).toHaveURL(/\?at=t-read-sheet-music\.staff$/);
-  await page.getByRole("button", { name: "List" }).click();
+  // On a wide screen the bar has no view switch: the controls' Flat view is the way to the list.
+  await page.getByRole("button", { name: "Flat view" }).click();
   await expect(page.getByRole("heading", { name: "The staff", level: 2 }).first()).toBeVisible();
   await crumbs.getByRole("button", { name: "Music", exact: true }).click();
   await expect(page.getByRole("button", { name: /Read sheet music.*3 topics · 12 concepts/ }).first()).toBeVisible();

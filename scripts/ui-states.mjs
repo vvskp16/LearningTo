@@ -16,7 +16,8 @@ export const STATES = {
     { name: "keyboard-focus", steps: [{ press: "Tab", times: 8 }] },
   ],
   "/tree": [
-    { name: "list-view", steps: [{ role: "button", name: "List" }] },
+    // The List toggle is in the bar below 1024px; on a wide screen Flat view in the controls does the same.
+    { name: "list-view", steps: [{ role: "button", name: /^(List|Flat view)$/ }] },
     { name: "search", steps: [{ role: "combobox", name: "Search the skill tree", do: "fill", value: "note" }] },
     // Tree view names areas "… , Area"; List view (the phone default) does not, so match the start only.
     { name: "area-open", steps: [{ role: "button", name: /^Music\b/ }] },

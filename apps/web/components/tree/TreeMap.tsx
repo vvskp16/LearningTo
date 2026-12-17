@@ -15,7 +15,7 @@ import { PlantArt, PlantArtMark } from "./PlantArt";
 import { BranchIcon } from "./StageGlyph";
 import { TreeMiniMap, type MiniDot } from "./TreeMiniMap";
 import { accentFor, isFaded, statusLine } from "./treeLook";
-import { chainPath, chainPoints, paintTree, type Painted } from "./treePaint";
+import { chainPath, chainPoints, DECOR_ID, paintTree, type Painted } from "./treePaint";
 import { layoutLabels, type AreaIn, type PlantIn, type Rect } from "./treeLayout";
 
 /** More concept signs than this at one time would crowd; the rest go behind a "more" sign. */
@@ -101,7 +101,7 @@ function zoneBox(tree: SkillTree, geo: TreeGeometry, zone: TreeNode, pos: Map<st
   walk(zone.id);
   // The foot of the trunk stays in view, so the lit path can be followed from where it starts; a close view keeps the fork.
   if (close) add(0, -250, 40);
-  else add(0, 20, 30);
+  else add(0, -90, 30);
   return box;
 }
 
@@ -143,7 +143,7 @@ function segDeg(p0: { x: number; y: number }, c: { x: number; y: number }, p1: {
 const LEAF = { 0: "#tm-leaf-a", 1: "#tm-leaf-b", 2: "#tm-leaf-c" } as const;
 
 const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: Painted; near: Set<string> | null; leafy: number; roots: string[] }) {
-  const isNear = (id: string) => near === null || near.has(id);
+  const isNear = (id: string) => near === null || id === DECOR_ID || near.has(id);
   const parts = useMemo(() => {
     const nearB = painted.boughs.filter((b) => isNear(b.id));
     const farB = painted.boughs.filter((b) => !isNear(b.id));
@@ -196,7 +196,7 @@ const Canopy = memo(function Canopy({ painted, near, leafy, roots }: { painted: 
         <g filter="url(#tm-bark)">
           <use href="#tm-set-near" fill="url(#tm-bark-grad)" />
         </g>
-        <use href="#tm-set-near" fill="#e6bf8c" opacity={0.3} transform="translate(-3 -2)" filter="url(#tm-blur3)" />
+        <use href="#tm-set-near" fill="#d9a878" opacity={0.28} transform="translate(-3 -2)" filter="url(#tm-blur3)" />
       </g>
       <g>{parts.frontL.map(leafUse)}</g>
 
@@ -208,39 +208,39 @@ function SceneDefs() {
   return (
     <defs>
       <linearGradient id="tm-bark-grad" gradientUnits="userSpaceOnUse" x1="0" y1="-720" x2="0" y2="20">
-        <stop offset="0" stopColor="#9a7048" />
-        <stop offset="0.5" stopColor="#5e4029" />
-        <stop offset="1" stopColor="#2a1c12" />
+        <stop offset="0" stopColor="#8a5c3c" />
+        <stop offset="0.5" stopColor="#583624" />
+        <stop offset="1" stopColor="#2a180f" />
       </linearGradient>
       <linearGradient id="tm-lg-a" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#8fd98a" />
-        <stop offset="0.55" stopColor="#4fae6c" />
-        <stop offset="1" stopColor="#2c7656" />
+        <stop offset="0" stopColor="#7fdca0" />
+        <stop offset="0.55" stopColor="#38a98a" />
+        <stop offset="1" stopColor="#1f6f68" />
       </linearGradient>
       <linearGradient id="tm-lg-b" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#7fd0a0" />
-        <stop offset="0.55" stopColor="#3f9e7a" />
-        <stop offset="1" stopColor="#25705f" />
+        <stop offset="0" stopColor="#6fd6bd" />
+        <stop offset="0.55" stopColor="#2f9c92" />
+        <stop offset="1" stopColor="#1d6368" />
       </linearGradient>
       <linearGradient id="tm-lg-c" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#a6dd86" />
-        <stop offset="0.55" stopColor="#5fae62" />
-        <stop offset="1" stopColor="#35794f" />
+        <stop offset="0" stopColor="#98e08e" />
+        <stop offset="0.55" stopColor="#4cb27c" />
+        <stop offset="1" stopColor="#276f5b" />
       </linearGradient>
       <g id="tm-leaf-a">
-        <path d="M0 0C7-9 19-9 28 0C19 9 7 9 0 0Z" fill="url(#tm-lg-a)" stroke="#143d2e" strokeOpacity=".55" strokeWidth=".7" />
-        <path d="M3 -1C9-6 17-6 24-1C17-3 9-3 3-1Z" fill="#fff" fillOpacity=".22" />
-        <path d="M1 0H25" stroke="#d6f5c9" strokeOpacity=".5" strokeWidth=".8" />
+        <path d="M0 0C6-6 19-7 32 0C19 7 6 6 0 0Z" fill="url(#tm-lg-a)" stroke="#143d2e" strokeOpacity=".55" strokeWidth=".7" />
+        <path d="M3 -1C9-4 19-5 27-1C19-3 9-3 3-1Z" fill="#fff" fillOpacity=".22" />
+        <path d="M1 0H28" stroke="#d6f5c9" strokeOpacity=".5" strokeWidth=".8" />
       </g>
       <g id="tm-leaf-b">
-        <path d="M0 0C6-8 17-8 24 0C17 8 6 8 0 0Z" fill="url(#tm-lg-b)" stroke="#123a30" strokeOpacity=".55" strokeWidth=".7" />
-        <path d="M3 -1C8-5 15-5 21-1C15-3 8-3 3-1Z" fill="#fff" fillOpacity=".2" />
-        <path d="M1 0H22" stroke="#cdf2de" strokeOpacity=".5" strokeWidth=".8" />
+        <path d="M0 0C5-6 16-7 27 0C16 7 5 6 0 0Z" fill="url(#tm-lg-b)" stroke="#123a30" strokeOpacity=".55" strokeWidth=".7" />
+        <path d="M3 -1C8-4 16-4 23-1C16-3 8-3 3-1Z" fill="#fff" fillOpacity=".2" />
+        <path d="M1 0H24" stroke="#cdf2de" strokeOpacity=".5" strokeWidth=".8" />
       </g>
       <g id="tm-leaf-c">
-        <path d="M0 0C8-10 22-8 30 0C22 8 8 10 0 0Z" fill="url(#tm-lg-c)" stroke="#173f2b" strokeOpacity=".55" strokeWidth=".7" />
-        <path d="M4 -1C11-7 20-6 27-1C20-4 11-4 4-1Z" fill="#fff" fillOpacity=".22" />
-        <path d="M1 0H27" stroke="#e0f8c8" strokeOpacity=".5" strokeWidth=".8" />
+        <path d="M0 0C7-7 22-8 36 0C22 8 7 7 0 0Z" fill="url(#tm-lg-c)" stroke="#173f2b" strokeOpacity=".55" strokeWidth=".7" />
+        <path d="M4 -1C11-5 22-5 31-1C22-3 11-3 4-1Z" fill="#fff" fillOpacity=".22" />
+        <path d="M1 0H32" stroke="#e0f8c8" strokeOpacity=".5" strokeWidth=".8" />
       </g>
       <filter id="tm-blur2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.8" /></filter>
       <filter id="tm-blur3" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3" /></filter>
@@ -248,8 +248,8 @@ function SceneDefs() {
         <feColorMatrix type="matrix" values=".55 0 0 0 0  0 .7 0 0 .03  0 0 .8 0 .05  0 0 0 1 0" />
       </filter>
       <filter id="tm-bark" x="-3%" y="-3%" width="106%" height="106%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.03 0.14" numOctaves="3" seed="4" result="n" />
-        <feDiffuseLighting in="n" surfaceScale="4.2" diffuseConstant="1.2" lightingColor="#fff0dc" result="l">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025 0.1" numOctaves="3" seed="4" result="n" />
+        <feDiffuseLighting in="n" surfaceScale="2.6" diffuseConstant="1.15" lightingColor="#fff0dc" result="l">
           <feDistantLight azimuth="235" elevation="50" />
         </feDiffuseLighting>
         <feComposite in="l" in2="SourceAlpha" operator="in" result="lc" />
@@ -292,17 +292,17 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
   }, [card, size, phone]);
 
   // Concept tips are spread so that, in the biggest skill's view, markers stand clear of each other and of the selection's halo.
-  const minGap = phone ? 70 : size.w >= 1100 ? 124 : 106;
+  const minGap = phone ? 70 : size.w >= 1100 ? 140 : 110;
   const spread = useMemo(() => {
     if (!size.w || !size.h) return 0;
     const ref = [...tree.nodes.values()].filter((n) => n.kind === "subarea").sort((a, b) => b.leaves - a.leaves)[0];
     if (!ref) return 0;
     const refInset: Inset = { ...inset, l: phone ? inset.l : size.w >= 1100 ? 364 : 304 };
-    const k0 = fitInset(zoneBox(tree, geo, ref, geo.nodes), size.w, size.h, refInset, phone ? 30 : 44, 1.5).k;
+    const k0 = fitInset(zoneBox(tree, geo, ref, geo.nodes), size.w, size.h, refInset, phone ? 30 : 30, phone ? 1.5 : 2.2).k;
     const w1 = Math.min(420, minGap / k0);
     // The spread widens the tree a little, so measure again with it.
     const p1 = paintTree(tree, geo, w1);
-    const k1 = fitInset(zoneBox(tree, geo, ref, p1.pos), size.w, size.h, refInset, phone ? 30 : 44, 1.5).k;
+    const k1 = fitInset(zoneBox(tree, geo, ref, p1.pos), size.w, size.h, refInset, phone ? 30 : 30, phone ? 1.5 : 2.2).k;
     return Math.round(Math.min(420, minGap / k1) / 8) * 8;
   }, [tree, geo, size.w, size.h, inset, phone, minGap]);
   const painted = useMemo(() => paintTree(tree, geo, spread), [tree, geo, spread]);
@@ -313,7 +313,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     // A phone shows the selected concept's own topic up close; the rest of the skill is a drag away.
     const close = phone && selected.kind === "skill";
     const box = { ...zoneBox(tree, geo, close ? tree.nodes.get(selected.parentId!)! : zone, painted.pos, close) };
-    return fitInset(box, size.w, size.h, inset, root ? 28 : phone ? 30 : 44, root ? 1.2 : 1.5);
+    return fitInset(box, size.w, size.h, inset, root ? 28 : 30, root ? 1.2 : phone ? 1.5 : 2.2);
   }, [tree, geo, zone, size, inset, phone, painted, selected]);
 
   const flyTo = useCallback(
@@ -438,8 +438,10 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
     const pillSign = signs.find((s) => s.look === "pill");
     const base = toScreen(cam, size.w, size.h, geo.base);
     const pillW = pillSign ? Math.min(300, pillSign.node.title.length * 11 + 60) : 190;
-    const pillTop = Math.min(base.y - 30, size.h - 40);
-    const obstacles: Rect[] = [{ x0: base.x - pillW / 2, y0: pillTop, x1: base.x + pillW / 2, y1: pillTop + 46 }];
+    const pillTop = Math.min(base.y - 30, size.h - 70);
+    // The name rides the trunk's foot but never sits under the controls bar.
+    const pillX = phone ? base.x : Math.min(base.x, size.w - 480 - pillW / 2);
+    const obstacles: Rect[] = [{ x0: pillX - pillW / 2, y0: pillTop, x1: pillX + pillW / 2, y1: pillTop + 46 }];
     if (!phone) obstacles.push({ x0: 0, y0: size.h - 160, x1: card ? 0 : 220, y1: size.h });
 
     const plantIn: PlantIn[] = [];
@@ -463,7 +465,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         // The long qualifier ("holding well") lives on the info card; on the tree the selected label stays as short as its neighbours so it never runs behind them.
         const status = statusLine(leaf, needs.get(n.conceptId!), false);
         const labels = !phone || current || !!leaf?.due;
-        const textW = labels ? Math.min(300, Math.max(n.title.length * 8.2, status.length * 6.6, 70)) : 0;
+        const textW = labels ? Math.min(250, Math.max(n.title.length * 9.2, status.length * 7.2, 70)) : 0;
         // The plant stands on its bough: the foot of the drawing is the node.
         const centre = { x: at.x, y: at.y - plantPx * 0.38 };
         info.set(id, { textW, labels, centre, rot: 0, status });
@@ -492,7 +494,7 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
         const at = toScreen(cam, size.w, size.h, { x: 0, y: -60 });
         return { id, x: at.x, y: at.y, ...none };
       }
-      if (s.look === "pill") return { id, x: base.x, y: pillTop, ...none, hidden: base.y - 30 > size.h - 40 || (phone && selected.kind === "skill") };
+      if (s.look === "pill") return { id, x: pillX, y: pillTop, ...none, hidden: base.y - 30 > size.h - 40 || (phone && selected.kind === "skill") };
       const f = info.get(id)!;
       if (s.look === "area") {
         const a = out.areas.get(id)!;
@@ -571,9 +573,9 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
                   <feGaussianBlur stdDeviation={7 / k} />
                 </filter>
               </defs>
-              <path d={lit} fill="none" stroke="url(#tm-lit)" strokeWidth={18 / k} strokeLinecap="round" opacity={0.55} filter="url(#tm-lit-blur)" />
-              <path d={lit} fill="none" stroke="url(#tm-lit)" strokeWidth={5 / k} strokeLinecap="round" opacity={0.9} />
-              <path d={lit} fill="none" stroke="#f4fffb" strokeWidth={1.8 / k} strokeLinecap="round" opacity={0.95} />
+              <path d={lit} fill="none" stroke="url(#tm-lit)" strokeWidth={14 / k} strokeLinecap="round" opacity={0.3} filter="url(#tm-lit-blur)" />
+              <path d={lit} fill="none" stroke="url(#tm-lit)" strokeWidth={3.5 / k} strokeLinecap="round" opacity={0.5} />
+              <path d={lit} fill="none" stroke="#f4fffb" strokeWidth={1.4 / k} strokeLinecap="round" opacity={0.6} />
             </g>
           )}
 
@@ -716,21 +718,19 @@ export function TreeMap({ tree, geo, selectedId, leaves, recent, onSelect, onSho
       />
 
       <div className="tree-controls" role="toolbar" aria-label="Tree view controls">
-        <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.35)}>
-          <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true"><path d="M4 10h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-          <span className="tree-ctl-text">Zoom out</span>
-        </button>
-        <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.35)}>
-          <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-          <span className="tree-ctl-text">Zoom in</span>
-        </button>
         <button type="button" aria-label="Reset view" onClick={reset}>
           <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10a6 6 0 1 0 2-4.5M4 3.5v3.2h3.2" /></svg>
           <span className="tree-ctl-text">Reset view</span>
         </button>
         <button type="button" aria-label="Flat view" onClick={onFlat}>
-          <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 5h12M4 10h12M4 15h12" /></svg>
+          <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="4" width="13" height="12" rx="2" /><path d="M3.5 9h13M9 9v7" /></svg>
           <span className="tree-ctl-text">Flat view</span>
+        </button>
+        <button type="button" className="tree-ctl-zoom" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.35)}>
+          <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true"><path d="M4 10h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+        </button>
+        <button type="button" className="tree-ctl-zoom" aria-label="Zoom in" onClick={() => zoomBy(1.35)}>
+          <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         </button>
       </div>
     </div>
