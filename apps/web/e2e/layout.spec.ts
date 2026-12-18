@@ -58,7 +58,18 @@ for (const { path, heading } of pages) {
           for (const child of card.querySelectorAll<HTMLElement>("h1, h2, h3, p, a, button, input, label")) {
             const r = child.getBoundingClientRect();
             if (r.width === 0 || r.height === 0 || getComputedStyle(child).position === "absolute") continue;
-            if (r.left - c.left < 15.5 || c.right - r.right < 15.5)
+            // Inside a row that scrolls sideways, only the part on screen counts: the scroller itself sits inside
+            // the padding, and items past its edge are hidden until scrolled to.
+            let left = r.left;
+            let right = r.right;
+            for (let el = child.parentElement; el && el !== card; el = el.parentElement) {
+              if (getComputedStyle(el).overflowX === "visible") continue;
+              const b = el.getBoundingClientRect();
+              left = Math.max(left, b.left);
+              right = Math.min(right, b.right);
+            }
+            if (right - left < 1) continue;
+            if (left - c.left < 15.5 || c.right - right < 15.5)
               bad.push(`${card.className.split(" ").slice(0, 2).join(".")} > ${child.tagName.toLowerCase()} "${(child.textContent ?? "").trim().slice(0, 30)}"`);
           }
         }
@@ -71,7 +82,9 @@ for (const { path, heading } of pages) {
         [...document.querySelectorAll<HTMLElement>("h1, h2, h3, button, a, label")]
           .filter((el) => {
             const s = getComputedStyle(el);
-            return el.offsetWidth > 0 && s.overflow === "hidden" && s.textOverflow !== "ellipsis" && el.scrollWidth > el.clientWidth + 1;
+            // Text hidden on purpose for screen readers (sr-only: a 1px box) is not cut off.
+            const hidden = el.offsetWidth <= 1 || el.offsetHeight <= 1 || s.clip.startsWith("rect");
+            return !hidden && el.offsetWidth > 0 && s.overflow === "hidden" && s.textOverflow !== "ellipsis" && el.scrollWidth > el.clientWidth + 1;
           })
           .map((el) => (el.textContent ?? "").trim().slice(0, 30)),
       );

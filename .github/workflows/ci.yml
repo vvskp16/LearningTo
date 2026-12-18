@@ -4,7 +4,9 @@
 name: CI
 
 on:
+  # Pull requests run on every push to their branch; main runs after each merge. (Both on a branch would run twice.)
   push:
+    branches: [main]
   pull_request:
 
 concurrency:

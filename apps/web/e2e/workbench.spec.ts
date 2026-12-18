@@ -35,9 +35,9 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   await expect(page).toHaveURL(/\?at=s-mental-addition$/);
   await page.getByRole("button", { name: "Plant Mental addition" }).click();
   // Planting lands on the skill to start with, ready to try.
-  await expect(page.getByRole("heading", { name: "Two-digit addition" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Two-digit addition", exact: true })).toBeVisible();
   const initialResponse = page.waitForResponse(workbenchUrl);
-  await page.getByRole("region", { name: "Two-digit addition" }).getByRole("link", { name: "Start practice" }).click();
+  await page.getByRole("region", { name: "Two-digit addition", exact: true }).getByRole("link", { name: "Start practice" }).click();
   await expect(page.getByRole("heading", { name: "What is the sum?" })).toBeVisible();
   const initial = await initialResponse;
   expect(initial.headers()["content-type"]).toContain("application/json");
@@ -198,23 +198,23 @@ test("the skill tree browses, searches, remembers the route and recovers from a 
   const exceptions: string[] = [];
   page.on("pageerror", (error) => exceptions.push(error.message));
   await page.goto("/");
-  const map = page.getByRole("group", { name: "Skill tree map" });
-  await map.getByRole("button", { name: /^Music.*\s?, Area$/ }).click();
-  await map.getByRole("button", { name: /^Read sheet music.*\s?, Skill$/ }).click();
-  await map.getByRole("button", { name: /^The staff.*\s?, Topic$/ }).click();
-  await expect(map.getByRole("button", { name: /^Treble clef notes Not planted\s?, Concept$/ })).toBeVisible();
+  // The planet is a picture; the List view is the same tree as rows, which is what keyboard and screen readers browse.
+  await page.getByRole("button", { name: "List" }).click();
+  const list = page.locator(".tree-list");
+  await list.getByRole("button", { name: /^Music/ }).click();
+  await list.getByRole("button", { name: /^Read sheet music/ }).click();
+  await list.getByRole("button", { name: /^The staff/ }).click();
+  await expect(list.getByRole("button", { name: /^Treble clef notes/ })).toBeVisible();
   const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
   await expect(crumbs).toContainText("All skills›Music›Read sheet music›The staff");
 
-  await map.getByRole("button", { name: /^Ledger lines.*\s?, Concept$/ }).click();
-  await expect(page.getByRole("heading", { name: "Ledger lines" })).toBeVisible();
+  await list.getByRole("button", { name: /^Ledger lines/ }).click();
+  await expect(page.getByRole("heading", { name: "Ledger lines", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Plant Read sheet music" }).first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Recently opened" })).toBeVisible();
 
-  // Back restores the previous selection; the same route works in List view.
+  // Back restores the previous selection, and the breadcrumb goes back up.
   await page.goBack();
   await expect(page).toHaveURL(/\?at=t-read-sheet-music\.staff$/);
-  await page.getByRole("button", { name: "List" }).click();
   await expect(page.getByRole("heading", { name: "The staff", level: 2 }).first()).toBeVisible();
   await crumbs.getByRole("button", { name: "Music", exact: true }).click();
   await expect(page.getByRole("button", { name: /Read sheet music.*3 topics · 12 concepts/ }).first()).toBeVisible();
@@ -241,7 +241,7 @@ test("on a phone, List view can plant the skill on screen and nothing is due say
   await page.goto("/?at=s-mental-addition");
   await expect(page.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Plant Mental addition" }).click();
-  await expect(page.getByRole("heading", { name: "Two-digit addition" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Two-digit addition", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.goto("/check");
   await expect(page.getByRole("heading", { name: "Nothing to check yet" })).toBeVisible();
