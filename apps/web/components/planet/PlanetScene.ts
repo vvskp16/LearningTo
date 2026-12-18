@@ -10,7 +10,8 @@
 import { clamp, dot3, inCoast, makeIsland, mulberry32, onSphere, TAU, wrapAngle, type Frame, type IslandShape, type Stand, type Vec3 } from "@/lib/planet/geometry";
 import type { PlanetIsland, PlanetModel, PlanetPlant, PlanetView } from "@/lib/planet/model";
 import { gardenPlantArt, gardenPlantHeight } from "./gardenArt";
-import { CAN, PLANET_DEFS, SCENERY } from "./plantArt";
+import { KOI, KOI_FIN, KOI_TAIL, koiPose, type KoiColours } from "./koi";
+import { PLANET_DEFS, SCENERY } from "./plantArt";
 
 const NS = "http://www.w3.org/2000/svg";
 const f1 = (n: number) => Math.round(n * 10) / 10;
@@ -50,7 +51,38 @@ export interface SceneEvents {
   plant(id: string): void;
   /** Open sea or sky was clicked. */
   ocean(): void;
+  /** The selected plant's action bubble was pressed: plant the skill, or water or grow this plant. */
+  act(id: string): void;
 }
+
+/** What a plant asks for, shown as one icon above it instead of words on the map. */
+export type PlantNeed = "plant" | "water" | "grow" | null;
+
+export function needOf(p: PlanetPlant): PlantNeed {
+  if (p.stage === 0) return "plant";
+  if (p.due || p.wilted) return "water";
+  // A ripe tree is done; it asks for nothing until it needs water again.
+  return p.stage >= 7 ? null : "grow";
+}
+
+const NEED_WORD: Record<Exclude<PlantNeed, null>, string> = { plant: "Plant", water: "Water", grow: "Grow" };
+const NEED_ICON: Record<Exclude<PlantNeed, null>, string> = {
+  // A watering can with a drop.
+  water:
+    '<path d="M-6.5,-2.5h8.5v7.2a1.8,1.8 0 0 1-1.8,1.8h-4.9a1.8,1.8 0 0 1-1.8-1.8z" fill="#6cc7ff"/>' +
+    '<path d="M2,-0.6L7.4,-5" stroke="#6cc7ff" stroke-width="1.9" stroke-linecap="round" fill="none"/>' +
+    '<path d="M-6.5,-0.8c-3,0-3,4.8,0,4.8" stroke="#6cc7ff" stroke-width="1.5" fill="none"/>' +
+    '<path d="M8.6,-2.2c.9,1.3 1.3,2 1.3,2.6a1.3,1.3 0 0 1-2.6,0c0-.6.4-1.3 1.3-2.6z" fill="#bfe8ff"/>',
+  // A sun: give it time and practice.
+  grow:
+    '<circle r="3.4" fill="#ffd36b"/>' +
+    '<path d="M0,-7.4v2M0,5.4v2M-7.4,0h2M5.4,0h2M-5.2,-5.2l1.4,1.4M3.8,3.8l1.4,1.4M-5.2,5.2l1.4-1.4M3.8,-3.8l1.4-1.4" stroke="#ffd36b" stroke-width="1.6" stroke-linecap="round"/>',
+  // A seed going into the soil.
+  plant:
+    '<path d="M-7.5,4.6h15" stroke="#c9a27a" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<ellipse cx="0" cy="1.6" rx="2.6" ry="1.9" fill="#d9b48a"/>' +
+    '<path d="M0,-.2c0-2.4.6-4 2.6-5.4M0,-1.8c-.6-1.6-1.8-2.6-3.6-2.8" stroke="#8fe39a" stroke-width="1.5" stroke-linecap="round" fill="none"/>',
+};
 
 interface Cam {
   yaw: number;
@@ -58,6 +90,18 @@ interface Cam {
   Rk: number;
   cx: number;
   cy: number;
+  /** How far this view tips the ground away (TILT over an island, 0 over the globe); part of pitch and cy. */
+  tilt?: number;
+}
+
+/** A flight. Far moves rise to the globe, turn it, and come down again; near ones just glide. */
+interface Flight {
+  t0: number;
+  dur: number;
+  f: Cam;
+  t: Cam;
+  dy: number;
+  globe: null | { lnM: number; rise: [number, number]; turn: [number, number]; desc: [number, number] };
 }
 
 interface PlantView {
@@ -74,7 +118,13 @@ interface PlantView {
   dot: SVGCircleElement;
   lbl: SVGGElement;
   name: SVGTextElement;
-  line: SVGTextElement;
+  /** The need bubble: an icon over a plant that wants something, with its word when the plant is selected. */
+  act: SVGGElement;
+  actIcon: SVGGElement;
+  actBg: SVGRectElement;
+  actWord: SVGTextElement;
+  need: PlantNeed;
+  h: number;
   sx: number;
   sy: number;
   s: number;
@@ -121,10 +171,18 @@ interface Wave {
   L: number;
 }
 
-/** A small fish swimming a loop in the sea around the island you are looking at. */
+/** A koi swimming a slow loop in the sea around the island you are looking at. */
 interface Fish {
   g: SVGGElement;
+  /** The body, turned and squashed with the sea, holding the parts that bend with it. */
+  b: SVGGElement;
+  body: SVGPathElement;
+  clip: SVGPathElement;
   tail: SVGPathElement;
+  fins: [SVGPathElement, SVGPathElement];
+  eyes: [SVGCircleElement, SVGCircleElement];
+  spots: SVGEllipseElement[];
+  c: KoiColours;
   /** Loop size, as a multiple of the island's half widths. */
   k: number;
   a0: number;
@@ -208,7 +266,7 @@ export class PlanetScene {
   private SY = 0;
   private CP = 1;
   private SP = 0;
-  private anim: { t0: number; dur: number; f: Cam; t: Cam; dy: number; dip: number } | null = null;
+  private anim: Flight | null = null;
 
   private key = "";
   private islands: IslandView[] = [];
@@ -352,6 +410,7 @@ export class PlanetScene {
     for (const pv of this.plantById.values()) {
       pv.g.classList.toggle("pl-sel", pv.p.id === sel);
       pv.lbl.classList.toggle("pl-sel", pv.p.id === sel);
+      this.paintAct(pv);
     }
     const sameIsland = prev.mode === "island" && view.mode === "island" && prev.island === view.island;
     const sameOverview = prev.mode === "overview" && view.mode === "overview" && prev.islands.join() === view.islands.join();
@@ -446,29 +505,31 @@ export class PlanetScene {
   /** A few fish and birds. They live around whichever island you are looking at, once you are close. */
   private makeLife() {
     const rnd = mulberry32(5150);
-    const FISH = [
-      ["#ff8f3a", "#ffd1a1"],
-      ["#f4c247", "#fff0b8"],
-      ["#ff8f3a", "#ffffff"],
-      ["#cfe4ea", "#ffffff"],
-      ["#ff6f52", "#ffd7c8"],
-      ["#f4c247", "#fff0b8"],
-    ];
-    FISH.forEach(([body, belly], i) => {
+    KOI.forEach((c, i) => {
       const g = el("g", { display: "none" }, this.L.fish);
-      el("ellipse", { cx: 1.5, cy: 3.4, rx: 7, ry: 2.2, fill: "#06324a", opacity: 0.18 }, g);
-      const tail = el("path", { d: "M-5,0 L-11,-4 L-9.5,0 L-11,4Z", fill: body }, g);
-      el("path", { d: "M8,0 C5,-3.4 -2,-3.6 -6,0 C-2,3.6 5,3.4 8,0Z", fill: body }, g);
-      el("path", { d: "M7,.3 C4,1.9 -1,2.2 -4,.6 C-1,1.2 4,1 7,.3Z", fill: belly, opacity: 0.85 }, g);
-      el("circle", { cx: 5, cy: -0.9, r: 0.8, fill: "#10202a" }, g);
-      this.fish.push({ g, tail, k: 1.38 + rnd() * 0.24, a0: rnd() * TAU, spd: (0.1 + rnd() * 0.08) * (i % 2 ? -1 : 1), ph: rnd() * TAU });
+      el("ellipse", { cx: 2, cy: 5, rx: 13, ry: 3.6, fill: "#04283b", opacity: 0.16 }, g);
+      const b = el("g", {}, g);
+      const tail = el("path", { d: KOI_TAIL, fill: c.fin, "fill-opacity": 0.72 }, b);
+      const fins: [SVGPathElement, SVGPathElement] = [
+        el("path", { d: KOI_FIN, fill: c.fin, "fill-opacity": 0.75 }, b),
+        el("path", { d: KOI_FIN, fill: c.fin, "fill-opacity": 0.75 }, b),
+      ];
+      const body = el("path", { fill: c.body }, b);
+      // Patches stay inside the body as it bends.
+      const clip = el("clipPath", { id: `pl-koi-${i}` }, b);
+      const cp = el("path", {}, clip);
+      const sg = el("g", { "clip-path": `url(#pl-koi-${i})` }, b);
+      const spots = c.spots.map(([, , l, w, col]) => el("ellipse", { rx: l, ry: w / 2, fill: col, opacity: 0.95 }, sg));
+      const eyes: [SVGCircleElement, SVGCircleElement] = [el("circle", { r: 0.7, fill: "#141a1f" }, b), el("circle", { r: 0.7, fill: "#141a1f" }, b)];
+      // Slow and calm: a few pixels a second, the way koi cruise.
+      this.fish.push({ g, b, body, clip: cp, tail, fins, eyes, spots, c, k: 1.4 + rnd() * 0.22, a0: rnd() * TAU, spd: (0.032 + rnd() * 0.02) * (i % 2 ? -1 : 1), ph: rnd() * TAU });
     });
     for (let i = 0; i < 4; i++) {
       const shadow = el("ellipse", { rx: 7, ry: 2.2, fill: "#000", opacity: 0.14, display: "none" }, this.L.shadows);
       const g = el("g", { display: "none" }, this.L.birds);
       const line = el("path", { fill: "none", stroke: "#1d3a44", "stroke-opacity": 0.35, "stroke-width": 3.6, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
       const wing = el("path", { fill: "none", stroke: "#ffffff", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
-      this.birds.push({ g, wing, line, shadow, k: 0.45 + rnd() * 0.75, a0: rnd() * TAU, spd: (0.16 + rnd() * 0.1) * (i % 2 ? 1 : -1), h: 0.045 + rnd() * 0.035, ph: rnd() * TAU });
+      this.birds.push({ g, wing, line, shadow, k: 0.45 + rnd() * 0.75, a0: rnd() * TAU, spd: (0.055 + rnd() * 0.03) * (i % 2 ? 1 : -1), h: 0.045 + rnd() * 0.035, ph: rnd() * TAU });
     }
   }
 
@@ -491,8 +552,9 @@ export class PlanetScene {
       return this.rotP([p[0] * lift, p[1] * lift, p[2] * lift]);
     };
     for (const f of this.fish) {
-      const a = f.a0 + T * f.spd;
-      const wob = 1 + 0.06 * Math.sin(T * 0.7 + f.ph);
+      // Cruise, ease off, cruise again: the speed drifts but never stops or turns back.
+      const a = f.a0 + T * f.spd + Math.sign(f.spd) * 0.11 * Math.sin(T * 0.23 + f.ph);
+      const wob = 1 + 0.05 * Math.sin(T * 0.31 + f.ph);
       const q = at(Math.cos(a) * I.rx * f.k * wob, Math.sin(a) * I.ry * f.k * wob, 1);
       const da = 0.02 * Math.sign(f.spd);
       const q2 = at(Math.cos(a + da) * I.rx * f.k * wob, Math.sin(a + da) * I.ry * f.k * wob, 1);
@@ -503,13 +565,26 @@ export class PlanetScene {
       }
       const [x, y] = this.scr(q);
       const [x2, y2] = this.scr(q2);
-      const deg = (Math.atan2(y2 - y, x2 - x) * 180) / Math.PI;
+      // The sea is seen at a slant, so squash on screen, then turn the fish within that slant.
+      const sq = 0.5 + 0.5 * q[2];
+      const deg = (Math.atan2((y2 - y) / sq, x2 - x) * 180) / Math.PI;
       // Now and then a fish swims deeper and fades, then comes back up.
-      const dive = 0.35 + 0.65 * clamp(0.5 + Math.sin(T * 0.45 + f.ph) * 1.4, 0, 1);
+      const dive = 0.4 + 0.6 * clamp(0.5 + Math.sin(T * 0.21 + f.ph) * 1.4, 0, 1);
+      const pose = koiPose(f.c, this.RM ? 0 : T * 3.1 + f.ph);
+      f.body.setAttribute("d", pose.body);
+      f.clip.setAttribute("d", pose.body);
+      f.tail.setAttribute("transform", `translate(${f1(pose.tail[0])},${f1(pose.tail[1])}) rotate(${f1(pose.tail[2])}) scale(0.85)`);
+      const fin = this.RM ? 0 : 14 * Math.sin(T * 1.7 + f.ph);
+      f.fins[0].setAttribute("transform", `translate(${f1(pose.fins[0][0])},${f1(pose.fins[0][1])}) rotate(${f1(fin)})`);
+      f.fins[1].setAttribute("transform", `translate(${f1(pose.fins[1][0])},${f1(pose.fins[1][1])}) scale(1,-1) rotate(${f1(fin)})`);
+      pose.eyes.forEach(([ex, ey], i) => {
+        f.eyes[i].setAttribute("cx", String(f1(ex)));
+        f.eyes[i].setAttribute("cy", String(f1(ey)));
+      });
+      pose.spots.forEach(([sx, sy, sd], i) => f.spots[i].setAttribute("transform", `translate(${f1(sx)},${f1(sy)}) rotate(${f1(sd)})`));
       f.g.removeAttribute("display");
-      f.g.setAttribute("transform", `translate(${f1(x)},${f1(y)}) rotate(${f1(deg)}) scale(${(ps * 1.1).toFixed(3)},${(ps * 1.1 * (0.55 + 0.45 * q[2])).toFixed(3)})`);
-      f.g.setAttribute("opacity", (op * vis * dive).toFixed(2));
-      if (!this.RM) f.tail.setAttribute("transform", `rotate(${f1(18 * Math.sin(T * 9 + f.ph))},-5,0)`);
+      f.g.setAttribute("transform", `translate(${f1(x)},${f1(y)}) scale(1,${sq.toFixed(3)}) rotate(${f1(deg)}) scale(${(ps * 1.25).toFixed(3)})`);
+      f.g.setAttribute("opacity", (op * vis * dive * 0.92).toFixed(2));
     }
     for (const b of this.birds) {
       const a = b.a0 + T * b.spd;
@@ -532,8 +607,9 @@ export class PlanetScene {
       const len = Math.hypot(x2 - x, y2 - y) || 1;
       const deg = (22 * (x2 - x)) / len;
       // Flap in bursts, glide in between.
-      const flapping = Math.sin(T * 0.55 + b.ph) > -0.25;
-      const wy = this.RM ? 4 : flapping ? 2.5 + 5.5 * Math.sin(T * 10 + b.ph) : 3;
+      // Mostly gliding, with a few slow wing beats now and then.
+      const flapping = Math.sin(T * 0.33 + b.ph) > 0.45;
+      const wy = this.RM ? 4 : flapping ? 2.5 + 5 * Math.sin(T * 6.5 + b.ph) : 3 + 0.6 * Math.sin(T * 1.2 + b.ph);
       const d = `M-13,${f1(-wy * 0.35 + 1)} Q-7,${f1(-wy - 1)} 0,1.5 Q7,${f1(-wy - 1)} 13,${f1(-wy * 0.35 + 1)}`;
       const s = ps * 1.05;
       b.wing.setAttribute("d", d);
@@ -607,9 +683,27 @@ export class PlanetScene {
         const hit = el("rect", { x: -30, y: -82, width: 60, height: 90, fill: "transparent" }, lift);
         const lbl = el("g", { class: "pl-clbl" }, this.L.labels);
         const name = el("text", { "text-anchor": "middle", y: 0, class: "pl-ln" }, lbl);
-        const line = el("text", { "text-anchor": "middle", y: 15, class: "pl-ls" }, lbl);
         const dot = el("circle", { class: "pl-dot", r: 3 }, iv.dots);
-        const pv: PlantView = { p, isl: iv, u, v, g: pg, sw, art, halo, ring, hit, dot, lbl, name, line, sx: 0, sy: 0, s: 1, shown: false };
+        const act = el("g", { class: "pl-act", role: "button", tabindex: -1, display: "none" }, this.L.labels);
+        const bob = el("g", { class: "pl-bob" }, act);
+        const actBg = el("rect", { rx: 15, height: 30, y: -15 }, bob);
+        const actIcon = el("g", {}, bob);
+        const actWord = el("text", { y: 4.6 }, bob);
+        const pv: PlantView = { p, isl: iv, u, v, g: pg, sw, art, halo, ring, hit, dot, lbl, name, act, actIcon, actBg, actWord, need: null, h: 0, sx: 0, sy: 0, s: 1, shown: false };
+        act.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (this.dragMoved) return;
+          // On a plant that is not selected the bubble only selects it; the action itself is one press later.
+          if (this.isSel(pv)) this.ev.act(pv.p.id);
+          else this.ev.plant(pv.p.id);
+        });
+        act.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            if (this.isSel(pv)) this.ev.act(pv.p.id);
+            else this.ev.plant(pv.p.id);
+          }
+        });
         pg.addEventListener("click", (e) => {
           e.stopPropagation();
           if (!this.dragMoved) this.ev.plant(pv.p.id);
@@ -636,7 +730,7 @@ export class PlanetScene {
 
   private paintPlant(pv: PlantView) {
     const p = pv.p;
-    pv.art.innerHTML = gardenPlantArt(p) + (p.wilted ? CAN : "");
+    pv.art.innerHTML = gardenPlantArt(p);
     const h = gardenPlantHeight(p);
     const hw = Math.max(26, h * 0.42);
     pv.halo.setAttribute("cy", String(f1(-h * 0.55)));
@@ -651,11 +745,49 @@ export class PlanetScene {
     pv.g.style.setProperty("--ho", String(ho));
     pv.g.classList.toggle("pl-needs", p.due || p.wilted);
     pv.g.classList.toggle("pl-none", p.stage === 0);
+    // The map shows only the name: the plant's own look is its stage, and the bubble is what it needs.
     pv.g.setAttribute("aria-label", `${p.title}, ${p.line}`);
     pv.name.textContent = p.title;
-    pv.line.textContent = p.line;
-    pv.line.setAttribute("fill", p.due ? KIND_COLOR.wilt : KIND_COLOR[p.kind]);
+    pv.h = h;
+    pv.need = needOf(p);
+    pv.act.classList.toggle("pl-act-due", pv.need === "water");
+    if (pv.need) pv.actIcon.innerHTML = NEED_ICON[pv.need];
+    this.paintAct(pv);
     pv.dot.setAttribute("fill", p.due ? KIND_COLOR.wilt : KIND_COLOR[p.kind]);
+  }
+
+  private isSel(pv: PlantView) {
+    return this.view.mode === "island" && this.view.plant === pv.p.id;
+  }
+
+  /** A selected plant's bubble carries its word; any other is the icon alone. */
+  private paintAct(pv: PlantView) {
+    if (!pv.need) return;
+    const sel = this.isSel(pv);
+    const word = NEED_WORD[pv.need];
+    pv.act.classList.toggle("pl-sel", sel);
+    pv.act.setAttribute("aria-label", `${word}: ${pv.p.title}`);
+    if (sel) {
+      const w = 40 + word.length * 7.6;
+      pv.actBg.setAttribute("x", String(f1(-w / 2)));
+      pv.actBg.setAttribute("width", String(f1(w)));
+      pv.actIcon.setAttribute("transform", `translate(${f1(-w / 2 + 17)},0)`);
+      pv.actWord.setAttribute("x", String(f1(-w / 2 + 31)));
+      pv.actWord.textContent = word;
+    } else {
+      pv.actBg.setAttribute("x", "-14");
+      pv.actBg.setAttribute("width", "28");
+      pv.actBg.setAttribute("rx", "14");
+      pv.actBg.setAttribute("height", "28");
+      pv.actBg.setAttribute("y", "-14");
+      pv.actIcon.removeAttribute("transform");
+      pv.actWord.textContent = "";
+    }
+    if (sel) {
+      pv.actBg.setAttribute("rx", "15");
+      pv.actBg.setAttribute("height", "30");
+      pv.actBg.setAttribute("y", "-15");
+    }
   }
 
   private paintIsland(iv: IslandView) {
@@ -716,7 +848,7 @@ export class PlanetScene {
     const Rk = Math.max(this.baseR() * 1.8, Math.min((0.92 * rw) / (2.5 * I.rx), (0.86 * rh - 130) / (2.5 * I.ry * Math.cos(TILT))));
     const ty = (r.y0 + r.y1) / 2 + Math.min(54, rh * 0.1);
     // Look from above the island's southern shore, so the ground tips away and the horizon shows behind it.
-    return { yaw: -I.lon, pitch: I.lat - TILT, Rk, cx: (r.x0 + r.x1) / 2, cy: ty + Math.sin(TILT) * Rk * LAND };
+    return { yaw: -I.lon, pitch: I.lat - TILT, Rk, cx: (r.x0 + r.x1) / 2, cy: ty + Math.sin(TILT) * Rk * LAND, tilt: TILT };
   }
 
   private clampP(o: number, n: number) {
@@ -725,20 +857,35 @@ export class PlanetScene {
 
   private flyTo(t: Cam, dur: number) {
     if (this.RM || dur <= 0) {
-      Object.assign(this.cam, t);
+      Object.assign(this.cam, { tilt: 0 }, t);
       this.anim = null;
       this.dirty = true;
       this.kick();
       return;
     }
-    const f = { ...this.cam };
-    const dy = wrapAngle(t.yaw - f.yaw);
-    const big = this.baseR() * 1.6;
-    const zoomed = f.Rk > big && t.Rk > big;
-    const ang = Math.hypot(dy, t.pitch - f.pitch);
-    // Between two islands, pull back a little in the middle of the flight so you see where you are going.
-    const dip = zoomed ? clamp(ang / 2.2, 0, 0.72) : 0;
-    this.anim = { t0: performance.now(), dur: dur + (zoomed ? ang * 260 : 0), f, t, dy, dip };
+    const f = { tilt: 0, ...this.cam };
+    const to = { tilt: 0, ...t };
+    const dy = wrapAngle(to.yaw - f.yaw);
+    const ang = Math.hypot(dy, to.pitch + to.tilt - (f.pitch + f.tilt));
+    let globe: Flight["globe"] = null;
+    let d = dur;
+    if (ang >= 0.2) {
+      // Rise until the whole globe shows, turn it to the new place, then come down: you always see where you go.
+      const lnF = Math.log(f.Rk), lnT = Math.log(to.Rk);
+      const lnM = Math.log(Math.min(f.Rk, to.Rk, this.baseR() * 1.25));
+      const ra = lnF - lnM, rc = lnT - lnM, ta = ang * 0.9;
+      const tot = ra + ta + rc;
+      const ov = 0.08;
+      const a1 = ra / tot, a2 = (ra + ta) / tot;
+      globe = {
+        lnM,
+        rise: [0, Math.max(0.05, a1 + ov)],
+        turn: [Math.max(0, a1 - ov), Math.min(1, a2 + ov)],
+        desc: [Math.min(0.95, a2 - ov), 1],
+      };
+      d = Math.min(3400, Math.max(dur, 700 + 420 * (ra + rc) + 380 * ang));
+    }
+    this.anim = { t0: performance.now(), dur: d, f, t: to, dy, globe };
     this.kick();
   }
 
@@ -748,13 +895,33 @@ export class PlanetScene {
     const q = clamp((now - A.t0) / A.dur, 0, 1);
     const e = ease(q);
     const c = this.cam;
-    c.yaw = A.f.yaw + A.dy * e;
-    c.pitch = A.f.pitch + (A.t.pitch - A.f.pitch) * e;
-    c.Rk = Math.exp(Math.log(A.f.Rk) + (Math.log(A.t.Rk) - Math.log(A.f.Rk)) * e) * (1 - A.dip * Math.sin(Math.PI * q));
-    c.cx = A.f.cx + (A.t.cx - A.f.cx) * e;
-    c.cy = A.f.cy + (A.t.cy - A.f.cy) * e;
+    const f = A.f, t = A.t;
+    const tf = f.tilt ?? 0, tt = t.tilt ?? 0;
+    // Where the view centre would be with no tilt; the tilt then pushes it down by the tipped ground's height.
+    const bf = f.cy - Math.sin(tf) * f.Rk * LAND;
+    const bt = t.cy - Math.sin(tt) * t.Rk * LAND;
+    const G = A.globe;
+    if (!G) {
+      c.yaw = f.yaw + A.dy * e;
+      c.pitch = f.pitch + (t.pitch - f.pitch) * e;
+      c.Rk = Math.exp(Math.log(f.Rk) + (Math.log(t.Rk) - Math.log(f.Rk)) * e);
+      c.tilt = tf + (tt - tf) * e;
+    } else {
+      const ph = ([a, b]: [number, number]) => ease(clamp((q - a) / Math.max(1e-3, b - a), 0, 1));
+      const rise = ph(G.rise), turn = ph(G.turn), desc = ph(G.desc);
+      const P0 = f.pitch + tf, P1 = t.pitch + tt;
+      c.Rk = Math.exp(Math.log(f.Rk) + (G.lnM - Math.log(f.Rk)) * rise + (Math.log(t.Rk) - G.lnM) * desc);
+      c.yaw = f.yaw + A.dy * turn;
+      c.tilt = tf * (1 - rise) + tt * desc;
+      c.pitch = P0 + (P1 - P0) * turn - c.tilt;
+    }
+    c.cx = f.cx + (t.cx - f.cx) * e;
+    c.cy = bf + (bt - bf) * e + Math.sin(c.tilt) * c.Rk * LAND;
     this.dirty = true;
-    if (q >= 1) this.anim = null;
+    if (q >= 1) {
+      Object.assign(c, t);
+      this.anim = null;
+    }
   }
 
   private setRot() {
@@ -951,12 +1118,27 @@ export class PlanetScene {
         pv.sx = p[0];
         pv.sy = p[1];
         pv.s = sc;
-        const showL = (!phone || pv.p.id === sel) && op > 0.5;
+        const isSel = pv.p.id === sel;
+        const showL = (!phone || isSel) && op > 0.5;
         if (showL) {
           pv.lbl.removeAttribute("display");
-          pv.lbl.setAttribute("transform", `translate(${f1(p[0])},${f1(p[1] + 16 + 12 * sc)})`);
+          pv.lbl.setAttribute("transform", `translate(${f1(p[0])},${f1(p[1] + 18 + 8 * sc)})`);
           pv.lbl.setAttribute("opacity", op.toFixed(2));
         } else pv.lbl.setAttribute("display", "none");
+        // A plant that needs water always shows it; the others show their bubble once you choose them.
+        const showA = !!pv.need && op > 0.5 && (isSel || pv.need === "water");
+        if (showA) {
+          if (pv.act.hasAttribute("display")) {
+            pv.act.removeAttribute("display");
+            pv.act.setAttribute("tabindex", "0");
+          }
+          const top = p[1] - pv.h * sc * (isSel ? 1.06 : 1) - (isSel ? 18 : 16);
+          pv.act.setAttribute("transform", `translate(${f1(p[0])},${f1(top)})`);
+          pv.act.setAttribute("opacity", op.toFixed(2));
+        } else if (!pv.act.hasAttribute("display")) {
+          pv.act.setAttribute("display", "none");
+          pv.act.setAttribute("tabindex", "-1");
+        }
       }
     }
 
@@ -1015,6 +1197,7 @@ export class PlanetScene {
 
   private hidePlant(pv: PlantView) {
     pv.lbl.setAttribute("display", "none");
+    pv.act.setAttribute("display", "none");
     if (pv.shown) pv.g.setAttribute("tabindex", "-1");
     pv.shown = false;
   }

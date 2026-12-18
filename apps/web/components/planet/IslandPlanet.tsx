@@ -22,6 +22,8 @@ export interface IslandPlanetProps {
   /** Concept id to "Needs <X> first", for concepts not practised whose prerequisites are not either. */
   needs: Map<string, string>;
   onSelect: (id: string) => void;
+  /** The selected plant's bubble was pressed: plant its skill, or open its practice or check. */
+  onAct: (id: string) => void;
   reducedMotion: boolean;
   /** Where the selected concept's card sits over the scene: beside the planet, as a phone sheet, or not open. */
   card: "side" | "sheet" | null;
@@ -47,7 +49,7 @@ function Ring({ value, due }: { value: number; due: boolean }) {
   );
 }
 
-export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, reducedMotion, card }: IslandPlanetProps) {
+export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, onAct, reducedMotion, card }: IslandPlanetProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const scene = useRef<PlanetScene | null>(null);
@@ -56,8 +58,8 @@ export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, reduce
   const [width, setWidth] = useState(0);
 
   // The scene reports clicks; these read the latest selection without rebuilding it.
-  const latest = useRef({ view, selectedId, onSelect, tree });
-  latest.current = { view, selectedId, onSelect, tree };
+  const latest = useRef({ view, selectedId, onSelect, onAct, tree });
+  latest.current = { view, selectedId, onSelect, onAct, tree };
 
   useLayoutEffect(() => {
     const s = new PlanetScene(svgRef.current!, {
@@ -67,6 +69,7 @@ export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, reduce
         go(id);
       },
       plant: (id) => latest.current.onSelect(id),
+      act: (id) => latest.current.onAct(id),
       ocean: () => {
         // Open sea goes up one level: from a plant to its island, from an island to its skill, and so on.
         const { selectedId: at, tree: t, onSelect: go } = latest.current;

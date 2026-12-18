@@ -73,6 +73,11 @@ export interface SceneFruit {
   shade: string;
   shine: string;
   fill: string;
+  /** Centre, radius and ripeness (0 green .. 1 red) of the fruit body, for art that draws its own fruit shape. */
+  cx: number;
+  cy: number;
+  r: number;
+  ripe: number;
 }
 export interface SceneBud {
   id: string;
@@ -585,6 +590,10 @@ export function plantScene(input: SceneInput): PlantScene {
       shade: ellipse(fx + r * 0.2, fy + r * 0.25, r * 0.75, r * 0.68),
       shine: ellipse(fx - r * 0.35, fy - r * 0.4, r * 0.32, r * 0.2, -30),
       fill,
+      cx: f(fx),
+      cy: f(fy),
+      r: f(r),
+      ripe: f(ripe),
     });
   });
 

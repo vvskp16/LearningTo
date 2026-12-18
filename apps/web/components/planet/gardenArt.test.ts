@@ -22,6 +22,20 @@ describe("garden plants on the islands", () => {
     expect(gardenPlantArt({ stage: 2, wilted: false, id: "x" })).not.toMatch(/scale\(1\.75\)/);
   });
 
+  it("grows only apples: green while they set, red once the tree is ripe", () => {
+    const green = gardenPlantArt({ stage: 6, wilted: false, id: "x" });
+    const ripe = gardenPlantArt({ stage: 7, wilted: false, id: "x" });
+    expect(ripe).toContain('fill="#d0302b"');
+    expect(green).not.toContain('fill="#d0302b"');
+  });
+
+  it("shows an unplanted skill as an empty raked plot, with nothing growing in it", () => {
+    const plot = gardenPlantArt({ stage: 0, wilted: false, id: "x" });
+    expect(plot).toBe(gardenPlantArt({ stage: 0, wilted: false, id: "y" }));
+    expect(plot).not.toBe(gardenPlantArt({ stage: 1, wilted: false, id: "x" }));
+    expect(gardenPlantHeight({ stage: 0 })).toBeLessThan(gardenPlantHeight({ stage: 1 }));
+  });
+
   it("is the same drawing for the same concept every time", () => {
     expect(gardenPlantArt({ stage: 6, wilted: true, id: "a" })).toBe(gardenPlantArt({ stage: 6, wilted: true, id: "a" }));
   });

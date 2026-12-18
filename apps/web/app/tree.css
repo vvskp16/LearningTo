@@ -680,3 +680,28 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   .tree-night .tree-act-primary { background: #1d7f95; color: #fff; border-color: #2a96ad; box-shadow: none; }
   .tree-night .tree-act-primary:hover { background: #2390a8; }
 }
+
+/* ---- the details pane. Elsewhere it dissolves into the layout grid; on a wide screen in the island view the
+   planet keeps the left of the first screen and the pane fills the right, so nothing has to float over the scene
+   and nothing important waits below the fold. */
+.tree-pane { display: contents; }
+@media (min-width: 1024px) {
+  .tree-night .tree-layout[data-view="tree"] {
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 420px); grid-template-areas: none;
+    gap: 0; align-items: start;
+  }
+  .tree-night .tree-layout[data-view="tree"] .tree-browser { grid-column: 1; grid-row: 1; }
+  .tree-night .tree-layout[data-view="tree"] .tree-browser .tree-bar { width: calc(36.6vw - 196px); }
+  .tree-night .tree-layout[data-view="tree"] .tree-pane {
+    grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 14px;
+    height: var(--scene-h); overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px 24px 10px;
+    scrollbar-width: thin; scrollbar-color: rgb(150 220 230 / 0.25) transparent;
+  }
+  .tree-night .tree-layout[data-view="tree"] .tree-pane > * { width: auto; margin: 0; padding-inline: 0; }
+  .tree-night .tree-layout[data-view="tree"] .tree-pane .tree-info {
+    position: static; display: block; width: auto; margin: 0; pointer-events: auto; z-index: auto;
+  }
+  .tree-night .tree-layout[data-view="tree"] .tree-pane .tree-sheet { position: static; }
+  .tree-night .tree-layout[data-view="tree"] .tree-pane .tree-info[data-glass] .tree-glass-card { max-height: none; overflow: visible; }
+  .tree-night .tree-layout[data-view="tree"] .tree-pane .tree-side { gap: 14px; }
+}

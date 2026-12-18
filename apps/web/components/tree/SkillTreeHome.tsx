@@ -6,6 +6,7 @@
  * stays in this browser and never goes into the link.
  */
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Loading, Problem } from "@/components/app/States";
 import { DemoClock } from "@/components/tree/DemoClock";
@@ -146,6 +147,7 @@ export function SkillTreeHome() {
 
   const tree = useMemo(() => (garden ? buildTree(garden.catalog) : null), [garden]);
   const now = garden ? Date.parse(garden.now) : 0;
+  const router = useRouter();
   const progress = useMemo(() => (garden ? progressByConcept(garden) : new Map()), [garden]);
   const leaves = useMemo(() => {
     const out = new Map<string, LeafStatus>();
@@ -323,6 +325,19 @@ export function SkillTreeHome() {
     }
   };
 
+  // The bubble over a plant on the map: the same action its card offers, one press away.
+  const act = (id: string) => {
+    const node = tree?.nodes.get(id);
+    if (!node?.conceptId) return;
+    const concept = progress.get(node.conceptId);
+    if (!concept) {
+      if (node.skillId) void plant(node.skillId);
+      return;
+    }
+    if (learnerId) recordRecent(learnerId, node.conceptId, now);
+    router.push(concept.due ? `/check?concept=${concept.id}` : `/practice/${concept.id}`);
+  };
+
   const skip = async (days: number) => {
     if (!learnerId) return;
     setBusy(true);
@@ -375,8 +390,6 @@ export function SkillTreeHome() {
       )}
 
       <div className="tree-layout mt-6" data-info={leafNode ? "open" : undefined} data-view={view}>
-        <TodayCard garden={garden} now={now} />
-
         <section aria-label="Skill browser" className="tree-card tree-browser flex min-w-0 flex-col overflow-hidden">
           <div className="tree-bar flex flex-wrap items-center gap-2 border-b border-rule/70 px-4 py-2.5">
             <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
@@ -416,8 +429,9 @@ export function SkillTreeHome() {
               leaves={leaves}
               needs={needs}
               onSelect={(id) => select(id, "map")}
+              onAct={act}
               reducedMotion={reducedMotion}
-              card={leafNode && !narrow ? "side" : null}
+              card={null}
             />
           ) : (
             <div className="tree-list px-4 pb-4 pt-3">
@@ -436,6 +450,7 @@ export function SkillTreeHome() {
           )}
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-rule/70 px-4 py-2.5 text-[13px] text-ink-3">
+            {view === "list" && <>
             <span className="flex items-center gap-1.5"><BranchIcon size={13} /> Branch · group</span>
             {KEY_ENTRIES.map((entry) => (
               <span key={entry.label} className="flex items-center gap-1.5">
@@ -446,10 +461,13 @@ export function SkillTreeHome() {
               <svg viewBox="0 0 12 12" width={12} height={12} aria-hidden="true" className="shrink-0"><circle cx={6} cy={6} r={5} fill="var(--color-help)" stroke="#fff" strokeWidth={1.5} /></svg> Check ready
             </span>
             {recent.length > 0 && <span className="flex items-center gap-1.5"><span className="tree-recent-key" aria-hidden="true" /> Recently opened</span>}
+            </>}
             <Link href="/garden" className="ml-auto inline-flex min-h-6 items-center font-semibold text-grow hover:underline">How plants grow</Link>
           </div>
         </section>
 
+        {/* On wide screens the planet keeps the left and this pane fills the right; elsewhere it dissolves into the grid. */}
+        <div className="tree-pane">
         {leafNode && (
           <div className="tree-info" data-glass={view === "tree" ? "true" : undefined} data-peek={peek ? "true" : undefined}>
             {!peek && <div className="tree-sheet-backdrop lg:hidden" data-sheet-backdrop aria-hidden="true" onClick={() => select(leafNode.parentId!, "panel")} />}
@@ -486,6 +504,8 @@ export function SkillTreeHome() {
           </div>
         )}
 
+        <TodayCard garden={garden} now={now} />
+
         <div className="tree-side flex min-w-0 flex-col gap-4">
           <div className={view === "list" || leafNode ? "hidden lg:block" : ""}>
             <GroupPanel
@@ -503,6 +523,7 @@ export function SkillTreeHome() {
           <RecentPanel tree={tree} recent={recent.slice(0, SHOWN)} leaves={leaves} now={now} onSelect={(id) => select(id, "panel")} />
           {started && <KeepGarden id={garden.learner.id} />}
           {garden.time_travel && garden.beds.length > 0 && <DemoClock busy={busy} onSkip={skip} />}
+        </div>
         </div>
       </div>
     </main>

@@ -27,12 +27,22 @@
 .pl-plant .pl-ring { opacity: 0; transition: opacity 0.3s ease; }
 .pl-plant.pl-sel .pl-ring { opacity: 1; }
 .pl-plant:focus-visible .pl-ring { opacity: 0.8; }
-.pl-plant.pl-none .pl-lift > g { opacity: 0.6; }
 
 .pl-clbl { pointer-events: none; }
 .pl-clbl text { paint-order: stroke; stroke: #06161c; stroke-width: 4px; stroke-linejoin: round; }
 .pl-clbl .pl-ln { font-size: 13px; font-weight: 650; fill: #f3f8f7; }
-.pl-clbl .pl-ls { font-size: 11.5px; font-weight: 550; }
+
+/* The need bubble over a plant: an icon, and its word once the plant is chosen. */
+.pl-act { cursor: pointer; outline: none; }
+.pl-act rect { fill: rgb(9 28 35 / 0.9); stroke: rgb(150 230 222 / 0.28); stroke-width: 1.2; }
+.pl-act text { fill: #f3f8f7; font-size: 13.5px; font-weight: 650; }
+.pl-act:hover rect, .pl-act:focus-visible rect { fill: rgb(22 58 66 / 0.95); stroke: #7ff0dc; }
+.pl-act:focus-visible rect { stroke-width: 2; }
+.pl-act.pl-act-due rect { stroke: rgb(108 199 255 / 0.7); }
+.pl-act.pl-sel rect { stroke: #7ff0dc; }
+.pl-act .pl-bob { animation: pl-bob 2.8s ease-in-out infinite; }
+@keyframes pl-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .pl-act .pl-bob { animation: none; } }
 .pl-clbl.pl-sel .pl-ln { font-size: 14px; }
 .pl-dot { stroke: rgb(0 0 0 / 0.25); stroke-width: 1; }
 
