@@ -24,6 +24,7 @@
   --color-action-edge: #8a5200;
   --color-on-action: #1a1200;
   --color-grow: #2e6f55;
+  --color-grow-bg: #e8f0e9;
 
   /* Small phones: below this, Today drops secondary words from list rows. */
   --breakpoint-xs: 25rem;
@@ -31,8 +32,11 @@
   /* Captions, legends and metadata: the smallest text the app uses. */
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.125rem;
+  /* Dense interface text: panel rows, list items, hint steps. */
+  --text-ui: 0.9375rem;
+  --text-ui--line-height: 1.375rem;
 
-  --font-display: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), "Fraunces", ui-serif, Georgia, serif;
   --font-sans: var(--font-plex-sans), "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
 }
@@ -64,6 +68,8 @@
   --tree-leaf-unstarted-line: #5f8f5b;
   --tree-leaf-young: #a3d27f;
   --tree-stage-bg: #f4eee2;
+  /* the leaf in the LearningTo mark */
+  --mark-leaf: #7fb38a;
 }
 
 body {
@@ -81,4 +87,47 @@ body {
 /* On the dark header the deck-coloured ring would vanish. */
 .bg-deck :focus-visible {
   outline-color: var(--color-on-deck);
+}
+
+/*
+ * The layout standard (docs/design/design-system.md, "Layout standard"). Every page uses these and nothing else
+ * for its width, gutters and cards, so the header, the page title and the content share one left and right edge
+ * on every page, and every card holds its content the same distance from its edge. layout.test.ts enforces it.
+ */
+:root {
+  --page-max: 80rem;      /* 1280px: the header, Home, How skills grow, check, skill and practice pages */
+  --page-gutter: 1rem;    /* 16px on phones, 24px from 640px, 32px from 1024px */
+  --page-top: 1.75rem;    /* from the header to the page title */
+  --page-bottom: 4rem;
+  --card-pad: 1.25rem;    /* 20px on phones, 24px from 640px */
+  --card-radius: 14px;
+  --stack-gap: 1rem;      /* between cards in a column */
+}
+@media (min-width: 640px) { :root { --page-gutter: 1.5rem; --card-pad: 1.5rem; } }
+@media (min-width: 1024px) { :root { --page-gutter: 2rem; } }
+
+/* One container for the header and every page. */
+.page { box-sizing: border-box; width: 100%; max-width: var(--page-max); margin-inline: auto; padding-inline: var(--page-gutter); }
+/* Reserve the scrollbar's room on every page, so the header and page edges stay put between short and long pages. */
+html { scrollbar-gutter: stable; }
+/* One page title and one intro line for every page. */
+.page-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.6rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; color: var(--color-ink); }
+.page-lede { margin-top: 0.5rem; max-width: 44rem; font-size: 1.05rem; line-height: 1.55; color: var(--color-ink-2); }
+.page-main { padding-top: var(--page-top); padding-bottom: var(--page-bottom); }
+
+/* One card. `.card-flush` is the same box for cards whose rows carry their own padding (a list, a form). */
+.card, .card-flush {
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow, none);
+  color: var(--color-ink);
+}
+.card { padding: var(--card-pad); }
+
+/* One eyebrow: the small label above a card's title. Sans, like the rest of the interface; mono is only for keys and code.
+   In the components layer, so a colour class beside it (text-grow, text-help) still wins. */
+@layer components {
+  .eyebrow { font-size: var(--text-caption); line-height: var(--text-caption--line-height); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 }

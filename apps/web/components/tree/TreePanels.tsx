@@ -6,14 +6,13 @@ import { countLine, countParts, KIND_LABEL, type SkillTree, type TreeNode } from
 import type { LeafStatus } from "@/lib/tree/leaf";
 import { nextStep, softNeedsLine, type Relations } from "@/lib/tree/relations";
 import { openedWhen, type RecentEntry } from "@/lib/tree/recent";
-import { GROWTH_STAGES } from "@/lib/plant/lifecycle";
 import { NOT_PLANTED, STAGE_PICTURE, stageName, stageWord } from "@/lib/plant/stage-words";
-import { btn } from "@/lib/ui";
+import { DISABLED, btn } from "@/lib/ui";
 import { BranchIcon, StageIcon } from "./StageGlyph";
 
-/** The dark button the tree uses for a leaf's main action; saffron stays with "Start checks". */
+/** The deep green button the tree uses for a leaf's main action. */
 export const strongBtn =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-deck px-4 py-2.5 text-sm font-semibold text-on-deck hover:bg-deck-2 disabled:cursor-not-allowed disabled:opacity-45";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-deck px-4 py-2.5 text-sm font-semibold text-on-deck hover:bg-deck-2 border border-transparent " + DISABLED;
 
 /** Rows for a group's children: groups with counts, leaves with their stage. */
 export function NodeRows({
@@ -48,8 +47,8 @@ export function NodeRows({
                 <span className="tree-row-icon text-grow"><BranchIcon size={15} /></span>
               )}
               <span className="min-w-0 flex-1 text-left">
-                <span className="block text-[15px] font-semibold leading-snug">{child.title}</span>
-                <span className={`block text-[13px] leading-snug ${leaf?.due ? "font-medium text-help" : "text-ink-3"}`}>
+                <span className="block text-ui font-semibold leading-snug">{child.title}</span>
+                <span className={`block text-caption leading-snug ${leaf?.due ? "font-medium text-help" : "text-ink-3"}`}>
                   {child.kind === "skill" ? leaf?.label : countLine(tree, id)}
                 </span>
               </span>
@@ -87,15 +86,15 @@ export function GroupPanel({
   const parent = node.parentId ? tree.nodes.get(node.parentId)! : null;
   const root = node.kind === "root";
   return (
-    <section aria-labelledby="tree-panel-h" className="tree-card p-4">
+    <section aria-labelledby="tree-panel-h" className="card">
       {parent && (
         <button type="button" className="tree-back" onClick={() => onSelect(parent.id)}>
           <span aria-hidden="true">←</span> {parent.title}
         </button>
       )}
-      {!root && <p className="mt-2 text-[13px] font-medium text-ink-3">{KIND_LABEL[node.kind]}</p>}
+      {!root && <p className="mt-2 text-caption font-medium text-ink-3">{KIND_LABEL[node.kind]}</p>}
       <h2 id="tree-panel-h" ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold leading-tight outline-none">
-        {root ? "Browse areas" : node.title}
+        {root ? "Browse all skills" : node.title}
       </h2>
       {root ? (
         <p className="mt-1 text-sm text-ink-2">{[countParts(tree, node.id)[0], countParts(tree, node.id).at(-1)].join(" and ")}</p>
@@ -122,7 +121,7 @@ export function SkillAction({ skill, busy, onPlant }: { skill: ApiCatalogSkill; 
   if (skill.planted) {
     return (
       <Link href={`/skills/${skill.id}`} className={btn.quiet + " mt-3 min-h-11 px-0 text-sm"}>
-        Open in skill bed <span aria-hidden="true">→</span>
+        Open {skill.title} <span aria-hidden="true">→</span>
       </Link>
     );
   }
@@ -184,30 +183,29 @@ export function LeafDetail({
         if (!id) return null;
         return (
           <li key={c.id}>
-            <button type="button" className="inline-flex min-h-6 items-center text-left text-sm font-medium text-link underline underline-offset-4 hover:text-on-deck" onClick={() => onSelect(id)}>
+            <button type="button" className="inline-flex min-h-6 items-center text-left text-sm font-medium text-link underline underline-offset-4 hover:text-ink" onClick={() => onSelect(id)}>
               {c.title}
             </button>
-            {mark && unpractisedIds.has(c.id) && <span className="text-[13px] text-ink-3"> · not practised yet</span>}
+            {mark && unpractisedIds.has(c.id) && <span className="text-caption text-ink-3"> · not practised yet</span>}
           </li>
         );
       })}
     </ul>
   );
   if (glass) {
-    const chips = (list: ApiConcept[], arrow: boolean) =>
+    const chips = (list: ApiConcept[], next: boolean) =>
       list.map((c) => {
         const id = tree.byConcept.get(c.id);
         if (!id) return null;
         return (
           <button key={c.id} type="button" className="tree-chip" onClick={() => onSelect(id)}>
-            {arrow && <span aria-hidden="true">→</span>}
             {c.title}
-            {!arrow && unpractisedIds.has(c.id) && <span className="text-[13px] opacity-80"> · not practised yet</span>}
+            {!next && unpractisedIds.has(c.id) && <span className="text-caption opacity-80"> · not practised yet</span>}
           </button>
         );
       });
     return (
-      <section aria-labelledby="tree-leaf-h" className="tree-card tree-leaf-detail tree-glass-card" data-peek={peek ? "true" : undefined}>
+      <section aria-labelledby="tree-leaf-h" className="card tree-leaf-detail tree-glass-card" data-peek={peek ? "true" : undefined}>
         {onToggleSheet && (
           <button type="button" className="tree-grab" aria-expanded={!peek} aria-label={peek ? "Show more details" : "Show fewer details"} onClick={onToggleSheet}>
             <span aria-hidden="true" className="tree-grab-bar" />
@@ -225,25 +223,15 @@ export function LeafDetail({
         <header className="mt-2 flex items-center gap-3">
           <span className="tree-glass-icon"><StageIcon stage={leaf.stage} health={leaf.health} size={56} /></span>
           <div className="min-w-0">
-            <h2 id="tree-leaf-h" ref={headingRef} tabIndex={-1} className="font-display text-[22px] font-bold leading-tight outline-none">{node.title}</h2>
+            <h2 id="tree-leaf-h" ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold leading-tight outline-none">{node.title}</h2>
             <p className="tree-glass-stage">{leaf.stage ? `${STAGE_PICTURE[leaf.stage]} · ${stageWord(leaf.stage)}` : NOT_PLANTED}</p>
           </div>
         </header>
-        {leaf.state && (
-          <>
-            <ol className="mt-4 grid grid-cols-7 gap-1" aria-label={`Growth stage ${leaf.state.stageIndex + 1} of 7`}>
-              {GROWTH_STAGES.map((g, i) => (
-                <li key={g} title={STAGE_PICTURE[g]} className={`tree-seg ${i <= leaf.state!.stageIndex ? "on" : ""}`} />
-              ))}
-            </ol>
-            <p className="mt-1.5 text-[13px] text-ink-2">Stages earned {leaf.state.stageIndex + 1} of 7</p>
-          </>
-        )}
-        {!leaf.state && <p className="mt-3 text-[13px] text-ink-2">{leaf.earned}</p>}
+        {!leaf.state && <p className="mt-3 text-caption text-ink-2">{leaf.earned}</p>}
         <dl className="tree-detail-more mt-3 space-y-2 text-sm">
           {relations.needsFirst.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <dt className="tree-rel-k">Needs first</dt>
+              <dt className="tree-rel-k">Builds on</dt>
               <dd className="contents">{chips(relations.needsFirst, false)}</dd>
             </div>
           )}
@@ -269,16 +257,16 @@ export function LeafDetail({
           )}
           {concept && (
             <Link href={`/skills/${skill.id}?c=${concept.id}`} className="tree-act tree-act-secondary tree-detail-more">
-              Open in skill bed <span aria-hidden="true">→</span>
+              Open {skill.title} <span aria-hidden="true">→</span>
             </Link>
           )}
         </div>
-        {!concept && <p className="tree-detail-more mt-2 text-[13px] text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
+        {!concept && <p className="tree-detail-more mt-2 text-caption text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
       </section>
     );
   }
   return (
-    <section aria-labelledby="tree-leaf-h" className="tree-card tree-leaf-detail p-4">
+    <section aria-labelledby="tree-leaf-h" className="card tree-leaf-detail">
       <div className="flex items-start justify-between gap-2">
         <button type="button" className="tree-back" onClick={() => onSelect(parent.id)}>
           <span aria-hidden="true">←</span> {parent.title}
@@ -287,7 +275,7 @@ export function LeafDetail({
           ×
         </button>
       </div>
-      <p className="mt-1 text-[13px] font-medium text-ink-3">{parent.title} · Concept</p>
+      <p className="mt-1 text-caption font-medium text-ink-3">{parent.title} · Concept</p>
       <h2 id="tree-leaf-h" ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold leading-tight outline-none">{node.title}</h2>
       <p className="mt-1 text-sm text-ink-2">{node.summary}</p>
 
@@ -295,22 +283,15 @@ export function LeafDetail({
         <StageIcon stage={leaf.stage} health={leaf.health} size={34} />
         <div className="min-w-0">
           <p className="text-sm font-semibold">{leaf.stage ? stageName(leaf.stage) : NOT_PLANTED}</p>
-          <p className="text-[13px] text-ink-2">{leaf.earned}</p>
+          <p className="text-caption text-ink-2">{leaf.earned}</p>
         </div>
       </div>
-      {leaf.state && (
-        <ol className="mt-2 grid grid-cols-7 gap-1" aria-label={`Growth stage ${leaf.state.stageIndex + 1} of 7`}>
-          {GROWTH_STAGES.map((g, i) => (
-            <li key={g} title={STAGE_PICTURE[g]} className={`h-1.5 rounded-full ${i <= leaf.state!.stageIndex ? "bg-grow" : "bg-rule"}`} />
-          ))}
-        </ol>
-      )}
 
       {needs && <p className="mt-3 rounded-lg bg-sunk px-3 py-2 text-sm text-ink-2">{needs}. You can still open it and start.</p>}
       <dl className="mt-3 space-y-3 text-sm">
         {relations.needsFirst.length > 0 && (
           <div>
-            <dt className="text-[13px] font-semibold text-ink-3">Needs first</dt>
+            <dt className="text-caption font-semibold text-ink-3">Builds on</dt>
             <dd>
               {relations.unpractised.length > 0 ? (
                 conceptLinks(relations.unpractised, true)
@@ -322,12 +303,12 @@ export function LeafDetail({
         )}
         {relations.opensNext.length > 0 && (
           <div>
-            <dt className="text-[13px] font-semibold text-ink-3">Opens next</dt>
+            <dt className="text-caption font-semibold text-ink-3">Opens next</dt>
             <dd>{conceptLinks(relations.opensNext, false)}</dd>
           </div>
         )}
         <div>
-          <dt className="text-[13px] font-semibold text-ink-3">Next step</dt>
+          <dt className="text-caption font-semibold text-ink-3">Next step</dt>
           <dd className={leaf.due ? "font-semibold text-help" : "text-ink-2"}>{nextStep(leaf, concept, skill.title)}</dd>
         </div>
       </dl>
@@ -343,10 +324,10 @@ export function LeafDetail({
           <Link href={`/practice/${concept.id}`} className={strongBtn} onClick={onOpenAction}>{m ? "Practise" : "Start practice"}</Link>
         )}
       </div>
-      {!concept && <p className="mt-2 text-[13px] text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
+      {!concept && <p className="mt-2 text-caption text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
       {concept && (
         <Link href={`/skills/${skill.id}?c=${concept.id}`} className={btn.quiet + " mt-2 min-h-11 px-0 text-sm"}>
-          Open in skill bed <span aria-hidden="true">→</span>
+          Open {skill.title} <span aria-hidden="true">→</span>
         </Link>
       )}
     </section>
@@ -369,7 +350,7 @@ export function RecentPanel({
   const rows = recent.map((r) => ({ r, id: tree.byConcept.get(r.conceptId) })).filter((x): x is { r: RecentEntry; id: string } => !!x.id);
   if (rows.length === 0) return null;
   return (
-    <section aria-labelledby="tree-recent-h" className="tree-card p-4">
+    <section aria-labelledby="tree-recent-h" className="card">
       <h2 id="tree-recent-h" className="flex items-center justify-between font-display text-base font-bold">
         Recently opened
         <span className="tree-recent-key" aria-hidden="true" title="Ringed on the tree" />
@@ -385,7 +366,7 @@ export function RecentPanel({
                 <span className="tree-row-icon"><StageIcon stage={leaf?.stage ?? null} health={leaf?.health ?? null} size={20} /></span>
                 <span className="min-w-0 flex-1 text-left">
                   <span className="block text-sm font-semibold leading-snug">{n.title}</span>
-                  <span className="block text-[13px] text-ink-3">{openedWhen(r.at, now)} · {parent.title}</span>
+                  <span className="block text-caption text-ink-3">{openedWhen(r.at, now)} · {parent.title}</span>
                 </span>
                 <span aria-hidden="true" className="text-ink-3">›</span>
               </button>

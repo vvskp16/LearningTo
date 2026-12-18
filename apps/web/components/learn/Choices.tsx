@@ -58,7 +58,7 @@ export function Choices({
               "flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border-2 bg-surface px-4 py-2 text-lg transition-colors sm:min-h-14 sm:py-3",
               "has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-deck",
               right
-                ? "border-grow bg-[color-mix(in_oklab,var(--color-grow)_8%,white)]"
+                ? "border-grow bg-[color-mix(in_oklab,var(--color-grow)_8%,transparent)]"
                 : out
                   ? "cursor-not-allowed border-dashed border-attn/60 text-ink-3 line-through decoration-attn/70"
                   : isSelected
@@ -77,14 +77,14 @@ export function Choices({
               aria-keyshortcuts={i < 4 ? String.fromCharCode(65 + i) : undefined}
               className="sr-only"
             />
-            <span
+            <kbd
               aria-hidden
               className={`grid size-7 shrink-0 place-items-center rounded border font-mono text-xs ${
                 isSelected || right ? "border-deck bg-deck text-on-deck" : "border-rule-strong text-ink-3"
               }`}
             >
               {String.fromCharCode(65 + i)}
-            </span>
+            </kbd>
             <span className="font-medium">{c.label}</span>
             {right && <span className="ml-auto text-sm font-medium text-grow">Answer</span>}
           </label>

@@ -15,7 +15,7 @@
 ## Design and UI work
 
 - **Process.** For any change in `apps/web` or `design/samples`, follow the [UI design loop skill](.claude/skills/ui-design-loop/SKILL.md). It separates maintenance from redesign and requires a review of the rendered result before reporting.
-- **Targets.** A picture the screen must look like is saved in [`design/reference/`](design/reference/README.md) and listed in its `targets.json` before work starts. Build to the file, never to a description of it. `node scripts/ui-target-check.mjs` scores the build, and a screen is not done below the target's minimum.
+- **Targets.** A picture the screen must look like is saved in [`design/reference/`](design/reference/README.md) and listed in its `targets.json` before work starts. Build to the file, never to a description of it. `node scripts/ui-target-check.mjs` scores the build, and a screen with a target is not done below its minimum. No screen has one now: the tree targets were retired on 2026-12-18.
 - **Priority when design guidance conflicts.**
   1. The user's request for this task.
   2. Approved rules in the [design system](docs/design/design-system.md). A redesign may propose changes, which wait for approval.

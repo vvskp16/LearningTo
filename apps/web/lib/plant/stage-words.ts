@@ -6,11 +6,11 @@
  *  - the meaning (`STAGE_MEANING`): what that picture proves, in the tree key's words.
  *
  * Compact places (the tree keys, status lines, search results) use the meaning on its own.
- * Places that show one stage in detail (a concept's panel, the plant card, "How plants grow",
+ * Places that show one stage in detail (a concept's panel, the plant card, "How skills grow",
  * the check log) show both, as `stageName()`: "Blossom — recalled".
  *
- * The trees draw sprout, seedling and sapling as one leaf, so those three share "Practised";
- * `STAGE_EARNED_BY` tells them apart. Words only: the rules that earn a stage live in `lifecycle.ts`.
+ * Every stage is drawn differently, so every stage has its own words. Words only: the rules that earn
+ * a stage live in `lifecycle.ts`.
  */
 import type { GrowthStage } from "./lifecycle";
 
@@ -25,12 +25,12 @@ export const STAGE_PICTURE: Record<GrowthStage, string> = {
   "ripe-fruit": "Ripe fruit",
 };
 
-/** What each stage proves, in one or two words: the words on the tree keys. */
+/** What each stage proves, in a word or three: the words beside a plant wherever it is listed. */
 export const STAGE_MEANING: Record<GrowthStage, string> = {
   seed: "Planted",
-  sprout: "Practised",
-  seedling: "Practised",
-  sapling: "Practised",
+  sprout: "Tried",
+  seedling: "Solved with help",
+  sapling: "Solved alone",
   blossom: "Recalled",
   "green-fruit": "Held a week",
   "ripe-fruit": "Held a month",
@@ -72,37 +72,7 @@ export function stageGoal(stage: GrowthStage): string {
   return `To reach ${STAGE_PICTURE[stage]}: ${STAGE_TO_REACH[stage]}.`;
 }
 
-/**
- * The stages a key shows, one per drawing, in order. Null is a concept not planted yet.
- * Sapling stands for the one leaf the trees draw for sprout, seedling and sapling.
- */
-export const KEY_STAGES = [null, "seed", "sapling", "blossom", "green-fruit", "ripe-fruit"] as const satisfies readonly (GrowthStage | null)[];
-
-/** Said for a concept with only missed attempts so far: it has a sprout, not yet a solve. */
-export const TRIED_NOT_SOLVED = "Tried, not solved yet";
-/** Said for a concept whose recall has dulled (thirsty, wilting, withering, dormant). */
-export const FADED = "Faded";
-
-/** One line of a tree key: its words and the glyph(s) the trees draw for it. `faded` uses the dulled colours. */
-export type KeyEntry = { label: string; stages: readonly (GrowthStage | null)[]; faded?: boolean };
-
-/**
- * Every marker the trees draw, in key order: the one list both keys (Today and /tree) are built from.
- * Seedling and sapling are different drawings with one meaning, so "Practised" shows both. The saffron
- * "Check ready" ring is not a stage: each key adds it after these, around any glyph.
- */
-export const KEY_ENTRIES: readonly KeyEntry[] = [
-  { label: NOT_PLANTED, stages: [null] },
-  { label: STAGE_MEANING.seed, stages: ["seed"] },
-  { label: TRIED_NOT_SOLVED, stages: ["sprout"] },
-  { label: STAGE_MEANING.sapling, stages: ["seedling", "sapling"] },
-  { label: STAGE_MEANING.blossom, stages: ["blossom"] },
-  { label: STAGE_MEANING["green-fruit"], stages: ["green-fruit"] },
-  { label: STAGE_MEANING["ripe-fruit"], stages: ["ripe-fruit"] },
-  { label: FADED, stages: ["sapling"], faded: true },
-];
-
-/** A stage in the key's words: "Recalled", or "Not planted" for no stage. */
+/** A stage in short words: "Recalled", or "Not planted" for no stage. */
 export function stageWord(stage: GrowthStage | null): string {
   return stage ? STAGE_MEANING[stage] : NOT_PLANTED;
 }

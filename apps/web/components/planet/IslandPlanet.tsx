@@ -68,11 +68,11 @@ function NewsCard({ news, onShow, onClose }: { news: News; onShow: (id: string) 
   );
 }
 
-/** Room the scene keeps clear for the glass bar, the info card, the zoom buttons and the island row. */
+/** Room the scene keeps clear for the info card, the zoom buttons and the island row. */
 function insetsFor(width: number, card: IslandPlanetProps["card"]): Insets {
   if (width < 640) return { left: 8, top: 12, right: 8, bottom: 84 };
   if (width < 1000) return { left: 16, top: 20, right: 68, bottom: 92 };
-  return { left: card === "side" ? 362 : 24, top: 76, right: 72, bottom: 96 };
+  return { left: card === "side" ? 362 : 24, top: 28, right: 72, bottom: 96 };
 }
 
 function Ring({ value, due }: { value: number; due: boolean }) {
@@ -193,25 +193,25 @@ export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, onAct,
           className="pl-scene"
           role="application"
           tabIndex={0}
-          aria-roledescription="planet of islands"
-          aria-label={`A planet of ${model.islands.length} islands, one for each group of concepts. ${model.example ? `Nothing planted yet, so it shows an example garden in every stage.` : `${planted} of ${total} concepts planted.`} Arrow keys turn it; the island buttons below fly to each island.`}
+          aria-roledescription="garden map"
+          aria-label={`A map of your garden with ${model.islands.length} topics, one island each. ${model.example ? `Nothing planted yet, so it shows an example garden in every stage.` : `${planted} of ${total} concepts planted.`} Arrow keys turn it; the topic buttons below fly to each one.`}
           onKeyDown={onKey}
         />
         {model.example && (
           <p className="pl-news pl-example" role="note">
             <svg viewBox="-11 -11 22 22" width={22} height={22} aria-hidden="true" dangerouslySetInnerHTML={{ __html: SPROUT_ICON }} />
-            <span><b>Example garden.</b> Plant a skill to start your own.</span>
+            <span><b>Example garden.</b> {selectedId === ROOT_ID ? "Tap an island to see each stage up close. " : ""}Plant a skill to start your own.</span>
           </p>
         )}
         {news && <NewsCard news={news} onShow={onSelect} onClose={() => setNews(null)} />}
         <div className="pl-zoom" role="group" aria-label="Zoom">
           <button type="button" aria-label="Zoom in" onClick={() => scene.current?.zoom(1.4)}>+</button>
           <button type="button" aria-label="Zoom out" onClick={() => scene.current?.zoom(1 / 1.4)}>−</button>
-          <button type="button" aria-label="Show the whole planet" title="Whole planet" disabled={selectedId === ROOT_ID} onClick={() => onSelect(ROOT_ID)}>
+          <button type="button" aria-label="Show the whole garden" title="Whole garden" disabled={selectedId === ROOT_ID} onClick={() => onSelect(ROOT_ID)}>
             <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true"><circle cx={10} cy={10} r={7} fill="none" stroke="currentColor" strokeWidth={1.8} /><path d="M3.5 8.5c3 1.6 10 1.6 13 0M3.5 11.8c3 1.6 10 1.6 13 0" fill="none" stroke="currentColor" strokeWidth={1.4} /></svg>
           </button>
         </div>
-        <nav className="pl-strip" aria-label="Islands">
+        <nav className="pl-strip" aria-label="Topics">
           {model.islands.map((i) => (
             <button
               key={i.id}

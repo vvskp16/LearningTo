@@ -2,12 +2,12 @@ import { expect, test, type Page } from "@playwright/test";
 
 // On a phone the skill tree shows a concept's details as a bottom sheet. It is a modal dialog:
 // it takes focus, keeps Tab inside, hides the page behind it, and hands focus back when it closes.
-// Each test starts a fresh learner, so nothing is planted and /tree opens in List view.
+// Each test starts a fresh learner, so nothing is planted and home opens in List view.
 
 async function openList(page: Page) {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/tree");
-  await expect(page.getByRole("heading", { level: 1, name: "Your skill tree" })).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Your garden" })).toBeVisible();
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
   await expect(page.getByRole("button", { name: "List", pressed: true })).toBeVisible();
 }

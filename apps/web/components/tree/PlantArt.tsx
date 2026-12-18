@@ -7,7 +7,8 @@
  *   stemmed leaves, small tree, flower, round green fruit, red fruit).
  * - `faded`: blossom uses the mockup's drooping faded flower; every other stage keeps its silhouette in
  *   dulled, desaturated tones. Only colour changes, so the stage still reads.
- * - `needsFirst`: desaturated with a small arrow badge. A pointer to an earlier concept, never a padlock.
+ * - `needsFirst`: desaturated and lighter, never a padlock. The "Builds on" line beside it names what comes first,
+ *   so the picture carries no badge of its own to decode.
  * - `detail="simple"` drops highlights, veins, speckles, shadows and hairline outlines so the art holds up
  *   below about 20px. Silhouettes and colours are unchanged. The default picks it from `size`.
  * - Gradient ids are made per instance with `useId`, so many on one page never clash. Nothing moves.
@@ -260,12 +261,6 @@ export function PlantArtBody({ stage, faded = false, needsFirst = false, detail 
       <g data-plant-art={kind} style={needsFirst ? { filter: "grayscale(1)", opacity: 0.55 } : faded ? { opacity: 0.88 } : undefined}>
         {art(kind, g, full, dulled)}
       </g>
-      {needsFirst && (
-        <g>
-          <circle cx={57} cy={57} r={full ? 13 : 15} fill="var(--color-surface)" stroke="var(--color-ink-3)" strokeWidth={full ? 1.6 : 2.4} />
-          <path d="M50 57H63M58 51L64 57L58 63" stroke="var(--color-ink-2)" strokeWidth={full ? 2.6 : 3.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        </g>
-      )}
     </>
   );
 }

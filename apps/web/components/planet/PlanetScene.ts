@@ -7,7 +7,7 @@
  * in pixels) around a screen centre (cx, cy). Flying to an island tips it away from the viewer, so the ground and
  * its shore edge show at an angle with the sea and the horizon behind it, instead of a flat map from straight above.
  */
-import { clamp, dot3, inCoast, makeIsland, mulberry32, onSphere, TAU, wrapAngle, type Frame, type IslandShape, type Stand, type Vec3 } from "@/lib/planet/geometry";
+import { clamp, dot3, inCoast, makeIsland, mulberry32, onSphere, TAU, wrapAngle, type Frame, type IslandShape, type Vec3 } from "@/lib/planet/geometry";
 import type { PlanetIsland, PlanetModel, PlanetPlant, PlanetView } from "@/lib/planet/model";
 import { gardenPlantArt, gardenPlantHeight } from "./gardenArt";
 import { KOI, KOI_FIN, KOI_TAIL, koiPose, type KoiColours } from "./koi";
@@ -304,11 +304,11 @@ export class PlanetScene {
     defs.innerHTML = PLANET_DEFS;
     const bg = el("g", {}, svg);
     el("rect", { width: "100%", height: "100%", fill: "url(#pl-sky)" }, bg);
-    const stars = el("g", {}, bg);
+    const stars = el("g", { class: "pl-stars" }, bg);
     const globe = el("g", {}, svg);
     this.atmo = el("circle", { fill: "url(#pl-atmo)" }, globe);
     this.ocean = el("circle", { fill: "url(#pl-ocean)" }, globe);
-    this.waves = el("path", { fill: "none", stroke: "#bfefff", "stroke-linecap": "round", opacity: 0.32 }, globe);
+    this.waves = el("path", { fill: "none", stroke: "#e6f7fb", "stroke-linecap": "round", opacity: 0.4 }, globe);
     const isles = el("g", {}, globe);
     const fish = el("g", { "pointer-events": "none" }, globe);
     const stand = el("g", {}, globe);
@@ -317,7 +317,7 @@ export class PlanetScene {
     const clouds = el("g", {}, globe);
     this.shade = el("circle", { fill: "url(#pl-shade)", "pointer-events": "none" }, globe);
     this.spec = el("ellipse", { fill: "url(#pl-spec)", "pointer-events": "none" }, globe);
-    this.rim = el("circle", { fill: "none", stroke: "#9fe6ff", "stroke-opacity": 0.28, "stroke-width": 1.5, "pointer-events": "none" }, globe);
+    this.rim = el("circle", { fill: "none", stroke: "#ffffff", "stroke-opacity": 0.45, "stroke-width": 1.5, "pointer-events": "none" }, globe);
     const plants = el("g", {}, svg);
     const birds = el("g", { "pointer-events": "none" }, svg);
     const labels = el("g", {}, svg);
@@ -425,7 +425,7 @@ export class PlanetScene {
     } else if (!sameIsland && !sameOverview) {
       this.idle = 0;
       this.vyaw = this.vpitch = 0;
-      this.flyTo(this.targetCam(), 1300);
+      this.flyTo(this.targetCam(), 1050);
     }
     this.dirty = true;
     this.kick();
@@ -903,7 +903,7 @@ export class PlanetScene {
         turn: [Math.max(0, a1 - ov), Math.min(1, a2 + ov)],
         desc: [Math.min(0.95, a2 - ov), 1],
       };
-      d = Math.min(3400, Math.max(dur, 700 + 420 * (ra + rc) + 380 * ang));
+      d = Math.min(2700, Math.max(dur, 560 + 330 * (ra + rc) + 300 * ang));
     }
     this.anim = { t0: performance.now(), dur: d, f, t: to, dy, globe };
     this.kick();
@@ -1069,7 +1069,10 @@ export class PlanetScene {
         }
       }
       const lp = this.standXY(I, 0, -I.ry * 1.18);
-      const lop = clamp((qc[2] - 0.3) / 0.25, 0, 1) * (1 - clamp(plantsOn * 2, 0, 1));
+      // A name that would run past the window's bottom edge fades out instead of being cut in half.
+      const edge = clamp((this.H - 8 - (lp[1] + 6 + 24)) / 24, 0, 1);
+      // Only islands well round the front of the globe are named: a name near the rim reads as if it showed through.
+      const lop = clamp((qc[2] - 0.5) / 0.2, 0, 1) * (1 - clamp(plantsOn * 2, 0, 1)) * edge;
       if (lop > 0.01) {
         iv.lbl.removeAttribute("display");
         iv.lbl.setAttribute("transform", `translate(${f1(lp[0])},${f1(lp[1] + 6)})`);
@@ -1431,8 +1434,9 @@ export class PlanetScene {
       }
       const v = this.view;
       // The whole planet turns slowly by itself when nobody is touching it.
-      if (v.mode === "overview" && !v.islands.length && !this.anim && !this.ptrs.size && !this.hoverId && this.idle > 2.5) {
-        this.cam.yaw += dt * 0.055 * clamp((this.idle - 2.5) / 2, 0, 1);
+      if (v.mode === "overview" && !v.islands.length && !this.anim && !this.ptrs.size && !this.hoverId && this.idle > 1.5) {
+        // About 70 seconds a turn, so the next island comes round in a few seconds.
+        this.cam.yaw += dt * 0.09 * clamp((this.idle - 1.5) / 1.5, 0, 1);
       }
       this.dirty = true;
       moving = true;

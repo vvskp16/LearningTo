@@ -328,22 +328,22 @@ export function welcomeLine(w: WelcomeBack): string {
  */
 export function searchHref(tree: SkillTree, nodeId: string, planted: ReadonlySet<string>): string {
   const node = tree.nodes.get(nodeId);
-  if (!node || node.kind === "root") return "/tree";
+  if (!node || node.kind === "root") return "/";
   if (node.skillId && planted.has(node.skillId)) {
     if (node.kind === "skill" && node.conceptId) return `/skills/${node.skillId}?c=${node.conceptId}`;
     if (node.kind === "subarea") return `/skills/${node.skillId}`;
   }
-  return `/tree?at=${encodeURIComponent(nodeId)}`;
+  return `/?at=${encodeURIComponent(nodeId)}`;
 }
 
 export interface AreaSummary {
-  /** The area's node id on the skill tree, for `/tree?at=`. */
+  /** The area's node id on the skill tree, for `/?at=`. */
   id: string;
   title: string;
   /** Concepts the catalog offers in this area. */
   concepts: number;
   planted: number;
-  /** Solved at least once (seedling or beyond), the hero tree's "Practised". A concept with only missed attempts is "Tried, not solved yet" and is not counted. */
+  /** Solved at least once (seedling or beyond), solved with help or alone. A concept with only missed attempts is "Tried, not solved yet" and is not counted. */
   practised: number;
   /** Held at least one unaided check. */
   recalled: number;

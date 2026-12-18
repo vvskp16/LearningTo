@@ -160,7 +160,7 @@ export function Workbench({ conceptId }: { conceptId: string }) {
       <Problem message={loadError}>
         <div className="flex flex-wrap gap-3">
           {retryButton(true)}
-          <Link className={btn.secondary} href="/">Back to today</Link>
+          <Link className={btn.secondary} href="/">Back to your garden</Link>
         </div>
       </Problem>
     </Shell>
@@ -180,10 +180,10 @@ export function Workbench({ conceptId }: { conceptId: string }) {
       </nav>
       {planted && <p role="status" className="sr-only">Planted {planted}. Here is your first problem.</p>}
       <div className="mt-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div ref={surfaceRef} className="rounded-lg border border-rule bg-surface">
+        <div ref={surfaceRef} className="card-flush overflow-hidden">
           <ExerciseSurface busy={busy || !!retry} surface={rendered.surfaces.main} feedback={feedback} />
           {(result?.resolved || error) && (
-            <div className="space-y-4 px-4 pb-5 sm:px-5 md:px-6">
+            <div className="space-y-4 px-(--card-pad) pb-(--card-pad)">
               {result?.resolved && (
                 <Outcome result={result} onNext={() => learnerId && play(learnerId)} busy={busy}
                   skillId={item.skill_id} conceptId={item.concept_id} concept={concept} now={now}
@@ -209,7 +209,7 @@ function WrongFeedback({ why, focus, ruledOut }: { why: string | null; focus: bo
     if (focus) reveal(status.current);
   }, [focus, why]);
   return (
-    <div ref={status} tabIndex={-1} role="status" className="space-y-2 rounded-md border-l-[3px] border-attn bg-[color-mix(in_oklab,var(--color-action)_10%,white)] px-3 py-2 text-ink outline-none">
+    <div ref={status} tabIndex={-1} role="status" className="space-y-2 rounded-md border-l-[3px] border-attn bg-[color-mix(in_oklab,var(--color-action)_10%,transparent)] px-3 py-2 text-ink outline-none">
       <p><span className="font-medium text-attn">Not yet.</span> {why ?? "Have another look, or take a hint."}</p>
       {ruledOut >= 2 && (
         <p className="text-sm text-ink-2">
@@ -222,7 +222,7 @@ function WrongFeedback({ why, focus, ruledOut }: { why: string | null; focus: bo
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto max-w-6xl px-4 py-4 sm:py-6 md:px-6">{children}</main>;
+  return <main className="page page-main">{children}</main>;
 }
 
 /** Shown instead of a problem when the concept's skill isn't planted: what planting means, and an explicit choice. */
@@ -234,13 +234,13 @@ function PlantFirst({ gate, busy, error, onPlant }: { gate: Gate; busy: boolean;
           ← {gate.skillTitle}
         </Link>
       </nav>
-      <section aria-labelledby="plant-first-h" className="mt-3 max-w-2xl rounded-lg border border-rule bg-surface">
-        <div className="border-b border-rule px-4 py-3 sm:px-5 sm:py-4 md:px-6">
-          <p className="font-mono text-caption uppercase tracking-wide text-ink-3">Practice · help allowed</p>
+      <section aria-labelledby="plant-first-h" className="card-flush mt-3 max-w-2xl overflow-hidden">
+        <div className="border-b border-rule px-(--card-pad) py-3 sm:py-4">
+          <p className="eyebrow text-ink-3">Practice · help allowed</p>
           <h1 id="plant-first-h" className="mt-1 font-display text-2xl font-bold md:text-3xl">{gate.conceptTitle}</h1>
           {gate.conceptSummary && <p className="mt-1 text-ink-2">{gate.conceptSummary}</p>}
         </div>
-        <div className="space-y-4 px-4 py-4 sm:px-5 sm:py-5 md:px-6">
+        <div className="space-y-4 p-(--card-pad)">
           <p className="text-ink-2">
             This concept is part of <span className="font-medium text-ink">{gate.skillTitle}</span>, which you haven&apos;t
             planted yet.{" "}
@@ -306,7 +306,7 @@ function Outcome({
       <p className={`font-display text-xl font-bold ${eliminated ? "text-attn" : "text-grow"}`}>{title}</p>
       <p className="text-ink-2">{body}</p>
       {result.solution && (
-        <details className="group text-[15px]" open={!alone}>
+        <details className="group text-ui" open={!alone}>
           <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-link sm:min-h-6">Worked answer</summary>
           <ul className="mt-2 space-y-1 border-l-[3px] border-rule pl-3 text-ink-2">
             {result.solution.steps.map((s) => (
@@ -333,7 +333,7 @@ function Outcome({
         <Link className={btn.secondary} href={`/skills/${skillId}?c=${conceptId}`}>
           Back to the bed
         </Link>
-        <Link className={`${btn.quiet} min-h-11 sm:min-h-6`} href={`/tree?at=k-${conceptId}`}>View in skill tree</Link>
+        <Link className={`${btn.quiet} min-h-11 sm:min-h-6`} href={`/?at=k-${conceptId}`}>View on the map</Link>
       </div>
       {result.memory_started && dueAt !== null && (
         <button type="button" className={btn.quiet + " min-h-11 px-0 text-sm sm:min-h-6"} onClick={() => downloadCheckEvent(dueAt, now)}>

@@ -59,7 +59,7 @@ export function todayMission({
     return {
       kind: "first-visit",
       heading: "Start a skill you can keep",
-      body: "Practise a skill with help, then come back after a gap to see what you can do on your own. The first check opens no sooner than a day later.",
+      body: "Practise a skill with help, then come back after a gap to see what you can do on your own.",
       cta: { label: "Choose a skill", href: `#${FIRST_SESSION_ID}`, focus: FIRST_SESSION_ID },
     };
   }

@@ -34,8 +34,8 @@ export function HelpLadder({
     if (focusHint && opened) newest.current?.focus();
   }, [focusHint, opened]);
   return (
-    <section aria-labelledby="help-h" className="rounded-lg border border-rule bg-surface">
-      <div className="flex items-baseline justify-between border-b border-rule px-4 py-3">
+    <section aria-labelledby="help-h" className="card-flush overflow-hidden">
+      <div className="flex items-baseline justify-between border-b border-rule px-(--card-pad) py-3">
         <h2 id="help-h" className="font-display text-lg font-bold">
           Help
         </h2>
@@ -49,18 +49,18 @@ export function HelpLadder({
           ))}
         </ol>
       </div>
-      <div className="space-y-4 px-4 py-4">
+      <div className="space-y-4 p-(--card-pad)">
         {opened === 0 && !finished && (
           <p className="text-sm text-ink-2">Stuck? Take the smallest hint first. You can ask for more.</p>
         )}
         {opened === 0 && finished && <p className="text-sm text-ink-3">No hints used on this one.</p>}
         {rungs.map((r, i) => (
           <div key={r.kind} className="border-l-[3px] border-help pl-3">
-            <p className="font-mono text-[11px] uppercase tracking-wide text-help">
+            <p className="eyebrow text-help">
               {i + 1} · {RUNGS[i].label}
             </p>
             <h3 ref={i === opened - 1 ? newest : undefined} tabIndex={-1} className="font-display font-bold">{r.title}</h3>
-            <ul className="mt-1 space-y-1 text-[15px] text-ink-2">
+            <ul className="mt-1 space-y-1 text-ui text-ink-2">
               {r.steps.map((s) => (
                 <li key={s}>{s}</li>
               ))}

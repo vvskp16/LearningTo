@@ -1,24 +1,18 @@
 "use client";
 /**
- * A new learner's first step: what a first session is, then an explicit choice
- * of skill. Nothing is planted until the learner picks one, and the button
- * names the skill it will plant.
+ * A new learner's first step: what a first session is, then one card per skill,
+ * each with its own Plant button that names the skill. There is no separate
+ * choose-then-confirm step, so no button is ever shown disabled.
  */
-import { useId, useState } from "react";
-import { NotPlantedIcon } from "@/components/tree/StageGlyph";
 import type { ApiCatalogSkill } from "@/lib/api/types";
 import { plural } from "@/lib/home/today";
 import { btn } from "@/lib/ui";
 
 const STEPS = [
-  ["Choose a skill", "Each one is a few concepts you practise one at a time."],
+  ["Plant a skill", "Each skill is a handful of small ideas, called concepts, that you grow one at a time."],
   ["Try its first concept, with help", "Hints are free. Nothing is marked against you."],
-  ["Come back the next day for a check", "One question, no help. A concept's first check opens no sooner than a day after you last practise it."],
+  ["Come back the next day for a check", "One question, no help."],
 ] as const;
-
-/** Not yet usable: a quiet, recessed button rather than faded saffron, so it never reads as the main action (P9). */
-const INACTIVE =
-  "inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-md border border-rule bg-sunk px-4 py-2.5 font-medium text-ink-3";
 
 export function FirstSession({
   skills,
@@ -30,12 +24,8 @@ export function FirstSession({
   busy: boolean;
   onPlant: (skillId: string) => void;
 }) {
-  const [choice, setChoice] = useState<string | null>(null);
-  const uid = useId();
-  const chosen = skills.find((s) => s.id === choice) ?? null;
-  const blocked = !chosen || busy;
   return (
-    <section aria-labelledby="first-h" className="tree-card @container p-4 sm:p-6">
+    <section aria-labelledby="first-h" className="card @container">
       <h2 id="first-h" tabIndex={-1} className="scroll-mt-6 font-display text-2xl font-bold text-balance">Your first session</h2>
       <ol className="mt-4 flex flex-col gap-3">
         {STEPS.map(([title, detail], i) => (
@@ -59,61 +49,30 @@ export function FirstSession({
         ))}
       </ol>
 
-      <fieldset className="mt-6">
-        <legend className="font-semibold">Choose a skill</legend>
-        <div className="mt-2 grid gap-3 @md:grid-cols-2">
-          {skills.map((s) => {
-            const topics = s.areas.length;
-            return (
-              <label
-                key={s.id}
-                className="flex cursor-pointer flex-col rounded-lg border-2 border-rule bg-surface p-4 hover:border-rule-strong has-[:checked]:border-deck has-[:checked]:bg-sunk"
+      {skills.length > 0 && <ul className="mt-6 grid gap-3 @md:grid-cols-2" aria-label="Skills you can plant">
+        {skills.map((s) => {
+          const topics = s.areas.length;
+          return (
+            <li key={s.id} className="flex flex-col rounded-lg border border-rule p-4">
+              <span className="block text-lg font-semibold leading-snug">{s.title}</span>
+              <span className="block text-caption text-ink-3">{s.domain}</span>
+              <span className="mt-2 text-sm text-ink-2">
+                {s.summary} {topics > 0 ? `${plural(topics, "topic")}, ` : ""}
+                {plural(s.concepts, "concept")}.
+              </span>
+              <button
+                type="button"
+                aria-disabled={busy}
+                onClick={() => !busy && onPlant(s.id)}
+                className={`${btn.secondary} mt-4 min-h-11 self-start text-base aria-disabled:cursor-wait`}
               >
-                <span className="flex items-start justify-between gap-3">
-                  <span className="min-w-0">
-                    <span id={`${uid}-${s.id}-t`} className="block text-lg font-semibold leading-snug">{s.title}</span>
-                    <span className="block text-caption text-ink-3">{s.domain}</span>
-                  </span>
-                  <input
-                    type="radio"
-                    name={`${uid}-skill`}
-                    value={s.id}
-                    checked={choice === s.id}
-                    onChange={() => setChoice(s.id)}
-                    aria-labelledby={`${uid}-${s.id}-t`}
-                    aria-describedby={`${uid}-${s.id}-d`}
-                    className="size-6 shrink-0 accent-deck"
-                  />
-                </span>
-                <span id={`${uid}-${s.id}-d`} className="mt-2 text-sm text-ink-2">
-                  {s.summary} {topics > 0 ? `${plural(topics, "topic")}, ` : ""}
-                  {plural(s.concepts, "concept")}.
-                </span>
-                <span aria-hidden="true" className="mt-3 flex flex-wrap gap-1">
-                  {s.outline.map((c) => (
-                    <NotPlantedIcon key={c.id} size={18} />
-                  ))}
-                </span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      <div className="mt-5 flex flex-col gap-3 @md:flex-row @md:items-center @md:gap-5">
-        <button
-          type="button"
-          aria-disabled={blocked}
-          aria-describedby={`${uid}-note`}
-          onClick={() => !blocked && onPlant(chosen.id)}
-          className={`min-h-11 text-base @md:shrink-0 @md:px-6 ${chosen ? btn.primary + " aria-disabled:cursor-wait" : INACTIVE}`}
-        >
-          {busy && chosen ? `Planting ${chosen.title}…` : chosen ? `Plant ${chosen.title}` : "Plant this skill"}
-        </button>
-        <p id={`${uid}-note`} className="text-sm text-ink-2">
-          {chosen ? "Then try its first concept, with help." : "Choose a skill first. You can add more skills later."}
-        </p>
-      </div>
+                Plant {s.title}
+              </button>
+            </li>
+          );
+        })}
+      </ul>}
+      <p className="mt-3 text-sm text-ink-2">You can add more skills later.</p>
     </section>
   );
 }

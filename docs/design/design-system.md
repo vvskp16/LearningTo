@@ -7,7 +7,7 @@ Status: living specification, v0.1. Approved items describe what the app does to
 - **Two kinds of rule.** **Approved** rules bind all UI work now. **Proposed** rules are recommendations: maintenance work must not apply them, and a redesign may adopt them only after approval. **Defect** marks something that breaks an approved rule; fix it when you touch that screen.
 - **Purpose.** Help self-directed adults build skills they can still use after time away. Every screen serves one of five journeys, and the unaided check is the moment that matters most.
 - **Feel.** Calm, competent and honest. Progress is earned, a lapse is forgiven, and nothing pressures the learner to keep a streak.
-- **Keep.** Plant illustrations that encode real learning state, one saffron primary action per screen, a separate help colour, Space Grotesk with IBM Plex Sans, the focus ring, and reduced-motion support.
+- **Keep.** Plant illustrations that encode real learning state, one primary action per screen (leaf green since the Daybreak look), a separate help colour, Fraunces for display with IBM Plex Sans, the focus ring, and reduced-motion support.
 - **Improve (proposed).** One page width and canvas colour, a fixed type scale with 16 px body text, three radii and three elevations, disabled states that do not rely on opacity, and retiring generic treatments (monospace caps eyebrows, middle-dot strings, arrow-suffixed buttons).
 - **Home is Today (approved).** One `AppHeader`, then today's mission beside the rotating 3D tree, which shows one earned stage per planted concept. The mission is the page's h1 and holds its only saffron action, chosen from the learner's state (`lib/home/mission.ts`); a concept whose last check missed is offered for relearning first. The hero holds the page's only tree, with a ring on markers whose check is ready. Progress (the action card, progress by area with a link to `/tree`, next checks) and skill beds follow. The catalog map and List view live at `/tree`. See [Home: Today](#home-today-approved-2026-12-14).
 - **One stage vocabulary (approved).** Every screen takes stage words from `apps/web/lib/plant/stage-words.ts`: a picture name plus what it proves. See [Stage vocabulary](#stage-vocabulary-approved-2026-12-16).
@@ -51,7 +51,7 @@ The **check** is the product's proof. Its success measure is 30-day unaided succ
 
 **Approved.**
 - Plants are drawn from shapes by `components/plant/engine.ts`, from the learner's real lifecycle state. They are the product's distinctive element. On `/tree` the [tree screen spec](tree-screen-spec.md) replaces this with painted stage images.
-- Saffron (`action`) is reserved for the single primary action on a screen.
+- `action` (leaf green #2a6849 under `.world`) is reserved for the single primary action on a screen.
 - Help uses its own teal-blue (`help`, `help-bg`), so asking for help never looks like the main action.
 - Space Grotesk for display headings, IBM Plex Sans for everything else.
 
@@ -148,8 +148,33 @@ Nothing under 13 px. Body copy that a learner reads in full (problems, feedback,
 
 **Defect (fixed 2026-12-16).** The skill tree's `.tree-frame` was 78rem against the header's `max-w-6xl` (72rem). It now uses the same container and gutters, so at 1280 px the logo and the page title both sit at x≈88.
 
+**Layout standard (implemented 2026-12-18, enforced by tests).** Every page follows these rules, and two tests fail when one is broken: `lib/layout.test.ts` checks the source on every `npm test`, and `e2e/layout.spec.ts` measures Home, How skills grow, check, a skill page and a practice page at 390, 768, 1440 and 1920 px in a real browser.
+
+| Rule | Value | Where |
+| --- | --- | --- |
+| One page container for the header and every `<main>` | `.page`: max width `--page-max` 80rem (1280 px), centred | app/globals.css |
+| Gutters | `--page-gutter` 16 px, 24 px from 640 px, 32 px from 1024 px | app/globals.css |
+| Header to page title | `--page-top` 28 px (`.page-main`), 64 px at the bottom | app/globals.css |
+| One card | `.card`: white, 1 px `--color-rule` hairline, `--card-radius` 14 px, soft shadow, `--card-pad` 20 px (24 px from 640 px) | app/globals.css |
+| Cards with rows (a list, a form, a problem) | `.card-flush`: the same box with no padding; each row uses `px-(--card-pad)` | app/globals.css |
+| Gap between cards in a column | 16 px | |
+| Scrollbar room | `html { scrollbar-gutter: stable }`, so short and long pages draw the header at the same x | app/globals.css |
+| Page title and intro | `.page-title` (Fraunces, 32 to 42 px) and `.page-lede`; no page styles its own title | app/globals.css |
+| Stylesheets | Loaded once, in `app/layout.tsx`; no page imports CSS, so a page looks the same however you reach it | app/layout.tsx |
+| Page columns | Grow with the page; no column gets a scroll box of its own | |
+
+What the tests refuse:
+- a `<main>` without `.page page-main`, or a header that isn't on `.page`;
+- a page or section width of its own (`max-w-5xl` to `7xl`, `max-w-screen-*`, a CSS `max-width` over 48rem); text measures such as `max-w-2xl` are fine;
+- padding utilities on a `.card`, a hand-made card (`rounded border border-rule bg-surface`), or a stylesheet rule that strips a card's padding (the `.tree-pane > *` reset that left "Up next" flush to its edge);
+- a page that imports its own stylesheet, a page title without `.page-title`, no `scrollbar-gutter` on `html`, or a page column with a scroll box (`max-height` plus `overflow`);
+- in the browser: header and page edges more than 1 px apart, sideways scroll, card content closer than 16 px to its edge, and text cut off by its own box.
+
+**Defect (fixed 2026-12-18).** Daybreak widened Home and its header to 88rem at 1024 px and up while How skills grow, check, skill and practice stayed at 72rem, so the header jumped width between tabs. A wide-screen rule (`.tree-pane > * { padding-inline: 0 }`) also removed the "Up next" card's side padding, and the pane's 4 px inset put the search box out of line with the cards under it.
+
+**Defect (fixed 2026-12-18, found by loading the preview in a browser).** Pages with no scrollbar (check, practice) drew the header 8 px further right than pages with one. The skill page loaded without `app/tree.css`, so its title fell back to 16 px body text, indented 24 px by a leftover `md:px-6`. Home's right column scrolled inside itself and cut its last line in half, hiding Browse areas. The example-garden note sat on top of the lowest island's name. Counts on the skill page and in the lab used the monospace face.
+
 **Proposed.**
-- **P7. One page container.** Add a `--page-max` token (72rem) with 16 px gutters (24 px from 640 px), used by the header and every page.
 - **P8. Grids by width.**
   - 390 px: one column.
   - 768 px: one column with a wider measure.
@@ -159,7 +184,7 @@ Nothing under 13 px. Body copy that a learner reads in full (problems, feedback,
 ## Navigation and components
 
 **Approved components.**
-- `AppHeader`: Today, Skill tree and How plants grow, plus the Day/Night plant switch where plants are drawn.
+- `AppHeader`: a quiet line on the page paper, no band: sprout mark, "LearningTo" in Fraunces, Home and How skills grow as plain links with a small green dot under the current one (`.app-bar` in app/world.css). Every page uses the Daybreak tokens in `.world`; plants use the journal look everywhere. The night look and the Day/Night switch were retired on 2026-12-18.
 - Breadcrumbs.
 - `lib/ui.ts` buttons:
   - `primary`: saffron, one per screen.
@@ -277,6 +302,34 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 - Motion explains a change (growth after an earned stage, a panel opening) and is skipped under reduced motion.
 - No looping or ambient animation.
 
+## Checks
+
+These rules hold on every page and every file. They are tested, so a change that breaks one fails CI
+(`.github/workflows/ci.yml`, on every push and pull request) instead of waiting for someone to notice.
+
+On the source, for every file (`apps/web/lib/design-lint.test.ts`, run by `npm test`):
+
+- **No dead code.** Every file is imported by a page, and every CSS class is used by a component.
+- **Colours come from tokens.** Interface code and stylesheets use `var(--token)` or a token class; a literal colour
+  only defines a token in `globals.css` or `world.css`. Drawing code (the planet and the plants) is the exception.
+- **Text sizes come from the type scale**: `text-caption`, `text-ui`, `text-sm` and up. No `text-[13px]`.
+- **Mono is only for keys and code**: `<kbd>`, `<code>` and code fields. Small labels above a title use `.eyebrow`.
+- **One disabled look**: every button ends in `DISABLED` from `lib/ui.ts` (sunk fill, rule edge, ink-3 text). Nothing fades.
+- **Inline styles carry geometry only**, never type.
+
+In a real browser, on every page found in `app/` at 390, 768 and 1440px (`apps/web/e2e/design-audit.spec.ts` and
+`e2e/layout.spec.ts`, run by `npm run test:e2e`):
+
+- the page loads with no script error; one `h1`, and headings never skip a level;
+- the header and page share one edge, nothing scrolls sideways, card content sits at least 16px in, no text is cut off;
+- text meets WCAG AA contrast (4.5:1, or 3:1 for large text) against what is behind it;
+- no two pieces of text overlap;
+- every control has a name and is at least 24 x 24px (WCAG 2.2), unless it is a link inside a sentence; images have alt text;
+- text uses Fraunces or IBM Plex Sans, with mono only for keys and code;
+- every disabled button looks the same, and buttons side by side are the same height.
+
+A new page needs nothing extra: the audit finds it. A page with a `[param]` needs one sample value in `e2e/routes.ts`.
+
 ## Approved references
 
 - **The running app.** Capture it with `scripts/review-stack.sh` and `scripts/ui-shot.mjs --seed=growing`.
@@ -294,6 +347,8 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 
 | Date | Decision | Status | Rationale |
 | --- | --- | --- | --- |
+| 2026-12-18 | Layout standard: one 80rem page container and gutter for the header and every page, one card with one padding, and source and browser tests that fail when a page breaks them | Implemented for review | Founder review: tabs changed width, the header resized between pages, and card padding was missing in places; asked for a written standard and tests for these basics. |
+| 2026-12-18 | Daybreak: retire the night look. Warm paper pages (#f6f2ea), white cards with a hairline and soft shadow, leaf green for the one primary action, Fraunces display type, a header with no band, and the planet window without frames or stars so the blue globe is the one rich thing on the page | Implemented for review | Founder review: the dark header and home dominated the UI and the colours; asked for a cleaner, calmer, more creative look. |
 | 2026-12-16 | Tree look matched to the founder's target image (`design/samples/tree-look/`): on Today and `/tree`, a smooth warm-brown tapered tree with few opaque, muted leaves drawn behind the wood; stage plants as gradient art (`components/tree/PlantArt.tsx`) sized about 70 px at 1280; a white name plus one stage-coloured line ("Blossom · Recalled") beside each plant, going name-only or hidden rather than drifting; area names that yield to labels; a thin warm-to-cyan lit path from the trunk to the selected plant; a teal halo and ring on the selected plant; glass card, controls bar and (on `/tree`) a mini-map. On phones `/tree` opens a non-modal peek sheet that expands with More. This supersedes the bark fissures in the 2026-12-15 realistic-wood rule and the "no glow" note on the glyph set: a static glow on the path and halo is allowed, with no animation loops or particles | Approved (founder) | The founder judged the first build far from the target and asked to fix the look itself, then set leaf density: "keep only few leaves ... opaque, just stay in background giving full tree feeling". Our stage words, "Needs X first" (no padlocks) and "Faded" (not Wilted) stay; no %, Mastered or streaks. |
 | 2026-12-16 | One stage vocabulary from `lib/plant/stage-words.ts` (picture name plus meaning), one key for both trees, next steps worded as goals, no recall claim before a check holds | Approved (founder task) | The same stage had different names on Today, `/tree`, `/skills`, `/garden` and in the check log, and practice alone read as proof of recall. |
 | 2026-12-16 | `/tree` takes in the approved redesign items: an info card left of the tree from 1024 px (the modal sheet on phones) with stage and meaning, "Needs first", "Opens next", the next step and one action; one controls bar (Zoom out, Zoom in, Reset view, Flat view) over the tree's bottom-right from 640 px and under it on phones, 44 px targets; soft "Needs <X> first" on the card and sign for an unpractised concept, never a lock; "Most faded" on the Today card only for a concept that had held a check and is now due | Approved (founder, redesign brief) | The founder approved the outside redesign's inspector, controls and soft prerequisites, adapted to our rules. Rotate is not built: `/tree` is a flat map with no turning view. Prerequisites come from planted skills only, so an unplanted concept shows none. |

@@ -9,7 +9,7 @@ export function Loading({ label = "Loading" }: { label?: string }) {
 
 export function Problem({ message, children }: { message: string; children?: React.ReactNode }) {
   return (
-    <div role="alert" className="my-10 rounded-lg border border-rule bg-surface p-6">
+    <div role="alert" className="card my-10">
       <p className="font-medium text-attn">{message}</p>
       {children && <div className="mt-4">{children}</div>}
     </div>

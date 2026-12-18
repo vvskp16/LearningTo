@@ -1,51 +1,9 @@
 "use client";
 /**
- * How plants are drawn across the app: a paper field journal or a night
- * glasshouse. One setting for the whole app, kept on this device.
+ * Plants are drawn in the paper journal look everywhere, to match the daybreak world (app/world.css).
+ * The night glasshouse look stays in the engine and can be asked for with the Plant `look` prop.
  */
 import { useSyncExternalStore } from "react";
-import type { PlantLook } from "@/lib/plant/scene";
-
-const KEY = "learningto.plant-look";
-const listeners = new Set<() => void>();
-
-export const PLANT_LOOKS: { value: PlantLook; label: string }[] = [
-  { value: "journal", label: "Day" },
-  { value: "glasshouse", label: "Night" },
-];
-
-function read(): PlantLook {
-  try {
-    return localStorage.getItem(KEY) === "glasshouse" ? "glasshouse" : "journal";
-  } catch {
-    return "journal";
-  }
-}
-
-function subscribe(fn: () => void) {
-  listeners.add(fn);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY) fn();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(fn);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
-export function setPlantLook(look: PlantLook) {
-  try {
-    localStorage.setItem(KEY, look);
-  } catch {
-    /* private mode: the choice lasts for this page only */
-  }
-  listeners.forEach((fn) => fn());
-}
-
-export function usePlantLook(): PlantLook {
-  return useSyncExternalStore(subscribe, read, () => "journal");
-}
 
 const REDUCE = "(prefers-reduced-motion: reduce)";
 export function useReducedMotion(): boolean {

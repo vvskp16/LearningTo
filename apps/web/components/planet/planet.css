@@ -1,7 +1,9 @@
 /* The island planet scene. It replaces the painted tree inside .tree-map and keeps that box's size. */
-.pl-map { background: #03090f; cursor: grab; }
+.pl-map { background: var(--color-map); cursor: grab; }
+/* Stars belong to a night sky; the day sky keeps none. */
+.pl-stars { display: none; }
 .pl-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
-.pl-scene:focus-visible { outline: 2px solid rgb(127 245 230 / 0.75); outline-offset: -2px; }
+.pl-scene:focus-visible { outline: 2px solid var(--color-grow); outline-offset: -2px; }
 .pl-scene.pl-dragging { cursor: grabbing; }
 .pl-scene.pl-hovering { cursor: pointer; }
 .pl-scene text { font-family: inherit; }
@@ -12,9 +14,9 @@
 .pl-isl .pl-halo { transition: opacity 0.3s; }
 .pl-isl.pl-hov .pl-halo, .pl-isl.pl-on .pl-halo { opacity: 0.9; }
 .pl-ilbl { pointer-events: none; }
-.pl-ilbl rect { fill: rgb(12 30 40 / 0.88); stroke: rgb(140 210 220 / 0.16); }
-.pl-ilbl text { fill: #eaf4f2; font-size: 13px; font-weight: 650; }
-.pl-ilbl.pl-hov rect { stroke: #5fe3d2; stroke-width: 1.5; }
+.pl-ilbl rect { fill: var(--glass); stroke: var(--glass-edge); }
+.pl-ilbl text { fill: var(--color-ink); font-size: 13px; font-weight: 600; }
+.pl-ilbl.pl-hov rect { stroke: var(--color-grow); stroke-width: 1.5; }
 
 .pl-deco { pointer-events: none; }
 .pl-plant { cursor: pointer; outline: none; }
@@ -29,7 +31,7 @@
 .pl-plant:focus-visible .pl-ring { opacity: 0.8; }
 
 /* A plant that just grew draws itself in: pencil lines first, then the colour comes in over them (see life.ts). */
-.pl-pencil * { fill: none !important; stroke: #45372a !important; stroke-width: 1.1px !important; stroke-linecap: round; stroke-linejoin: round;
+.pl-pencil * { fill: none !important; stroke: var(--pencil) !important; stroke-width: 1.1px !important; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 1; stroke-dashoffset: 1; animation: pl-sketch 0.95s cubic-bezier(0.45, 0, 0.3, 1) forwards; }
 .pl-pencil [opacity] { display: none; }
 .pl-pencil { animation: pl-pencil-out 1.9s linear forwards; }
@@ -40,41 +42,42 @@
 .pl-plant.pl-drawing .pl-halo2 { opacity: 1; transition-duration: 0.6s; }
 
 .pl-clbl { pointer-events: none; }
-.pl-clbl text { paint-order: stroke; stroke: #06161c; stroke-width: 4px; stroke-linejoin: round; }
-.pl-clbl .pl-ln { font-size: 13px; font-weight: 650; fill: #f3f8f7; }
+.pl-clbl text { paint-order: stroke; stroke: var(--glass); stroke-width: 4px; stroke-linejoin: round; }
+.pl-clbl .pl-ln { font-size: 13px; font-weight: 600; fill: var(--color-ink); }
 
 /* The need bubble over a plant: an icon, and its word once the plant is chosen. */
 .pl-act { cursor: pointer; outline: none; }
-.pl-act rect { fill: rgb(9 28 35 / 0.9); stroke: rgb(150 230 222 / 0.28); stroke-width: 1.2; }
-.pl-act text { fill: #f3f8f7; font-size: 13.5px; font-weight: 650; }
-.pl-act:hover rect, .pl-act:focus-visible rect { fill: rgb(22 58 66 / 0.95); stroke: #7ff0dc; }
+.pl-act rect { fill: var(--color-surface); stroke: var(--glass-edge); stroke-width: 1.2; filter: drop-shadow(var(--shadow-sm)); }
+.pl-act text { fill: var(--color-ink); font-size: 13.5px; font-weight: 600; }
+.pl-act:hover rect, .pl-act:focus-visible rect { fill: var(--color-grow-bg); stroke: var(--color-grow); }
 .pl-act:focus-visible rect { stroke-width: 2; }
-.pl-act.pl-act-due rect { stroke: rgb(108 199 255 / 0.7); }
-.pl-act.pl-sel rect { stroke: #7ff0dc; }
+.pl-act.pl-act-due rect { stroke: var(--tree-ready); }
+.pl-act.pl-sel rect { stroke: var(--color-grow); }
 .pl-act .pl-bob { animation: pl-bob 2.8s ease-in-out infinite; }
 @keyframes pl-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .pl-act .pl-bob { animation: none; } }
 .pl-clbl.pl-sel .pl-ln { font-size: 14px; }
-.pl-dot { stroke: rgb(0 0 0 / 0.25); stroke-width: 1; }
+.pl-dot { stroke: var(--dot-edge); stroke-width: 1; }
 
 /* The welcome-back card, above the island row. */
 .pl-news {
   position: absolute; left: 12px; bottom: 76px; z-index: 3; min-width: 200px; max-width: 280px; padding: 10px 10px 8px;
-  border-radius: 14px; color: #eaf6f4; background: rgb(11 33 39 / 0.82); border: 1px solid rgb(150 230 222 / 0.25);
-  backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgb(0 0 0 / 0.35); animation: pl-news-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s both;
+  border-radius: 14px; color: var(--color-ink); background: var(--glass); border: 1px solid var(--color-rule);
+  backdrop-filter: blur(14px); box-shadow: var(--card-shadow); animation: pl-news-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s both;
 }
 @keyframes pl-news-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pl-news { animation: none; } }
-.pl-news-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 6px 4px; font-size: 12px; font-weight: 650; color: #a9cfcb; }
-.pl-news-head button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font-size: 18px; line-height: 1; color: #cfe6e3; }
-.pl-news-head button:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
+.pl-news-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 6px 4px; font-size: 12px; font-weight: 600; color: var(--color-ink-3); }
+.pl-news-head button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font-size: 18px; line-height: 1; color: var(--color-ink-3); }
+.pl-news-head button:hover { background: var(--color-sunk); color: var(--color-ink); }
 .pl-news ul { display: grid; gap: 2px; }
-.pl-news li button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 40px; padding: 0 8px; border-radius: 10px; font-size: 14px; color: #e6f3f1; text-align: left; }
-.pl-news li button:hover, .pl-news li button:focus-visible { background: rgb(255 255 255 / 0.09); }
-.pl-news li b { font-weight: 750; color: #fff; }
-.pl-example { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px 14px 9px 10px; font-size: 14px; line-height: 1.35; color: #e6f3f1; }
+.pl-news li button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 40px; padding: 0 8px; border-radius: 10px; font-size: 14px; color: var(--color-ink-2); text-align: left; }
+.pl-news li button:hover, .pl-news li button:focus-visible { background: var(--color-sunk); }
+.pl-news li b { font-weight: 700; color: var(--color-ink); }
+/* The example note sits at the top of the scene, clear of the island names near the planet's lower edge. */
+.pl-example { top: 12px; bottom: auto; display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px 14px 9px 10px; font-size: 14px; line-height: 1.35; color: var(--color-ink-2); }
 .pl-example svg { flex: none; }
-.pl-example b { font-weight: 750; color: #fff; }
+.pl-example b { font-weight: 700; color: var(--color-ink); }
 
 .pl-zoom {
   position: absolute; right: 14px; top: 50%; transform: translateY(-50%); z-index: 3;
@@ -82,33 +85,35 @@
 }
 .pl-zoom button {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 20px; line-height: 1;
-  color: #eaf6f4; background: rgb(11 33 39 / 0.7); border: 1px solid rgb(150 230 222 / 0.22); backdrop-filter: blur(10px);
+  color: var(--color-ink); background: var(--glass); border: 1px solid var(--color-rule); box-shadow: var(--shadow-sm);
 }
-.pl-zoom button:hover:not(:disabled) { background: rgb(255 255 255 / 0.14); }
-.pl-zoom button:disabled { opacity: 0.45; }
+.pl-zoom button:hover:not(:disabled) { background: var(--color-surface); border-color: var(--color-grow); }
+.pl-zoom button:disabled { cursor: not-allowed; background: var(--color-sunk); color: var(--color-ink-3); }
 
 .pl-strip {
   position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3;
   display: flex; gap: 6px; overflow-x: auto; padding: 6px; scrollbar-width: thin;
-  border-radius: 14px; background: rgb(11 33 39 / 0.7); border: 1px solid rgb(150 230 222 / 0.22); backdrop-filter: blur(14px);
+  border-radius: 16px; background: var(--glass); border: 1px solid var(--color-rule); backdrop-filter: blur(14px);
+  box-shadow: var(--card-shadow);
 }
 .pl-strip button {
   flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 12px 0 8px; border-radius: 10px;
-  font-size: 13px; font-weight: 600; color: #d6ecea; border: 1px solid transparent; white-space: nowrap;
+  font-size: 13px; font-weight: 500; color: var(--color-ink-2); border: 1px solid transparent; white-space: nowrap;
 }
-.pl-strip button:hover { background: rgb(255 255 255 / 0.08); color: #fff; }
-.pl-strip button[aria-current="true"] { background: rgb(47 208 189 / 0.16); border-color: rgb(95 227 210 / 0.5); color: #fff; }
-.pl-strip button[data-lit="true"] { border-color: rgb(95 227 210 / 0.35); }
+.pl-strip button:hover { background: var(--color-sunk); color: var(--color-ink); }
+.pl-strip button[aria-current="true"] { background: var(--color-grow-bg); border-color: color-mix(in oklab, var(--color-grow) 45%, transparent); color: var(--color-ink); font-weight: 600; }
+.pl-strip button[data-lit="true"] { border-color: var(--color-rule); }
 .pl-ring-icon { position: relative; display: inline-grid; }
-.pl-trk { stroke: rgb(255 255 255 / 0.14); }
-.pl-arc { stroke: #5fe3a0; }
-.pl-due-dot { position: absolute; right: -2px; top: -2px; width: 8px; height: 8px; border-radius: 50%; background: #f5b13a; box-shadow: 0 0 0 2px #0b2127; }
+.pl-trk { stroke: var(--glass-edge); }
+.pl-arc { stroke: var(--grow-bright); }
+.pl-due-dot { position: absolute; right: -2px; top: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--tree-ready); box-shadow: 0 0 0 2px var(--color-surface); }
 
 @media (max-width: 639px) {
   .pl-zoom { top: 12px; transform: none; right: 10px; }
   .pl-zoom button { width: 44px; height: 44px; }
   .pl-strip { left: 8px; right: 8px; bottom: 8px; }
   .pl-news { left: 8px; right: 8px; max-width: none; bottom: 70px; }
+  .pl-example { top: 8px; bottom: auto; }
   .pl-strip button { min-height: 44px; }
 }
 

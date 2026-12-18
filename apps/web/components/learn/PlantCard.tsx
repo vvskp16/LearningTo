@@ -22,7 +22,7 @@ export function PlantCard({
   const state = plantFor(concept, now);
   const next = nextGrowthStep(state);
   return (
-    <section aria-label={`${concept.title} plant`} className="rounded-lg border border-rule bg-surface p-4">
+    <section aria-label={`${concept.title} plant`} className="card">
       <div className="flex items-start gap-4">
         <Plant state={state} name={concept.title} seed={concept.id} size={132} waterKey={waterKey} pulseKey={pulseKey} className="shrink-0" />
         <div className="min-w-0 pt-2">

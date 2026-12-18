@@ -26,7 +26,7 @@ export function KeepGarden({ id }: { id: string }) {
     }
   };
   return (
-    <section aria-labelledby="keep-h" className="tree-card p-4">
+    <section aria-labelledby="keep-h" className="card">
       <h2 id="keep-h" className="font-display text-lg font-bold">Keep this garden</h2>
       <p className="mt-1 text-sm text-pretty text-ink-2">
         It lives in this browser only. Your private garden link opens it on another device. Keep the link to yourself: anyone who has

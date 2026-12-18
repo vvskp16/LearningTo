@@ -3,6 +3,6 @@
 ## At a glance
 
 - Start with the [Project Index](docs/README.md) and follow the shared [repository instructions](AGENTS.md).
-- Design targets are image files in [`design/reference/`](design/reference/README.md). Open the image itself before designing or building a screen that has one, and check the build with `node scripts/ui-target-check.mjs`.
+- Design targets are image files in [`design/reference/`](design/reference/README.md). Open the image itself before designing or building a screen that has one. No screen has a target now (the tree targets were retired on 2026-12-18); `node scripts/ui-target-check.mjs` is kept for future ones.
 
 @AGENTS.md

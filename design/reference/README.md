@@ -1,15 +1,18 @@
 # Design reference images
 
-Status: active. Date: 2026-12-17.
+Status: active, no targets. Date: 2026-12-18.
 
 ## At a glance
 
 - **Targets live here, in the repo.** A screen that is built to match a picture needs that picture in this folder before any work starts. A chat upload or a session's scratch folder disappears when the session ends, and every later session and helper then works from a description.
+- **No screen has a target now.** The founder retired the painted-tree score on 2026-12-18, when the island planet replaced the tree. The scoring tool stays for future targets, and there is no CI check.
 - **Each target has an entry in [`targets.json`](targets.json)**: the image, the route and seeded learner to capture, the size, the minimum score, where it came from, and the spec that settles any conflict with the design rules.
 - **`node scripts/ui-target-check.mjs` checks the build against the target.** It captures the route at the target's size, scores the match from 0 to 100, writes a side-by-side with an overlay, and fails below the minimum. See the [UI design loop](../../.claude/skills/ui-design-loop/SKILL.md).
 - **A target is a picture, not a rule book.** Where it shows something the [design system](../../docs/design/design-system.md) forbids, the screen's spec records which side wins. Until the founder decides, the Approved rule stands.
 
-## Targets
+## Retired targets
+
+Kept for reference only; nothing scores against them. Their entries are under `retired` in `targets.json`.
 
 | Screen | Image | Route | Minimum | Spec |
 | --- | --- | --- | --- | --- |

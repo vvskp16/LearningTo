@@ -2,14 +2,11 @@
 
 import { useMemo, useRef, useState } from "react";
 import { Plant } from "@/components/plant/Plant";
-import { RecallGauge, RootsGauge } from "@/components/garden/Gauges";
 import {
   derivePlant,
-  GROWTH_STAGES,
   HEALTH_LABEL,
   HEALTH_MEANING,
   MIN_CHECK_GAP_DAYS,
-  nextGrowthStep,
   type Attempt,
   type AttemptKind,
   type Outcome,
@@ -80,45 +77,32 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
     setPulseKey(0);
   }
 
-  const next = nextGrowthStep(state);
-
   return (
     // Explicit tracks at every width: an implicit `auto` column would grow to the 400 px plant and overflow a phone.
-    <div className="grid grid-cols-1 rounded-lg border border-rule bg-surface md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_25rem]">
+    <div className="card-flush grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
       {/* the plant: rounded itself, so the panel needs no overflow-hidden that would hide anything too wide */}
-      <div className="relative flex min-h-104 items-center justify-center rounded-t-lg bg-[#f3f5f1] px-4 pb-6 pt-14 sm:px-6 md:rounded-l-lg md:rounded-tr-none">
+      <div className="relative flex min-h-96 items-center justify-center world-stage rounded-t-(--card-radius) px-(--card-pad) pb-6 pt-14 md:rounded-l-(--card-radius) md:rounded-tr-none">
         <div className="absolute left-5 top-4 flex items-baseline gap-2">
-          <span className="font-mono text-2xl text-ink">Day {day}</span>
+          <span className="font-display text-2xl font-semibold tabular-nums text-ink">Day {day}</span>
           <span className="text-sm text-ink-3">{name}</span>
         </div>
-        <Plant state={state} name={name} size={400} waterKey={waterKey} pulseKey={pulseKey} className="h-auto w-full max-w-100" />
+        <Plant state={state} name={name} size={320} waterKey={waterKey} pulseKey={pulseKey} framed={false} className="h-auto w-full max-w-80" />
         <p className="sr-only" aria-live="polite">
           {`${stageName(state.stage)}, ${HEALTH_LABEL[state.health].toLowerCase()}.`}
         </p>
       </div>
 
       {/* what it means and what you can do */}
-      <div className="flex min-w-0 flex-col border-t border-rule md:border-l md:border-t-0">
-        <section className="space-y-3 border-b border-rule px-5 py-4" aria-label="Plant state">
+      <div className="flex min-w-0 flex-col border-t border-rule md:border-l md:border-t-0 lg:grid lg:grid-cols-2">
+        <section className="space-y-3 border-b border-rule px-5 py-4 lg:border-b-0 lg:border-r" aria-label="Plant state">
           <div>
-            <ol className="mb-2 flex gap-1" aria-label={`Growth stage ${state.stageIndex + 1} of ${GROWTH_STAGES.length}`}>
-              {GROWTH_STAGES.map((g, i) => (
-                <li
-                  key={g}
-                  className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i <= state.stageIndex ? "bg-grow" : "bg-[#e3e8e1]"}`}
-                />
-              ))}
-            </ol>
             <h3 className="font-display text-xl font-bold">{stageName(state.stage)}</h3>
             <p className="text-sm text-ink-2">{STAGE_EARNED_BY[state.stage]}.</p>
-            {next && <p className="mt-1 text-sm text-ink-3">{next}</p>}
           </div>
           <div className="rounded-md bg-sunk px-3 py-2">
             <p className="font-medium">{HEALTH_LABEL[state.health]}</p>
             <p className="text-sm text-ink-2">{state.recall === null ? "Nothing to fade until you first solve it." : HEALTH_MEANING[state.health]}</p>
           </div>
-          <RecallGauge recall={state.recall} />
-          <RootsGauge stabilityDays={state.stabilityDays} />
           <p className="text-sm text-ink-3">
             {dueInDays === null
               ? "No check scheduled yet."
@@ -164,7 +148,7 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
           </fieldset>
         </section>
 
-        <section className="mt-auto border-t border-rule px-5 py-3" aria-label="What happened">
+        <section className="mt-auto border-t border-rule px-5 py-3 lg:col-span-2" aria-label="What happened">
           <div className="flex flex-wrap items-center justify-between gap-x-3">
             <h3 className="text-sm font-medium text-ink-2">What happened</h3>
             {/* 44 px tall so it is an easy tap on phones; still a quiet text action. */}
@@ -182,7 +166,7 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
             <ul className="mt-1 space-y-0.5 text-sm">
               {log.map((e) => (
                 <li key={e.id} className="grid grid-cols-[4.5rem_1fr] gap-2">
-                  <span className="font-mono text-ink-3">Day {e.day}</span>
+                  <span className="tabular-nums text-ink-3">Day {e.day}</span>
                   <span className="text-ink-2">{e.text}</span>
                 </li>
               ))}

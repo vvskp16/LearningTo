@@ -1,7 +1,7 @@
 /**
  * How a concept's plant is described to the learner, in one voice everywhere:
  * Today, the check and practice plant card, the skill tree and the skill bed.
- * Percentages stay in the gauges and on "How plants grow", where the learner
+ * Percentages stay in the gauges and on "How skills grow", where the learner
  * opens details; these phrases never carry them.
  */
 import type { ApiConcept } from "@/lib/api/types";
@@ -25,7 +25,7 @@ const sentence = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
 /**
  * Stage and health together, in the tree key's words: "Recalled, holding well", "Planted, not tried yet",
- * "Tried, not solved yet" (missed attempts only, so not yet "Practised"). Health is only claimed once a check has held; before that it is "no check held yet".
+ * "Tried, not solved yet" (missed attempts only, so not yet solved). Health is only claimed once a check has held; before that it is "no check held yet".
  */
 export function statusPhrase(concept: ApiConcept, state: PlantState): string {
   const stage = stageWord(state.stage);
@@ -37,12 +37,13 @@ export function statusPhrase(concept: ApiConcept, state: PlantState): string {
 
 export type StatusTone = "due" | "start" | "quiet" | "plain";
 
-/** One short status for a concept's tile in the skill bed. */
+/** One short status for a concept's tile in the skill bed; empty when the picture already says it. */
 export function plantStatus(c: ApiConcept, s: PlantState): { text: string; tone: StatusTone } {
   if (c.due) return { text: "Check ready", tone: "due" };
   if (!c.memory) {
     if (c.attempts.length) return { text: "Not solved yet", tone: "quiet" };
-    if (!c.ready) return { text: "See prerequisites", tone: "quiet" };
+    // The grey plant and the "Builds on" line below already say it waits, so no words are added.
+    if (!c.ready) return { text: "", tone: "quiet" };
     return c.suggested ? { text: "Start here", tone: "start" } : { text: "Not tried yet", tone: "quiet" };
   }
   if (!recallChecked(s)) return { text: sentence(NO_CHECK_HELD), tone: "quiet" };

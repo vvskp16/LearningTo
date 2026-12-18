@@ -1,6 +1,6 @@
 "use client";
 /**
- * Home: the skill tree. One selection drives the map, the list, the
+ * Home: the island planet of every skill, with today's task beside it. One selection drives the map, the list, the
  * breadcrumbs, search and the side panel, and it lives in the address bar so
  * refresh, sharing and Back all return to the same place. Learner history
  * stays in this browser and never goes into the link.
@@ -18,19 +18,22 @@ import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiGarden } from "@/lib/api/types";
 import { downloadCheckEvent } from "@/lib/calendar";
 import type { GrowthStage, HealthBand } from "@/lib/plant/lifecycle";
-import { KEY_ENTRIES, stageWord } from "@/lib/plant/stage-words";
-import { checksReady, startChecks } from "@/lib/home/mission";
+import { stageWord } from "@/lib/plant/stage-words";
+import { checksReady, FIRST_SESSION_ID, startChecks } from "@/lib/home/mission";
+import { nextCheckDays } from "@/lib/home/today";
+import { FirstSession } from "@/components/home/FirstSession";
+import { NextChecks } from "@/components/home/SidePanels";
 import { statusPhrase } from "@/lib/plant/status";
 import { buildTree, countLine, KIND_LABEL, pathTo, progressByConcept, ROOT_ID } from "@/lib/tree/catalog";
 import { leafStatus, type LeafStatus } from "@/lib/tree/leaf";
 import { conceptRelations, softNeedsLine } from "@/lib/tree/relations";
 import { loadRecent, recordRecent, SHOWN, type RecentEntry } from "@/lib/tree/recent";
-import { btn, pct } from "@/lib/ui";
+import { btn } from "@/lib/ui";
 import { GroupPanel, LeafDetail, NodeRows, RecentPanel, SkillAction } from "./TreePanels";
 import { IslandPlanet } from "@/components/planet/IslandPlanet";
 import { TreeSearch } from "./TreeSearch";
 import { TreeHud } from "./TreeHud";
-import { BranchIcon, KeyIcon, StageIcon } from "./StageGlyph";
+import { BranchIcon, StageIcon } from "./StageGlyph";
 
 type View = "tree" | "list";
 type How = "map" | "panel" | "search" | "list";
@@ -304,6 +307,19 @@ export function SkillTreeHome() {
     return () => window.removeEventListener("keydown", onKey);
   }, [tree, selectedId, select]);
 
+  // Links such as /check's "Choose a skill" (/#first-h) arrive before the page has drawn, so the
+  // browser cannot scroll to them. Once the data is in, go to that heading and focus it, once.
+  const hashDone = useRef(false);
+  useEffect(() => {
+    if (!garden || hashDone.current) return;
+    hashDone.current = true;
+    if (window.location.hash.slice(1) !== FIRST_SESSION_ID) return;
+    const el = document.getElementById(FIRST_SESSION_ID);
+    if (!el) return;
+    el.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
+    el.focus({ preventScroll: true });
+  }, [garden, reducedMotion]);
+
   const plant = async (skillId: string) => {
     if (!learnerId || !tree) return;
     setBusy(true);
@@ -361,7 +377,7 @@ export function SkillTreeHome() {
       </Wrap>
     );
   }
-  if (!garden || !tree) return <Wrap><Loading label="Growing your skill tree" /></Wrap>;
+  if (!garden || !tree) return <Wrap><Loading label="Opening your garden" /></Wrap>;
 
   const selected = tree.nodes.get(selectedId) ?? tree.nodes.get(ROOT_ID)!;
   const group = selected.kind === "skill" ? tree.nodes.get(selected.parentId!)! : selected;
@@ -369,28 +385,31 @@ export function SkillTreeHome() {
   const catalogSkill = (id: string | null) => garden.catalog.find((s) => s.id === id) ?? null;
   const leafNode = selected.kind === "skill" ? selected : null;
   const night = view === "tree";
+  // A skill's panel, or one of its islands, offers that skill's Plant or Open, so an island is one tap from either.
+  // With a concept open, its own card carries the action instead, so the skill is never offered twice.
+  const panelSkill = !leafNode && (group.kind === "subarea" || group.kind === "topic") ? catalogSkill(group.skillId) : null;
+  const shownSkillId = leafNode ? leafNode.skillId : panelSkill?.id;
   const started = garden.beds.some((b) => b.concepts.some((c) => c.memory));
 
   return (
-    <main className={"tree-frame pb-12" + (night ? " tree-night" : "")} data-look={night ? "night" : undefined} data-peek={peek ? "true" : undefined}>
+    <main className={"page page-main tree-main" + (night ? " tree-night" : "")} data-look={night ? "night" : undefined} data-peek={peek ? "true" : undefined}>
       <p className="sr-only" role="status" aria-live="polite">{announce}</p>
 
-      <div className="tree-top flex flex-col gap-4 pt-7 sm:flex-row sm:items-end sm:justify-between">
+      <div className="tree-top flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="tree-title">Your skill tree</h1>
-          <p className="mt-1.5 text-[15px] text-ink-2">Explore what you can learn and pick up where you left off.</p>
+          <h1 className="page-title">Your garden</h1>
+          <p className="page-lede">Explore what you can learn and pick up where you left off.</p>
         </div>
         <TreeSearch tree={tree} leaves={leaves} onChoose={(id) => select(id, "search")} onBrowse={() => select(ROOT_ID, "search")} />
       </div>
-      {night && <TreeHud tree={tree} leaves={leaves} at={selected.id} due={garden.due.length} name={garden.learner.name} />}
 
       {actionError && !sheetOpen && <Problem message={actionError} />}
       {notice && (
-        <p role="status" className="mt-3 rounded-lg border border-rule bg-surface px-4 py-2 text-sm text-ink-2">{notice}</p>
+        <p role="status" className="card mt-3 text-sm text-ink-2">{notice}</p>
       )}
 
       <div className="tree-layout mt-6" data-info={leafNode ? "open" : undefined} data-view={view}>
-        <section aria-label="Skill browser" className="tree-card tree-browser flex min-w-0 flex-col overflow-hidden">
+        <section aria-label="Skill browser" className="card-flush tree-browser flex min-w-0 flex-col overflow-hidden">
           <div className="tree-bar flex flex-wrap items-center gap-2 border-b border-rule/70 px-4 py-2.5">
             <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
               <ol className="flex flex-wrap items-center gap-1 text-sm">
@@ -412,9 +431,10 @@ export function SkillTreeHome() {
                 )}
               </ol>
             </nav>
+            {night && <TreeHud tree={tree} leaves={leaves} at={selected.id} />}
             <div role="group" aria-label="View" className="tree-toggle">
               <button type="button" aria-pressed={view === "tree"} onClick={() => chooseView("tree")}>
-                <BranchIcon size={13} /> Tree
+                <BranchIcon size={13} /> Map
               </button>
               <button type="button" aria-pressed={view === "list"} onClick={() => chooseView("list")}>
                 <span aria-hidden="true">☰</span> List
@@ -439,9 +459,9 @@ export function SkillTreeHome() {
               <h2 ref={listHeading} tabIndex={-1} className="font-display text-xl font-bold outline-none">{group.kind === "root" ? "All skills" : group.title}</h2>
               <p className="mt-1"><span className="tree-count">{countLine(tree, group.id)}</span></p>
               {/* On wide screens the side panel carries this; in a phone's List view it is the only place. */}
-              {group.kind === "subarea" && catalogSkill(group.skillId) && (
+              {panelSkill && (
                 <div className="lg:hidden">
-                  <SkillAction skill={catalogSkill(group.skillId)!} busy={busy} onPlant={plant} />
+                  <SkillAction skill={panelSkill} busy={busy} onPlant={plant} />
                 </div>
               )}
               <div className="mt-2">
@@ -450,20 +470,9 @@ export function SkillTreeHome() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-rule/70 px-4 py-2.5 text-[13px] text-ink-3">
-            {view === "list" && <>
-            <span className="flex items-center gap-1.5"><BranchIcon size={13} /> Branch · group</span>
-            {KEY_ENTRIES.map((entry) => (
-              <span key={entry.label} className="flex items-center gap-1.5">
-                <KeyIcon entry={entry} size={16} /> {entry.label}
-              </span>
-            ))}
-            <span className="flex items-center gap-1.5">
-              <svg viewBox="0 0 12 12" width={12} height={12} aria-hidden="true" className="shrink-0"><circle cx={6} cy={6} r={5} fill="var(--color-help)" stroke="#fff" strokeWidth={1.5} /></svg> Check ready
-            </span>
-            {recent.length > 0 && <span className="flex items-center gap-1.5"><span className="tree-recent-key" aria-hidden="true" /> Recently opened</span>}
-            </>}
-            <Link href="/garden" className="ml-auto inline-flex min-h-6 items-center font-semibold text-grow hover:underline">How plants grow</Link>
+          <div className="tree-foot flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-rule/70 px-4 py-2.5 text-caption text-ink-3">
+            {/* Each row already names its plant's stage in words, so the home needs no key; the plants are explained on one page. */}
+            <Link href="/garden" className="ml-auto inline-flex min-h-6 items-center font-semibold text-grow hover:underline">What the plants mean</Link>
           </div>
         </section>
 
@@ -505,7 +514,13 @@ export function SkillTreeHome() {
           </div>
         )}
 
-        <TodayCard garden={garden} now={now} />
+        {garden.beds.length === 0 ? (
+          <div className="tree-today">
+            <FirstSession skills={garden.catalog.filter((s) => !s.planted && s.id !== shownSkillId)} busy={busy} onPlant={plant} />
+          </div>
+        ) : (
+          <TodayCard garden={garden} now={now} />
+        )}
 
         <div className="tree-side flex min-w-0 flex-col gap-4">
           <div className={view === "list" || leafNode ? "hidden lg:block" : ""}>
@@ -514,13 +529,14 @@ export function SkillTreeHome() {
               node={group}
               leaves={leaves}
               selectedId={selected.id}
-              skill={group.kind === "subarea" ? catalogSkill(group.skillId) : null}
+              skill={panelSkill}
               busy={busy}
               onSelect={(id) => select(id, "panel")}
               onPlant={plant}
               headingRef={panelHeading}
             />
           </div>
+          <NextChecks days={nextCheckDays(garden, now)} />
           <RecentPanel tree={tree} recent={recent.slice(0, SHOWN)} leaves={leaves} now={now} onSelect={(id) => select(id, "panel")} />
           {started && <KeepGarden id={garden.learner.id} />}
           {garden.time_travel && garden.beds.length > 0 && <DemoClock busy={busy} onSkip={skip} />}
@@ -551,9 +567,8 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
     .map((c) => ({ c, s: plantFor(c, now, garden.desired_retention) }))
     .filter(({ s }) => s.stage === "blossom" || s.stage === "green-fruit" || s.stage === "ripe-fruit")
     .sort((a, b) => (a.s.recall ?? 1) - (b.s.recall ?? 1))[0];
-  const starter = garden.beds.length === 0 ? garden.catalog.find((s) => !s.planted) : undefined;
 
-  const action = btn.primary + " tree-today-action min-h-11 w-full text-[15px] font-semibold";
+  const action = btn.primary + " tree-today-action min-h-11 w-full text-ui font-semibold";
   let title: string;
   let body: React.ReactNode;
   let subject: { stage: GrowthStage | null; health: HealthBand | null; name: string; line: string } | null = null;
@@ -570,11 +585,6 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
       };
     }
     cta = <Link href="/check" className={action}>{startChecks(due)}</Link>;
-  } else if (starter) {
-    // The first skill is the learner's choice, made on Today; the tree only looks around.
-    title = "Choose your first skill";
-    body = "Today explains how a first session works and lets you pick a skill. Open any branch here to look around first.";
-    cta = <Link href="/" className={action}>Choose a skill to start</Link>;
   } else if (suggested) {
     const s = plantFor(suggested, now, garden.desired_retention);
     title = `Up next: ${suggested.title}`;
@@ -586,7 +596,7 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
     body = nextDue ? (
       <>
         Next check {whenDue(nextDue, now)}.{" "}
-        <button type="button" className="inline-flex min-h-6 items-center font-medium text-sky underline underline-offset-4 hover:text-on-deck" onClick={() => downloadCheckEvent(nextDue, now)}>
+        <button type="button" className="inline-flex min-h-6 items-center font-medium text-link underline underline-offset-4 hover:text-ink" onClick={() => downloadCheckEvent(nextDue, now)}>
           Add it to my calendar
         </button>
       </>
@@ -595,17 +605,17 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
     );
   }
   return (
-    <section aria-label="What to do now" className="tree-today">
-      <p className="font-display text-[1.6rem] font-bold leading-[1.1] tracking-[-0.01em]">{title}</p>
-      <p className="mt-2 text-[15px] leading-snug text-on-deck-2">{body}</p>
+    <section aria-labelledby="today-h" className="card tree-today">
+      <h2 id="today-h" tabIndex={-1} className="font-display text-2xl font-semibold leading-[1.15] tracking-[-0.01em] outline-none">{title}</h2>
+      <p className="mt-2 text-ui leading-snug text-ink-2">{body}</p>
       {subject && (
         <div className="tree-today-subject">
           <span className="tree-today-plant" aria-hidden="true">
             <StageIcon stage={subject.stage} health={subject.health} size={30} />
           </span>
           <span className="min-w-0">
-            <span className="block truncate font-semibold text-on-deck">{subject.name}</span>
-            <span className="block text-[13px] text-on-deck-2">{subject.line}</span>
+            <span className="block truncate font-semibold text-ink">{subject.name}</span>
+            <span className="block text-caption text-ink-3">{subject.line}</span>
           </span>
         </div>
       )}
@@ -615,5 +625,5 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
 }
 
 function Wrap({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto max-w-6xl px-6">{children}</main>;
+  return <main className="page page-main">{children}</main>;
 }

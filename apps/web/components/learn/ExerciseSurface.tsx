@@ -41,8 +41,8 @@ const prompt = createComponentImplementation({
   const { position } = useContext(Interaction);
   const isCheck = props.mode === "check";
   return (
-    <div className={`rounded-t-lg border-b border-rule px-4 py-3 sm:px-5 sm:py-4 md:px-6 ${isCheck ? "bg-deck text-on-deck" : ""}`}>
-      <p className={`flex flex-wrap gap-x-1.5 font-mono text-caption uppercase tracking-wide ${isCheck ? "text-sky" : "text-ink-3"}`}>
+    <div className={`border-b border-rule px-(--card-pad) py-3 sm:py-4 ${isCheck ? "bg-grow-bg" : ""}`}>
+      <p className={`eyebrow flex flex-wrap gap-x-1.5 ${isCheck ? "text-grow" : "text-ink-3"}`}>
         {isCheck ? (
           <>
             {/* A separator always travels with the text after it, so a wrap never leaves "·" at a line end. */}
@@ -75,7 +75,7 @@ const staff = createComponentImplementation({
     events: z.array(staffEvent).max(64),
   }).strict() }).strict(),
 }, ({ props }) => (
-  <div className="border-b border-rule bg-sunk px-4 py-3 sm:py-6">
+  <div className="border-b border-rule bg-sunk px-(--card-pad) py-3 sm:py-6">
     {/* Shorter on phones so the choices and the answer button fit the first screen. */}
     <Staff figure={{ ...props.figure, time: props.figure.time && [props.figure.time[0], props.figure.time[1]] }} className="mx-auto h-auto max-h-52 w-full sm:max-h-72" />
   </div>
@@ -85,7 +85,7 @@ const textFigure = createComponentImplementation({
   name: "TextFigure",
   schema: z.object({ text: z.string().min(1).max(400) }).strict(),
 }, ({ props }) => (
-  <p className="wrap-anywhere border-b border-rule bg-sunk px-4 py-6 text-center font-display text-4xl font-bold tabular-nums sm:py-8 md:text-5xl">
+  <p className="wrap-anywhere border-b border-rule bg-sunk px-(--card-pad) py-6 text-center font-display text-4xl font-bold tabular-nums sm:py-8 md:text-5xl">
     {props.text}
   </p>
 ));
@@ -105,7 +105,7 @@ const choices = createComponentImplementation({
 }, function AnswerChoices({ props }) {
   const { busy, feedback } = useContext(Interaction);
   return (
-    <form className="space-y-4 px-4 py-4 sm:px-5 sm:py-5 md:px-6" onSubmit={(event) => {
+    <form className="space-y-4 p-(--card-pad)" onSubmit={(event) => {
       event.preventDefault();
       if (props.selection && !props.resolved && !busy) props.submit();
     }}>

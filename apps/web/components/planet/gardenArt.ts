@@ -1,7 +1,7 @@
 /**
  * The garden's own plant drawings, for the island planet.
  *
- * These are the same plants as on the "How plants grow" page (lib/plant/scene), drawn once as static SVG
+ * These are the same plants as on the "How skills grow" page (lib/plant/scene), drawn once as static SVG
  * markup instead of being kept alive by the PlantEngine. Two changes suit the islands:
  *  - flowers and fruit are drawn larger, so they read at island scale;
  *  - early stages are drawn small and later ones large, so a concept grows from a plant into a tree.

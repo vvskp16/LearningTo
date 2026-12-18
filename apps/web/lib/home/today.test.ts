@@ -175,7 +175,7 @@ describe("bedTopics", () => {
 describe("stateWords", () => {
   it("says stage in the key's words, and health only once a check has held", () => {
     const practised = solved("a", day(13), day(24));
-    expect(stateWords(practised, plantFor(practised, NOW))).toBe("Practised, no check held yet");
+    expect(stateWords(practised, plantFor(practised, NOW))).toBe("Solved alone, no check held yet");
     const recalled = solved("r", day(3), day(24), {
       attempts: [
         { at: day(3), kind: "practice", outcome: "alone" },
@@ -319,9 +319,9 @@ describe("searchHref", () => {
     const planted = new Set(["read-sheet-music"]);
     expect(searchHref(tree, "k-ledger-lines", planted)).toBe("/skills/read-sheet-music?c=ledger-lines");
     expect(searchHref(tree, "s-read-sheet-music", planted)).toBe("/skills/read-sheet-music");
-    expect(searchHref(tree, "t-read-sheet-music.staff", planted)).toBe("/tree?at=t-read-sheet-music.staff");
-    expect(searchHref(tree, "s-mental-addition", planted)).toBe("/tree?at=s-mental-addition");
-    expect(searchHref(tree, "a-music", planted)).toBe("/tree?at=a-music");
-    expect(searchHref(tree, "all", planted)).toBe("/tree");
+    expect(searchHref(tree, "t-read-sheet-music.staff", planted)).toBe("/?at=t-read-sheet-music.staff");
+    expect(searchHref(tree, "s-mental-addition", planted)).toBe("/?at=s-mental-addition");
+    expect(searchHref(tree, "a-music", planted)).toBe("/?at=a-music");
+    expect(searchHref(tree, "all", planted)).toBe("/");
   });
 });

@@ -1,34 +1,31 @@
 import Link from "next/link";
-import { LookSwitch } from "@/components/plant/LookSwitch";
 
-type Section = "today" | "tree" | "garden";
+type Section = "home" | "garden";
 
 /**
- * The app bar: Today, the skill tree and how plants grow. On phones the links take a second row,
- * so every section stays one tap away.
- * The Day/Night switch only appears where plants are drawn (`plants`), so it never does nothing.
+ * The header: a small sprout mark, the name, and two quiet links on the paper, with no bar behind them.
+ * The current page is marked by a green dot under its link (`.app-nav` in app/world.css), so the planet stays
+ * the one rich thing on screen. On phones the links take a second row, so every section stays one tap away.
  * `skip` adds a skip link as the first focus stop, hidden until focused.
  */
 export function AppHeader({
   current,
-  plants = true,
   skip,
 }: {
   current?: Section;
-  plants?: boolean;
   skip?: { href: string; label: string };
 }) {
   const link = (href: string, label: string, key: Section) => (
     <Link
       href={href}
       aria-current={current === key ? "page" : undefined}
-      className="inline-flex min-h-9 items-center whitespace-nowrap rounded px-2 py-1 text-on-deck-2 hover:text-on-deck aria-[current=page]:text-on-deck aria-[current=page]:underline aria-[current=page]:decoration-action aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+      className="inline-flex min-h-10 items-center whitespace-nowrap rounded px-2.5 pb-1.5 pt-1 text-ink-3 hover:text-ink aria-[current=page]:font-medium aria-[current=page]:text-ink"
     >
       {label}
     </Link>
   );
   return (
-    <header className="bg-deck text-on-deck">
+    <header className="app-bar">
       {skip && (
         <a
           href={skip.href}
@@ -37,20 +34,27 @@ export function AppHeader({
           {skip.label}
         </a>
       )}
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-3">
-        <Link href="/" className="flex min-h-9 items-center gap-3">
-          <span className="grid size-7 place-items-center rounded bg-action font-display text-[13px] font-bold text-on-action">
-            Lt
-          </span>
-          <span className="font-display text-lg font-bold">LearningTo</span>
+      <div className="page flex flex-wrap items-center gap-x-3 gap-y-1 pb-1 pt-3 sm:flex-nowrap sm:pt-5">
+        <Link href="/" className="flex min-h-10 items-center gap-2.5 text-ink">
+          <Sprout />
+          <span className="font-display text-xl font-semibold tracking-[-0.01em]">LearningTo</span>
         </Link>
-        <nav aria-label="Main" className="order-last -mx-2 flex w-full gap-1 text-sm sm:order-none sm:mx-0 sm:ml-auto sm:w-auto">
-          {link("/", "Today", "today")}
-          {link("/tree", "Skill tree", "tree")}
-          {link("/garden", "How plants grow", "garden")}
+        <nav aria-label="Main" className="app-nav order-last -mx-2.5 flex w-full gap-1 text-ui sm:order-none sm:-mr-2.5 sm:ml-auto sm:w-auto">
+          {link("/", "Your garden", "home")}
+          {link("/garden", "How skills grow", "garden")}
         </nav>
-        {plants && <LookSwitch className="ml-auto sm:ml-0" />}
       </div>
     </header>
+  );
+}
+
+/** The mark: two leaves on a stem, in the garden green. */
+function Sprout() {
+  return (
+    <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true" className="shrink-0">
+      <path d="M12 21V11.5" stroke="var(--color-grow)" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M12 12.5C11.6 8 8.4 5.6 4 5.8c.2 4.4 3.4 7 8 6.7Z" fill="var(--color-grow)" />
+      <path d="M12 10.2c.6-3.6 3.4-5.8 7.6-5.6-.3 3.8-3.2 6-7.6 5.6Z" fill="var(--mark-leaf)" />
+    </svg>
   );
 }

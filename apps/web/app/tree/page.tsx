@@ -1,16 +1,11 @@
-import { AppHeader } from "@/components/app/AppHeader";
-import { SkillTreeHome } from "@/components/tree/SkillTreeHome";
-import "../tree.css";
-import "@/components/planet/planet.css";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Skill tree · LearningTo" };
+type Search = Record<string, string | string[] | undefined>;
 
-/** The skill tree: every skill in the catalog as a map and a list. Its place lives in `?at=`. */
-export default function TreePage() {
-  return (
-    <div className="tree-shell">
-      <AppHeader current="tree" plants={false} />
-      <SkillTreeHome />
-    </div>
-  );
+/** The skill tree is the home page now; old /tree links (with ?at=) still land in the same place. */
+export default async function TreePage({ searchParams }: { searchParams: Promise<Search> }) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(await searchParams)) for (const v of [value ?? []].flat()) query.append(key, v);
+  const q = query.toString();
+  redirect(q ? `/?${q}` : "/");
 }

@@ -6,13 +6,9 @@ import { expect, test } from "@playwright/test";
 // Screens being redesigned are left out until their new design is approved (docs/design/design-system.md).
 // Baselines are rendered by this Linux container's Chromium; another OS will render fonts differently.
 
-const screens = [
-  { name: "garden", path: "/garden", heading: "A concept grows only from what you remember" },
-  // A fresh learner has nothing planted, so the empty check page says so.
-  { name: "check-empty", path: "/check", heading: "You haven't planted a skill yet" },
-  // Home is Today. Each test starts a fresh learner, so it shows the new learner's first session.
-  { name: "today", path: "/", heading: "Start a skill you can keep" },
-  { name: "tree", path: "/tree", heading: "Your skill tree" },
+const screens: { name: string; path: string; heading: string }[] = [
+  // Every page moved to the night world on 2026-12-18; screens come back here once that design is approved.
+  // Example: { name: "check-empty", path: "/check", heading: "You haven't planted a skill yet" },
 ];
 const widths = [390, 1280];
 
