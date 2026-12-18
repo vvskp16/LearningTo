@@ -28,6 +28,17 @@
 .pl-plant.pl-sel .pl-ring { opacity: 1; }
 .pl-plant:focus-visible .pl-ring { opacity: 0.8; }
 
+/* A plant that just grew draws itself in: pencil lines first, then the colour comes in over them (see life.ts). */
+.pl-pencil * { fill: none !important; stroke: #45372a !important; stroke-width: 1.1px !important; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; animation: pl-sketch 0.95s cubic-bezier(0.45, 0, 0.3, 1) forwards; }
+.pl-pencil [opacity] { display: none; }
+.pl-pencil { animation: pl-pencil-out 1.9s linear forwards; }
+.pl-colour { opacity: 0; animation: pl-colour-in 0.8s ease-out 0.7s forwards; }
+@keyframes pl-sketch { to { stroke-dashoffset: 0; } }
+@keyframes pl-colour-in { 0% { opacity: 0; } 35% { opacity: 0.55; } 100% { opacity: 1; } }
+@keyframes pl-pencil-out { 0%, 70% { opacity: 0.9; } 100% { opacity: 0; } }
+.pl-plant.pl-drawing .pl-halo2 { opacity: 1; transition-duration: 0.6s; }
+
 .pl-clbl { pointer-events: none; }
 .pl-clbl text { paint-order: stroke; stroke: #06161c; stroke-width: 4px; stroke-linejoin: round; }
 .pl-clbl .pl-ln { font-size: 13px; font-weight: 650; fill: #f3f8f7; }
@@ -45,6 +56,22 @@
 @media (prefers-reduced-motion: reduce) { .pl-act .pl-bob { animation: none; } }
 .pl-clbl.pl-sel .pl-ln { font-size: 14px; }
 .pl-dot { stroke: rgb(0 0 0 / 0.25); stroke-width: 1; }
+
+/* The welcome-back card, above the island row. */
+.pl-news {
+  position: absolute; left: 12px; bottom: 76px; z-index: 3; min-width: 200px; max-width: 280px; padding: 10px 10px 8px;
+  border-radius: 14px; color: #eaf6f4; background: rgb(11 33 39 / 0.82); border: 1px solid rgb(150 230 222 / 0.25);
+  backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgb(0 0 0 / 0.35); animation: pl-news-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s both;
+}
+@keyframes pl-news-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pl-news { animation: none; } }
+.pl-news-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 6px 4px; font-size: 12px; font-weight: 650; color: #a9cfcb; }
+.pl-news-head button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font-size: 18px; line-height: 1; color: #cfe6e3; }
+.pl-news-head button:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
+.pl-news ul { display: grid; gap: 2px; }
+.pl-news li button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 40px; padding: 0 8px; border-radius: 10px; font-size: 14px; color: #e6f3f1; text-align: left; }
+.pl-news li button:hover, .pl-news li button:focus-visible { background: rgb(255 255 255 / 0.09); }
+.pl-news li b { font-weight: 750; color: #fff; }
 
 .pl-zoom {
   position: absolute; right: 14px; top: 50%; transform: translateY(-50%); z-index: 3;
@@ -78,6 +105,7 @@
   .pl-zoom { top: 12px; transform: none; right: 10px; }
   .pl-zoom button { width: 44px; height: 44px; }
   .pl-strip { left: 8px; right: 8px; bottom: 8px; }
+  .pl-news { left: 8px; right: 8px; max-width: none; bottom: 70px; }
   .pl-strip button { min-height: 44px; }
 }
 

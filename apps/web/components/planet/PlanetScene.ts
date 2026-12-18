@@ -12,6 +12,7 @@ import type { PlanetIsland, PlanetModel, PlanetPlant, PlanetView } from "@/lib/p
 import { gardenPlantArt, gardenPlantHeight } from "./gardenArt";
 import { KOI, KOI_FIN, KOI_TAIL, koiPose, type KoiColours } from "./koi";
 import { PLANET_DEFS, SCENERY } from "./plantArt";
+import { DRAW_MS, pencilCopy, shiver, windLean } from "./life";
 
 const NS = "http://www.w3.org/2000/svg";
 const f1 = (n: number) => Math.round(n * 10) / 10;
@@ -66,7 +67,7 @@ export function needOf(p: PlanetPlant): PlantNeed {
 }
 
 const NEED_WORD: Record<Exclude<PlantNeed, null>, string> = { plant: "Plant", water: "Water", grow: "Grow" };
-const NEED_ICON: Record<Exclude<PlantNeed, null>, string> = {
+export const NEED_ICON: Record<Exclude<PlantNeed, null>, string> = {
   // A watering can with a drop.
   water:
     '<path d="M-6.5,-2.5h8.5v7.2a1.8,1.8 0 0 1-1.8,1.8h-4.9a1.8,1.8 0 0 1-1.8-1.8z" fill="#6cc7ff"/>' +
@@ -129,6 +130,12 @@ interface PlantView {
   sy: number;
   s: number;
   shown: boolean;
+  /** When the pointer last arrived (scene seconds), for the little shake. */
+  shiverT: number;
+  /** Grew while it was out of sight: draw it in the first time it shows. */
+  pendingDraw: boolean;
+  /** The draw-in now playing, so a later repaint is not undone when it ends. */
+  drawTok: number;
 }
 
 interface TreeView extends Stand {
@@ -393,8 +400,11 @@ export class PlanetScene {
         const iv = this.byId.get(isl.id)!;
         iv.data = isl;
         isl.plants.forEach((p, i) => {
-          iv.plants[i].p = p;
-          this.paintPlant(iv.plants[i]);
+          const pv = iv.plants[i];
+          const grew = p.stage > pv.p.stage;
+          pv.p = p;
+          this.paintPlant(pv);
+          if (grew) this.drawIn(pv);
         });
         this.paintIsland(iv);
       }
@@ -689,7 +699,7 @@ export class PlanetScene {
         const actBg = el("rect", { rx: 15, height: 30, y: -15 }, bob);
         const actIcon = el("g", {}, bob);
         const actWord = el("text", { y: 4.6 }, bob);
-        const pv: PlantView = { p, isl: iv, u, v, g: pg, sw, art, halo, ring, hit, dot, lbl, name, act, actIcon, actBg, actWord, need: null, h: 0, sx: 0, sy: 0, s: 1, shown: false };
+        const pv: PlantView = { p, isl: iv, u, v, g: pg, sw, art, halo, ring, hit, dot, lbl, name, act, actIcon, actBg, actWord, need: null, h: 0, sx: 0, sy: 0, s: 1, shown: false, shiverT: -9, pendingDraw: false, drawTok: 0 };
         act.addEventListener("click", (e) => {
           e.stopPropagation();
           if (this.dragMoved) return;
@@ -703,6 +713,11 @@ export class PlanetScene {
             if (this.isSel(pv)) this.ev.act(pv.p.id);
             else this.ev.plant(pv.p.id);
           }
+        });
+        pg.addEventListener("pointerenter", (e) => {
+          if (e.pointerType === "touch" || this.RM) return;
+          if (this.T - pv.shiverT > 0.5) pv.shiverT = this.T;
+          this.kick();
         });
         pg.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -754,6 +769,34 @@ export class PlanetScene {
     if (pv.need) pv.actIcon.innerHTML = NEED_ICON[pv.need];
     this.paintAct(pv);
     pv.dot.setAttribute("fill", p.due ? KIND_COLOR.wilt : KIND_COLOR[p.kind]);
+  }
+
+  /**
+   * The plant sketches itself in pencil and is then coloured in, as a drawing would be: the moment a learner sees a
+   * stage they earned. Nothing plays with reduced motion.
+   */
+  private drawIn(pv: PlantView) {
+    if (this.RM) return;
+    const art = gardenPlantArt(pv.p);
+    const tok = ++pv.drawTok;
+    pv.art.innerHTML = `<g class="pl-pencil">${pencilCopy(art)}</g><g class="pl-colour">${art}</g>`;
+    pv.g.classList.add("pl-drawing");
+    window.setTimeout(() => {
+      if (pv.drawTok !== tok) return;
+      pv.g.classList.remove("pl-drawing");
+      pv.art.innerHTML = gardenPlantArt(pv.p);
+    }, DRAW_MS);
+  }
+
+  /** Plants that grew since the learner was last here: each draws itself in the first time it is seen. */
+  grow(ids: string[]) {
+    for (const id of ids) {
+      const pv = this.plantById.get(id);
+      if (!pv) continue;
+      if (pv.shown) this.drawIn(pv);
+      else pv.pendingDraw = true;
+    }
+    this.kick();
   }
 
   private isSel(pv: PlantView) {
@@ -1096,7 +1139,7 @@ export class PlanetScene {
         s.g.removeAttribute("display");
         s.g.setAttribute("transform", `translate(${f1(p[0])},${f1(p[1])}) scale(${(ts * dk).toFixed(3)})`);
         s.g.setAttribute("opacity", op.toFixed(2));
-        if (!this.RM) s.obj.sw.setAttribute("transform", `rotate(${f1(1.6 * Math.sin(this.T * s.obj.w + s.obj.ph))})`);
+        if (!this.RM) s.obj.sw.setAttribute("transform", `rotate(${f1(0.45 * windLean(this.T, s.u / s.isl.shape.rx) + 0.6 * Math.sin(this.T * s.obj.w + s.obj.ph))})`);
         s.obj.sx = p[0];
         s.obj.sy = p[1];
         s.obj.s = ts;
@@ -1112,8 +1155,18 @@ export class PlanetScene {
         s.g.removeAttribute("display");
         s.g.setAttribute("transform", `translate(${f1(p[0])},${f1(p[1])}) scale(${sc.toFixed(3)})`);
         s.g.setAttribute("opacity", op.toFixed(2));
-        if (!this.RM) pv.sw.setAttribute("transform", `rotate(${f1(2.2 * Math.sin(this.T * 0.9 + pv.u * 80))})`);
-        if (!pv.shown) pv.g.setAttribute("tabindex", "0");
+        // Plants lean in the island's wind, taller ones a little less, and shake when the pointer arrives.
+        if (!this.RM) {
+          const k = 1.25 - 0.45 * clamp(pv.h / 150, 0, 1);
+          pv.sw.setAttribute("transform", `rotate(${f1(k * windLean(this.T, pv.u / pv.isl.shape.rx) + shiver(this.T - pv.shiverT))})`);
+        }
+        if (!pv.shown) {
+          pv.g.setAttribute("tabindex", "0");
+          if (pv.pendingDraw) {
+            pv.pendingDraw = false;
+            this.drawIn(pv);
+          }
+        }
         pv.shown = true;
         pv.sx = p[0];
         pv.sy = p[1];

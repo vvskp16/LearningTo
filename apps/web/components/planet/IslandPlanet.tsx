@@ -13,7 +13,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { buildPlanet, viewFor, type PlanetModel, type PlanetView } from "@/lib/planet/model";
 import { ROOT_ID, type SkillTree } from "@/lib/tree/catalog";
 import type { LeafStatus } from "@/lib/tree/leaf";
-import { PlanetScene, type Insets } from "./PlanetScene";
+import { NEED_ICON, PlanetScene, type Insets } from "./PlanetScene";
+import { hasNews, newsSince, readSeen, snapshot, type News } from "./life";
 
 export interface IslandPlanetProps {
   tree: SkillTree;
@@ -27,6 +28,44 @@ export interface IslandPlanetProps {
   reducedMotion: boolean;
   /** Where the selected concept's card sits over the scene: beside the planet, as a phone sheet, or not open. */
   card: "side" | "sheet" | null;
+  /** Where this browser remembers the garden as the learner last saw it, for the welcome-back card. One per learner. */
+  memoryKey?: string;
+}
+
+const APPLE_ICON =
+  '<path d="M0,-3.4C-2.3,-5.8-8,-5.8-8,0C-8,5.8-3.4,8 0,6.9C3.4,8 8,5.8 8,0C8,-5.8 2.3,-5.8 0,-3.4Z" fill="#e2453a"/>' +
+  '<path d="M0,-3.6C0,-6 .6,-7.4 1.8,-8.4" stroke="#7a4a22" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+  '<path d="M1.4,-6.6C3.6,-9.4 7,-8.6 7.6,-7.6C5.6,-5.4 3,-5.4 1.4,-6.6Z" fill="#6cc46a"/>';
+const SPROUT_ICON =
+  '<path d="M0,8V-1" stroke="#5fbf6a" stroke-width="1.8" stroke-linecap="round"/>' +
+  '<path d="M0,-1C-1,-6-6,-8-9,-6C-8,-2-3,-0.5 0,-1Z" fill="#7fdc7a"/>' +
+  '<path d="M0,1C1,-5 6,-8 9.5,-6.4C8.6,-1.6 3.4,0.6 0,1Z" fill="#5fcf72"/>';
+
+/** The welcome-back card: what grew, ripened or got thirsty while the learner was away. Each row flies to a plant. */
+function NewsCard({ news, onShow, onClose }: { news: News; onShow: (id: string) => void; onClose: () => void }) {
+  const rows = [
+    { key: "ripened", ids: news.ripened, icon: APPLE_ICON, word: "ripened" },
+    { key: "grew", ids: news.grew, icon: SPROUT_ICON, word: "grew" },
+    { key: "water", ids: news.water, icon: NEED_ICON.water, word: news.water.length === 1 ? "needs water" : "need water" },
+  ].filter((r) => r.ids.length);
+  return (
+    <section className="pl-news" aria-label="Since your last visit">
+      <div className="pl-news-head">
+        <span>Since your last visit</span>
+        <button type="button" aria-label="Close" onClick={onClose}>×</button>
+      </div>
+      <ul>
+        {rows.map((r) => (
+          <li key={r.key}>
+            <button type="button" onClick={() => onShow(r.ids[0])}>
+              <svg viewBox="-11 -11 22 22" width={22} height={22} aria-hidden="true" dangerouslySetInnerHTML={{ __html: r.icon }} />
+              <b>{r.ids.length}</b> {r.word}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 /** Room the scene keeps clear for the glass bar, the info card, the zoom buttons and the island row. */
@@ -49,13 +88,15 @@ function Ring({ value, due }: { value: number; due: boolean }) {
   );
 }
 
-export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, onAct, reducedMotion, card }: IslandPlanetProps) {
+export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, onAct, reducedMotion, card, memoryKey }: IslandPlanetProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const scene = useRef<PlanetScene | null>(null);
   const model: PlanetModel = useMemo(() => buildPlanet(tree, leaves, needs), [tree, leaves, needs]);
   const view: PlanetView = useMemo(() => viewFor(tree, model, selectedId), [tree, model, selectedId]);
   const [width, setWidth] = useState(0);
+  const [news, setNews] = useState<News | null>(null);
+  const compared = useRef(false);
 
   // The scene reports clicks; these read the latest selection without rebuilding it.
   const latest = useRef({ view, selectedId, onSelect, onAct, tree });
@@ -99,6 +140,32 @@ export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, onAct,
   useEffect(() => scene.current?.setModel(model), [model]);
   useEffect(() => scene.current?.setView(view), [view]);
 
+  // Once per visit, compare the garden with how this browser last saw it; after that, keep that memory current so
+  // what grows during the visit is not news next time. The plants that grew draw themselves in when first seen.
+  useEffect(() => {
+    if (!memoryKey) return;
+    const plants = model.islands.flatMap((i) => i.plants);
+    if (!compared.current) {
+      compared.current = true;
+      let raw: string | null = null;
+      try {
+        raw = localStorage.getItem(memoryKey);
+      } catch {
+        /* no memory: no card */
+      }
+      const n = newsSince(readSeen(raw), plants);
+      if (hasNews(n)) {
+        setNews(n);
+        scene.current?.grow([...n.ripened, ...n.grew]);
+      }
+    }
+    try {
+      localStorage.setItem(memoryKey, JSON.stringify(snapshot(plants, Date.now())));
+    } catch {
+      /* a nicety only */
+    }
+  }, [model, memoryKey]);
+
   const focusIsland = view.mode === "island" ? view.island : null;
   const lit = new Set(view.mode === "overview" ? view.islands : []);
   const onKey = (e: React.KeyboardEvent) => {
@@ -129,6 +196,7 @@ export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, onAct,
           aria-label={`A planet of ${model.islands.length} islands, one for each group of concepts. ${planted} of ${total} concepts planted. Arrow keys turn it; the island buttons below fly to each island.`}
           onKeyDown={onKey}
         />
+        {news && <NewsCard news={news} onShow={onSelect} onClose={() => setNews(null)} />}
         <div className="pl-zoom" role="group" aria-label="Zoom">
           <button type="button" aria-label="Zoom in" onClick={() => scene.current?.zoom(1.4)}>+</button>
           <button type="button" aria-label="Zoom out" onClick={() => scene.current?.zoom(1 / 1.4)}>−</button>

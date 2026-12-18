@@ -432,6 +432,7 @@ export function SkillTreeHome() {
               onAct={act}
               reducedMotion={reducedMotion}
               card={null}
+              memoryKey={learnerId ? `learningto.gardenSeen.${learnerId}` : undefined}
             />
           ) : (
             <div className="tree-list px-4 pb-4 pt-3">
