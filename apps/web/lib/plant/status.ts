@@ -42,7 +42,8 @@ export function plantStatus(c: ApiConcept, s: PlantState): { text: string; tone:
   if (c.due) return { text: "Check ready", tone: "due" };
   if (!c.memory) {
     if (c.attempts.length) return { text: "Not solved yet", tone: "quiet" };
-    if (!c.ready) return { text: "See prerequisites", tone: "quiet" };
+    // The list names what it builds on just below, so this only says why it waits.
+    if (!c.ready) return { text: "Not ready yet", tone: "quiet" };
     return c.suggested ? { text: "Start here", tone: "start" } : { text: "Not tried yet", tone: "quiet" };
   }
   if (!recallChecked(s)) return { text: sentence(NO_CHECK_HELD), tone: "quiet" };
