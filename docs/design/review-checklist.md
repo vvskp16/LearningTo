@@ -1,12 +1,12 @@
 # UI review checklist
 
-Status: active. Used by the visual-reviewer agent and by anyone reviewing a LearningTo screen. Date: 2026-12-14.
+Status: active. Used by the visual-reviewer agent and by anyone reviewing a LearningTo screen. Date: 2026-12-14, heuristic review added 2026-12-18.
 
 ## At a glance
 
 - **Review what rendered.** Judge screenshots and interactions captured with `scripts/ui-shot.mjs`, never the implementer's description or the code alone.
 - **Machines check the measurable.** `ui-shot.mjs` reports page errors, failed requests, stuck loading, sideways overflow, unnamed controls, missing focus indicators, small text, low contrast and small targets. A clean report does not mean the design is good.
-- **People judge the rest.** Usability, hierarchy, consistency, craft and interaction quality need a reviewer's eyes, using the questions below.
+- **People judge the rest.** Usability, hierarchy, consistency, craft and interaction quality need a reviewer's eyes, using the questions below and the ten heuristics, which every screen must pass.
 - **Report by severity.** Blocker, Major or Minor, each with the screenshot, what is wrong, why it matters to a learner, and a concrete fix.
 - **A screen with a target image must match it.** Below the target's minimum score, or below an 85% estimate by eye, is a Blocker.
 
@@ -80,6 +80,25 @@ Either below its bar is a Blocker. Report the number in the verdict line, for ex
 
 **Generic patterns to question** (from the frontend-design skill)
 - Middle-dot meta strings, ALL-CAPS monospace eyebrow labels, arrows appended to buttons, identical rounded cards for everything, gradient washes as decoration. Keep one only if the spec gives it a job.
+
+## Heuristic review (Nielsen's 10, required for every screen)
+
+Machines cannot judge whether a screen explains itself. Before a screen is called done, the reviewer walks it at 1440 and 390 px against these ten heuristics and lists every breach in the report format below. The plant life cycle is the product's shared language, so most of these come down to one rule: **let the picture carry the meaning, and say each fact once.**
+
+| # | Heuristic | What it means here | Typical breach |
+| --- | --- | --- | --- |
+| 1 | Visibility of system status | The learner can see what just happened and where each concept stands, from the plant. | A save or answer with no visible result. |
+| 2 | Match with the real world | Growth reads as a plant: seed, sprout, sapling, blossom, fruit. No invented terms. | "Roots", "stability", "recall %" shown as numbers or jargon. |
+| 3 | User control and freedom | Every flow has a clear way back and out. | A practice or check screen with no exit. |
+| 4 | Consistency and standards | One name, one look and one place for each thing on every page. | The same stage called two names; two button styles for one job. |
+| 5 | Error prevention | Hard-to-undo steps are confirmed; wrong taps are hard to make. | Adjacent answer buttons that submit on touch. |
+| 6 | Recognition rather than recall | Options and state are visible, not remembered. | A rule explained once in text and needed later. |
+| 7 | Flexibility and efficiency | The common path is short; returning learners reach today's task in one tap. | Three screens before the first problem. |
+| 8 | Aesthetic and minimalist design | Each fact appears once, in its strongest form. Words never restate the picture. | The stage shown as plant, name, bar and sentence at once. |
+| 9 | Help users recover from errors | A wrong answer or failed request says what happened and what to do. | "Something went wrong" with no next step. |
+| 10 | Help and documentation | Help is available where it is needed, not printed on every screen. | Instructions repeated beside every control. |
+
+Severity: **Blocker** stops the main task or misleads about progress. **Major** slows or confuses the main task. **Minor** is polish. Cite the heuristic number on each finding.
 
 ## Report format
 

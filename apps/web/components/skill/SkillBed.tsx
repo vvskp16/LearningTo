@@ -193,11 +193,13 @@ function Detail({
 
   return (
     <aside ref={innerRef} aria-labelledby="detail-h" className="order-first scroll-mt-4 self-start card-flush overflow-hidden lg:order-none lg:sticky lg:top-4">
-      <Plant state={state} name={concept.title} seed={concept.id} size={240} className="mx-auto block" />
-      <div className="space-y-4 border-t border-rule p-(--card-pad)">
-        <div>
-          <h2 id="detail-h" className="font-display text-xl font-bold leading-tight">{concept.title}</h2>
-          <p className="mt-1 text-sm text-ink-2">{concept.summary}</p>
+      <div className="space-y-4 p-(--card-pad)">
+        <div className="flex items-center gap-4">
+          <Plant state={state} name={concept.title} seed={concept.id} size={120} className="shrink-0" />
+          <div className="min-w-0">
+            <h2 id="detail-h" className="font-display text-xl font-bold leading-tight">{concept.title}</h2>
+            <p className="mt-1 text-sm text-ink-2">{concept.summary}</p>
+          </div>
         </div>
         <Link href={action.href} className={cls}>{action.label}</Link>
         {hasChecks && <CheckLog concept={concept} now={now} />}
