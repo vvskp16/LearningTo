@@ -1106,7 +1106,8 @@ export class PlanetScene {
           this.hidePlant(pv);
           continue;
         }
-        const sc = ps * dk;
+        // Seeds and sprouts keep their size so every stage reads; the big trees give a little back to the land.
+        const sc = ps * dk * (pv.p.stage >= 6 ? 0.85 : pv.p.stage === 5 ? 0.9 : 1);
         s.g.removeAttribute("display");
         s.g.setAttribute("transform", `translate(${f1(p[0])},${f1(p[1])}) scale(${sc.toFixed(3)})`);
         s.g.setAttribute("opacity", op.toFixed(2));

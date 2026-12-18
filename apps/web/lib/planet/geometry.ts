@@ -114,13 +114,17 @@ export function plantSpots(k: number, rx: number, ry: number): [number, number][
 }
 
 /** One island: placed by a Fibonacci spiral so neighbours never line up, shaped from a hash of its id. */
+/** How much bigger the land is than the plant path needs. */
+const LAND_ROOM = 1.15;
+
 export function makeIsland(id: string, index: number, count: number, k: number): IslandShape {
   const rnd = mulberry32(hashStr("island:" + id));
   const lat = Math.asin(clamp(0.78 - (1.56 * (index + 0.5)) / count, -1, 1)) + (rnd() - 0.5) * 0.08;
   const lon = index * 2.39996323 + (rnd() - 0.5) * 0.25;
   const r = islandRadius(k, count);
-  const rx = 1.22 * r;
-  const ry = 0.86 * r;
+  // A little more land around the plants than they strictly need, so the island reads as a place.
+  const rx = 1.22 * LAND_ROOM * r;
+  const ry = 0.86 * LAND_ROOM * r;
   const harm = [2, 3, 4, 5, 7].map((h) => [h, (rnd() * 0.09 + 0.02) / Math.sqrt(h - 1), rnd() * TAU] as const);
   const U = new Float64Array(COAST_POINTS);
   const V = new Float64Array(COAST_POINTS);
