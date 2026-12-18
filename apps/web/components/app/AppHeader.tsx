@@ -34,12 +34,12 @@ export function AppHeader({
           {skip.label}
         </a>
       )}
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 pb-1 pt-3 sm:flex-nowrap sm:px-6 sm:pt-5">
+      <div className="page flex flex-wrap items-center gap-x-3 gap-y-1 pb-1 pt-3 sm:flex-nowrap sm:pt-5">
         <Link href="/" className="flex min-h-10 items-center gap-2.5 text-ink">
           <Sprout />
           <span className="font-display text-[1.3rem] font-semibold tracking-[-0.01em]">LearningTo</span>
         </Link>
-        <nav aria-label="Main" className="app-nav order-last -mx-2.5 flex w-full gap-1 text-[15px] sm:order-none sm:mx-0 sm:ml-auto sm:w-auto">
+        <nav aria-label="Main" className="app-nav order-last -mx-2.5 flex w-full gap-1 text-[15px] sm:order-none sm:-mr-2.5 sm:ml-auto sm:w-auto">
           {link("/", "Home", "home")}
           {link("/garden", "How skills grow", "garden")}
         </nav>

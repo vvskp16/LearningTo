@@ -53,7 +53,7 @@ export default function GardenExplainer() {
   return (
     <div className="tree-shell">
       <AppHeader current="garden" />
-      <main className="tree-frame space-y-6 pb-16 pt-8">
+      <main className="page page-main space-y-6">
         <header>
           <h1 className="tree-title">How skills grow</h1>
           <p className="world-lede">
@@ -69,7 +69,7 @@ export default function GardenExplainer() {
         </header>
 
         {/* the whole lifecycle, seed to fruit */}
-        <section aria-labelledby="life-h" className="tree-card rounded-xl border p-5 sm:p-6">
+        <section aria-labelledby="life-h" className="card">
           <h2 id="life-h" tabIndex={-1} className="world-h2 scroll-mt-6">From seed to ripe fruit</h2>
           <p className="world-sub">Each stage is earned by one thing you did. Growth is never taken away.</p>
           {/* On phones this row scrolls sideways inside the card, so it takes focus and arrow keys like any
@@ -87,7 +87,7 @@ export default function GardenExplainer() {
         </section>
 
         {/* the slow decline, and the revival */}
-        <section aria-labelledby="fade-h" className="tree-card rounded-xl border p-5 sm:p-6">
+        <section aria-labelledby="fade-h" className="card">
           <h2 id="fade-h" tabIndex={-1} className="world-h2 scroll-mt-6">When recall fades, the plant shows it</h2>
           <p className="world-sub">
             One concept, last recalled on day 9, then left alone. The leaves dull and droop first, then fall. The roots
@@ -112,7 +112,7 @@ export default function GardenExplainer() {
         </section>
 
         {/* what each part means */}
-        <section aria-labelledby="parts-h" className="tree-card rounded-xl border p-5 sm:p-6">
+        <section aria-labelledby="parts-h" className="card">
           <h2 id="parts-h" tabIndex={-1} className="world-h2 scroll-mt-6">What each part means</h2>
           <div className="mt-5 grid gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-4">
             {MEANINGS.map(({ group, items }) => (
@@ -132,7 +132,7 @@ export default function GardenExplainer() {
         </section>
 
         {/* try it */}
-        <section aria-labelledby="lab-h" className="tree-card rounded-xl border p-5 sm:p-6">
+        <section aria-labelledby="lab-h" className="card">
           <h2 id="lab-h" tabIndex={-1} className="world-h2 scroll-mt-6">Grow one yourself</h2>
           <p className="world-sub mb-6">Practise, take checks and let time pass. Watch what grows it and what only waters it.</p>
           <GardenLab />

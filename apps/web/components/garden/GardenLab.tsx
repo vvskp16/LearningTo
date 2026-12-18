@@ -84,9 +84,9 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
 
   return (
     // Explicit tracks at every width: an implicit `auto` column would grow to the 400 px plant and overflow a phone.
-    <div className="grid grid-cols-1 rounded-lg border border-rule bg-surface md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_25rem]">
+    <div className="card-flush grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_25rem]">
       {/* the plant: rounded itself, so the panel needs no overflow-hidden that would hide anything too wide */}
-      <div className="relative flex min-h-104 items-center justify-center world-stage rounded-t-lg px-4 pb-6 pt-14 sm:px-6 md:rounded-l-lg md:rounded-tr-none">
+      <div className="relative flex min-h-104 items-center justify-center world-stage rounded-t-(--card-radius) px-(--card-pad) pb-6 pt-14 md:rounded-l-(--card-radius) md:rounded-tr-none">
         <div className="absolute left-5 top-4 flex items-baseline gap-2">
           <span className="font-mono text-2xl text-ink">Day {day}</span>
           <span className="text-sm text-ink-3">{name}</span>

@@ -34,8 +34,8 @@ export function HelpLadder({
     if (focusHint && opened) newest.current?.focus();
   }, [focusHint, opened]);
   return (
-    <section aria-labelledby="help-h" className="rounded-lg border border-rule bg-surface">
-      <div className="flex items-baseline justify-between border-b border-rule px-4 py-3">
+    <section aria-labelledby="help-h" className="card-flush overflow-hidden">
+      <div className="flex items-baseline justify-between border-b border-rule px-(--card-pad) py-3">
         <h2 id="help-h" className="font-display text-lg font-bold">
           Help
         </h2>
@@ -49,7 +49,7 @@ export function HelpLadder({
           ))}
         </ol>
       </div>
-      <div className="space-y-4 px-4 py-4">
+      <div className="space-y-4 p-(--card-pad)">
         {opened === 0 && !finished && (
           <p className="text-sm text-ink-2">Stuck? Take the smallest hint first. You can ask for more.</p>
         )}

@@ -180,10 +180,10 @@ export function Workbench({ conceptId }: { conceptId: string }) {
       </nav>
       {planted && <p role="status" className="sr-only">Planted {planted}. Here is your first problem.</p>}
       <div className="mt-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div ref={surfaceRef} className="rounded-lg border border-rule bg-surface">
+        <div ref={surfaceRef} className="card-flush overflow-hidden">
           <ExerciseSurface busy={busy || !!retry} surface={rendered.surfaces.main} feedback={feedback} />
           {(result?.resolved || error) && (
-            <div className="space-y-4 px-4 pb-5 sm:px-5 md:px-6">
+            <div className="space-y-4 px-(--card-pad) pb-(--card-pad)">
               {result?.resolved && (
                 <Outcome result={result} onNext={() => learnerId && play(learnerId)} busy={busy}
                   skillId={item.skill_id} conceptId={item.concept_id} concept={concept} now={now}
@@ -222,7 +222,7 @@ function WrongFeedback({ why, focus, ruledOut }: { why: string | null; focus: bo
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto max-w-6xl px-4 py-4 sm:py-6 md:px-6">{children}</main>;
+  return <main className="page page-main">{children}</main>;
 }
 
 /** Shown instead of a problem when the concept's skill isn't planted: what planting means, and an explicit choice. */
@@ -234,13 +234,13 @@ function PlantFirst({ gate, busy, error, onPlant }: { gate: Gate; busy: boolean;
           ← {gate.skillTitle}
         </Link>
       </nav>
-      <section aria-labelledby="plant-first-h" className="mt-3 max-w-2xl rounded-lg border border-rule bg-surface">
-        <div className="border-b border-rule px-4 py-3 sm:px-5 sm:py-4 md:px-6">
+      <section aria-labelledby="plant-first-h" className="card-flush mt-3 max-w-2xl overflow-hidden">
+        <div className="border-b border-rule px-(--card-pad) py-3 sm:py-4">
           <p className="font-mono text-caption uppercase tracking-wide text-ink-3">Practice · help allowed</p>
           <h1 id="plant-first-h" className="mt-1 font-display text-2xl font-bold md:text-3xl">{gate.conceptTitle}</h1>
           {gate.conceptSummary && <p className="mt-1 text-ink-2">{gate.conceptSummary}</p>}
         </div>
-        <div className="space-y-4 px-4 py-4 sm:px-5 sm:py-5 md:px-6">
+        <div className="space-y-4 p-(--card-pad)">
           <p className="text-ink-2">
             This concept is part of <span className="font-medium text-ink">{gate.skillTitle}</span>, which you haven&apos;t
             planted yet.{" "}

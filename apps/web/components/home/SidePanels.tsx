@@ -9,7 +9,7 @@ import type { SkillTree } from "@/lib/tree/catalog";
 export function NextChecks({ days }: { days: CheckDay[] }) {
   if (days.length === 0) return null;
   return (
-    <section aria-labelledby="next-checks-h" className="tree-card p-4">
+    <section aria-labelledby="next-checks-h" className="card">
       <h2 id="next-checks-h" className="font-display text-lg font-bold">Next checks</h2>
       <p className="mt-1 text-sm text-ink-2">Nothing to do for these until the day comes.</p>
       <ol className="mt-2 divide-y divide-rule">
@@ -69,7 +69,7 @@ export function RecentlyOpened({
     .filter((x) => x !== null);
   if (rows.length === 0) return null;
   return (
-    <section aria-labelledby="recent-h" className="tree-card p-4">
+    <section aria-labelledby="recent-h" className="card">
       <h2 id="recent-h" className="font-display text-lg font-bold">Recently opened</h2>
       <ul className="mt-2 divide-y divide-rule">
         {rows.map(({ r, p, title, href, where }) => (

@@ -87,7 +87,7 @@ export function GroupPanel({
   const parent = node.parentId ? tree.nodes.get(node.parentId)! : null;
   const root = node.kind === "root";
   return (
-    <section aria-labelledby="tree-panel-h" className="tree-card p-4">
+    <section aria-labelledby="tree-panel-h" className="card">
       {parent && (
         <button type="button" className="tree-back" onClick={() => onSelect(parent.id)}>
           <span aria-hidden="true">←</span> {parent.title}
@@ -207,7 +207,7 @@ export function LeafDetail({
         );
       });
     return (
-      <section aria-labelledby="tree-leaf-h" className="tree-card tree-leaf-detail tree-glass-card" data-peek={peek ? "true" : undefined}>
+      <section aria-labelledby="tree-leaf-h" className="card tree-leaf-detail tree-glass-card" data-peek={peek ? "true" : undefined}>
         {onToggleSheet && (
           <button type="button" className="tree-grab" aria-expanded={!peek} aria-label={peek ? "Show more details" : "Show fewer details"} onClick={onToggleSheet}>
             <span aria-hidden="true" className="tree-grab-bar" />
@@ -278,7 +278,7 @@ export function LeafDetail({
     );
   }
   return (
-    <section aria-labelledby="tree-leaf-h" className="tree-card tree-leaf-detail p-4">
+    <section aria-labelledby="tree-leaf-h" className="card tree-leaf-detail">
       <div className="flex items-start justify-between gap-2">
         <button type="button" className="tree-back" onClick={() => onSelect(parent.id)}>
           <span aria-hidden="true">←</span> {parent.title}
@@ -369,7 +369,7 @@ export function RecentPanel({
   const rows = recent.map((r) => ({ r, id: tree.byConcept.get(r.conceptId) })).filter((x): x is { r: RecentEntry; id: string } => !!x.id);
   if (rows.length === 0) return null;
   return (
-    <section aria-labelledby="tree-recent-h" className="tree-card p-4">
+    <section aria-labelledby="tree-recent-h" className="card">
       <h2 id="tree-recent-h" className="flex items-center justify-between font-display text-base font-bold">
         Recently opened
         <span className="tree-recent-key" aria-hidden="true" title="Ringed on the tree" />

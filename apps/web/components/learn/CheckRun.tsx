@@ -190,7 +190,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
     const retry = !!problem.resend || problem.code === "invalid-exercise";
     return (
       <Shell>
-        <div className="my-10 max-w-2xl rounded-lg border border-rule bg-surface p-6">
+        <div className="card my-10 max-w-2xl">
           <h1 className="font-display text-2xl font-bold">Not now</h1>
           <p className="mt-2 text-ink-2">{problem.message}</p>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -212,14 +212,14 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
   return (
     <Shell>
       <div className="mt-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="rounded-lg border border-rule bg-surface">
+        <div className="card-flush overflow-hidden">
           <ExerciseSurface busy={busy || !!problem?.resend} surface={rendered.surfaces.main} position={position}
             feedback={seenBefore && !result ? (
               <p className="rounded-md border-l-[3px] border-rule-strong bg-sunk px-3 py-2 text-sm text-ink-2">
                 You&apos;ve seen this problem before, so it can update your schedule but won&apos;t earn a stage.
               </p>
             ) : undefined} />
-          {(result || problem) && <div className="space-y-4 px-4 pb-5 sm:px-5 md:px-6">
+          {(result || problem) && <div className="space-y-4 px-(--card-pad) pb-(--card-pad)">
             {result && (
               <div
                 ref={resultRef}
@@ -301,7 +301,7 @@ function Idle({ idle, done }: { idle: CheckIdle & { now: number }; done: number 
     when = `The next check opens ${opensWhen(idle.next, idle.now)}.`;
   }
   return (
-    <div className="my-10 max-w-2xl rounded-lg border border-rule bg-surface p-6">
+    <div className="card my-10 max-w-2xl">
       <h1 className="font-display text-2xl font-bold">{heading}</h1>
       <p className="mt-2 text-ink-2">{detail}</p>
       {when && <p className="mt-2 font-medium text-ink">{when}</p>}
@@ -333,7 +333,7 @@ type Soon = { title: string | null; opens: number | null; now: number; due: numb
 function TooSoon({ soon, busy, onNext }: { soon: Soon; busy: boolean; onNext: () => void }) {
   const what = soon.title ?? "this concept";
   return (
-    <div className="my-10 max-w-2xl rounded-lg border border-rule bg-surface p-6">
+    <div className="card my-10 max-w-2xl">
       <h1 className="font-display text-2xl font-bold">
         {soon.voided ? "That check was closed" : `A check on ${what} opens later`}
       </h1>
@@ -361,5 +361,5 @@ function TooSoon({ soon, busy, onNext }: { soon: Soon; busy: boolean; onNext: ()
 
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto max-w-6xl px-4 py-4 sm:py-6 md:px-6">{children}</main>;
+  return <main className="page page-main">{children}</main>;
 }

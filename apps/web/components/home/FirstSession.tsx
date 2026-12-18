@@ -35,7 +35,7 @@ export function FirstSession({
   const chosen = skills.find((s) => s.id === choice) ?? null;
   const blocked = !chosen || busy;
   return (
-    <section aria-labelledby="first-h" className="tree-card @container p-4 sm:p-6">
+    <section aria-labelledby="first-h" className="card @container">
       <h2 id="first-h" tabIndex={-1} className="scroll-mt-6 font-display text-2xl font-bold text-balance">Your first session</h2>
       <ol className="mt-4 flex flex-col gap-3">
         {STEPS.map(([title, detail], i) => (

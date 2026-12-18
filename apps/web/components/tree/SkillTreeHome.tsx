@@ -388,10 +388,10 @@ export function SkillTreeHome() {
   const started = garden.beds.some((b) => b.concepts.some((c) => c.memory));
 
   return (
-    <main className={"tree-frame pb-12" + (night ? " tree-night" : "")} data-look={night ? "night" : undefined} data-peek={peek ? "true" : undefined}>
+    <main className={"page page-main tree-main" + (night ? " tree-night" : "")} data-look={night ? "night" : undefined} data-peek={peek ? "true" : undefined}>
       <p className="sr-only" role="status" aria-live="polite">{announce}</p>
 
-      <div className="tree-top flex flex-col gap-4 pt-7 sm:flex-row sm:items-end sm:justify-between">
+      <div className="tree-top flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="tree-title">Your garden</h1>
           <p className="mt-1.5 text-[15px] text-ink-2">Explore what you can learn and pick up where you left off.</p>
@@ -401,11 +401,11 @@ export function SkillTreeHome() {
 
       {actionError && !sheetOpen && <Problem message={actionError} />}
       {notice && (
-        <p role="status" className="mt-3 rounded-lg border border-rule bg-surface px-4 py-2 text-sm text-ink-2">{notice}</p>
+        <p role="status" className="card mt-3 text-sm text-ink-2">{notice}</p>
       )}
 
       <div className="tree-layout mt-6" data-info={leafNode ? "open" : undefined} data-view={view}>
-        <section aria-label="Skill browser" className="tree-card tree-browser flex min-w-0 flex-col overflow-hidden">
+        <section aria-label="Skill browser" className="card-flush tree-browser flex min-w-0 flex-col overflow-hidden">
           <div className="tree-bar flex flex-wrap items-center gap-2 border-b border-rule/70 px-4 py-2.5">
             <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
               <ol className="flex flex-wrap items-center gap-1 text-sm">
@@ -612,7 +612,7 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
     );
   }
   return (
-    <section aria-labelledby="today-h" className="tree-today">
+    <section aria-labelledby="today-h" className="card tree-today">
       <h2 id="today-h" tabIndex={-1} className="font-display text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.01em] outline-none">{title}</h2>
       <p className="mt-2 text-[15px] leading-snug text-ink-2">{body}</p>
       {subject && (
@@ -632,5 +632,5 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
 }
 
 function Wrap({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto max-w-6xl px-6">{children}</main>;
+  return <main className="page page-main">{children}</main>;
 }

@@ -71,9 +71,9 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
   const solved = plot.concepts.filter((c) => c.memory).length;
 
   return (
-    <main>
+    <main className="page page-main">
       <section>
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 pb-2 pt-8 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6 md:px-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6 md:px-6">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink-3">
               <nav aria-label="Breadcrumb">
@@ -99,7 +99,7 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 md:px-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <ConceptList
           plot={plot}
           states={states}
@@ -111,7 +111,7 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
             requestAnimationFrame(() => detailRef.current?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }));
           }}
         />
-        <div className="hidden overflow-x-auto rounded-lg border border-rule bg-surface p-4 sm:block">
+        <div className="card hidden overflow-x-auto sm:block">
           <div className="relative mx-auto" style={{ width: mapW, height: mapH }}>
             <svg className="absolute inset-0" width={mapW} height={mapH} aria-hidden>
               {plot.edges.map((e) => {
@@ -215,7 +215,7 @@ function ConceptList({
     <div className="space-y-5 sm:hidden">
       {groups.map((g) => (
         <section key={g.id} aria-labelledby={g.title ? `list-${g.id}` : undefined} aria-label={g.title ? undefined : "Concepts"}
-          className="rounded-lg border border-rule bg-surface p-2">
+          className="card-flush p-2">
           {g.title && <h2 id={`list-${g.id}`} className="px-2 pb-1 pt-2 font-display text-lg font-bold">{g.title}</h2>}
           <ul className="space-y-1">
             {g.concepts.map((c) => {
@@ -283,8 +283,8 @@ function Detail({
       : null;
 
   return (
-    <aside ref={innerRef} aria-labelledby="detail-h" className="order-first scroll-mt-4 self-start rounded-lg border border-rule bg-surface lg:order-none lg:sticky lg:top-4">
-      <div className="flex items-center gap-3 border-b border-rule p-4">
+    <aside ref={innerRef} aria-labelledby="detail-h" className="order-first scroll-mt-4 self-start card-flush overflow-hidden lg:order-none lg:sticky lg:top-4">
+      <div className="flex items-center gap-3 border-b border-rule p-(--card-pad)">
         <Plant state={state} name={concept.title} seed={concept.id} size={120} className="shrink-0" />
         <div className="min-w-0">
           <h2 id="detail-h" className="font-display text-xl font-bold leading-tight">{concept.title}</h2>
@@ -292,7 +292,7 @@ function Detail({
         </div>
       </div>
 
-      <div className="space-y-4 p-4">
+      <div className="space-y-4 p-(--card-pad)">
         <div>
           <p className="text-sm">
             <span className="font-medium">{stageName(state.stage)}</span>
@@ -379,5 +379,5 @@ function Fact({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 function Wrap({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto max-w-6xl px-6">{children}</main>;
+  return <main className="page page-main">{children}</main>;
 }

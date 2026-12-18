@@ -148,8 +148,26 @@ Nothing under 13 px. Body copy that a learner reads in full (problems, feedback,
 
 **Defect (fixed 2026-12-16).** The skill tree's `.tree-frame` was 78rem against the header's `max-w-6xl` (72rem). It now uses the same container and gutters, so at 1280 px the logo and the page title both sit at x≈88.
 
+**Layout standard (implemented 2026-12-18, enforced by tests).** Every page follows these rules, and two tests fail when one is broken: `lib/layout.test.ts` checks the source on every `npm test`, and `e2e/layout.spec.ts` measures Home, How skills grow and the check page at 390, 768, 1440 and 1920 px in a real browser.
+
+| Rule | Value | Where |
+| --- | --- | --- |
+| One page container for the header and every `<main>` | `.page`: max width `--page-max` 80rem (1280 px), centred | app/globals.css |
+| Gutters | `--page-gutter` 16 px, 24 px from 640 px, 32 px from 1024 px | app/globals.css |
+| Header to page title | `--page-top` 28 px (`.page-main`), 64 px at the bottom | app/globals.css |
+| One card | `.card`: white, 1 px `--color-rule` hairline, `--card-radius` 14 px, soft shadow, `--card-pad` 20 px (24 px from 640 px) | app/globals.css |
+| Cards with rows (a list, a form, a problem) | `.card-flush`: the same box with no padding; each row uses `px-(--card-pad)` | app/globals.css |
+| Gap between cards in a column | 16 px | |
+
+What the tests refuse:
+- a `<main>` without `.page page-main`, or a header that isn't on `.page`;
+- a page or section width of its own (`max-w-5xl` to `7xl`, `max-w-screen-*`, a CSS `max-width` over 48rem); text measures such as `max-w-2xl` are fine;
+- padding utilities on a `.card`, a hand-made card (`rounded border border-rule bg-surface`), or a stylesheet rule that strips a card's padding (the `.tree-pane > *` reset that left "Up next" flush to its edge);
+- in the browser: header and page edges more than 1 px apart, sideways scroll, card content closer than 16 px to its edge, and text cut off by its own box.
+
+**Defect (fixed 2026-12-18).** Daybreak widened Home and its header to 88rem at 1024 px and up while How skills grow, check, skill and practice stayed at 72rem, so the header jumped width between tabs. A wide-screen rule (`.tree-pane > * { padding-inline: 0 }`) also removed the "Up next" card's side padding, and the pane's 4 px inset put the search box out of line with the cards under it.
+
 **Proposed.**
-- **P7. One page container.** Add a `--page-max` token (72rem) with 16 px gutters (24 px from 640 px), used by the header and every page.
 - **P8. Grids by width.**
   - 390 px: one column.
   - 768 px: one column with a wider measure.
@@ -294,6 +312,7 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 
 | Date | Decision | Status | Rationale |
 | --- | --- | --- | --- |
+| 2026-12-18 | Layout standard: one 80rem page container and gutter for the header and every page, one card with one padding, and source and browser tests that fail when a page breaks them | Implemented for review | Founder review: tabs changed width, the header resized between pages, and card padding was missing in places; asked for a written standard and tests for these basics. |
 | 2026-12-18 | Daybreak: retire the night look. Warm paper pages (#f6f2ea), white cards with a hairline and soft shadow, leaf green for the one primary action, Fraunces display type, a header with no band, and the planet window without frames or stars so the blue globe is the one rich thing on the page | Implemented for review | Founder review: the dark header and home dominated the UI and the colours; asked for a cleaner, calmer, more creative look. |
 | 2026-12-16 | Tree look matched to the founder's target image (`design/samples/tree-look/`): on Today and `/tree`, a smooth warm-brown tapered tree with few opaque, muted leaves drawn behind the wood; stage plants as gradient art (`components/tree/PlantArt.tsx`) sized about 70 px at 1280; a white name plus one stage-coloured line ("Blossom · Recalled") beside each plant, going name-only or hidden rather than drifting; area names that yield to labels; a thin warm-to-cyan lit path from the trunk to the selected plant; a teal halo and ring on the selected plant; glass card, controls bar and (on `/tree`) a mini-map. On phones `/tree` opens a non-modal peek sheet that expands with More. This supersedes the bark fissures in the 2026-12-15 realistic-wood rule and the "no glow" note on the glyph set: a static glow on the path and halo is allowed, with no animation loops or particles | Approved (founder) | The founder judged the first build far from the target and asked to fix the look itself, then set leaf density: "keep only few leaves ... opaque, just stay in background giving full tree feeling". Our stage words, "Needs X first" (no padlocks) and "Faded" (not Wilted) stay; no %, Mastered or streaks. |
 | 2026-12-16 | One stage vocabulary from `lib/plant/stage-words.ts` (picture name plus meaning), one key for both trees, next steps worded as goals, no recall claim before a check holds | Approved (founder task) | The same stage had different names on Today, `/tree`, `/skills`, `/garden` and in the check log, and practice alone read as proof of recall. |

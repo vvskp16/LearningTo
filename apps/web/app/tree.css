@@ -23,15 +23,7 @@
   min-height: 100vh;
 }
 
-/* The header's container (max-w-6xl with the same gutters), so the logo and the page title share a left edge. */
-.tree-frame {
-  margin-inline: auto;
-  max-width: var(--container-6xl, 72rem);
-  padding-inline: 1rem;
-}
-@media (min-width: 640px) {
-  .tree-frame { padding-inline: 1.5rem; }
-}
+/* Page width and gutters come from `.page` in app/globals.css, shared with the header and every page. */
 
 .tree-title {
   font-family: var(--font-display);
@@ -42,11 +34,6 @@
   color: var(--color-ink);
 }
 
-.tree-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-rule);
-  border-radius: 14px;
-}
 
 /* Tree first, with "what to do now" beside it on wide screens and above it on phones. */
 .tree-layout {
@@ -120,13 +107,7 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   .tree-disclosure::before { transition: none; }
 }
 
-/* Today's action: a white card with the plant it is about and the one green button. */
-.tree-today {
-  border-radius: 16px;
-  background: var(--color-surface);
-  padding: 1.25rem 1.25rem 1.25rem;
-  color: var(--color-ink);
-}
+/* Today's action: a `.card` with the plant it is about and the one green button. */
 .tree-today-subject {
   display: flex;
   align-items: center;
@@ -456,14 +437,13 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
     overflow: auto;
     padding: 0 0.5rem 0.5rem;
   }
-  .tree-sheet .tree-card {
+  .tree-sheet .card, .tree-sheet .card-flush {
     border-radius: 18px 18px 12px 12px;
     box-shadow: 0 -8px 32px rgb(19 42 48 / 0.22);
   }
 }
 
 /* the glass info card */
-.tree-glass-card { padding: 16px 18px 18px; border-radius: 16px; }
 @media (min-width: 1024px) {
   .tree-info[data-glass] .tree-glass-card { max-height: calc(var(--scene-h) - 76px - 156px); overflow-y: auto; }
 }
@@ -544,7 +524,7 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 .tree-plant[data-due="true"] .tree-plant-art::after { inset: -3px; }
 .tree-plant[data-current="true"][data-due="true"] .tree-plant-art::after { inset: -8px; }
 @media (max-width: 1023px) {
-  .tree-frame[data-peek] { padding-bottom: 340px; }
+  .tree-main[data-peek] { padding-bottom: 340px; }
 }
 .tree-pill[data-hidden] { opacity: 0; }
 .tree-pill[data-hidden]:focus-visible { opacity: 1; }
@@ -554,7 +534,7 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
    window as plain text, and the legend is a quiet line under it. */
 .tree-night .tree-browser { background: transparent; border: 0; box-shadow: none; overflow: visible; border-radius: 0; }
 .tree-night .tree-browser .tree-bar { border: 0; padding: 0 0 0.75rem; }
-.tree-night .tree-browser .tree-foot { border: 0; padding: 0.65rem 0.25rem 0; }
+.tree-night .tree-browser .tree-foot { border: 0; padding: 0.75rem 0 0; }
 
 /* Elsewhere the details pane dissolves into the layout grid. */
 .tree-pane { display: contents; }
@@ -569,8 +549,6 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 /* ---- wide screens: the planet keeps the left and a quiet column fills the right, so nothing floats over the
    scene and today's task is on the first screen. */
 @media (min-width: 1024px) {
-  .tree-shell:has(.tree-night) > header > div { max-width: 88rem; }
-  .tree-frame.tree-night { max-width: 88rem; }
   .tree-night .tree-top { grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 400px); gap: 28px; }
   .tree-night .tree-layout { --scene-h: clamp(560px, calc(100vh - 230px), 820px); }
   .tree-night .tree-layout[data-view="tree"] {
@@ -580,10 +558,10 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   .tree-night .tree-layout[data-view="tree"] .tree-browser { grid-column: 1; grid-row: 1; }
   .tree-night .tree-layout[data-view="tree"] .tree-pane {
     grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 16px;
-    max-height: calc(var(--scene-h) + 88px); overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px 20px;
+    max-height: calc(var(--scene-h) + 88px); overflow-y: auto; overscroll-behavior: contain; padding: 0 0 20px;
     scrollbar-width: thin; scrollbar-color: var(--color-rule) transparent;
   }
-  .tree-night .tree-layout[data-view="tree"] .tree-pane > * { width: auto; margin: 0; padding-inline: 0; }
+  .tree-night .tree-layout[data-view="tree"] .tree-pane > * { width: auto; margin: 0; }
   .tree-night .tree-layout[data-view="tree"] .tree-pane .tree-info {
     position: static; display: block; width: auto; margin: 0; pointer-events: auto; z-index: auto;
   }
