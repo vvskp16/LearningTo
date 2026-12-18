@@ -193,8 +193,8 @@ export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, onAct,
           className="pl-scene"
           role="application"
           tabIndex={0}
-          aria-roledescription="planet of islands"
-          aria-label={`A planet of ${model.islands.length} islands, one for each group of concepts. ${model.example ? `Nothing planted yet, so it shows an example garden in every stage.` : `${planted} of ${total} concepts planted.`} Arrow keys turn it; the island buttons below fly to each island.`}
+          aria-roledescription="garden map"
+          aria-label={`A map of your garden with ${model.islands.length} topics, one island each. ${model.example ? `Nothing planted yet, so it shows an example garden in every stage.` : `${planted} of ${total} concepts planted.`} Arrow keys turn it; the topic buttons below fly to each one.`}
           onKeyDown={onKey}
         />
         {model.example && (

@@ -26,7 +26,7 @@ const MEANINGS = [
   {
     group: "Long-term memory",
     items: [
-      ["Roots", "How long the memory holds, shown as the roots bar beside a plant. They deepen with every well-spaced recall and never die."],
+      ["Roots", "How long the memory holds. They deepen with every well-spaced recall and never die."],
       ["Winter buds", "On a dormant plant: bare branches with buds. The roots are alive and one check wakes it."],
     ],
   },
@@ -56,7 +56,7 @@ export default function GardenExplainer() {
         <header>
           <h1 className="page-title">How skills grow</h1>
           <p className="page-lede">
-            Each skill on your planet is a plant. Practice waters the soil; recalling it on your own, days later, is
+            Each concept in your garden is a plant. Practice waters the soil; recalling it on your own, days later, is
             what makes it grow. When recall fades the plant shows it slowly, and one check brings it back.
           </p>
           <nav aria-label="On this page" className="world-chips mt-5">

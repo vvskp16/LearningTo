@@ -63,7 +63,7 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
                 <Link href="/" className="inline-flex min-h-6 items-center hover:underline">← Your garden</Link>
               </nav>
               <Link href={`/?at=s-${skillId}`} className="inline-flex min-h-6 items-center text-link underline underline-offset-4 hover:text-ink">
-                See it in your garden
+                See it on the map
               </Link>
             </div>
             <h1 className="page-title mt-2">{plot.skill.title}</h1>
