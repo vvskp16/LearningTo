@@ -60,7 +60,8 @@ export interface SceneEvents {
 export type PlantNeed = "plant" | "water" | "grow" | null;
 
 export function needOf(p: PlanetPlant): PlantNeed {
-  if (p.stage === 0) return "plant";
+  // An example plant is a picture of what could grow; the real one still waits to be planted.
+  if (p.stage === 0 || p.example) return "plant";
   if (p.due || p.wilted) return "water";
   // A ripe tree is done; it asks for nothing until it needs water again.
   return p.stage >= 7 ? null : "grow";

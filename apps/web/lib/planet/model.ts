@@ -4,6 +4,7 @@
  * a learner's progress only decides how each plant looks and how green each island is.
  */
 import { GROWTH_STAGES } from "@/lib/plant/lifecycle";
+import { stageWord } from "@/lib/plant/stage-words";
 import { pathTo, ROOT_ID, type SkillTree, type TreeNode } from "@/lib/tree/catalog";
 import type { LeafStatus } from "@/lib/tree/leaf";
 
@@ -26,6 +27,8 @@ export interface PlanetPlant {
   kind: PlantKind;
   /** The status line under the name, in the words the rest of the app uses. */
   line: string;
+  /** Drawn at a sample stage for a learner who has planted nothing yet; the real plant is unplanted. */
+  example?: true;
 }
 
 export interface PlanetIsland {
@@ -45,6 +48,8 @@ export interface PlanetModel {
   byId: Map<string, PlanetIsland>;
   /** Island id for each concept node id. */
   islandOf: Map<string, string>;
+  /** Nothing is planted yet, so the plants show an example garden in every stage. */
+  example?: true;
 }
 
 const WILTED = new Set(["wilting", "withering", "dormant"]);
@@ -113,6 +118,34 @@ export function buildPlanet(tree: SkillTree, leaves: Map<string, LeafStatus>, ne
     for (const p of plants) islandOf.set(p.id, island.id);
   }
   return { islands, byId, islandOf };
+}
+
+/**
+ * Before the first seed goes in, every plot would be bare earth and the planet would show nothing of what it grows
+ * into. So a learner with nothing planted sees an example garden: each island spreads its plants from seed to ripe
+ * fruit, starting at a different stage on each island so neighbours differ. Progress, checks and needs stay real
+ * (nothing earned, nothing due, everything waiting to be planted); only the drawings are samples. The first real
+ * seed ends the example everywhere at once.
+ */
+export function exampleGarden(model: PlanetModel): PlanetModel {
+  if (model.islands.some((i) => i.plants.some((p) => p.stage > 0))) return model;
+  const islands = model.islands.map((isl, k): PlanetIsland => {
+    const n = isl.plants.length;
+    const plants = isl.plants.map((p, i): PlanetPlant => {
+      const stage = (1 + ((Math.round((i * MAX_STAGE) / Math.max(1, n)) + k * 3) % MAX_STAGE)) as StageIndex;
+      return {
+        ...p,
+        stage,
+        wilted: false,
+        due: false,
+        kind: kindOf(stage, false),
+        line: `Example: ${stageWord(GROWTH_STAGES[stage - 1])}. ${p.line}`,
+        example: true,
+      };
+    });
+    return { ...isl, plants };
+  });
+  return { islands, byId: new Map(islands.map((i) => [i.id, i])), islandOf: model.islandOf, example: true };
 }
 
 /** What the planet shows for a selection in the tree: the whole planet, some islands, one island, or one plant. */

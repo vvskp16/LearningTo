@@ -10,7 +10,7 @@
  * users every island without spinning, and the List view stays one press away for everything else.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { buildPlanet, viewFor, type PlanetModel, type PlanetView } from "@/lib/planet/model";
+import { buildPlanet, exampleGarden, viewFor, type PlanetModel, type PlanetView } from "@/lib/planet/model";
 import { ROOT_ID, type SkillTree } from "@/lib/tree/catalog";
 import type { LeafStatus } from "@/lib/tree/leaf";
 import { NEED_ICON, PlanetScene, type Insets } from "./PlanetScene";
@@ -92,7 +92,7 @@ export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, onAct,
   const svgRef = useRef<SVGSVGElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const scene = useRef<PlanetScene | null>(null);
-  const model: PlanetModel = useMemo(() => buildPlanet(tree, leaves, needs), [tree, leaves, needs]);
+  const model: PlanetModel = useMemo(() => exampleGarden(buildPlanet(tree, leaves, needs)), [tree, leaves, needs]);
   const view: PlanetView = useMemo(() => viewFor(tree, model, selectedId), [tree, model, selectedId]);
   const [width, setWidth] = useState(0);
   const [news, setNews] = useState<News | null>(null);
@@ -143,7 +143,8 @@ export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, onAct,
   // Once per visit, compare the garden with how this browser last saw it; after that, keep that memory current so
   // what grows during the visit is not news next time. The plants that grew draw themselves in when first seen.
   useEffect(() => {
-    if (!memoryKey) return;
+    // The example garden is not the learner's, so it is neither news nor worth remembering.
+    if (!memoryKey || model.example) return;
     const plants = model.islands.flatMap((i) => i.plants);
     if (!compared.current) {
       compared.current = true;
@@ -181,7 +182,7 @@ export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, onAct,
     else return;
     e.preventDefault();
   };
-  const planted = model.islands.reduce((n, i) => n + i.plants.filter((p) => p.stage > 0).length, 0);
+  const planted = model.example ? 0 : model.islands.reduce((n, i) => n + i.plants.filter((p) => p.stage > 0).length, 0);
   const total = model.islands.reduce((n, i) => n + i.plants.length, 0);
 
   return (
@@ -193,9 +194,15 @@ export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, onAct,
           role="application"
           tabIndex={0}
           aria-roledescription="planet of islands"
-          aria-label={`A planet of ${model.islands.length} islands, one for each group of concepts. ${planted} of ${total} concepts planted. Arrow keys turn it; the island buttons below fly to each island.`}
+          aria-label={`A planet of ${model.islands.length} islands, one for each group of concepts. ${model.example ? `Nothing planted yet, so it shows an example garden in every stage.` : `${planted} of ${total} concepts planted.`} Arrow keys turn it; the island buttons below fly to each island.`}
           onKeyDown={onKey}
         />
+        {model.example && (
+          <p className="pl-news pl-example" role="note">
+            <svg viewBox="-11 -11 22 22" width={22} height={22} aria-hidden="true" dangerouslySetInnerHTML={{ __html: SPROUT_ICON }} />
+            <span><b>Example garden.</b> Plant a skill to start your own.</span>
+          </p>
+        )}
         {news && <NewsCard news={news} onShow={onSelect} onClose={() => setNews(null)} />}
         <div className="pl-zoom" role="group" aria-label="Zoom">
           <button type="button" aria-label="Zoom in" onClick={() => scene.current?.zoom(1.4)}>+</button>

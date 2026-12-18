@@ -3,7 +3,7 @@ import { buildTree, ROOT_ID } from "@/lib/tree/catalog";
 import { DEMO_CATALOG } from "@/lib/tree/fixtures";
 import type { LeafStatus } from "@/lib/tree/leaf";
 import { dot3, inCoast, islandRadius, makeIsland, plantSpots } from "./geometry";
-import { buildPlanet, islandNodes, kindOf, viewFor } from "./model";
+import { buildPlanet, exampleGarden, islandNodes, kindOf, viewFor } from "./model";
 
 const tree = buildTree(DEMO_CATALOG);
 const leaf = (stage: LeafStatus["stage"], health: LeafStatus["health"] = "lush", due = false): LeafStatus => ({
@@ -62,6 +62,33 @@ describe("islands", () => {
   it("names each kind of plant", () => {
     expect([0, 1, 3, 5, 6, 7].map((s) => kindOf(s as 0, false))).toEqual(["none", "seed", "grow", "bloom", "green", "ripe"]);
     expect(kindOf(6, true)).toBe("wilt");
+  });
+});
+
+describe("example garden", () => {
+  it("shows a learner with nothing planted every stage, while keeping progress and checks real", () => {
+    const empty = buildPlanet(tree, new Map(), new Map());
+    const ex = exampleGarden(empty);
+    expect(ex.example).toBe(true);
+    const stages = new Set(ex.islands.flatMap((i) => i.plants.map((p) => p.stage)));
+    expect(stages.has(0)).toBe(false);
+    expect(stages.has(1)).toBe(true);
+    expect(stages.has(7)).toBe(true);
+    for (const i of ex.islands) {
+      expect(i.progress).toBe(0);
+      expect(i.due).toBe(0);
+      expect(i.plants.every((p) => p.example && !p.due && !p.wilted)).toBe(true);
+      expect(ex.byId.get(i.id)).toBe(i);
+    }
+    // Neighbouring islands do not start at the same stage.
+    expect(ex.islands[0].plants[0].stage).not.toBe(ex.islands[1].plants[0].stage);
+  });
+
+  it("ends with the first real seed", () => {
+    const one = buildPlanet(tree, new Map([["lines-spaces", leaf("seed")]]), new Map());
+    const ex = exampleGarden(one);
+    expect(ex).toBe(one);
+    expect(ex.example).toBeUndefined();
   });
 });
 
