@@ -164,7 +164,7 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
           </fieldset>
         </section>
 
-        <section className="mt-auto border-t border-rule px-5 py-3" aria-label="What happened">
+        <section className="mt-auto border-t border-rule px-5 py-3 lg:col-span-2" aria-label="What happened">
           <div className="flex flex-wrap items-center justify-between gap-x-3">
             <h3 className="text-sm font-medium text-ink-2">What happened</h3>
             {/* 44 px tall so it is an easy tap on phones; still a quiet text action. */}
