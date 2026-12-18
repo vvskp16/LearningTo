@@ -68,11 +68,11 @@ function NewsCard({ news, onShow, onClose }: { news: News; onShow: (id: string) 
   );
 }
 
-/** Room the scene keeps clear for the glass bar, the info card, the zoom buttons and the island row. */
+/** Room the scene keeps clear for the info card, the zoom buttons and the island row. */
 function insetsFor(width: number, card: IslandPlanetProps["card"]): Insets {
   if (width < 640) return { left: 8, top: 12, right: 8, bottom: 84 };
   if (width < 1000) return { left: 16, top: 20, right: 68, bottom: 92 };
-  return { left: card === "side" ? 362 : 24, top: 76, right: 72, bottom: 96 };
+  return { left: card === "side" ? 362 : 24, top: 28, right: 72, bottom: 96 };
 }
 
 function Ring({ value, due }: { value: number; due: boolean }) {

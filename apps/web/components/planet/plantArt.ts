@@ -146,11 +146,11 @@ export const SCENERY = {
 
 /** Gradients the scene and the art share. Prefixed so they never clash with the rest of the page. */
 export const PLANET_DEFS = `
-<radialGradient id="pl-sky" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#0b2236"/><stop offset=".6" stop-color="#06131f"/><stop offset="1" stop-color="#03090f"/></radialGradient>
-<radialGradient id="pl-ocean" cx="38%" cy="34%" r="72%"><stop offset="0" stop-color="#1f7fa0"/><stop offset=".55" stop-color="#0e4c6e"/><stop offset="1" stop-color="#062a44"/></radialGradient>
-<radialGradient id="pl-atmo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7fd8ff" stop-opacity="0"/><stop offset=".86" stop-color="#7fd8ff" stop-opacity="0"/><stop offset=".915" stop-color="#7fd8ff" stop-opacity=".42"/><stop offset="1" stop-color="#7fd8ff" stop-opacity="0"/></radialGradient>
-<radialGradient id="pl-shade" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#010812" stop-opacity="0"/><stop offset=".5" stop-color="#010812" stop-opacity="0"/><stop offset="1" stop-color="#010812" stop-opacity=".62"/></radialGradient>
-<radialGradient id="pl-spec" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="pl-sky" cx="50%" cy="46%" r="72%"><stop offset="0" stop-color="#dcebee"/><stop offset=".5" stop-color="#e9efea"/><stop offset="1" stop-color="#f6f2ea"/></radialGradient>
+<radialGradient id="pl-ocean" cx="38%" cy="34%" r="72%"><stop offset="0" stop-color="#4fb4cf"/><stop offset=".55" stop-color="#2585ab"/><stop offset="1" stop-color="#155f86"/></radialGradient>
+<radialGradient id="pl-atmo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#9fd4e4" stop-opacity="0"/><stop offset=".86" stop-color="#9fd4e4" stop-opacity="0"/><stop offset=".915" stop-color="#9fd4e4" stop-opacity=".55"/><stop offset="1" stop-color="#9fd4e4" stop-opacity="0"/></radialGradient>
+<radialGradient id="pl-shade" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#0b2f45" stop-opacity="0"/><stop offset=".55" stop-color="#0b2f45" stop-opacity="0"/><stop offset="1" stop-color="#0b2f45" stop-opacity=".36"/></radialGradient>
+<radialGradient id="pl-spec" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 <linearGradient id="pl-land0" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#e0cc8e"/><stop offset=".6" stop-color="#bca263"/><stop offset="1" stop-color="#8f7a45"/></linearGradient>
 <linearGradient id="pl-land1" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#b6dc7c"/><stop offset=".55" stop-color="#7fb85a"/><stop offset="1" stop-color="#4f8a45"/></linearGradient>
 <linearGradient id="pl-land2" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#8fe07e"/><stop offset=".55" stop-color="#47a75a"/><stop offset="1" stop-color="#256f45"/></linearGradient>

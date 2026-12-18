@@ -43,9 +43,8 @@ const MEANINGS = [
 export const metadata = { title: "How skills grow · LearningTo" };
 
 /**
- * How skills grow: the same night world as Home, so the two pages read as one place. The same frame, title, glass
- * cards and plant look; each section is a card on the sea the island planet floats in, and every plant here is the
- * glasshouse plant you meet on the islands.
+ * How skills grow: the same daybreak look as Home, so the two pages read as one place. The same frame, title, white
+ * cards and plant look; each section is a card on the paper, and the plants are drawn in the journal look.
  */
 export default function GardenExplainer() {
   const stages = lifecycleSamples();
@@ -78,7 +77,7 @@ export default function GardenExplainer() {
           <ol tabIndex={0} aria-label="The seven growth stages" className="mt-6 flex snap-x gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-x-4 md:gap-y-8 md:overflow-visible md:pb-0 lg:grid-cols-7 lg:gap-x-3">
             {stages.map(({ stage, state }, i) => (
               <li key={stage} className="w-36 shrink-0 snap-start md:w-auto">
-                <Plant state={state} name="An example concept" seed="garden-example" look="glasshouse" phase={i * 0.45} size={180} className="mx-auto h-auto w-full" />
+                <Plant state={state} name="An example concept" seed="garden-example" phase={i * 0.45} size={180} className="mx-auto h-auto w-full" />
                 <p className="world-step mt-2">{i + 1}</p>
                 <h3 className="font-display text-lg font-bold leading-tight">{stageName(stage)}</h3>
                 <p className="mt-0.5 text-sm text-ink-2">{STAGE_EARNED_BY[stage]}</p>
@@ -101,7 +100,7 @@ export default function GardenExplainer() {
                 key={revived ? "revived" : daysSinceRecall}
                 className={`w-44 shrink-0 snap-start md:w-auto ${revived ? "md:border-l md:border-rule md:pl-3" : ""}`}
               >
-                <Plant state={state} name="An example concept" seed="garden-example" look="glasshouse" size={180} className="mx-auto h-auto w-full" />
+                <Plant state={state} name="An example concept" seed="garden-example" size={180} className="mx-auto h-auto w-full" />
                 <h3 className="mt-2 font-display text-lg font-bold">{revived ? "One check later" : HEALTH_LABEL[state.health]}</h3>
                 <p className="mb-2 text-sm text-ink-2">
                   {revived ? `Recalled alone, so it's lush, and it held long enough to ripen.` : `${daysSinceRecall} days without recall`}

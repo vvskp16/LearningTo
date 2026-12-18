@@ -304,11 +304,11 @@ export class PlanetScene {
     defs.innerHTML = PLANET_DEFS;
     const bg = el("g", {}, svg);
     el("rect", { width: "100%", height: "100%", fill: "url(#pl-sky)" }, bg);
-    const stars = el("g", {}, bg);
+    const stars = el("g", { class: "pl-stars" }, bg);
     const globe = el("g", {}, svg);
     this.atmo = el("circle", { fill: "url(#pl-atmo)" }, globe);
     this.ocean = el("circle", { fill: "url(#pl-ocean)" }, globe);
-    this.waves = el("path", { fill: "none", stroke: "#bfefff", "stroke-linecap": "round", opacity: 0.32 }, globe);
+    this.waves = el("path", { fill: "none", stroke: "#e6f7fb", "stroke-linecap": "round", opacity: 0.4 }, globe);
     const isles = el("g", {}, globe);
     const fish = el("g", { "pointer-events": "none" }, globe);
     const stand = el("g", {}, globe);
@@ -317,7 +317,7 @@ export class PlanetScene {
     const clouds = el("g", {}, globe);
     this.shade = el("circle", { fill: "url(#pl-shade)", "pointer-events": "none" }, globe);
     this.spec = el("ellipse", { fill: "url(#pl-spec)", "pointer-events": "none" }, globe);
-    this.rim = el("circle", { fill: "none", stroke: "#9fe6ff", "stroke-opacity": 0.28, "stroke-width": 1.5, "pointer-events": "none" }, globe);
+    this.rim = el("circle", { fill: "none", stroke: "#ffffff", "stroke-opacity": 0.45, "stroke-width": 1.5, "pointer-events": "none" }, globe);
     const plants = el("g", {}, svg);
     const birds = el("g", { "pointer-events": "none" }, svg);
     const labels = el("g", {}, svg);

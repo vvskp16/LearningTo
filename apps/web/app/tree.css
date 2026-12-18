@@ -35,8 +35,8 @@
 
 .tree-title {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 2.5rem);
-  font-weight: 700;
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.05;
   color: var(--color-ink);
@@ -120,19 +120,19 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   .tree-disclosure::before { transition: none; }
 }
 
-/* The one dark block on the page: today's action, in the header's deck colour with the saffron button. */
+/* Today's action: a white card with the plant it is about and the one green button. */
 .tree-today {
-  border-radius: 14px;
-  background: var(--color-deck);
+  border-radius: 16px;
+  background: var(--color-surface);
   padding: 1.25rem 1.25rem 1.25rem;
-  color: var(--color-on-deck);
+  color: var(--color-ink);
 }
 .tree-today-subject {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   margin-top: 1rem;
-  border-top: 1px solid var(--color-deck-rule);
+  border-top: 1px solid var(--color-rule);
   padding-top: 0.9rem;
 }
 .tree-today-plant {
@@ -144,29 +144,22 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   border-radius: 999px;
   background: var(--tree-stage-bg);
 }
-.tree-today-action {
-  border-color: #c98512;
-  box-shadow: none;
-}
+.tree-today-action { box-shadow: none; }
 
-/* ---- map: a dark scene with glass over it */
+/* ---- map: the planet's window, with no frame around it */
 .tree-layout { --scene-h: clamp(720px, calc(100vh - 190px), 780px); }
 .tree-map-wrap { position: relative; }
 .tree-map {
   position: relative;
   height: var(--scene-h);
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 52% 50% at 58% 44%, rgb(30 92 96 / 0.34), transparent 70%),
-    radial-gradient(ellipse 60% 22% at 50% 98%, rgb(127 214 207 / 0.14), transparent 75%),
-    linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px) 0 0 / 44px 44px,
-    linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px) 0 0 / 44px 44px,
-    #06141b;
+  border-radius: 28px;
+  background: #eef1ec;
   touch-action: none;
   cursor: grab;
   user-select: none;
 }
-@media (max-width: 639px) { .tree-layout { --scene-h: clamp(360px, 52vh, 460px); } }
+@media (max-width: 639px) { .tree-layout { --scene-h: clamp(380px, 56vh, 480px); } .tree-map { border-radius: 20px; } }
 .tree-map:active { cursor: grabbing; }
 .tree-leaf { cursor: pointer; }
 .tree-vig {
@@ -451,7 +444,7 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
     position: fixed;
     inset: 0;
     z-index: 39;
-    background: rgb(14 47 54 / 0.45);
+    background: rgb(30 38 34 / 0.25);
   }
   .tree-sheet {
     position: fixed;
@@ -469,67 +462,39 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   }
 }
 
-/* ---- night: the colours and glass live in app/world.css (.world); the rules below are the map's wide layout. */
-
-/* On wide screens the tree's top bar floats over the scene like the mockup's glass header. */
-@media (min-width: 1024px) {
-  .tree-night .tree-browser .tree-bar {
-    position: absolute; z-index: 6; left: 12px; right: 12px; top: 12px;
-    border: 1px solid var(--glass-edge); border-radius: 14px; background: var(--glass);
-    backdrop-filter: blur(14px); box-shadow: 0 10px 36px rgb(0 0 0 / 0.35); min-height: 52px;
-  }
-  .tree-night .tree-layout[data-view="tree"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
-}
-
-/* Tree view lays the scene across the page, with today's action and the side panels under it. */
-@media (min-width: 1024px) {
-  .tree-layout[data-view="tree"],
-  .tree-layout[data-view="tree"][data-info="open"] {
-    grid-template-columns: 340px minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    grid-template-areas: "browser browser" "today side";
-    align-items: start;
-  }
-  .tree-layout[data-view="tree"] .tree-info { display: block; grid-area: browser; z-index: 7; align-self: start; justify-self: start; margin: 76px 0 0 16px; width: 330px; pointer-events: none; }
-  .tree-layout[data-view="tree"] .tree-sheet { position: static; pointer-events: auto; }
-}
-@media (min-width: 1024px) and (max-width: 1180px) {
-  .tree-layout[data-view="tree"] .tree-info { width: 290px; }
-}
-
 /* the glass info card */
 .tree-glass-card { padding: 16px 18px 18px; border-radius: 16px; }
 @media (min-width: 1024px) {
   .tree-info[data-glass] .tree-glass-card { max-height: calc(var(--scene-h) - 76px - 156px); overflow-y: auto; }
 }
-.tree-glass-icon { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 14px; background: radial-gradient(circle, rgb(255 200 140 / 0.18), transparent 70%); }
-.tree-glass-stage { font-size: 14px; font-weight: 700; color: #ffd9a3; margin-top: 2px; }
-.tree-seg { height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.16); }
-.tree-seg.on { background: linear-gradient(90deg, #2fd0bd, #a6f09a); }
-.tree-rel-k { width: 82px; font-size: 13px; font-weight: 700; color: #d6ecea; }
+.tree-glass-icon { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 14px; background: var(--tree-stage-bg); }
+.tree-glass-stage { font-size: 14px; font-weight: 600; color: var(--color-grow); margin-top: 2px; }
+.tree-seg { height: 6px; border-radius: 3px; background: var(--color-sunk); }
+.tree-seg.on { background: linear-gradient(90deg, #3f8f62, #8cc26a); }
+.tree-rel-k { width: 82px; font-size: 13px; font-weight: 600; color: var(--color-ink-2); }
 .tree-chip {
   display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 11px; border-radius: 999px;
-  font-size: 13px; background: rgb(255 255 255 / 0.08); border: 1px solid var(--glass-edge); color: #aef2e8; text-align: left;
+  font-size: 13px; background: var(--color-surface); border: 1px solid var(--color-rule); color: var(--color-grow); text-align: left;
 }
-.tree-chip:hover { background: rgb(255 255 255 / 0.16); color: #fff; }
-.tree-close { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--glass-edge); color: var(--color-ink-2); font-size: 20px; }
-.tree-close:hover { background: rgb(255 255 255 / 0.1); }
+.tree-chip:hover { border-color: var(--color-grow); background: var(--color-grow-bg); }
+.tree-close { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--color-rule); color: var(--color-ink-2); font-size: 20px; }
+.tree-close:hover { background: var(--color-sunk); }
 @media (max-width: 1023px) { .tree-close { width: 44px; height: 44px; } }
 .tree-act {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 10px;
-  font-size: 15px; font-weight: 700; border: 1px solid var(--glass-edge);
+  font-size: 15px; font-weight: 600; border: 1px solid var(--color-rule);
 }
-.tree-act-primary { background: linear-gradient(180deg, #38dcc9, #22b6a5); color: #03262b; border-color: #6af0e0; box-shadow: 0 4px 18px rgb(47 208 189 / 0.3); }
-.tree-act-primary:hover { background: linear-gradient(180deg, #5eebd9, #2fc7b5); }
+.tree-act-primary { background: var(--color-action); color: var(--color-on-action); border-color: var(--color-action-edge); }
+.tree-act-primary:hover { background: var(--color-deck-2); }
 .tree-act-primary:disabled { opacity: 0.5; }
-.tree-act-secondary { background: rgb(255 255 255 / 0.07); color: var(--color-ink); }
-.tree-act-secondary:hover { background: rgb(255 255 255 / 0.14); }
+.tree-act-secondary { background: var(--color-surface); color: var(--color-ink); }
+.tree-act-secondary:hover { background: var(--color-sunk); }
 
 @media (max-width: 1023px) {
-  .tree-info[data-glass] .tree-sheet-backdrop { background: rgb(2 9 13 / 0.35); }
+  .tree-info[data-glass] .tree-sheet-backdrop { background: rgb(30 38 34 / 0.22); }
   .tree-info[data-glass] .tree-sheet { max-height: 56vh; padding: 0; }
   .tree-info[data-glass] .tree-sheet .tree-glass-card {
-    border-radius: 22px 22px 0 0; background: rgb(8 28 34 / 0.92); padding: 12px 18px 18px;
+    border-radius: 22px 22px 0 0; background: var(--color-surface); padding: 12px 18px 18px;
   }
 }
 
@@ -543,12 +508,12 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   .tree-layout[data-view="tree"] { grid-template-areas: "browser" "today" "side"; }
 }
 .tree-grab { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 36px; gap: 2px; margin: -6px 0 4px; }
-.tree-grab-bar { width: 40px; height: 4px; border-radius: 3px; background: rgb(255 255 255 / 0.32); }
+.tree-grab-bar { width: 40px; height: 4px; border-radius: 3px; background: var(--color-rule); }
 .tree-grab-text { font-size: 13px; font-weight: 600; color: var(--color-link); }
 .tree-info[data-peek] .tree-detail-more { display: none; }
 @media (max-width: 1023px) {
   .tree-info[data-peek] .tree-sheet { max-height: none; overflow: visible; }
-  .tree-info[data-peek] .tree-glass-card { padding-top: 6px; box-shadow: 0 -10px 30px rgb(0 0 0 / 0.45); }
+  .tree-info[data-peek] .tree-glass-card { padding-top: 6px; box-shadow: 0 -10px 30px rgb(30 38 34 / 0.16); }
   .tree-info[data-peek] .tree-glass-card header { margin-top: 0; }
   .tree-info[data-peek] .tree-glass-card .tree-close { position: absolute; right: 14px; top: 38px; }
 }
@@ -584,79 +549,39 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 .tree-pill[data-hidden] { opacity: 0; }
 .tree-pill[data-hidden]:focus-visible { opacity: 1; }
 
-/* ---- night, wide screens: the tree fills the screen like the target (design/reference/tree/minimum-target.webp).
-   One slim top bar carries the logo, breadcrumb, search and main links; the concept card, mini-map and controls float
-   over the scene; "what to do now", the legend and the side panels follow below the first screen. */
-@media (min-width: 1024px) {
-  .tree-shell:has(.tree-night) > header > div { max-width: none; }
-  .tree-frame.tree-night { --glass: rgb(24 43 58 / 0.88); --glass-edge: rgb(150 220 230 / 0.2); --color-surface: rgb(24 43 58 / 0.9); }
-  .tree-night .tree-map { background-color: #061826; }
-  .tree-frame.tree-night { max-width: none; padding: 0 0 3rem; position: relative; }
-  .tree-night .tree-top { position: absolute; z-index: 7; top: -46px; left: 36.6%; width: min(262px, 20vw); display: block; padding: 0; }
-  .tree-night .tree-top > div:first-child {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-  }
-  .tree-night .tree-top .tree-search { max-width: none; }
-  .tree-night .tree-layout { display: flex; flex-direction: column; margin-top: 0; position: relative; --scene-h: calc(100vh - 62px); }
-  .tree-night .tree-browser { order: -1; border: 0; border-radius: 0; overflow: visible; }
-  .tree-night .tree-browser .tree-bar {
-    position: absolute; z-index: 7; top: -50px; left: 180px; right: auto; width: calc(36.6% - 196px);
-    border: 0; border-radius: 0; background: transparent; backdrop-filter: none; box-shadow: none; min-height: 44px;
-    flex-wrap: nowrap; padding: 0;
-  }
-  .tree-night .tree-bar nav ol { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
-  .tree-night .tree-browser .tree-bar nav, .tree-night .tree-browser .tree-bar nav button { color: #cfe3e6; }
-  .tree-night .tree-browser .tree-bar nav [aria-current] { color: #fff; }
-  .tree-night .tree-bar nav li:not(:nth-last-child(-n + 3)) { display: none; }
-  .tree-night .tree-layout[data-view="tree"] .tree-info { position: absolute; z-index: 5; left: 16px; top: 26px; margin: 0; width: 344px; }
-  .tree-night .tree-today { width: min(69rem, calc(100% - 3rem)); margin: 1.5rem auto 0; }
-  .tree-night .tree-side { width: min(72rem, 100%); margin: 1.5rem auto 0; padding-inline: 1.5rem; }
-  /* the main links give way to the progress line, the checks and the learner, as in the target; Today stays one tap away */
-  .tree-shell:has(.tree-night) > header nav[aria-label="Main"] { display: none; }
-  .tree-night .tree-hud {
-    position: absolute; z-index: 7; top: -50px; right: 28px; height: 44px;
-    display: flex; align-items: center; gap: 18px; color: #cfe3e6; font-size: 14px;
-  }
-  .tree-hud-stages { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-  .tree-hud-stages b { color: #fff; font-weight: 600; }
-  .tree-hud-bar { display: block; width: 124px; height: 6px; border-radius: 3px; background: rgb(150 220 230 / 0.18); overflow: hidden; }
-  .tree-hud-bar > span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #6fe0c8, #c7f0a0); }
-  .tree-hud-checks {
-    display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 9px; white-space: nowrap;
-    font-weight: 600; color: #f6c76a; background: rgb(246 199 106 / 0.12); border: 1px solid rgb(246 199 106 / 0.6);
-  }
-  a.tree-hud-checks:hover { background: rgb(246 199 106 / 0.2); }
-  .tree-hud-checks[data-none] { color: #cfe3e6; background: transparent; border-color: rgb(150 220 230 / 0.25); font-weight: 500; }
-  .tree-hud-me {
-    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
-    background: #2a9bc0; color: #fff; font-weight: 700; font-size: 15px;
-  }
-}
-.tree-hud { display: none; }
-@media (min-width: 1024px) { .tree-night .tree-hud { display: flex; } }
-.tree-zone-pill { min-height: 46px; padding: 0 1.4rem; }
-.tree-zone-pill > span { font-size: 18px; letter-spacing: 0.1em; }
-@media (min-width: 1024px) {
-  /* the target's deep teal button: the glow belongs to the tree, not the card */
-  .tree-night .tree-act-primary { background: #1d7f95; color: #fff; border-color: #2a96ad; box-shadow: none; }
-  .tree-night .tree-act-primary:hover { background: #2390a8; }
-}
 
-/* ---- the details pane. Elsewhere it dissolves into the layout grid; on a wide screen in the island view the
-   planet keeps the left of the first screen and the pane fills the right, so nothing has to float over the scene
-   and nothing important waits below the fold. */
+/* ---- the island view, at every width: no card around the planet. The breadcrumb and view switch sit above its
+   window as plain text, and the legend is a quiet line under it. */
+.tree-night .tree-browser { background: transparent; border: 0; box-shadow: none; overflow: visible; border-radius: 0; }
+.tree-night .tree-browser .tree-bar { border: 0; padding: 0 0 0.75rem; }
+.tree-night .tree-browser .tree-foot { border: 0; padding: 0.65rem 0.25rem 0; }
+
+/* Elsewhere the details pane dissolves into the layout grid. */
 .tree-pane { display: contents; }
+
+/* How far the skill in view has grown, beside the view switch. */
+.tree-hud { display: none; }
+.tree-hud-stages { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 13px; color: var(--color-ink-3); }
+.tree-hud-stages b { color: var(--color-ink); font-weight: 600; }
+.tree-hud-bar { display: block; width: 96px; height: 5px; border-radius: 3px; background: var(--color-sunk); overflow: hidden; }
+.tree-hud-bar > span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #3f8f62, #8cc26a); }
+
+/* ---- wide screens: the planet keeps the left and a quiet column fills the right, so nothing floats over the
+   scene and today's task is on the first screen. */
 @media (min-width: 1024px) {
+  .tree-shell:has(.tree-night) > header > div { max-width: 88rem; }
+  .tree-frame.tree-night { max-width: 88rem; }
+  .tree-night .tree-top { grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 400px); gap: 28px; }
+  .tree-night .tree-layout { --scene-h: clamp(560px, calc(100vh - 230px), 820px); }
   .tree-night .tree-layout[data-view="tree"] {
-    display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 420px); grid-template-areas: none;
-    gap: 0; align-items: start;
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 400px); grid-template-areas: none;
+    gap: 28px; align-items: start;
   }
   .tree-night .tree-layout[data-view="tree"] .tree-browser { grid-column: 1; grid-row: 1; }
-  .tree-night .tree-layout[data-view="tree"] .tree-browser .tree-bar { width: calc(36.6vw - 196px); }
   .tree-night .tree-layout[data-view="tree"] .tree-pane {
-    grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 14px;
-    height: var(--scene-h); overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px 24px 10px;
-    scrollbar-width: thin; scrollbar-color: rgb(150 220 230 / 0.25) transparent;
+    grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 16px;
+    max-height: calc(var(--scene-h) + 88px); overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px 20px;
+    scrollbar-width: thin; scrollbar-color: var(--color-rule) transparent;
   }
   .tree-night .tree-layout[data-view="tree"] .tree-pane > * { width: auto; margin: 0; padding-inline: 0; }
   .tree-night .tree-layout[data-view="tree"] .tree-pane .tree-info {
@@ -664,5 +589,6 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   }
   .tree-night .tree-layout[data-view="tree"] .tree-pane .tree-sheet { position: static; }
   .tree-night .tree-layout[data-view="tree"] .tree-pane .tree-info[data-glass] .tree-glass-card { max-height: none; overflow: visible; }
-  .tree-night .tree-layout[data-view="tree"] .tree-pane .tree-side { gap: 14px; }
+  .tree-night .tree-layout[data-view="tree"] .tree-pane .tree-side { gap: 16px; }
+  .tree-night .tree-hud { display: flex; align-items: center; gap: 16px; margin-left: auto; }
 }

@@ -91,7 +91,7 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
           <span className="font-mono text-2xl text-ink">Day {day}</span>
           <span className="text-sm text-ink-3">{name}</span>
         </div>
-        <Plant state={state} name={name} look="glasshouse" size={400} waterKey={waterKey} pulseKey={pulseKey} className="h-auto w-full max-w-100" />
+        <Plant state={state} name={name} size={400} waterKey={waterKey} pulseKey={pulseKey} className="h-auto w-full max-w-100" />
         <p className="sr-only" aria-live="polite">
           {`${stageName(state.stage)}, ${HEALTH_LABEL[state.health].toLowerCase()}.`}
         </p>

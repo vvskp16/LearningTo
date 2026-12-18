@@ -398,7 +398,6 @@ export function SkillTreeHome() {
         </div>
         <TreeSearch tree={tree} leaves={leaves} onChoose={(id) => select(id, "search")} onBrowse={() => select(ROOT_ID, "search")} />
       </div>
-      {night && <TreeHud tree={tree} leaves={leaves} at={selected.id} due={garden.due.length} name={garden.learner.name} />}
 
       {actionError && !sheetOpen && <Problem message={actionError} />}
       {notice && (
@@ -428,6 +427,7 @@ export function SkillTreeHome() {
                 )}
               </ol>
             </nav>
+            {night && <TreeHud tree={tree} leaves={leaves} at={selected.id} />}
             <div role="group" aria-label="View" className="tree-toggle">
               <button type="button" aria-pressed={view === "tree"} onClick={() => chooseView("tree")}>
                 <BranchIcon size={13} /> Tree
@@ -466,7 +466,7 @@ export function SkillTreeHome() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-rule/70 px-4 py-2.5 text-[13px] text-ink-3">
+          <div className="tree-foot flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-rule/70 px-4 py-2.5 text-[13px] text-ink-3">
             {view === "list" && <>
             <span className="flex items-center gap-1.5"><BranchIcon size={13} /> Branch · group</span>
             {KEY_ENTRIES.map((entry) => (
@@ -603,7 +603,7 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
     body = nextDue ? (
       <>
         Next check {whenDue(nextDue, now)}.{" "}
-        <button type="button" className="inline-flex min-h-6 items-center font-medium text-sky underline underline-offset-4 hover:text-on-deck" onClick={() => downloadCheckEvent(nextDue, now)}>
+        <button type="button" className="inline-flex min-h-6 items-center font-medium text-link underline underline-offset-4 hover:text-ink" onClick={() => downloadCheckEvent(nextDue, now)}>
           Add it to my calendar
         </button>
       </>
@@ -613,16 +613,16 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
   }
   return (
     <section aria-labelledby="today-h" className="tree-today">
-      <h2 id="today-h" tabIndex={-1} className="font-display text-[1.6rem] font-bold leading-[1.1] tracking-[-0.01em] outline-none">{title}</h2>
-      <p className="mt-2 text-[15px] leading-snug text-on-deck-2">{body}</p>
+      <h2 id="today-h" tabIndex={-1} className="font-display text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.01em] outline-none">{title}</h2>
+      <p className="mt-2 text-[15px] leading-snug text-ink-2">{body}</p>
       {subject && (
         <div className="tree-today-subject">
           <span className="tree-today-plant" aria-hidden="true">
             <StageIcon stage={subject.stage} health={subject.health} size={30} />
           </span>
           <span className="min-w-0">
-            <span className="block truncate font-semibold text-on-deck">{subject.name}</span>
-            <span className="block text-[13px] text-on-deck-2">{subject.line}</span>
+            <span className="block truncate font-semibold text-ink">{subject.name}</span>
+            <span className="block text-[13px] text-ink-3">{subject.line}</span>
           </span>
         </div>
       )}

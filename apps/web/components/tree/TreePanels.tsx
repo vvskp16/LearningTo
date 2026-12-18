@@ -11,7 +11,7 @@ import { NOT_PLANTED, STAGE_PICTURE, stageName, stageWord } from "@/lib/plant/st
 import { btn } from "@/lib/ui";
 import { BranchIcon, StageIcon } from "./StageGlyph";
 
-/** The dark button the tree uses for a leaf's main action; saffron stays with "Start checks". */
+/** The deep green button the tree uses for a leaf's main action. */
 export const strongBtn =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-deck px-4 py-2.5 text-sm font-semibold text-on-deck hover:bg-deck-2 disabled:cursor-not-allowed disabled:opacity-45";
 
@@ -184,7 +184,7 @@ export function LeafDetail({
         if (!id) return null;
         return (
           <li key={c.id}>
-            <button type="button" className="inline-flex min-h-6 items-center text-left text-sm font-medium text-link underline underline-offset-4 hover:text-on-deck" onClick={() => onSelect(id)}>
+            <button type="button" className="inline-flex min-h-6 items-center text-left text-sm font-medium text-link underline underline-offset-4 hover:text-ink" onClick={() => onSelect(id)}>
               {c.title}
             </button>
             {mark && unpractisedIds.has(c.id) && <span className="text-[13px] text-ink-3"> · not practised yet</span>}

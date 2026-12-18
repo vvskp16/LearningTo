@@ -29,7 +29,7 @@ export interface PlantProps {
   waterKey?: number;
   /** Change to play a small reward: an unaided recall. */
   pulseKey?: number;
-  /** The drawing style; the app uses the night glasshouse unless a page asks for the journal. */
+  /** The drawing style; the app uses the paper journal unless a page asks for the night glasshouse. */
   look?: PlantLook;
   /** Draw the look's backdrop behind the plant. */
   framed?: boolean;
@@ -62,7 +62,7 @@ export function Plant({ state, name, seed, size = 200, waterKey, pulseKey, look,
   const growth = state.stageIndex;
   const health = state.recall === null ? 0 : HEALTH_BANDS.indexOf(state.health);
   const variant = variantOf(seed ?? name);
-  const theLook = look ?? "glasshouse";
+  const theLook = look ?? "journal";
   const latest = useRef({ growth, health });
   latest.current = { growth, health };
   const shown = useRef({ growth, health });

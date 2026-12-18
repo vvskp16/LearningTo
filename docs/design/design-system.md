@@ -7,7 +7,7 @@ Status: living specification, v0.1. Approved items describe what the app does to
 - **Two kinds of rule.** **Approved** rules bind all UI work now. **Proposed** rules are recommendations: maintenance work must not apply them, and a redesign may adopt them only after approval. **Defect** marks something that breaks an approved rule; fix it when you touch that screen.
 - **Purpose.** Help self-directed adults build skills they can still use after time away. Every screen serves one of five journeys, and the unaided check is the moment that matters most.
 - **Feel.** Calm, competent and honest. Progress is earned, a lapse is forgiven, and nothing pressures the learner to keep a streak.
-- **Keep.** Plant illustrations that encode real learning state, one saffron primary action per screen, a separate help colour, Space Grotesk with IBM Plex Sans, the focus ring, and reduced-motion support.
+- **Keep.** Plant illustrations that encode real learning state, one primary action per screen (leaf green since the Daybreak look), a separate help colour, Fraunces for display with IBM Plex Sans, the focus ring, and reduced-motion support.
 - **Improve (proposed).** One page width and canvas colour, a fixed type scale with 16 px body text, three radii and three elevations, disabled states that do not rely on opacity, and retiring generic treatments (monospace caps eyebrows, middle-dot strings, arrow-suffixed buttons).
 - **Home is Today (approved).** One `AppHeader`, then today's mission beside the rotating 3D tree, which shows one earned stage per planted concept. The mission is the page's h1 and holds its only saffron action, chosen from the learner's state (`lib/home/mission.ts`); a concept whose last check missed is offered for relearning first. The hero holds the page's only tree, with a ring on markers whose check is ready. Progress (the action card, progress by area with a link to `/tree`, next checks) and skill beds follow. The catalog map and List view live at `/tree`. See [Home: Today](#home-today-approved-2026-12-14).
 - **One stage vocabulary (approved).** Every screen takes stage words from `apps/web/lib/plant/stage-words.ts`: a picture name plus what it proves. See [Stage vocabulary](#stage-vocabulary-approved-2026-12-16).
@@ -51,7 +51,7 @@ The **check** is the product's proof. Its success measure is 30-day unaided succ
 
 **Approved.**
 - Plants are drawn from shapes by `components/plant/engine.ts`, from the learner's real lifecycle state. They are the product's distinctive element. On `/tree` the [tree screen spec](tree-screen-spec.md) replaces this with painted stage images.
-- Saffron (`action`) is reserved for the single primary action on a screen.
+- `action` (leaf green #2a6849 under `.world`) is reserved for the single primary action on a screen.
 - Help uses its own teal-blue (`help`, `help-bg`), so asking for help never looks like the main action.
 - Space Grotesk for display headings, IBM Plex Sans for everything else.
 
@@ -159,7 +159,7 @@ Nothing under 13 px. Body copy that a learner reads in full (problems, feedback,
 ## Navigation and components
 
 **Approved components.**
-- `AppHeader`: Home and How skills grow, as night glass (`.app-bar` in app/world.css). Plants use the night glasshouse look everywhere; the Day/Night switch was retired on 2026-12-18.
+- `AppHeader`: a quiet line on the page paper, no band: sprout mark, "LearningTo" in Fraunces, Home and How skills grow as plain links with a small green dot under the current one (`.app-bar` in app/world.css). Every page uses the Daybreak tokens in `.world`; plants use the journal look everywhere. The night look and the Day/Night switch were retired on 2026-12-18.
 - Breadcrumbs.
 - `lib/ui.ts` buttons:
   - `primary`: saffron, one per screen.
@@ -294,6 +294,7 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 
 | Date | Decision | Status | Rationale |
 | --- | --- | --- | --- |
+| 2026-12-18 | Daybreak: retire the night look. Warm paper pages (#f6f2ea), white cards with a hairline and soft shadow, leaf green for the one primary action, Fraunces display type, a header with no band, and the planet window without frames or stars so the blue globe is the one rich thing on the page | Implemented for review | Founder review: the dark header and home dominated the UI and the colours; asked for a cleaner, calmer, more creative look. |
 | 2026-12-16 | Tree look matched to the founder's target image (`design/samples/tree-look/`): on Today and `/tree`, a smooth warm-brown tapered tree with few opaque, muted leaves drawn behind the wood; stage plants as gradient art (`components/tree/PlantArt.tsx`) sized about 70 px at 1280; a white name plus one stage-coloured line ("Blossom · Recalled") beside each plant, going name-only or hidden rather than drifting; area names that yield to labels; a thin warm-to-cyan lit path from the trunk to the selected plant; a teal halo and ring on the selected plant; glass card, controls bar and (on `/tree`) a mini-map. On phones `/tree` opens a non-modal peek sheet that expands with More. This supersedes the bark fissures in the 2026-12-15 realistic-wood rule and the "no glow" note on the glyph set: a static glow on the path and halo is allowed, with no animation loops or particles | Approved (founder) | The founder judged the first build far from the target and asked to fix the look itself, then set leaf density: "keep only few leaves ... opaque, just stay in background giving full tree feeling". Our stage words, "Needs X first" (no padlocks) and "Faded" (not Wilted) stay; no %, Mastered or streaks. |
 | 2026-12-16 | One stage vocabulary from `lib/plant/stage-words.ts` (picture name plus meaning), one key for both trees, next steps worded as goals, no recall claim before a check holds | Approved (founder task) | The same stage had different names on Today, `/tree`, `/skills`, `/garden` and in the check log, and practice alone read as proof of recall. |
 | 2026-12-16 | `/tree` takes in the approved redesign items: an info card left of the tree from 1024 px (the modal sheet on phones) with stage and meaning, "Needs first", "Opens next", the next step and one action; one controls bar (Zoom out, Zoom in, Reset view, Flat view) over the tree's bottom-right from 640 px and under it on phones, 44 px targets; soft "Needs <X> first" on the card and sign for an unpractised concept, never a lock; "Most faded" on the Today card only for a concept that had held a check and is now due | Approved (founder, redesign brief) | The founder approved the outside redesign's inspector, controls and soft prerequisites, adapted to our rules. Rotate is not built: `/tree` is a flat map with no turning view. Prerequisites come from planted skills only, so an unplanted concept shows none. |

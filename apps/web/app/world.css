@@ -1,82 +1,82 @@
 /*
- * One world for every page: the night sea the island planet floats in.
- * The root layout puts .world-shell and .world on <body>: .world-shell paints the sea and .world swaps the colour
- * tokens, so every bg-surface, text-ink or border-rule turns to night glass on every page. The app bar (.app-bar)
- * floats as glass on wide screens. Pages share the same frame, title, glass cards and chips, so they read as one place.
+ * Daybreak: one calm look for every page.
+ * Warm paper, white cards with hairline edges, and one garden green for links, growth and the main action.
+ * The island planet is the only rich, saturated thing on screen; everything around it stays quiet.
+ * The root layout puts .world-shell and .world on <body>: .world-shell paints the paper and .world sets the colour
+ * tokens, so every bg-surface, text-ink or border-rule follows on every page. Amber is kept for "a check is ready".
  */
 .world-shell {
   min-height: 100vh;
   background:
-    radial-gradient(120% 60% at 50% -12%, rgb(28 92 104 / 0.45), transparent 60%),
-    #05131d;
-  color-scheme: dark;
+    radial-gradient(110% 46% at 50% -8%, #fdfbf6, transparent 70%),
+    var(--color-canvas);
+  color-scheme: light;
 }
-.app-bar { background: rgb(11 31 40 / 0.96); }
-@media (min-width: 1024px) {
-  .app-bar {
-    position: relative; margin: 8px 12px 0; border-radius: 14px;
-    background: rgb(22 42 56 / 0.94); border: 1px solid rgb(150 220 230 / 0.18);
-  }
-  .app-bar > div { height: 52px; padding-block: 0; }
-  .world { --glass: rgb(24 43 58 / 0.88); --glass-edge: rgb(150 220 230 / 0.2); --color-surface: rgb(24 43 58 / 0.9); }
+
+/* The header has no bar: the mark, the name and two quiet links sit on the paper. */
+.app-bar { background: transparent; }
+.app-nav a { position: relative; }
+.app-nav a[aria-current="page"]::after {
+  content: ""; position: absolute; left: 50%; bottom: 0; width: 5px; height: 5px; margin-left: -2.5px;
+  border-radius: 50%; background: var(--color-grow);
 }
 
 .world {
-  --glass: rgb(11 33 39 / 0.7);
-  --glass-edge: rgb(150 230 222 / 0.22);
-  --tree-ready: #f5b13a;
-  --tree-recent: #f0b25a;
-  --color-canvas: #041218;
-  --color-surface: rgb(11 33 39 / 0.78);
-  --color-sunk: rgb(255 255 255 / 0.07);
-  --color-rule: rgb(150 230 222 / 0.22);
-  --color-rule-strong: rgb(150 230 222 / 0.55);
-  --color-ink: #eaf6f4;
-  --color-ink-2: #c9e0de;
-  --color-ink-3: #a9c7c5;
-  --color-link: #8fe8dc;
-  --color-help: #ffd48a;
-  --color-grow: #5fd9a8;
-  --color-deck: #17505a;
-  --color-deck-2: #1d6170;
-  --color-deck-rule: rgb(150 230 222 / 0.3);
-  --color-help-bg: rgb(143 232 220 / 0.12);
-  --color-attn: #ffcf7a;
-  --color-action-edge: #f5a524;
-  --tree-stage-bg: rgb(255 200 140 / 0.12);
+  --glass: rgb(255 255 255 / 0.92);
+  --glass-edge: rgb(30 38 34 / 0.1);
+  --card-shadow: 0 1px 2px rgb(30 38 34 / 0.04), 0 10px 28px -16px rgb(30 38 34 / 0.18);
+  --tree-ready: #e0962a;
+  --tree-recent: #c47f12;
+  --color-canvas: #f6f2ea;
+  --color-surface: #ffffff;
+  --color-sunk: #f2ede3;
+  --color-rule: #e4dccd;
+  --color-rule-strong: #8b897d;
+  --color-ink: #1e2622;
+  --color-ink-2: #47514b;
+  --color-ink-3: #5d6761;
+  --color-link: #2a6849;
+  --color-help: #2d6176;
+  --color-help-bg: #e9f1f2;
+  --color-grow: #2a6849;
+  --color-grow-bg: #e8f0e9;
+  --color-deck: #24543e;
+  --color-deck-2: #2d644b;
+  --color-deck-rule: rgb(255 255 255 / 0.25);
+  --color-on-deck: #ffffff;
+  --color-on-deck-2: #d8e7dd;
+  --color-sky: #d8e7dd;
+  --color-attn: #8a5200;
+  --color-action: #2a6849;
+  --color-action-edge: #1f4f37;
+  --color-on-action: #ffffff;
+  --tree-stage-bg: #f2ede1;
   color: var(--color-ink);
 }
-.world :focus-visible { outline-color: #fff; }
-.world .tree-title { color: #eaf6f4; }
-.world .tree-card { background: var(--glass); border-color: var(--glass-edge); backdrop-filter: blur(14px); }
-.world .tree-browser { background: #06141b; border-radius: 16px; position: relative; }
-.world .tree-today { border: 1px solid var(--glass-edge); }
-.world .tree-count { background: rgb(255 255 255 / 0.08); color: #aef2e8; }
-.world .tree-row[aria-current="true"] { background: rgb(47 208 189 / 0.14); box-shadow: inset 3px 0 0 #5fe3d2; }
-.world .tree-row-icon { background: rgb(255 255 255 / 0.07); }
-.world .tree-toggle { background: rgb(255 255 255 / 0.06); border-color: var(--glass-edge); }
-.world .tree-toggle button[aria-pressed="true"] { background: rgb(255 255 255 / 0.16); color: #fff; box-shadow: none; }
-.world .tree-chip-btn { background: rgb(255 255 255 / 0.07); border-color: var(--glass-edge); }
-.world .tree-search-pop { background: #0b2128; }
-.world .tree-search-option[aria-selected="true"] { background: rgb(47 208 189 / 0.16); }
-
+.world :focus-visible { outline-color: var(--color-grow); }
+.world .tree-card { background: var(--color-surface); border: 1px solid var(--color-rule); box-shadow: var(--card-shadow); }
+.world .tree-today { background: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-rule); box-shadow: var(--card-shadow); }
+.world .tree-count { background: var(--color-grow-bg); color: var(--color-grow); }
+.world .tree-row[aria-current="true"] { background: var(--color-grow-bg); box-shadow: inset 3px 0 0 var(--color-grow); }
+.world .tree-row-icon { background: var(--color-sunk); }
+.world .tree-search-option[aria-selected="true"] { background: var(--color-grow-bg); }
 
 /* ---- the shared page parts */
-.world-lede { margin-top: 0.6rem; max-width: 44rem; font-size: 1.05rem; line-height: 1.5; color: var(--color-ink-2); }
-.world-h2 { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; line-height: 1.15; color: var(--color-ink); }
-.world-sub { margin-top: 0.3rem; max-width: 46rem; color: var(--color-ink-3); }
+.world-lede { margin-top: 0.6rem; max-width: 44rem; font-size: 1.05rem; line-height: 1.55; color: var(--color-ink-2); }
+.world-h2 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; color: var(--color-ink); }
+.world-sub { margin-top: 0.35rem; max-width: 46rem; color: var(--color-ink-3); }
 .world-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .world-chip {
-  display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.85rem; border-radius: 999px;
-  font-size: 0.875rem; font-weight: 500; color: #aef2e8;
-  background: rgb(255 255 255 / 0.07); border: 1px solid var(--glass-edge);
+  display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.9rem; border-radius: 999px;
+  font-size: 0.875rem; font-weight: 500; color: var(--color-ink-2);
+  background: var(--color-surface); border: 1px solid var(--color-rule);
 }
-.world-chip:hover { background: rgb(255 255 255 / 0.14); color: #fff; }
-/* Where plants stand: the same deep water as the planet map, with a soft light from above. */
+.world-chip:hover { border-color: var(--color-grow); color: var(--color-grow); }
+/* Where plants stand: a pale patch of ground on the paper. */
 .world-stage {
   border-radius: 12px;
-  background: radial-gradient(90% 80% at 50% 0%, rgb(255 200 140 / 0.08), transparent 70%), #06141b;
-  border: 1px solid var(--glass-edge);
+  background: radial-gradient(80% 55% at 50% 100%, #ece3cf, transparent 72%), #faf7f0;
+  border: 1px solid var(--color-rule);
 }
-.world-step { font-family: var(--font-mono); font-size: 0.75rem; color: #5fe3d2; }
-.world-group { border-top: 2px solid #5fe3d2; padding-top: 0.75rem; }
+.world-step { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-ink-3); }
+.world-group { border-top: 2px solid var(--color-grow); padding-top: 0.75rem; }
