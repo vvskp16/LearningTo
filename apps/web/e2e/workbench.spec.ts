@@ -33,7 +33,7 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Mental addition" })).toBeFocused();
   await expect(page).toHaveURL(/\?at=s-mental-addition$/);
-  await page.getByRole("button", { name: "Plant Mental addition" }).click();
+  await page.getByRole("region", { name: "Mental addition", exact: true }).getByRole("button", { name: "Plant Mental addition" }).click();
   // Planting lands on the skill to start with, ready to try.
   await expect(page.getByRole("heading", { name: "Two-digit addition", exact: true })).toBeVisible();
   const initialResponse = page.waitForResponse(workbenchUrl);
@@ -240,7 +240,7 @@ test("on a phone, List view can plant the skill on screen and nothing is due say
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?at=s-mental-addition");
   await expect(page.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Plant Mental addition" }).click();
+  await page.getByRole("region", { name: "Skill browser" }).getByRole("button", { name: "Plant Mental addition" }).click();
   await expect(page.getByRole("heading", { name: "Two-digit addition", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await page.goto("/check");
@@ -278,7 +278,7 @@ test("a new learner chooses their first skill beside the map, and today's task t
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Your garden" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Your first session" })).toBeVisible();
-  await page.getByRole("button", { name: "Plant Mental addition" }).click();
+  await page.getByRole("list", { name: "Skills you can plant" }).getByRole("button", { name: "Plant Mental addition" }).click();
   // Planting replaces the first session with today's task, which names the concept to start with.
   await expect(page.getByRole("heading", { level: 2, name: "Up next: Two-digit addition" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Your first session" })).toHaveCount(0);
