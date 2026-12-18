@@ -1,4 +1,4 @@
-/* The skill tree (/tree). Today (/) imports this file too, for .tree-card. */
+/* Home (/): the island planet and today's task. Colours come from app/world.css. */
 .tree-shell {
   --tree-sky-top: #e9f1e6;
   --tree-sky-bottom: #f8f9f4;
@@ -469,41 +469,7 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   }
 }
 
-/* ---- night: the whole page darkens around the tree scene */
-.tree-shell:has(.tree-night) { background: #041218; }
-.tree-night {
-  --glass: rgb(11 33 39 / 0.7);
-  --glass-edge: rgb(150 230 222 / 0.22);
-  --tree-ready: #f5b13a;
-  --tree-recent: #f0b25a;
-  --color-canvas: #041218;
-  --color-surface: rgb(11 33 39 / 0.78);
-  --color-sunk: rgb(255 255 255 / 0.07);
-  --color-rule: rgb(150 230 222 / 0.22);
-  --color-rule-strong: rgb(150 230 222 / 0.55);
-  --color-ink: #eaf6f4;
-  --color-ink-2: #c9e0de;
-  --color-ink-3: #a9c7c5;
-  --color-link: #8fe8dc;
-  --color-help: #ffd48a;
-  --color-grow: #5fd9a8;
-  --color-deck: #0e2f36;
-  --tree-stage-bg: rgb(255 200 140 / 0.12);
-  color: var(--color-ink);
-}
-.tree-night :focus-visible { outline-color: #fff; }
-.tree-night .tree-title { color: #eaf6f4; }
-.tree-night .tree-card { background: var(--glass); border-color: var(--glass-edge); backdrop-filter: blur(14px); }
-.tree-night .tree-browser { background: #06141b; border-radius: 16px; position: relative; }
-.tree-night .tree-today { border: 1px solid var(--glass-edge); }
-.tree-night .tree-count { background: rgb(255 255 255 / 0.08); color: #aef2e8; }
-.tree-night .tree-row[aria-current="true"] { background: rgb(47 208 189 / 0.14); box-shadow: inset 3px 0 0 #5fe3d2; }
-.tree-night .tree-row-icon { background: rgb(255 255 255 / 0.07); }
-.tree-night .tree-toggle { background: rgb(255 255 255 / 0.06); border-color: var(--glass-edge); }
-.tree-night .tree-toggle button[aria-pressed="true"] { background: rgb(255 255 255 / 0.16); color: #fff; box-shadow: none; }
-.tree-night .tree-chip-btn { background: rgb(255 255 255 / 0.07); border-color: var(--glass-edge); }
-.tree-night .tree-search-pop { background: #0b2128; }
-.tree-night .tree-search-option[aria-selected="true"] { background: rgb(47 208 189 / 0.16); }
+/* ---- night: the colours and glass live in app/world.css (.world); the rules below are the map's wide layout. */
 
 /* On wide screens the tree's top bar floats over the scene like the mockup's glass header. */
 @media (min-width: 1024px) {
@@ -622,12 +588,7 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
    One slim top bar carries the logo, breadcrumb, search and main links; the concept card, mini-map and controls float
    over the scene; "what to do now", the legend and the side panels follow below the first screen. */
 @media (min-width: 1024px) {
-  .tree-shell:has(.tree-night) { background: #05131d; }
-  .tree-shell:has(.tree-night) > header {
-    position: relative; z-index: auto; margin: 8px 12px 0; border-radius: 14px;
-    background: rgb(22 42 56 / 0.94); border: 1px solid rgb(150 220 230 / 0.18);
-  }
-  .tree-shell:has(.tree-night) > header > div { max-width: none; height: 52px; padding-block: 0; }
+  .tree-shell:has(.tree-night) > header > div { max-width: none; }
   .tree-frame.tree-night { --glass: rgb(24 43 58 / 0.88); --glass-edge: rgb(150 220 230 / 0.2); --color-surface: rgb(24 43 58 / 0.9); }
   .tree-night .tree-map { background-color: #061826; }
   .tree-frame.tree-night { max-width: none; padding: 0 0 3rem; position: relative; }

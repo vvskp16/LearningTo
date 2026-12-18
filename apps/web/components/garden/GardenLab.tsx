@@ -86,12 +86,12 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
     // Explicit tracks at every width: an implicit `auto` column would grow to the 400 px plant and overflow a phone.
     <div className="grid grid-cols-1 rounded-lg border border-rule bg-surface md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_25rem]">
       {/* the plant: rounded itself, so the panel needs no overflow-hidden that would hide anything too wide */}
-      <div className="relative flex min-h-104 items-center justify-center rounded-t-lg bg-[#f3f5f1] px-4 pb-6 pt-14 sm:px-6 md:rounded-l-lg md:rounded-tr-none">
+      <div className="relative flex min-h-104 items-center justify-center world-stage rounded-t-lg px-4 pb-6 pt-14 sm:px-6 md:rounded-l-lg md:rounded-tr-none">
         <div className="absolute left-5 top-4 flex items-baseline gap-2">
           <span className="font-mono text-2xl text-ink">Day {day}</span>
           <span className="text-sm text-ink-3">{name}</span>
         </div>
-        <Plant state={state} name={name} size={400} waterKey={waterKey} pulseKey={pulseKey} className="h-auto w-full max-w-100" />
+        <Plant state={state} name={name} look="glasshouse" size={400} waterKey={waterKey} pulseKey={pulseKey} className="h-auto w-full max-w-100" />
         <p className="sr-only" aria-live="polite">
           {`${stageName(state.stage)}, ${HEALTH_LABEL[state.health].toLowerCase()}.`}
         </p>
@@ -105,7 +105,7 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
               {GROWTH_STAGES.map((g, i) => (
                 <li
                   key={g}
-                  className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i <= state.stageIndex ? "bg-grow" : "bg-[#e3e8e1]"}`}
+                  className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i <= state.stageIndex ? "bg-grow" : "bg-rule"}`}
                 />
               ))}
             </ol>

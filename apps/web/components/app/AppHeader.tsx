@@ -46,7 +46,7 @@ export function AppHeader({
         </Link>
         <nav aria-label="Main" className="order-last -mx-2 flex w-full gap-1 text-sm sm:order-none sm:mx-0 sm:ml-auto sm:w-auto">
           {link("/", "Home", "home")}
-          {link("/garden", "How plants grow", "garden")}
+          {link("/garden", "How skills grow", "garden")}
         </nav>
         {plants && <LookSwitch className="ml-auto sm:ml-0" />}
       </div>

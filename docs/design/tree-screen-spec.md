@@ -5,7 +5,7 @@ Status: Decided 2026-12-17, not built yet. The founder set the goals instead of 
 ## At a glance
 
 - **Target.** The founder's minimum target is [`design/reference/tree/minimum-target.webp`](../../design/reference/tree/minimum-target.webp) (1344x756, 2026-12-17). The ideal ("more curves and blue apple") and the 2026-12-16 Gemini image are not in the repo yet; see [design reference](../../design/reference/README.md#missing-images).
-- **Gate.** `node scripts/ui-target-check.mjs tree` must score 80 or more before the screen is reported as matching. On 2026-12-17 production scored 57, the best PR #13 build 68 and the hand-placed tree-look mockup 71.
+- **Gate (retired 2026-12-18).** The island planet replaced this tree, and the founder retired the score check. It once read: `node scripts/ui-target-check.mjs tree` must score 80 or more before the screen is reported as matching. On 2026-12-17 production scored 57, the best PR #13 build 68 and the hand-placed tree-look mockup 71.
 - **Approach.** Painted art kit, placed by the layout engine. One shared set of painted images (backdrop, bark, leaf clusters, a plant per stage) that every learner downloads once, and the existing engine decides where each piece goes for any catalog. Clickable labels stay HTML on top.
 - **Conflicts.** Each of the six is settled below on the three goals: efficient, beautiful, scales to many learners.
 

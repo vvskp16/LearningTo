@@ -388,7 +388,7 @@ export function SkillTreeHome() {
   const started = garden.beds.some((b) => b.concepts.some((c) => c.memory));
 
   return (
-    <main className={"tree-frame pb-12" + (night ? " tree-night" : "")} data-look={night ? "night" : undefined} data-peek={peek ? "true" : undefined}>
+    <main className={"tree-frame world pb-12" + (night ? " tree-night" : "")} data-look={night ? "night" : undefined} data-peek={peek ? "true" : undefined}>
       <p className="sr-only" role="status" aria-live="polite">{announce}</p>
 
       <div className="tree-top flex flex-col gap-4 pt-7 sm:flex-row sm:items-end sm:justify-between">
@@ -479,7 +479,7 @@ export function SkillTreeHome() {
             </span>
             {recent.length > 0 && <span className="flex items-center gap-1.5"><span className="tree-recent-key" aria-hidden="true" /> Recently opened</span>}
             </>}
-            <Link href="/garden" className="ml-auto inline-flex min-h-6 items-center font-semibold text-grow hover:underline">How plants grow</Link>
+            <Link href="/garden" className="ml-auto inline-flex min-h-6 items-center font-semibold text-grow hover:underline">How skills grow</Link>
           </div>
         </section>
 

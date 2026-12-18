@@ -1,3 +1,4 @@
+import "../tree.css";
 import { AppHeader } from "@/components/app/AppHeader";
 import { GardenLab } from "@/components/garden/GardenLab";
 import { RecallGauge } from "@/components/garden/Gauges";
@@ -39,63 +40,68 @@ const MEANINGS = [
   },
 ] as const;
 
-export const metadata = { title: "How plants grow · LearningTo" };
+export const metadata = { title: "How skills grow · LearningTo" };
 
+/**
+ * How skills grow: the same night world as Home, so the two pages read as one place. The same frame, title, glass
+ * cards and plant look; each section is a card on the sea the island planet floats in, and every plant here is the
+ * glasshouse plant you meet on the islands.
+ */
 export default function GardenExplainer() {
   const stages = lifecycleSamples();
   const decline = declineSamples();
 
   return (
-    <main>
-      <AppHeader current="garden" />
-      <header className="border-t border-deck-rule bg-deck text-on-deck">
-        <div className="mx-auto max-w-6xl px-6 pb-10 pt-9">
-          <h1 className="max-w-3xl font-display text-4xl font-bold leading-[1.08] tracking-tight text-balance md:text-5xl">
-            A concept grows only from what you remember
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg text-on-deck-2">
-            Practice waters the soil. Recalling it on your own, days later, is what makes it grow. When recall fades, the
-            plant shows it slowly, and one check brings it back.
+    <div className="tree-shell world-shell">
+      <AppHeader current="garden" plants={false} />
+      <main className="tree-frame world space-y-6 pb-16 pt-8">
+        <header>
+          <h1 className="tree-title">How skills grow</h1>
+          <p className="world-lede">
+            Each skill on your planet is a plant. Practice waters the soil; recalling it on your own, days later, is
+            what makes it grow. When recall fades the plant shows it slowly, and one check brings it back.
           </p>
-        </div>
-      </header>
+          <nav aria-label="On this page" className="world-chips mt-5">
+            <a className="world-chip" href="#life-h">Seed to fruit</a>
+            <a className="world-chip" href="#fade-h">When recall fades</a>
+            <a className="world-chip" href="#parts-h">What each part means</a>
+            <a className="world-chip" href="#lab-h">Grow one yourself</a>
+          </nav>
+        </header>
 
-      {/* the whole lifecycle, seed to fruit */}
-      <section aria-labelledby="life-h" className="border-b border-rule bg-surface">
-        <div className="mx-auto max-w-6xl px-6 py-10">
-          <h2 id="life-h" className="font-display text-2xl font-bold">From seed to ripe fruit</h2>
-          <p className="mt-1 text-ink-3">Each stage is earned by one thing you did. Growth is never taken away.</p>
-          {/* On phones this row scrolls sideways inside the page gutter, so it takes focus and arrow keys like any
-              scroller; the next card peeks in at the edge. From 768 px it is a grid: four across, then seven. */}
-          <ol tabIndex={0} aria-label="The seven growth stages" className="mt-8 flex snap-x gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-x-4 md:gap-y-8 md:overflow-visible md:pb-0 lg:grid-cols-7 lg:gap-x-3">
+        {/* the whole lifecycle, seed to fruit */}
+        <section aria-labelledby="life-h" className="tree-card rounded-xl border p-5 sm:p-6">
+          <h2 id="life-h" tabIndex={-1} className="world-h2 scroll-mt-6">From seed to ripe fruit</h2>
+          <p className="world-sub">Each stage is earned by one thing you did. Growth is never taken away.</p>
+          {/* On phones this row scrolls sideways inside the card, so it takes focus and arrow keys like any
+              scroller; the next plant peeks in at the edge. From 768 px it is a grid: four across, then seven. */}
+          <ol tabIndex={0} aria-label="The seven growth stages" className="mt-6 flex snap-x gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-x-4 md:gap-y-8 md:overflow-visible md:pb-0 lg:grid-cols-7 lg:gap-x-3">
             {stages.map(({ stage, state }, i) => (
               <li key={stage} className="w-36 shrink-0 snap-start md:w-auto">
-                <Plant state={state} name="An example concept" seed="garden-example" phase={i * 0.45} size={180} className="mx-auto h-auto w-full" />
-                <p className="mt-2 font-mono text-caption text-ink-3">{i + 1}</p>
+                <Plant state={state} name="An example concept" seed="garden-example" look="glasshouse" phase={i * 0.45} size={180} className="mx-auto h-auto w-full" />
+                <p className="world-step mt-2">{i + 1}</p>
                 <h3 className="font-display text-lg font-bold leading-tight">{stageName(stage)}</h3>
                 <p className="mt-0.5 text-sm text-ink-2">{STAGE_EARNED_BY[stage]}</p>
               </li>
             ))}
           </ol>
-        </div>
-      </section>
+        </section>
 
-      {/* the slow decline, and the revival */}
-      <section aria-labelledby="fade-h" className="border-b border-rule">
-        <div className="mx-auto max-w-6xl px-6 py-10">
-          <h2 id="fade-h" className="font-display text-2xl font-bold">When recall fades, the plant shows it</h2>
-          <p className="mt-1 max-w-3xl text-ink-3">
+        {/* the slow decline, and the revival */}
+        <section aria-labelledby="fade-h" className="tree-card rounded-xl border p-5 sm:p-6">
+          <h2 id="fade-h" tabIndex={-1} className="world-h2 scroll-mt-6">When recall fades, the plant shows it</h2>
+          <p className="world-sub">
             One concept, last recalled on day 9, then left alone. The leaves dull and droop first, then fall. The roots
             hold, so nothing is lost.
           </p>
           {/* Scrolls sideways on phones like the stages above; three across from 768 px, six from 1024 px. */}
-          <ol tabIndex={0} aria-label="Fading over time, then one check later" className="mt-8 flex snap-x gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:gap-x-4 md:gap-y-8 md:overflow-visible md:pb-0 lg:grid-cols-6 lg:gap-x-3">
+          <ol tabIndex={0} aria-label="Fading over time, then one check later" className="mt-6 flex snap-x gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:gap-x-4 md:gap-y-8 md:overflow-visible md:pb-0 lg:grid-cols-6 lg:gap-x-3">
             {decline.map(({ daysSinceRecall, revived, state }) => (
               <li
                 key={revived ? "revived" : daysSinceRecall}
                 className={`w-44 shrink-0 snap-start md:w-auto ${revived ? "md:border-l md:border-rule md:pl-3" : ""}`}
               >
-                <Plant state={state} name="An example concept" seed="garden-example" size={180} className="mx-auto h-auto w-full" />
+                <Plant state={state} name="An example concept" seed="garden-example" look="glasshouse" size={180} className="mx-auto h-auto w-full" />
                 <h3 className="mt-2 font-display text-lg font-bold">{revived ? "One check later" : HEALTH_LABEL[state.health]}</h3>
                 <p className="mb-2 text-sm text-ink-2">
                   {revived ? `Recalled alone, so it's lush, and it held long enough to ripen.` : `${daysSinceRecall} days without recall`}
@@ -104,16 +110,14 @@ export default function GardenExplainer() {
               </li>
             ))}
           </ol>
-        </div>
-      </section>
+        </section>
 
-      {/* what each part means */}
-      <section aria-labelledby="parts-h" className="border-b border-rule bg-surface">
-        <div className="mx-auto max-w-6xl px-6 py-10">
-          <h2 id="parts-h" className="font-display text-2xl font-bold">What each part means</h2>
-          <div className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-4">
+        {/* what each part means */}
+        <section aria-labelledby="parts-h" className="tree-card rounded-xl border p-5 sm:p-6">
+          <h2 id="parts-h" tabIndex={-1} className="world-h2 scroll-mt-6">What each part means</h2>
+          <div className="mt-5 grid gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-4">
             {MEANINGS.map(({ group, items }) => (
-              <div key={group} className="border-t-2 border-ink pt-3">
+              <div key={group} className="world-group">
                 <h3 className="font-display text-base font-bold">{group}</h3>
                 <dl className="mt-2 space-y-3">
                   {items.map(([term, meaning]) => (
@@ -126,21 +130,19 @@ export default function GardenExplainer() {
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* try it */}
-      <section aria-labelledby="lab-h">
-        <div className="mx-auto max-w-6xl px-6 py-10">
-          <h2 id="lab-h" className="font-display text-2xl font-bold">Grow one yourself</h2>
-          <p className="mb-6 mt-1 text-ink-3">Practise, take checks and let time pass. Watch what grows it and what only waters it.</p>
+        {/* try it */}
+        <section aria-labelledby="lab-h" className="tree-card rounded-xl border p-5 sm:p-6">
+          <h2 id="lab-h" tabIndex={-1} className="world-h2 scroll-mt-6">Grow one yourself</h2>
+          <p className="world-sub mb-6">Practise, take checks and let time pass. Watch what grows it and what only waters it.</p>
           <GardenLab />
           <p className="mt-4 text-sm text-ink-3">
             Recall follows the FSRS forgetting curve. This sandbox uses a simple stand-in for memory strength; your real
             plants use the FSRS scheduler on the server.
           </p>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+    </div>
   );
 }

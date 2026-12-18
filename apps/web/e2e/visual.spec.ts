@@ -7,10 +7,9 @@ import { expect, test } from "@playwright/test";
 // Baselines are rendered by this Linux container's Chromium; another OS will render fonts differently.
 
 const screens = [
-  { name: "garden", path: "/garden", heading: "A concept grows only from what you remember" },
   // A fresh learner has nothing planted, so the empty check page says so.
   { name: "check-empty", path: "/check", heading: "You haven't planted a skill yet" },
-  // Home (the island planet with today's task) is left out until its merged design is approved.
+  // Home and How skills grow share the new night world and are left out until that design is approved.
 ];
 const widths = [390, 1280];
 

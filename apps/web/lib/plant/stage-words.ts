@@ -6,7 +6,7 @@
  *  - the meaning (`STAGE_MEANING`): what that picture proves, in the tree key's words.
  *
  * Compact places (the tree keys, status lines, search results) use the meaning on its own.
- * Places that show one stage in detail (a concept's panel, the plant card, "How plants grow",
+ * Places that show one stage in detail (a concept's panel, the plant card, "How skills grow",
  * the check log) show both, as `stageName()`: "Blossom — recalled".
  *
  * The trees draw sprout, seedling and sapling as one leaf, so those three share "Practised";

@@ -8,7 +8,7 @@ export function RecallGauge({ recall, target = 0.9, label = "Predicted recall" }
         <span className="font-mono text-ink">{recall === null ? "not yet" : `${pct}%`}</span>
       </div>
       <div
-        className="relative mt-1.5 h-2 rounded-full bg-[#e3e8e1]"
+        className="relative mt-1.5 h-2 rounded-full bg-rule"
         role="meter"
         aria-label={label}
         aria-valuemin={0}
@@ -36,7 +36,7 @@ export function RootsGauge({ stabilityDays }: { stabilityDays: number }) {
         <span className="text-ink-3">Roots: memory holds</span>
         <span className="font-mono text-ink">{words}</span>
       </div>
-      <div className="mt-1.5 h-2 rounded-full bg-[#e3e8e1]">
+      <div className="mt-1.5 h-2 rounded-full bg-rule">
         <div className="h-full rounded-full bg-[var(--root)] transition-[width] duration-700" style={{ width: `${share * 100}%` }} />
       </div>
     </div>

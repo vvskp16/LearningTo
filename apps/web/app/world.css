@@ -1,0 +1,77 @@
+/*
+ * One world for every page: the night sea the island planet floats in.
+ * .world-shell darkens the page and floats the app bar as glass on wide screens; .world swaps the colour tokens,
+ * so every bg-surface, text-ink or border-rule inside it turns to night glass. Home (/) and How skills grow (/garden)
+ * both use it, with the same frame, title, glass cards and chips, so the two pages read as one place.
+ */
+.world-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(120% 60% at 50% -12%, rgb(28 92 104 / 0.45), transparent 60%),
+    #05131d;
+  color-scheme: dark;
+}
+.world-shell > header { background: rgb(11 31 40 / 0.96); }
+@media (min-width: 1024px) {
+  .world-shell > header {
+    position: relative; margin: 8px 12px 0; border-radius: 14px;
+    background: rgb(22 42 56 / 0.94); border: 1px solid rgb(150 220 230 / 0.18);
+  }
+  .world-shell > header > div { height: 52px; padding-block: 0; }
+  .world { --glass: rgb(24 43 58 / 0.88); --glass-edge: rgb(150 220 230 / 0.2); --color-surface: rgb(24 43 58 / 0.9); }
+}
+
+.world {
+  --glass: rgb(11 33 39 / 0.7);
+  --glass-edge: rgb(150 230 222 / 0.22);
+  --tree-ready: #f5b13a;
+  --tree-recent: #f0b25a;
+  --color-canvas: #041218;
+  --color-surface: rgb(11 33 39 / 0.78);
+  --color-sunk: rgb(255 255 255 / 0.07);
+  --color-rule: rgb(150 230 222 / 0.22);
+  --color-rule-strong: rgb(150 230 222 / 0.55);
+  --color-ink: #eaf6f4;
+  --color-ink-2: #c9e0de;
+  --color-ink-3: #a9c7c5;
+  --color-link: #8fe8dc;
+  --color-help: #ffd48a;
+  --color-grow: #5fd9a8;
+  --color-deck: #0e2f36;
+  --tree-stage-bg: rgb(255 200 140 / 0.12);
+  color: var(--color-ink);
+}
+.world :focus-visible { outline-color: #fff; }
+.world .tree-title { color: #eaf6f4; }
+.world .tree-card { background: var(--glass); border-color: var(--glass-edge); backdrop-filter: blur(14px); }
+.world .tree-browser { background: #06141b; border-radius: 16px; position: relative; }
+.world .tree-today { border: 1px solid var(--glass-edge); }
+.world .tree-count { background: rgb(255 255 255 / 0.08); color: #aef2e8; }
+.world .tree-row[aria-current="true"] { background: rgb(47 208 189 / 0.14); box-shadow: inset 3px 0 0 #5fe3d2; }
+.world .tree-row-icon { background: rgb(255 255 255 / 0.07); }
+.world .tree-toggle { background: rgb(255 255 255 / 0.06); border-color: var(--glass-edge); }
+.world .tree-toggle button[aria-pressed="true"] { background: rgb(255 255 255 / 0.16); color: #fff; box-shadow: none; }
+.world .tree-chip-btn { background: rgb(255 255 255 / 0.07); border-color: var(--glass-edge); }
+.world .tree-search-pop { background: #0b2128; }
+.world .tree-search-option[aria-selected="true"] { background: rgb(47 208 189 / 0.16); }
+
+
+/* ---- the shared page parts */
+.world-lede { margin-top: 0.6rem; max-width: 44rem; font-size: 1.05rem; line-height: 1.5; color: var(--color-ink-2); }
+.world-h2 { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; line-height: 1.15; color: var(--color-ink); }
+.world-sub { margin-top: 0.3rem; max-width: 46rem; color: var(--color-ink-3); }
+.world-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.world-chip {
+  display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.85rem; border-radius: 999px;
+  font-size: 0.875rem; font-weight: 500; color: #aef2e8;
+  background: rgb(255 255 255 / 0.07); border: 1px solid var(--glass-edge);
+}
+.world-chip:hover { background: rgb(255 255 255 / 0.14); color: #fff; }
+/* Where plants stand: the same deep water as the planet map, with a soft light from above. */
+.world-stage {
+  border-radius: 12px;
+  background: radial-gradient(90% 80% at 50% 0%, rgb(255 200 140 / 0.08), transparent 70%), #06141b;
+  border: 1px solid var(--glass-edge);
+}
+.world-step { font-family: var(--font-mono); font-size: 0.75rem; color: #5fe3d2; }
+.world-group { border-top: 2px solid #5fe3d2; padding-top: 0.75rem; }

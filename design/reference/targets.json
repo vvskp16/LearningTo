@@ -1,6 +1,7 @@
 {
-  "about": "Target images that screens are built to match. scripts/ui-target-check.mjs captures each route at the target's size and fails below min. See design/reference/README.md.",
-  "targets": [
+  "about": "Target images that screens are built to match. scripts/ui-target-check.mjs captures each route at the target's size and fails below min. No screen has a target now: the painted-tree targets were retired on 2026-12-18 and are kept under retired for reference. See design/reference/README.md.",
+  "targets": [],
+  "retired": [
     {
       "name": "tree",
       "image": "design/reference/tree/minimum-target.webp",
@@ -10,7 +11,8 @@
       "height": 756,
       "min": 68,
       "source": "Founder, 2026-12-17: the minimum the tree must reach (\"atleast like the second image\"). Sent again on 2026-12-17 as \"sheet-music-tree.png\" with the request to match it (same image).",
-      "spec": "docs/design/tree-screen-spec.md"
+      "spec": "docs/design/tree-screen-spec.md",
+      "retired": "2026-12-18: the founder retired the painted-tree score when the island planet replaced the tree (\"remove the score match check ... criteria only\")."
     },
     {
       "name": "tree-systems-style",
@@ -21,7 +23,8 @@
       "height": 756,
       "min": 60,
       "source": "Founder, 2026-12-17: \"can we match these mockups\" (gemini-systems-cpp-tree.png). It shows a Systems & C++ skill, which the catalog does not have, so it is scored against the sheet music view for the frame and the look (top bar, card, mini-map, controls, glow), not the words. 70 is the bar for that reason.",
-      "spec": "docs/design/tree-screen-spec.md"
+      "spec": "docs/design/tree-screen-spec.md",
+      "retired": "2026-12-18: the founder retired the painted-tree score when the island planet replaced the tree (\"remove the score match check ... criteria only\")."
     }
   ]
 }

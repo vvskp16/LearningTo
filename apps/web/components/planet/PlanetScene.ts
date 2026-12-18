@@ -425,7 +425,7 @@ export class PlanetScene {
     } else if (!sameIsland && !sameOverview) {
       this.idle = 0;
       this.vyaw = this.vpitch = 0;
-      this.flyTo(this.targetCam(), 1300);
+      this.flyTo(this.targetCam(), 1050);
     }
     this.dirty = true;
     this.kick();
@@ -903,7 +903,7 @@ export class PlanetScene {
         turn: [Math.max(0, a1 - ov), Math.min(1, a2 + ov)],
         desc: [Math.min(0.95, a2 - ov), 1],
       };
-      d = Math.min(3400, Math.max(dur, 700 + 420 * (ra + rc) + 380 * ang));
+      d = Math.min(2700, Math.max(dur, 560 + 330 * (ra + rc) + 300 * ang));
     }
     this.anim = { t0: performance.now(), dur: d, f, t: to, dy, globe };
     this.kick();
@@ -1431,8 +1431,9 @@ export class PlanetScene {
       }
       const v = this.view;
       // The whole planet turns slowly by itself when nobody is touching it.
-      if (v.mode === "overview" && !v.islands.length && !this.anim && !this.ptrs.size && !this.hoverId && this.idle > 2.5) {
-        this.cam.yaw += dt * 0.055 * clamp((this.idle - 2.5) / 2, 0, 1);
+      if (v.mode === "overview" && !v.islands.length && !this.anim && !this.ptrs.size && !this.hoverId && this.idle > 1.5) {
+        // About 70 seconds a turn, so the next island comes round in a few seconds.
+        this.cam.yaw += dt * 0.09 * clamp((this.idle - 1.5) / 1.5, 0, 1);
       }
       this.dirty = true;
       moving = true;

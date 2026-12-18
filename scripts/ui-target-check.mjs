@@ -37,6 +37,10 @@ const executablePath =
 
 const manifest = JSON.parse(readFileSync(resolve(root, "design/reference/targets.json"), "utf8"));
 const targets = names.length ? manifest.targets.filter((t) => names.includes(t.name)) : manifest.targets;
+if (!targets.length && !names.length) {
+  console.log("No targets in design/reference/targets.json: nothing to score.");
+  process.exit(0);
+}
 if (!targets.length) throw new Error(`No target called ${names.join(", ")} in design/reference/targets.json.`);
 if (shotArg && targets.length > 1) throw new Error("--shot scores one screenshot: name one target.");
 

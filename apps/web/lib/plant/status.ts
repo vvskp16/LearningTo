@@ -1,7 +1,7 @@
 /**
  * How a concept's plant is described to the learner, in one voice everywhere:
  * Today, the check and practice plant card, the skill tree and the skill bed.
- * Percentages stay in the gauges and on "How plants grow", where the learner
+ * Percentages stay in the gauges and on "How skills grow", where the learner
  * opens details; these phrases never carry them.
  */
 import type { ApiConcept } from "@/lib/api/types";
