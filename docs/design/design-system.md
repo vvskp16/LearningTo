@@ -302,6 +302,34 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 - Motion explains a change (growth after an earned stage, a panel opening) and is skipped under reduced motion.
 - No looping or ambient animation.
 
+## Checks
+
+These rules hold on every page and every file. They are tested, so a change that breaks one fails CI
+(`.github/workflows/ci.yml`, on every push and pull request) instead of waiting for someone to notice.
+
+On the source, for every file (`apps/web/lib/design-lint.test.ts`, run by `npm test`):
+
+- **No dead code.** Every file is imported by a page, and every CSS class is used by a component.
+- **Colours come from tokens.** Interface code and stylesheets use `var(--token)` or a token class; a literal colour
+  only defines a token in `globals.css` or `world.css`. Drawing code (the planet and the plants) is the exception.
+- **Text sizes come from the type scale**: `text-caption`, `text-ui`, `text-sm` and up. No `text-[13px]`.
+- **Mono is only for keys and code**: `<kbd>`, `<code>` and code fields. Small labels above a title use `.eyebrow`.
+- **One disabled look**: every button ends in `DISABLED` from `lib/ui.ts` (sunk fill, rule edge, ink-3 text). Nothing fades.
+- **Inline styles carry geometry only**, never type.
+
+In a real browser, on every page found in `app/` at 390, 768 and 1440px (`apps/web/e2e/design-audit.spec.ts` and
+`e2e/layout.spec.ts`, run by `npm run test:e2e`):
+
+- the page loads with no script error; one `h1`, and headings never skip a level;
+- the header and page share one edge, nothing scrolls sideways, card content sits at least 16px in, no text is cut off;
+- text meets WCAG AA contrast (4.5:1, or 3:1 for large text) against what is behind it;
+- no two pieces of text overlap;
+- every control has a name and is at least 24 x 24px (WCAG 2.2), unless it is a link inside a sentence; images have alt text;
+- text uses Fraunces or IBM Plex Sans, with mono only for keys and code;
+- every disabled button looks the same, and buttons side by side are the same height.
+
+A new page needs nothing extra: the audit finds it. A page with a `[param]` needs one sample value in `e2e/routes.ts`.
+
 ## Approved references
 
 - **The running app.** Capture it with `scripts/review-stack.sh` and `scripts/ui-shot.mjs --seed=growing`.

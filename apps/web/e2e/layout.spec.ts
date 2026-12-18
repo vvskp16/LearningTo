@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { ROUTES } from "./routes";
 
 // The layout standard (docs/design/design-system.md, "Layout standard"), measured in a real browser.
 // lib/layout.test.ts checks the same rules on the source; this checks what a person actually sees:
@@ -7,13 +8,13 @@ import { expect, test, type Page } from "@playwright/test";
 //  - every card keeps its content at least 16px from its edge,
 //  - no text is cut off by its own box.
 
-const pages = [
-  { path: "/", heading: "Your garden" },
-  { path: "/garden", heading: "How skills grow" },
-  { path: "/check", heading: null },
-  { path: "/skills/read-sheet-music", heading: "Read sheet music" },
-  { path: "/practice/lines-spaces", heading: null },
-];
+// Every page in app/ (e2e/routes.ts), with the title to wait for where it is fixed.
+const HEADINGS: Record<string, string> = {
+  "/": "Your garden",
+  "/garden": "How skills grow",
+  "/skills/[skillId]": "Read sheet music",
+};
+const pages = ROUTES.filter((r) => !r.redirects).map((r) => ({ path: r.path, heading: HEADINGS[r.pattern] ?? null }));
 const widths = [390, 768, 1440, 1920];
 
 async function edges(page: Page) {

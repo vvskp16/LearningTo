@@ -236,7 +236,7 @@ function PlantFirst({ gate, busy, error, onPlant }: { gate: Gate; busy: boolean;
       </nav>
       <section aria-labelledby="plant-first-h" className="card-flush mt-3 max-w-2xl overflow-hidden">
         <div className="border-b border-rule px-(--card-pad) py-3 sm:py-4">
-          <p className="font-mono text-caption uppercase tracking-wide text-ink-3">Practice · help allowed</p>
+          <p className="eyebrow text-ink-3">Practice · help allowed</p>
           <h1 id="plant-first-h" className="mt-1 font-display text-2xl font-bold md:text-3xl">{gate.conceptTitle}</h1>
           {gate.conceptSummary && <p className="mt-1 text-ink-2">{gate.conceptSummary}</p>}
         </div>
@@ -306,7 +306,7 @@ function Outcome({
       <p className={`font-display text-xl font-bold ${eliminated ? "text-attn" : "text-grow"}`}>{title}</p>
       <p className="text-ink-2">{body}</p>
       {result.solution && (
-        <details className="group text-[15px]" open={!alone}>
+        <details className="group text-ui" open={!alone}>
           <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-link sm:min-h-6">Worked answer</summary>
           <ul className="mt-2 space-y-1 border-l-[3px] border-rule pl-3 text-ink-2">
             {result.solution.steps.map((s) => (

@@ -8,12 +8,12 @@ import { nextStep, softNeedsLine, type Relations } from "@/lib/tree/relations";
 import { openedWhen, type RecentEntry } from "@/lib/tree/recent";
 import { GROWTH_STAGES } from "@/lib/plant/lifecycle";
 import { NOT_PLANTED, STAGE_PICTURE, stageName, stageWord } from "@/lib/plant/stage-words";
-import { btn } from "@/lib/ui";
+import { DISABLED, btn } from "@/lib/ui";
 import { BranchIcon, StageIcon } from "./StageGlyph";
 
 /** The deep green button the tree uses for a leaf's main action. */
 export const strongBtn =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-deck px-4 py-2.5 text-sm font-semibold text-on-deck hover:bg-deck-2 disabled:cursor-not-allowed disabled:opacity-45";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-deck px-4 py-2.5 text-sm font-semibold text-on-deck hover:bg-deck-2 border border-transparent " + DISABLED;
 
 /** Rows for a group's children: groups with counts, leaves with their stage. */
 export function NodeRows({
@@ -48,8 +48,8 @@ export function NodeRows({
                 <span className="tree-row-icon text-grow"><BranchIcon size={15} /></span>
               )}
               <span className="min-w-0 flex-1 text-left">
-                <span className="block text-[15px] font-semibold leading-snug">{child.title}</span>
-                <span className={`block text-[13px] leading-snug ${leaf?.due ? "font-medium text-help" : "text-ink-3"}`}>
+                <span className="block text-ui font-semibold leading-snug">{child.title}</span>
+                <span className={`block text-caption leading-snug ${leaf?.due ? "font-medium text-help" : "text-ink-3"}`}>
                   {child.kind === "skill" ? leaf?.label : countLine(tree, id)}
                 </span>
               </span>
@@ -93,7 +93,7 @@ export function GroupPanel({
           <span aria-hidden="true">←</span> {parent.title}
         </button>
       )}
-      {!root && <p className="mt-2 text-[13px] font-medium text-ink-3">{KIND_LABEL[node.kind]}</p>}
+      {!root && <p className="mt-2 text-caption font-medium text-ink-3">{KIND_LABEL[node.kind]}</p>}
       <h2 id="tree-panel-h" ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold leading-tight outline-none">
         {root ? "Browse areas" : node.title}
       </h2>
@@ -187,7 +187,7 @@ export function LeafDetail({
             <button type="button" className="inline-flex min-h-6 items-center text-left text-sm font-medium text-link underline underline-offset-4 hover:text-ink" onClick={() => onSelect(id)}>
               {c.title}
             </button>
-            {mark && unpractisedIds.has(c.id) && <span className="text-[13px] text-ink-3"> · not practised yet</span>}
+            {mark && unpractisedIds.has(c.id) && <span className="text-caption text-ink-3"> · not practised yet</span>}
           </li>
         );
       })}
@@ -202,7 +202,7 @@ export function LeafDetail({
           <button key={c.id} type="button" className="tree-chip" onClick={() => onSelect(id)}>
             {arrow && <span aria-hidden="true">→</span>}
             {c.title}
-            {!arrow && unpractisedIds.has(c.id) && <span className="text-[13px] opacity-80"> · not practised yet</span>}
+            {!arrow && unpractisedIds.has(c.id) && <span className="text-caption opacity-80"> · not practised yet</span>}
           </button>
         );
       });
@@ -225,7 +225,7 @@ export function LeafDetail({
         <header className="mt-2 flex items-center gap-3">
           <span className="tree-glass-icon"><StageIcon stage={leaf.stage} health={leaf.health} size={56} /></span>
           <div className="min-w-0">
-            <h2 id="tree-leaf-h" ref={headingRef} tabIndex={-1} className="font-display text-[22px] font-bold leading-tight outline-none">{node.title}</h2>
+            <h2 id="tree-leaf-h" ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold leading-tight outline-none">{node.title}</h2>
             <p className="tree-glass-stage">{leaf.stage ? `${STAGE_PICTURE[leaf.stage]} · ${stageWord(leaf.stage)}` : NOT_PLANTED}</p>
           </div>
         </header>
@@ -236,10 +236,10 @@ export function LeafDetail({
                 <li key={g} title={STAGE_PICTURE[g]} className={`tree-seg ${i <= leaf.state!.stageIndex ? "on" : ""}`} />
               ))}
             </ol>
-            <p className="mt-1.5 text-[13px] text-ink-2">Stages earned {leaf.state.stageIndex + 1} of 7</p>
+            <p className="mt-1.5 text-caption text-ink-2">Stages earned {leaf.state.stageIndex + 1} of 7</p>
           </>
         )}
-        {!leaf.state && <p className="mt-3 text-[13px] text-ink-2">{leaf.earned}</p>}
+        {!leaf.state && <p className="mt-3 text-caption text-ink-2">{leaf.earned}</p>}
         <dl className="tree-detail-more mt-3 space-y-2 text-sm">
           {relations.needsFirst.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
@@ -273,7 +273,7 @@ export function LeafDetail({
             </Link>
           )}
         </div>
-        {!concept && <p className="tree-detail-more mt-2 text-[13px] text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
+        {!concept && <p className="tree-detail-more mt-2 text-caption text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
       </section>
     );
   }
@@ -287,7 +287,7 @@ export function LeafDetail({
           ×
         </button>
       </div>
-      <p className="mt-1 text-[13px] font-medium text-ink-3">{parent.title} · Concept</p>
+      <p className="mt-1 text-caption font-medium text-ink-3">{parent.title} · Concept</p>
       <h2 id="tree-leaf-h" ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold leading-tight outline-none">{node.title}</h2>
       <p className="mt-1 text-sm text-ink-2">{node.summary}</p>
 
@@ -295,7 +295,7 @@ export function LeafDetail({
         <StageIcon stage={leaf.stage} health={leaf.health} size={34} />
         <div className="min-w-0">
           <p className="text-sm font-semibold">{leaf.stage ? stageName(leaf.stage) : NOT_PLANTED}</p>
-          <p className="text-[13px] text-ink-2">{leaf.earned}</p>
+          <p className="text-caption text-ink-2">{leaf.earned}</p>
         </div>
       </div>
       {leaf.state && (
@@ -310,7 +310,7 @@ export function LeafDetail({
       <dl className="mt-3 space-y-3 text-sm">
         {relations.needsFirst.length > 0 && (
           <div>
-            <dt className="text-[13px] font-semibold text-ink-3">Needs first</dt>
+            <dt className="text-caption font-semibold text-ink-3">Needs first</dt>
             <dd>
               {relations.unpractised.length > 0 ? (
                 conceptLinks(relations.unpractised, true)
@@ -322,12 +322,12 @@ export function LeafDetail({
         )}
         {relations.opensNext.length > 0 && (
           <div>
-            <dt className="text-[13px] font-semibold text-ink-3">Opens next</dt>
+            <dt className="text-caption font-semibold text-ink-3">Opens next</dt>
             <dd>{conceptLinks(relations.opensNext, false)}</dd>
           </div>
         )}
         <div>
-          <dt className="text-[13px] font-semibold text-ink-3">Next step</dt>
+          <dt className="text-caption font-semibold text-ink-3">Next step</dt>
           <dd className={leaf.due ? "font-semibold text-help" : "text-ink-2"}>{nextStep(leaf, concept, skill.title)}</dd>
         </div>
       </dl>
@@ -343,7 +343,7 @@ export function LeafDetail({
           <Link href={`/practice/${concept.id}`} className={strongBtn} onClick={onOpenAction}>{m ? "Practise" : "Start practice"}</Link>
         )}
       </div>
-      {!concept && <p className="mt-2 text-[13px] text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
+      {!concept && <p className="mt-2 text-caption text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
       {concept && (
         <Link href={`/skills/${skill.id}?c=${concept.id}`} className={btn.quiet + " mt-2 min-h-11 px-0 text-sm"}>
           Open in skill bed <span aria-hidden="true">→</span>
@@ -385,7 +385,7 @@ export function RecentPanel({
                 <span className="tree-row-icon"><StageIcon stage={leaf?.stage ?? null} health={leaf?.health ?? null} size={20} /></span>
                 <span className="min-w-0 flex-1 text-left">
                   <span className="block text-sm font-semibold leading-snug">{n.title}</span>
-                  <span className="block text-[13px] text-ink-3">{openedWhen(r.at, now)} · {parent.title}</span>
+                  <span className="block text-caption text-ink-3">{openedWhen(r.at, now)} · {parent.title}</span>
                 </span>
                 <span aria-hidden="true" className="text-ink-3">›</span>
               </button>

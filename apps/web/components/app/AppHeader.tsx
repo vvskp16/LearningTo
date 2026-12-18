@@ -37,9 +37,9 @@ export function AppHeader({
       <div className="page flex flex-wrap items-center gap-x-3 gap-y-1 pb-1 pt-3 sm:flex-nowrap sm:pt-5">
         <Link href="/" className="flex min-h-10 items-center gap-2.5 text-ink">
           <Sprout />
-          <span className="font-display text-[1.3rem] font-semibold tracking-[-0.01em]">LearningTo</span>
+          <span className="font-display text-xl font-semibold tracking-[-0.01em]">LearningTo</span>
         </Link>
-        <nav aria-label="Main" className="app-nav order-last -mx-2.5 flex w-full gap-1 text-[15px] sm:order-none sm:-mr-2.5 sm:ml-auto sm:w-auto">
+        <nav aria-label="Main" className="app-nav order-last -mx-2.5 flex w-full gap-1 text-ui sm:order-none sm:-mr-2.5 sm:ml-auto sm:w-auto">
           {link("/", "Home", "home")}
           {link("/garden", "How skills grow", "garden")}
         </nav>
@@ -54,7 +54,7 @@ function Sprout() {
     <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true" className="shrink-0">
       <path d="M12 21V11.5" stroke="var(--color-grow)" strokeWidth="1.8" strokeLinecap="round" />
       <path d="M12 12.5C11.6 8 8.4 5.6 4 5.8c.2 4.4 3.4 7 8 6.7Z" fill="var(--color-grow)" />
-      <path d="M12 10.2c.6-3.6 3.4-5.8 7.6-5.6-.3 3.8-3.2 6-7.6 5.6Z" fill="#7fb38a" />
+      <path d="M12 10.2c.6-3.6 3.4-5.8 7.6-5.6-.3 3.8-3.2 6-7.6 5.6Z" fill="var(--mark-leaf)" />
     </svg>
   );
 }

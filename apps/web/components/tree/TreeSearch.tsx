@@ -125,7 +125,7 @@ export function TreeSearch({
             ×
           </button>
         ) : (
-          <kbd aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-rule bg-sunk px-1.5 font-mono text-[13px] text-ink-3 max-sm:hidden [@media(pointer:coarse)]:hidden">/</kbd>
+          <kbd aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-rule bg-sunk px-1.5 font-mono text-caption text-ink-3 max-sm:hidden [@media(pointer:coarse)]:hidden">/</kbd>
         )}
       </div>
 
@@ -135,7 +135,7 @@ export function TreeSearch({
 
       {showing && (
         <div className="tree-search-pop">
-          <div className="flex items-center justify-between px-3 pb-1 pt-2 text-[13px] font-semibold text-ink-3">
+          <div className="flex items-center justify-between px-3 pb-1 pt-2 text-caption font-semibold text-ink-3">
             <span>Search results</span>
             <span>{hits.length} {hits.length === 1 ? "match" : "matches"}</span>
           </div>
@@ -160,10 +160,10 @@ export function TreeSearch({
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold">{hit.node.title}</span>
-                      <span className="block truncate text-[13px] text-ink-3">{hit.path || "All skills"}</span>
+                      <span className="block truncate text-caption text-ink-3">{hit.path || "All skills"}</span>
                     </span>
                     {/* A concept shows where it stands; groups say what kind of group they are. */}
-                    <span className={`shrink-0 rounded px-1.5 py-0.5 text-[13px] font-medium ${leaf?.due ? "bg-help-bg text-help" : "bg-sunk text-ink-2"}`}>
+                    <span className={`shrink-0 rounded px-1.5 py-0.5 text-caption font-medium ${leaf?.due ? "bg-help-bg text-help" : "bg-sunk text-ink-2"}`}>
                       {hit.node.kind !== "skill" ? KIND_LABEL[hit.node.kind] : leaf?.due ? "Check ready" : stageWord(leaf?.stage ?? null)}
                     </span>
                   </li>
@@ -179,7 +179,7 @@ export function TreeSearch({
               </div>
             </div>
           )}
-          <p className="hidden border-t border-rule px-3 py-1.5 text-[13px] text-ink-3 sm:block" aria-hidden="true">
+          <p className="hidden border-t border-rule px-3 py-1.5 text-caption text-ink-3 sm:block" aria-hidden="true">
             <kbd className="tree-kbd">↑</kbd> <kbd className="tree-kbd">↓</kbd> Move · <kbd className="tree-kbd">Enter</kbd> {enterHint} · <kbd className="tree-kbd">Esc</kbd> Close
           </p>
         </div>

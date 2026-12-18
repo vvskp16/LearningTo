@@ -84,22 +84,22 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
 
   return (
     // Explicit tracks at every width: an implicit `auto` column would grow to the 400 px plant and overflow a phone.
-    <div className="card-flush grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_25rem]">
+    <div className="card-flush grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
       {/* the plant: rounded itself, so the panel needs no overflow-hidden that would hide anything too wide */}
-      <div className="relative flex min-h-104 items-center justify-center world-stage rounded-t-(--card-radius) px-(--card-pad) pb-6 pt-14 md:rounded-l-(--card-radius) md:rounded-tr-none">
+      <div className="relative flex min-h-96 items-center justify-center world-stage rounded-t-(--card-radius) px-(--card-pad) pb-6 pt-14 md:rounded-l-(--card-radius) md:rounded-tr-none">
         <div className="absolute left-5 top-4 flex items-baseline gap-2">
           <span className="font-display text-2xl font-semibold tabular-nums text-ink">Day {day}</span>
           <span className="text-sm text-ink-3">{name}</span>
         </div>
-        <Plant state={state} name={name} size={400} waterKey={waterKey} pulseKey={pulseKey} className="h-auto w-full max-w-100" />
+        <Plant state={state} name={name} size={320} waterKey={waterKey} pulseKey={pulseKey} framed={false} className="h-auto w-full max-w-80" />
         <p className="sr-only" aria-live="polite">
           {`${stageName(state.stage)}, ${HEALTH_LABEL[state.health].toLowerCase()}.`}
         </p>
       </div>
 
       {/* what it means and what you can do */}
-      <div className="flex min-w-0 flex-col border-t border-rule md:border-l md:border-t-0">
-        <section className="space-y-3 border-b border-rule px-5 py-4" aria-label="Plant state">
+      <div className="flex min-w-0 flex-col border-t border-rule md:border-l md:border-t-0 lg:grid lg:grid-cols-2">
+        <section className="space-y-3 border-b border-rule px-5 py-4 lg:border-b-0 lg:border-r" aria-label="Plant state">
           <div>
             <ol className="mb-2 flex gap-1" aria-label={`Growth stage ${state.stageIndex + 1} of ${GROWTH_STAGES.length}`}>
               {GROWTH_STAGES.map((g, i) => (

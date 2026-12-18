@@ -77,14 +77,14 @@ export function Choices({
               aria-keyshortcuts={i < 4 ? String.fromCharCode(65 + i) : undefined}
               className="sr-only"
             />
-            <span
+            <kbd
               aria-hidden
               className={`grid size-7 shrink-0 place-items-center rounded border font-mono text-xs ${
                 isSelected || right ? "border-deck bg-deck text-on-deck" : "border-rule-strong text-ink-3"
               }`}
             >
               {String.fromCharCode(65 + i)}
-            </span>
+            </kbd>
             <span className="font-medium">{c.label}</span>
             {right && <span className="ml-auto text-sm font-medium text-grow">Answer</span>}
           </label>

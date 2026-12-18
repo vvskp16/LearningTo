@@ -466,7 +466,7 @@ export function SkillTreeHome() {
             </div>
           )}
 
-          <div className="tree-foot flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-rule/70 px-4 py-2.5 text-[13px] text-ink-3">
+          <div className="tree-foot flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-rule/70 px-4 py-2.5 text-caption text-ink-3">
             {view === "list" && <>
             <span className="flex items-center gap-1.5"><BranchIcon size={13} /> Branch · group</span>
             {KEY_ENTRIES.map((entry) => (
@@ -475,7 +475,7 @@ export function SkillTreeHome() {
               </span>
             ))}
             <span className="flex items-center gap-1.5">
-              <svg viewBox="0 0 12 12" width={12} height={12} aria-hidden="true" className="shrink-0"><circle cx={6} cy={6} r={5} fill="var(--color-help)" stroke="#fff" strokeWidth={1.5} /></svg> Check ready
+              <svg viewBox="0 0 12 12" width={12} height={12} aria-hidden="true" className="shrink-0"><circle cx={6} cy={6} r={5} fill="var(--color-help)" stroke="var(--color-surface)" strokeWidth={1.5} /></svg> Check ready
             </span>
             {recent.length > 0 && <span className="flex items-center gap-1.5"><span className="tree-recent-key" aria-hidden="true" /> Recently opened</span>}
             </>}
@@ -575,7 +575,7 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
     .filter(({ s }) => s.stage === "blossom" || s.stage === "green-fruit" || s.stage === "ripe-fruit")
     .sort((a, b) => (a.s.recall ?? 1) - (b.s.recall ?? 1))[0];
 
-  const action = btn.primary + " tree-today-action min-h-11 w-full text-[15px] font-semibold";
+  const action = btn.primary + " tree-today-action min-h-11 w-full text-ui font-semibold";
   let title: string;
   let body: React.ReactNode;
   let subject: { stage: GrowthStage | null; health: HealthBand | null; name: string; line: string } | null = null;
@@ -613,8 +613,8 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
   }
   return (
     <section aria-labelledby="today-h" className="card tree-today">
-      <h2 id="today-h" tabIndex={-1} className="font-display text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.01em] outline-none">{title}</h2>
-      <p className="mt-2 text-[15px] leading-snug text-ink-2">{body}</p>
+      <h2 id="today-h" tabIndex={-1} className="font-display text-2xl font-semibold leading-[1.15] tracking-[-0.01em] outline-none">{title}</h2>
+      <p className="mt-2 text-ui leading-snug text-ink-2">{body}</p>
       {subject && (
         <div className="tree-today-subject">
           <span className="tree-today-plant" aria-hidden="true">
@@ -622,7 +622,7 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
           </span>
           <span className="min-w-0">
             <span className="block truncate font-semibold text-ink">{subject.name}</span>
-            <span className="block text-[13px] text-ink-3">{subject.line}</span>
+            <span className="block text-caption text-ink-3">{subject.line}</span>
           </span>
         </div>
       )}

@@ -215,8 +215,9 @@ function ConceptList({
     <div className="space-y-5 sm:hidden">
       {groups.map((g) => (
         <section key={g.id} aria-labelledby={g.title ? `list-${g.id}` : undefined} aria-label={g.title ? undefined : "Concepts"}
-          className="card-flush p-2">
-          {g.title && <h2 id={`list-${g.id}`} className="px-2 pb-1 pt-2 font-display text-lg font-bold">{g.title}</h2>}
+          className="card-flush px-(--card-pad) py-3">
+          {/* Rows pull out by their own padding and border, so each row's icon lines up with the topic heading. */}
+          {g.title && <h2 id={`list-${g.id}`} className="pb-1 font-display text-lg font-bold">{g.title}</h2>}
           <ul className="space-y-1">
             {g.concepts.map((c) => {
               const state = states.get(c.id)!;
@@ -229,7 +230,7 @@ function ConceptList({
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => onSelect(c.id)}
-                    className={`flex w-full items-center gap-3 rounded-lg border-2 px-2 py-1 text-left transition-colors ${
+                    className={`-mx-2.5 flex w-[calc(100%+1.25rem)] items-center gap-3 rounded-lg border-2 px-2 py-1 text-left transition-colors ${
                       isSelected ? "border-deck bg-sunk" : "border-transparent hover:border-rule"
                     }`}
                   >

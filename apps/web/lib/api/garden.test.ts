@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildTree, searchTree } from "@/lib/tree/catalog";
-import { layoutTree } from "@/lib/tree/geometry";
 import { FALLBACK_DOMAIN, checkIdle, normalizeGarden, skillForConcept } from "./garden";
 import type { ApiConcept, ApiGarden } from "./types";
 
@@ -43,7 +42,6 @@ describe("normalizeGarden", () => {
       expect(s.outline).toEqual([]);
     }
     const tree = buildTree(g.catalog);
-    expect(() => layoutTree(tree)).not.toThrow();
     expect(tree.nodes.get("s-read-sheet-music")?.leaves).toBe(0);
     expect(searchTree(tree, "sheet")[0]?.node.id).toBe("s-read-sheet-music");
   });
@@ -52,7 +50,6 @@ describe("normalizeGarden", () => {
     const tree = buildTree(normalizeGarden(oldGarden(true)).catalog);
     expect(tree.byConcept.get("add-tens")).toBe("k-add-tens");
     expect(tree.nodes.get("s-mental-addition")?.leaves).toBe(2);
-    expect(() => layoutTree(tree)).not.toThrow();
   });
 
   it("leaves a current API's catalog as it is", () => {

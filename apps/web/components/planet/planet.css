@@ -1,5 +1,5 @@
 /* The island planet scene. It replaces the painted tree inside .tree-map and keeps that box's size. */
-.pl-map { background: #eef1ec; cursor: grab; }
+.pl-map { background: var(--color-map); cursor: grab; }
 /* Stars belong to a night sky; the day sky keeps none. */
 .pl-stars { display: none; }
 .pl-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
@@ -14,9 +14,9 @@
 .pl-isl .pl-halo { transition: opacity 0.3s; }
 .pl-isl.pl-hov .pl-halo, .pl-isl.pl-on .pl-halo { opacity: 0.9; }
 .pl-ilbl { pointer-events: none; }
-.pl-ilbl rect { fill: rgb(255 255 255 / 0.94); stroke: rgb(30 38 34 / 0.12); }
-.pl-ilbl text { fill: #1e2622; font-size: 13px; font-weight: 600; }
-.pl-ilbl.pl-hov rect { stroke: #2a6849; stroke-width: 1.5; }
+.pl-ilbl rect { fill: var(--glass); stroke: var(--glass-edge); }
+.pl-ilbl text { fill: var(--color-ink); font-size: 13px; font-weight: 600; }
+.pl-ilbl.pl-hov rect { stroke: var(--color-grow); stroke-width: 1.5; }
 
 .pl-deco { pointer-events: none; }
 .pl-plant { cursor: pointer; outline: none; }
@@ -31,7 +31,7 @@
 .pl-plant:focus-visible .pl-ring { opacity: 0.8; }
 
 /* A plant that just grew draws itself in: pencil lines first, then the colour comes in over them (see life.ts). */
-.pl-pencil * { fill: none !important; stroke: #45372a !important; stroke-width: 1.1px !important; stroke-linecap: round; stroke-linejoin: round;
+.pl-pencil * { fill: none !important; stroke: var(--pencil) !important; stroke-width: 1.1px !important; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 1; stroke-dashoffset: 1; animation: pl-sketch 0.95s cubic-bezier(0.45, 0, 0.3, 1) forwards; }
 .pl-pencil [opacity] { display: none; }
 .pl-pencil { animation: pl-pencil-out 1.9s linear forwards; }
@@ -42,27 +42,27 @@
 .pl-plant.pl-drawing .pl-halo2 { opacity: 1; transition-duration: 0.6s; }
 
 .pl-clbl { pointer-events: none; }
-.pl-clbl text { paint-order: stroke; stroke: rgb(255 255 255 / 0.92); stroke-width: 4px; stroke-linejoin: round; }
-.pl-clbl .pl-ln { font-size: 13px; font-weight: 600; fill: #1e2622; }
+.pl-clbl text { paint-order: stroke; stroke: var(--glass); stroke-width: 4px; stroke-linejoin: round; }
+.pl-clbl .pl-ln { font-size: 13px; font-weight: 600; fill: var(--color-ink); }
 
 /* The need bubble over a plant: an icon, and its word once the plant is chosen. */
 .pl-act { cursor: pointer; outline: none; }
-.pl-act rect { fill: #ffffff; stroke: rgb(30 38 34 / 0.14); stroke-width: 1.2; filter: drop-shadow(0 2px 4px rgb(30 38 34 / 0.14)); }
-.pl-act text { fill: #1e2622; font-size: 13.5px; font-weight: 600; }
-.pl-act:hover rect, .pl-act:focus-visible rect { fill: #f3f8f3; stroke: #2a6849; }
+.pl-act rect { fill: var(--color-surface); stroke: var(--glass-edge); stroke-width: 1.2; filter: drop-shadow(var(--shadow-sm)); }
+.pl-act text { fill: var(--color-ink); font-size: 13.5px; font-weight: 600; }
+.pl-act:hover rect, .pl-act:focus-visible rect { fill: var(--color-grow-bg); stroke: var(--color-grow); }
 .pl-act:focus-visible rect { stroke-width: 2; }
-.pl-act.pl-act-due rect { stroke: #e0962a; }
-.pl-act.pl-sel rect { stroke: #2a6849; }
+.pl-act.pl-act-due rect { stroke: var(--tree-ready); }
+.pl-act.pl-sel rect { stroke: var(--color-grow); }
 .pl-act .pl-bob { animation: pl-bob 2.8s ease-in-out infinite; }
 @keyframes pl-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .pl-act .pl-bob { animation: none; } }
 .pl-clbl.pl-sel .pl-ln { font-size: 14px; }
-.pl-dot { stroke: rgb(0 0 0 / 0.25); stroke-width: 1; }
+.pl-dot { stroke: var(--dot-edge); stroke-width: 1; }
 
 /* The welcome-back card, above the island row. */
 .pl-news {
   position: absolute; left: 12px; bottom: 76px; z-index: 3; min-width: 200px; max-width: 280px; padding: 10px 10px 8px;
-  border-radius: 14px; color: var(--color-ink); background: rgb(255 255 255 / 0.94); border: 1px solid var(--color-rule);
+  border-radius: 14px; color: var(--color-ink); background: var(--glass); border: 1px solid var(--color-rule);
   backdrop-filter: blur(14px); box-shadow: var(--card-shadow); animation: pl-news-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s both;
 }
 @keyframes pl-news-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -85,28 +85,28 @@
 }
 .pl-zoom button {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 20px; line-height: 1;
-  color: var(--color-ink); background: rgb(255 255 255 / 0.92); border: 1px solid var(--color-rule); box-shadow: 0 2px 8px rgb(30 38 34 / 0.08);
+  color: var(--color-ink); background: var(--glass); border: 1px solid var(--color-rule); box-shadow: var(--shadow-sm);
 }
-.pl-zoom button:hover:not(:disabled) { background: #ffffff; border-color: var(--color-grow); }
-.pl-zoom button:disabled { opacity: 0.45; }
+.pl-zoom button:hover:not(:disabled) { background: var(--color-surface); border-color: var(--color-grow); }
+.pl-zoom button:disabled { cursor: not-allowed; background: var(--color-sunk); color: var(--color-ink-3); }
 
 .pl-strip {
   position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3;
   display: flex; gap: 6px; overflow-x: auto; padding: 6px; scrollbar-width: thin;
-  border-radius: 16px; background: rgb(255 255 255 / 0.9); border: 1px solid var(--color-rule); backdrop-filter: blur(14px);
-  box-shadow: 0 4px 16px rgb(30 38 34 / 0.08);
+  border-radius: 16px; background: var(--glass); border: 1px solid var(--color-rule); backdrop-filter: blur(14px);
+  box-shadow: var(--card-shadow);
 }
 .pl-strip button {
   flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 12px 0 8px; border-radius: 10px;
   font-size: 13px; font-weight: 500; color: var(--color-ink-2); border: 1px solid transparent; white-space: nowrap;
 }
 .pl-strip button:hover { background: var(--color-sunk); color: var(--color-ink); }
-.pl-strip button[aria-current="true"] { background: var(--color-grow-bg); border-color: rgb(42 104 73 / 0.45); color: var(--color-ink); font-weight: 600; }
+.pl-strip button[aria-current="true"] { background: var(--color-grow-bg); border-color: color-mix(in oklab, var(--color-grow) 45%, transparent); color: var(--color-ink); font-weight: 600; }
 .pl-strip button[data-lit="true"] { border-color: var(--color-rule); }
 .pl-ring-icon { position: relative; display: inline-grid; }
-.pl-trk { stroke: rgb(30 38 34 / 0.12); }
-.pl-arc { stroke: #3f9a63; }
-.pl-due-dot { position: absolute; right: -2px; top: -2px; width: 8px; height: 8px; border-radius: 50%; background: #e0962a; box-shadow: 0 0 0 2px #ffffff; }
+.pl-trk { stroke: var(--glass-edge); }
+.pl-arc { stroke: var(--grow-bright); }
+.pl-due-dot { position: absolute; right: -2px; top: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--tree-ready); box-shadow: 0 0 0 2px var(--color-surface); }
 
 @media (max-width: 639px) {
   .pl-zoom { top: 12px; transform: none; right: 10px; }

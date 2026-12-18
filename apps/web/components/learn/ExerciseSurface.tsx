@@ -42,7 +42,7 @@ const prompt = createComponentImplementation({
   const isCheck = props.mode === "check";
   return (
     <div className={`border-b border-rule px-(--card-pad) py-3 sm:py-4 ${isCheck ? "bg-grow-bg" : ""}`}>
-      <p className={`flex flex-wrap gap-x-1.5 font-mono text-caption uppercase tracking-wide ${isCheck ? "text-grow" : "text-ink-3"}`}>
+      <p className={`eyebrow flex flex-wrap gap-x-1.5 ${isCheck ? "text-grow" : "text-ink-3"}`}>
         {isCheck ? (
           <>
             {/* A separator always travels with the text after it, so a wrap never leaves "·" at a line end. */}

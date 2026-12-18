@@ -1071,7 +1071,8 @@ export class PlanetScene {
       const lp = this.standXY(I, 0, -I.ry * 1.18);
       // A name that would run past the window's bottom edge fades out instead of being cut in half.
       const edge = clamp((this.H - 8 - (lp[1] + 6 + 24)) / 24, 0, 1);
-      const lop = clamp((qc[2] - 0.3) / 0.25, 0, 1) * (1 - clamp(plantsOn * 2, 0, 1)) * edge;
+      // Only islands well round the front of the globe are named: a name near the rim reads as if it showed through.
+      const lop = clamp((qc[2] - 0.5) / 0.2, 0, 1) * (1 - clamp(plantsOn * 2, 0, 1)) * edge;
       if (lop > 0.01) {
         iv.lbl.removeAttribute("display");
         iv.lbl.setAttribute("transform", `translate(${f1(lp[0])},${f1(lp[1] + 6)})`);

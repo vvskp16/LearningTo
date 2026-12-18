@@ -236,7 +236,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                     : `${result.why ? result.why + " " : ""}Practise it now with help.${opensAt !== null ? ` The next check opens ${opensWhen(opensAt, now)}, or a day after you practise it if that is later.` : ` ${FIRST_CHECK_RULE}`}`}
                 </p>
                 {result.solution && (
-                  <details open={!result.correct} className="text-[15px]">
+                  <details open={!result.correct} className="text-ui">
                     <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-link sm:min-h-6">Worked answer</summary>
                     <ul className="mt-2 space-y-1 border-l-[3px] border-rule pl-3 text-ink-2">
                       {result.solution.steps.map((s) => <li key={s}>{s}</li>)}
