@@ -86,7 +86,7 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   await submit.click();
   await expect(page.getByText("Solved on your own")).toBeVisible();
   const learner = await page.evaluate(() => localStorage.getItem("learningto.learner"));
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Skill tree" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home", exact: true }).click();
   await page.getByText("Demo clock", { exact: true }).click();
   await page.getByRole("button", { name: "Skip 1 week" }).click();
 
@@ -99,7 +99,7 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   await page.getByRole("button", { name: "Submit" }).click();
   await expect(page.getByRole("status").filter({ hasText: "It held." })).toBeFocused();
   await expect(page.getByRole("radio").first()).toBeDisabled();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await page.screenshot({ path: info.outputPath("check-mobile.png"), fullPage: true, animations: "disabled" });
   const plot = await (await page.request.get(`/api/learners/${learner}/skills/mental-addition`)).json();
   expect(plot.concepts[0].memory.checks).toBe(1);
@@ -242,7 +242,7 @@ test("on a phone, List view can plant the skill on screen and nothing is due say
   await expect(page.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Plant Mental addition" }).click();
   await expect(page.getByRole("heading", { name: "Two-digit addition", exact: true })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await page.goto("/check");
   await expect(page.getByRole("heading", { name: "Nothing to check yet" })).toBeVisible();
   await expect(page.getByText("Solve a concept once. Its first check opens no sooner than a day after you last practise it.")).toBeVisible();
