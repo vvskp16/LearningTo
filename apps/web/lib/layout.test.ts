@@ -100,4 +100,42 @@ describe("layout standard", () => {
       }
     expect(bad).toEqual([]);
   });
+
+  // Found in the browser review on 2026-12-18: the skill page loaded without tree.css, so its title fell back to
+  // body text, and pages with no scrollbar drew the header 8px wider than pages with one.
+  it("loads every stylesheet once, in the root layout", () => {
+    const bad = tsx.filter(({ path, src }) => path !== join("app", "layout.tsx") && /^import\s+["'][^"']+\.css["']/m.test(src)).map((f) => f.path);
+    expect(bad).toEqual([]);
+  });
+
+  it("reserves the scrollbar's room so the header never moves between pages", () => {
+    const globals = css.find((f) => f.path.endsWith("globals.css"))!.src;
+    expect(globals).toMatch(/html\s*\{[^}]*scrollbar-gutter:\s*stable/);
+  });
+
+  it("titles every page with .page-title and .page-lede", () => {
+    const defined = css.find((f) => f.path.endsWith("globals.css"))!.src;
+    expect(defined).toMatch(/\.page-title\s*\{/);
+    expect(defined).toMatch(/\.page-lede\s*\{/);
+    const bad: string[] = [];
+    for (const { path, src } of tsx) {
+      if (/tree-title|world-lede/.test(src)) bad.push(`${path}: old title class`);
+      const h1 = src.match(/<h1\b[^>]*className="([^"]*)"/g) ?? [];
+      // A page's own title (not a heading inside a card or a problem) must use .page-title.
+      if (/className="page page-main/.test(src) && /SkillTreeHome|SkillBed|garden/.test(path) && !h1.some((h) => h.includes("page-title")))
+        bad.push(`${path}: page title without .page-title`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it("gives no page column a scroll box of its own", () => {
+    const bad: string[] = [];
+    for (const { path, src } of css)
+      for (const m of src.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+        const [, selector, body] = m;
+        if (/tree-pane|tree-side|page-main/.test(selector) && /max-height/.test(body) && /overflow(?:-y)?\s*:\s*(?:auto|scroll|hidden)/.test(body))
+          bad.push(`${path}: ${selector.trim()}`);
+      }
+    expect(bad).toEqual([]);
+  });
 });

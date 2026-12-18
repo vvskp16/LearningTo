@@ -1,4 +1,3 @@
-import "../tree.css";
 import { AppHeader } from "@/components/app/AppHeader";
 import { GardenLab } from "@/components/garden/GardenLab";
 import { RecallGauge } from "@/components/garden/Gauges";
@@ -55,8 +54,8 @@ export default function GardenExplainer() {
       <AppHeader current="garden" />
       <main className="page page-main space-y-6">
         <header>
-          <h1 className="tree-title">How skills grow</h1>
-          <p className="world-lede">
+          <h1 className="page-title">How skills grow</h1>
+          <p className="page-lede">
             Each skill on your planet is a plant. Practice waters the soil; recalling it on your own, days later, is
             what makes it grow. When recall fades the plant shows it slowly, and one check brings it back.
           </p>

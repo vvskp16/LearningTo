@@ -74,7 +74,8 @@
 .pl-news li button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 40px; padding: 0 8px; border-radius: 10px; font-size: 14px; color: var(--color-ink-2); text-align: left; }
 .pl-news li button:hover, .pl-news li button:focus-visible { background: var(--color-sunk); }
 .pl-news li b { font-weight: 700; color: var(--color-ink); }
-.pl-example { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px 14px 9px 10px; font-size: 14px; line-height: 1.35; color: var(--color-ink-2); }
+/* The example note sits at the top of the scene, clear of the island names near the planet's lower edge. */
+.pl-example { top: 12px; bottom: auto; display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px 14px 9px 10px; font-size: 14px; line-height: 1.35; color: var(--color-ink-2); }
 .pl-example svg { flex: none; }
 .pl-example b { font-weight: 700; color: var(--color-ink); }
 
@@ -112,6 +113,7 @@
   .pl-zoom button { width: 44px; height: 44px; }
   .pl-strip { left: 8px; right: 8px; bottom: 8px; }
   .pl-news { left: 8px; right: 8px; max-width: none; bottom: 70px; }
+  .pl-example { top: 8px; bottom: auto; }
   .pl-strip button { min-height: 44px; }
 }
 

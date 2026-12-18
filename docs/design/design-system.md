@@ -148,7 +148,7 @@ Nothing under 13 px. Body copy that a learner reads in full (problems, feedback,
 
 **Defect (fixed 2026-12-16).** The skill tree's `.tree-frame` was 78rem against the header's `max-w-6xl` (72rem). It now uses the same container and gutters, so at 1280 px the logo and the page title both sit at x≈88.
 
-**Layout standard (implemented 2026-12-18, enforced by tests).** Every page follows these rules, and two tests fail when one is broken: `lib/layout.test.ts` checks the source on every `npm test`, and `e2e/layout.spec.ts` measures Home, How skills grow and the check page at 390, 768, 1440 and 1920 px in a real browser.
+**Layout standard (implemented 2026-12-18, enforced by tests).** Every page follows these rules, and two tests fail when one is broken: `lib/layout.test.ts` checks the source on every `npm test`, and `e2e/layout.spec.ts` measures Home, How skills grow, check, a skill page and a practice page at 390, 768, 1440 and 1920 px in a real browser.
 
 | Rule | Value | Where |
 | --- | --- | --- |
@@ -158,14 +158,21 @@ Nothing under 13 px. Body copy that a learner reads in full (problems, feedback,
 | One card | `.card`: white, 1 px `--color-rule` hairline, `--card-radius` 14 px, soft shadow, `--card-pad` 20 px (24 px from 640 px) | app/globals.css |
 | Cards with rows (a list, a form, a problem) | `.card-flush`: the same box with no padding; each row uses `px-(--card-pad)` | app/globals.css |
 | Gap between cards in a column | 16 px | |
+| Scrollbar room | `html { scrollbar-gutter: stable }`, so short and long pages draw the header at the same x | app/globals.css |
+| Page title and intro | `.page-title` (Fraunces, 32 to 42 px) and `.page-lede`; no page styles its own title | app/globals.css |
+| Stylesheets | Loaded once, in `app/layout.tsx`; no page imports CSS, so a page looks the same however you reach it | app/layout.tsx |
+| Page columns | Grow with the page; no column gets a scroll box of its own | |
 
 What the tests refuse:
 - a `<main>` without `.page page-main`, or a header that isn't on `.page`;
 - a page or section width of its own (`max-w-5xl` to `7xl`, `max-w-screen-*`, a CSS `max-width` over 48rem); text measures such as `max-w-2xl` are fine;
 - padding utilities on a `.card`, a hand-made card (`rounded border border-rule bg-surface`), or a stylesheet rule that strips a card's padding (the `.tree-pane > *` reset that left "Up next" flush to its edge);
+- a page that imports its own stylesheet, a page title without `.page-title`, no `scrollbar-gutter` on `html`, or a page column with a scroll box (`max-height` plus `overflow`);
 - in the browser: header and page edges more than 1 px apart, sideways scroll, card content closer than 16 px to its edge, and text cut off by its own box.
 
 **Defect (fixed 2026-12-18).** Daybreak widened Home and its header to 88rem at 1024 px and up while How skills grow, check, skill and practice stayed at 72rem, so the header jumped width between tabs. A wide-screen rule (`.tree-pane > * { padding-inline: 0 }`) also removed the "Up next" card's side padding, and the pane's 4 px inset put the search box out of line with the cards under it.
+
+**Defect (fixed 2026-12-18, found by loading the preview in a browser).** Pages with no scrollbar (check, practice) drew the header 8 px further right than pages with one. The skill page loaded without `app/tree.css`, so its title fell back to 16 px body text, indented 24 px by a leftover `md:px-6`. Home's right column scrolled inside itself and cut its last line in half, hiding Browse areas. The example-garden note sat on top of the lowest island's name. Counts on the skill page and in the lab used the monospace face.
 
 **Proposed.**
 - **P8. Grids by width.**

@@ -5,7 +5,7 @@ export function RecallGauge({ recall, target = 0.9, label = "Predicted recall" }
     <div>
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="text-ink-3">{label}</span>
-        <span className="font-mono text-ink">{recall === null ? "not yet" : `${pct}%`}</span>
+        <span className="font-medium tabular-nums text-ink">{recall === null ? "not yet" : `${pct}%`}</span>
       </div>
       <div
         className="relative mt-1.5 h-2 rounded-full bg-rule"
@@ -34,7 +34,7 @@ export function RootsGauge({ stabilityDays }: { stabilityDays: number }) {
     <div>
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="text-ink-3">Roots: memory holds</span>
-        <span className="font-mono text-ink">{words}</span>
+        <span className="font-medium tabular-nums text-ink">{words}</span>
       </div>
       <div className="mt-1.5 h-2 rounded-full bg-rule">
         <div className="h-full rounded-full bg-[var(--root)] transition-[width] duration-700" style={{ width: `${share * 100}%` }} />

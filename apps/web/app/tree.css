@@ -25,14 +25,6 @@
 
 /* Page width and gutters come from `.page` in app/globals.css, shared with the header and every page. */
 
-.tree-title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 2.6rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-  color: var(--color-ink);
-}
 
 
 /* Tree first, with "what to do now" beside it on wide screens and above it on phones. */
@@ -557,9 +549,8 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   }
   .tree-night .tree-layout[data-view="tree"] .tree-browser { grid-column: 1; grid-row: 1; }
   .tree-night .tree-layout[data-view="tree"] .tree-pane {
+    /* The column grows with the page: no scroll box of its own, so nothing in it is cut off or hidden. */
     grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 16px;
-    max-height: calc(var(--scene-h) + 88px); overflow-y: auto; overscroll-behavior: contain; padding: 0 0 20px;
-    scrollbar-width: thin; scrollbar-color: var(--color-rule) transparent;
   }
   .tree-night .tree-layout[data-view="tree"] .tree-pane > * { width: auto; margin: 0; }
   .tree-night .tree-layout[data-view="tree"] .tree-pane .tree-info {

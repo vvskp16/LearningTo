@@ -73,7 +73,7 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
   return (
     <main className="page page-main">
       <section>
-        <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6 md:px-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink-3">
               <nav aria-label="Breadcrumb">
@@ -83,9 +83,9 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
                 See it on the planet
               </Link>
             </div>
-            <h1 className="tree-title mt-2">{plot.skill.title}</h1>
-            <p className="world-lede mt-2">
-              <span className="font-mono">{solved}</span> of <span className="font-mono">{plot.concepts.length}</span>{" "}
+            <h1 className="page-title mt-2">{plot.skill.title}</h1>
+            <p className="page-lede tabular-nums">
+              {solved} of {plot.concepts.length}{" "}
               concepts growing.
               {/* Arrows are drawn only on the wider map; phones list "Builds on" under each concept. */}
               {plot.edges.length > 0 && <span className="hidden sm:inline"> Arrows show what each one builds on.</span>}
@@ -373,7 +373,7 @@ function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
       <dt className="text-caption text-ink-3">{label}</dt>
-      <dd className="font-mono text-sm">{value}</dd>
+      <dd className="text-sm font-medium tabular-nums">{value}</dd>
     </div>
   );
 }

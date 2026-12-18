@@ -1,7 +1,5 @@
 import { AppHeader } from "@/components/app/AppHeader";
 import { SkillTreeHome } from "@/components/tree/SkillTreeHome";
-import "./tree.css";
-import "@/components/planet/planet.css";
 
 /**
  * Home: the island planet of every skill, with what to do today beside it.

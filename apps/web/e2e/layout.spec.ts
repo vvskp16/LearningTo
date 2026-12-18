@@ -11,6 +11,8 @@ const pages = [
   { path: "/", heading: "Your garden" },
   { path: "/garden", heading: "How skills grow" },
   { path: "/check", heading: null },
+  { path: "/skills/read-sheet-music", heading: "Read sheet music" },
+  { path: "/practice/lines-spaces", heading: null },
 ];
 const widths = [390, 768, 1440, 1920];
 
@@ -76,3 +78,32 @@ for (const { path, heading } of pages) {
     });
   }
 }
+
+// The header must not move between pages: a short page (no scrollbar) and a long one draw it at the same x.
+for (const width of [1440, 390]) {
+  test(`header sits at the same place on every page at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const xs: Record<string, number> = {};
+    for (const { path } of pages) {
+      await page.goto(path);
+      await page.waitForTimeout(300);
+      xs[path] = await page.evaluate(() => document.querySelector("header.app-bar .page > a")!.getBoundingClientRect().left);
+    }
+    const values = Object.values(xs);
+    expect(Math.max(...values) - Math.min(...values), JSON.stringify(xs)).toBeLessThanOrEqual(0.5);
+  });
+}
+
+// Page titles share one style, whichever page you open first.
+test("every page title has the same type", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const sizes: Record<string, string> = {};
+  for (const { path, heading } of pages) {
+    if (!heading) continue;
+    await page.goto(path);
+    const h1 = page.getByRole("heading", { level: 1, name: heading });
+    await expect(h1).toBeVisible();
+    sizes[path] = await h1.evaluate((el) => { const s = getComputedStyle(el); return `${s.fontFamily.split(",")[0]} ${s.fontSize} ${s.fontWeight}`; });
+  }
+  expect(new Set(Object.values(sizes)).size, JSON.stringify(sizes)).toBe(1);
+});

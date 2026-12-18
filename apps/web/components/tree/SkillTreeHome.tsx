@@ -393,8 +393,8 @@ export function SkillTreeHome() {
 
       <div className="tree-top flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="tree-title">Your garden</h1>
-          <p className="mt-1.5 text-[15px] text-ink-2">Explore what you can learn and pick up where you left off.</p>
+          <h1 className="page-title">Your garden</h1>
+          <p className="page-lede">Explore what you can learn and pick up where you left off.</p>
         </div>
         <TreeSearch tree={tree} leaves={leaves} onChoose={(id) => select(id, "search")} onBrowse={() => select(ROOT_ID, "search")} />
       </div>
