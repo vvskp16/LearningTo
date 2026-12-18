@@ -103,7 +103,7 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   await page.screenshot({ path: info.outputPath("check-mobile.png"), fullPage: true, animations: "disabled" });
   const plot = await (await page.request.get(`/api/learners/${learner}/skills/mental-addition`)).json();
   expect(plot.concepts[0].memory.checks).toBe(1);
-  await page.getByRole("link", { name: "Back to today" }).click();
+  await page.getByRole("link", { name: "Back to your garden" }).click();
   await expect(page).toHaveURL("/");
   // Home is the garden map with today's task beside it; stage rules themselves are unit-tested in lifecycle.test.ts.
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);

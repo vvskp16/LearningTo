@@ -159,7 +159,7 @@ Nothing under 13 px. Body copy that a learner reads in full (problems, feedback,
 ## Navigation and components
 
 **Approved components.**
-- `AppHeader`: Today, Skill tree and How plants grow, plus the Day/Night plant switch where plants are drawn.
+- `AppHeader`: Home and How skills grow, as night glass (`.app-bar` in app/world.css). Plants use the night glasshouse look everywhere; the Day/Night switch was retired on 2026-12-18.
 - Breadcrumbs.
 - `lib/ui.ts` buttons:
   - `primary`: saffron, one per screen.

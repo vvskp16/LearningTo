@@ -72,19 +72,19 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
 
   return (
     <main>
-      <section className="border-t border-deck-rule bg-deck text-on-deck">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 pb-6 pt-5 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6 sm:pb-7 sm:pt-6 md:px-6">
+      <section>
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 pb-2 pt-8 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6 md:px-6">
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-on-deck-2">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink-3">
               <nav aria-label="Breadcrumb">
-                <Link href="/" className="inline-flex min-h-6 items-center hover:underline">← Today</Link>
+                <Link href="/" className="inline-flex min-h-6 items-center hover:underline">← Your garden</Link>
               </nav>
-              <Link href={`/?at=s-${skillId}`} className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-on-deck">
-                See it on the tree
+              <Link href={`/?at=s-${skillId}`} className="inline-flex min-h-6 items-center text-link underline underline-offset-4 hover:text-ink">
+                See it on the planet
               </Link>
             </div>
-            <h1 className="mt-1 font-display text-3xl font-bold">{plot.skill.title}</h1>
-            <p className="mt-1 text-on-deck-2">
+            <h1 className="tree-title mt-2">{plot.skill.title}</h1>
+            <p className="world-lede mt-2">
               <span className="font-mono">{solved}</span> of <span className="font-mono">{plot.concepts.length}</span>{" "}
               concepts growing.
               {/* Arrows are drawn only on the wider map; phones list "Builds on" under each concept. */}

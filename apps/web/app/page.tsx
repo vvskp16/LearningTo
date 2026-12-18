@@ -9,8 +9,8 @@ import "@/components/planet/planet.css";
  */
 export default function Home() {
   return (
-    <div className="tree-shell world-shell">
-      <AppHeader current="home" plants={false} skip={{ href: "#today-h", label: "Skip to today's task" }} />
+    <div className="tree-shell">
+      <AppHeader current="home" skip={{ href: "#today-h", label: "Skip to today's task" }} />
       <SkillTreeHome />
     </div>
   );

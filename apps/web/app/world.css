@@ -1,8 +1,8 @@
 /*
  * One world for every page: the night sea the island planet floats in.
- * .world-shell darkens the page and floats the app bar as glass on wide screens; .world swaps the colour tokens,
- * so every bg-surface, text-ink or border-rule inside it turns to night glass. Home (/) and How skills grow (/garden)
- * both use it, with the same frame, title, glass cards and chips, so the two pages read as one place.
+ * The root layout puts .world-shell and .world on <body>: .world-shell paints the sea and .world swaps the colour
+ * tokens, so every bg-surface, text-ink or border-rule turns to night glass on every page. The app bar (.app-bar)
+ * floats as glass on wide screens. Pages share the same frame, title, glass cards and chips, so they read as one place.
  */
 .world-shell {
   min-height: 100vh;
@@ -11,13 +11,13 @@
     #05131d;
   color-scheme: dark;
 }
-.world-shell > header { background: rgb(11 31 40 / 0.96); }
+.app-bar { background: rgb(11 31 40 / 0.96); }
 @media (min-width: 1024px) {
-  .world-shell > header {
+  .app-bar {
     position: relative; margin: 8px 12px 0; border-radius: 14px;
     background: rgb(22 42 56 / 0.94); border: 1px solid rgb(150 220 230 / 0.18);
   }
-  .world-shell > header > div { height: 52px; padding-block: 0; }
+  .app-bar > div { height: 52px; padding-block: 0; }
   .world { --glass: rgb(24 43 58 / 0.88); --glass-edge: rgb(150 220 230 / 0.2); --color-surface: rgb(24 43 58 / 0.9); }
 }
 
@@ -37,7 +37,12 @@
   --color-link: #8fe8dc;
   --color-help: #ffd48a;
   --color-grow: #5fd9a8;
-  --color-deck: #0e2f36;
+  --color-deck: #17505a;
+  --color-deck-2: #1d6170;
+  --color-deck-rule: rgb(150 230 222 / 0.3);
+  --color-help-bg: rgb(143 232 220 / 0.12);
+  --color-attn: #ffcf7a;
+  --color-action-edge: #f5a524;
   --tree-stage-bg: rgb(255 200 140 / 0.12);
   color: var(--color-ink);
 }

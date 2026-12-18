@@ -176,7 +176,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
     <Shell><Problem message={rendered.error}>
       <div className="flex flex-wrap gap-3">
         {retryButton}
-        <Link className={btn.secondary} href="/">Back to today</Link>
+        <Link className={btn.secondary} href="/">Back to your garden</Link>
       </div>
     </Problem></Shell>
   );
@@ -195,7 +195,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
           <p className="mt-2 text-ink-2">{problem.message}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             {retry && retryButton}
-            <Link className={btn.primary} href="/">Back to today</Link>
+            <Link className={btn.primary} href="/">Back to your garden</Link>
           </div>
         </div>
       </Shell>
@@ -252,7 +252,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                     ) : nextNew ? (
                       <Link className={btn.primary} href={`/practice/${nextNew.id}`}>Learn something new: {nextNew.title}</Link>
                     ) : (
-                      <Link className={btn.primary} href="/">Back to today</Link>
+                      <Link className={btn.primary} href="/">Back to your garden</Link>
                     )
                   ) : (
                     <Link className={btn.primary} href={`/practice/${item.concept_id}`}>Practise it</Link>
@@ -262,7 +262,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                       Next check · {remaining} left
                     </button>
                   )}
-                  {(!result.correct || remaining > 0 || nextNew !== null) && <Link className={btn.secondary} href="/">Today</Link>}
+                  {(!result.correct || remaining > 0 || nextNew !== null) && <Link className={btn.secondary} href="/">Your garden</Link>}
                 </div>
               </div>
             )}
@@ -311,7 +311,7 @@ function Idle({ idle, done }: { idle: CheckIdle & { now: number }; done: number 
         ) : (
           <>
             {practice && <Link className={btn.primary} href={`/practice/${practice.id}`}>Practise {practice.title}</Link>}
-            <Link className={practice ? btn.secondary : btn.primary} href="/">Back to today</Link>
+            <Link className={practice ? btn.secondary : btn.primary} href="/">Back to your garden</Link>
           </>
         )}
       </div>
@@ -353,7 +353,7 @@ function TooSoon({ soon, busy, onNext }: { soon: Soon; busy: boolean; onNext: ()
             Next check · {soon.due} left
           </button>
         )}
-        <Link className={soon.due > 0 ? btn.secondary : btn.primary} href="/">Back to today</Link>
+        <Link className={soon.due > 0 ? btn.secondary : btn.primary} href="/">Back to your garden</Link>
       </div>
     </div>
   );

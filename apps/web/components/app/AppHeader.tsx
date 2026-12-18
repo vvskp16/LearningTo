@@ -1,21 +1,17 @@
 import Link from "next/link";
-import { LookSwitch } from "@/components/plant/LookSwitch";
 
 type Section = "home" | "garden";
 
 /**
- * The app bar: home (the planet and today's task) and how plants grow. On phones the links take a second row,
- * so every section stays one tap away.
- * The Day/Night switch only appears where plants are drawn (`plants`), so it never does nothing.
+ * The app bar: home (the planet and today's task) and how skills grow. On phones the links take a second row,
+ * so every section stays one tap away. Its night glass comes from `.app-bar` in app/world.css.
  * `skip` adds a skip link as the first focus stop, hidden until focused.
  */
 export function AppHeader({
   current,
-  plants = true,
   skip,
 }: {
   current?: Section;
-  plants?: boolean;
   skip?: { href: string; label: string };
 }) {
   const link = (href: string, label: string, key: Section) => (
@@ -28,7 +24,7 @@ export function AppHeader({
     </Link>
   );
   return (
-    <header className="bg-deck text-on-deck">
+    <header className="app-bar bg-deck text-on-deck">
       {skip && (
         <a
           href={skip.href}
@@ -48,7 +44,6 @@ export function AppHeader({
           {link("/", "Home", "home")}
           {link("/garden", "How skills grow", "garden")}
         </nav>
-        {plants && <LookSwitch className="ml-auto sm:ml-0" />}
       </div>
     </header>
   );

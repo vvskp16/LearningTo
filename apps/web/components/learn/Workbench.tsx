@@ -160,7 +160,7 @@ export function Workbench({ conceptId }: { conceptId: string }) {
       <Problem message={loadError}>
         <div className="flex flex-wrap gap-3">
           {retryButton(true)}
-          <Link className={btn.secondary} href="/">Back to today</Link>
+          <Link className={btn.secondary} href="/">Back to your garden</Link>
         </div>
       </Problem>
     </Shell>
@@ -209,7 +209,7 @@ function WrongFeedback({ why, focus, ruledOut }: { why: string | null; focus: bo
     if (focus) reveal(status.current);
   }, [focus, why]);
   return (
-    <div ref={status} tabIndex={-1} role="status" className="space-y-2 rounded-md border-l-[3px] border-attn bg-[color-mix(in_oklab,var(--color-action)_10%,white)] px-3 py-2 text-ink outline-none">
+    <div ref={status} tabIndex={-1} role="status" className="space-y-2 rounded-md border-l-[3px] border-attn bg-[color-mix(in_oklab,var(--color-action)_10%,transparent)] px-3 py-2 text-ink outline-none">
       <p><span className="font-medium text-attn">Not yet.</span> {why ?? "Have another look, or take a hint."}</p>
       {ruledOut >= 2 && (
         <p className="text-sm text-ink-2">

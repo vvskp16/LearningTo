@@ -58,7 +58,7 @@ export function Choices({
               "flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border-2 bg-surface px-4 py-2 text-lg transition-colors sm:min-h-14 sm:py-3",
               "has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-deck",
               right
-                ? "border-grow bg-[color-mix(in_oklab,var(--color-grow)_8%,white)]"
+                ? "border-grow bg-[color-mix(in_oklab,var(--color-grow)_8%,transparent)]"
                 : out
                   ? "cursor-not-allowed border-dashed border-attn/60 text-ink-3 line-through decoration-attn/70"
                   : isSelected

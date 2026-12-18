@@ -52,9 +52,9 @@ export default function GardenExplainer() {
   const decline = declineSamples();
 
   return (
-    <div className="tree-shell world-shell">
-      <AppHeader current="garden" plants={false} />
-      <main className="tree-frame world space-y-6 pb-16 pt-8">
+    <div className="tree-shell">
+      <AppHeader current="garden" />
+      <main className="tree-frame space-y-6 pb-16 pt-8">
         <header>
           <h1 className="tree-title">How skills grow</h1>
           <p className="world-lede">
