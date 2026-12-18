@@ -18,7 +18,7 @@ import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiGarden } from "@/lib/api/types";
 import { downloadCheckEvent } from "@/lib/calendar";
 import type { GrowthStage, HealthBand } from "@/lib/plant/lifecycle";
-import { KEY_ENTRIES, stageWord } from "@/lib/plant/stage-words";
+import { stageWord } from "@/lib/plant/stage-words";
 import { checksReady, FIRST_SESSION_ID, startChecks } from "@/lib/home/mission";
 import { nextCheckDays } from "@/lib/home/today";
 import { FirstSession } from "@/components/home/FirstSession";
@@ -28,12 +28,12 @@ import { buildTree, countLine, KIND_LABEL, pathTo, progressByConcept, ROOT_ID } 
 import { leafStatus, type LeafStatus } from "@/lib/tree/leaf";
 import { conceptRelations, softNeedsLine } from "@/lib/tree/relations";
 import { loadRecent, recordRecent, SHOWN, type RecentEntry } from "@/lib/tree/recent";
-import { btn, pct } from "@/lib/ui";
+import { btn } from "@/lib/ui";
 import { GroupPanel, LeafDetail, NodeRows, RecentPanel, SkillAction } from "./TreePanels";
 import { IslandPlanet } from "@/components/planet/IslandPlanet";
 import { TreeSearch } from "./TreeSearch";
 import { TreeHud } from "./TreeHud";
-import { BranchIcon, KeyIcon, StageIcon } from "./StageGlyph";
+import { BranchIcon, StageIcon } from "./StageGlyph";
 
 type View = "tree" | "list";
 type How = "map" | "panel" | "search" | "list";
@@ -377,7 +377,7 @@ export function SkillTreeHome() {
       </Wrap>
     );
   }
-  if (!garden || !tree) return <Wrap><Loading label="Growing your skill tree" /></Wrap>;
+  if (!garden || !tree) return <Wrap><Loading label="Opening your garden" /></Wrap>;
 
   const selected = tree.nodes.get(selectedId) ?? tree.nodes.get(ROOT_ID)!;
   const group = selected.kind === "skill" ? tree.nodes.get(selected.parentId!)! : selected;
@@ -430,7 +430,7 @@ export function SkillTreeHome() {
             {night && <TreeHud tree={tree} leaves={leaves} at={selected.id} />}
             <div role="group" aria-label="View" className="tree-toggle">
               <button type="button" aria-pressed={view === "tree"} onClick={() => chooseView("tree")}>
-                <BranchIcon size={13} /> Tree
+                <BranchIcon size={13} /> Map
               </button>
               <button type="button" aria-pressed={view === "list"} onClick={() => chooseView("list")}>
                 <span aria-hidden="true">☰</span> List
@@ -467,19 +467,8 @@ export function SkillTreeHome() {
           )}
 
           <div className="tree-foot flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-rule/70 px-4 py-2.5 text-caption text-ink-3">
-            {view === "list" && <>
-            <span className="flex items-center gap-1.5"><BranchIcon size={13} /> Branch · group</span>
-            {KEY_ENTRIES.map((entry) => (
-              <span key={entry.label} className="flex items-center gap-1.5">
-                <KeyIcon entry={entry} size={16} /> {entry.label}
-              </span>
-            ))}
-            <span className="flex items-center gap-1.5">
-              <svg viewBox="0 0 12 12" width={12} height={12} aria-hidden="true" className="shrink-0"><circle cx={6} cy={6} r={5} fill="var(--color-help)" stroke="var(--color-surface)" strokeWidth={1.5} /></svg> Check ready
-            </span>
-            {recent.length > 0 && <span className="flex items-center gap-1.5"><span className="tree-recent-key" aria-hidden="true" /> Recently opened</span>}
-            </>}
-            <Link href="/garden" className="ml-auto inline-flex min-h-6 items-center font-semibold text-grow hover:underline">How skills grow</Link>
+            {/* Each row already names its plant's stage in words, so the home needs no key; the plants are explained on one page. */}
+            <Link href="/garden" className="ml-auto inline-flex min-h-6 items-center font-semibold text-grow hover:underline">What the plants mean</Link>
           </div>
         </section>
 

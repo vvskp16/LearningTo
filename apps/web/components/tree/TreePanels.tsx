@@ -95,7 +95,7 @@ export function GroupPanel({
       )}
       {!root && <p className="mt-2 text-caption font-medium text-ink-3">{KIND_LABEL[node.kind]}</p>}
       <h2 id="tree-panel-h" ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold leading-tight outline-none">
-        {root ? "Browse areas" : node.title}
+        {root ? "Browse all skills" : node.title}
       </h2>
       {root ? (
         <p className="mt-1 text-sm text-ink-2">{[countParts(tree, node.id)[0], countParts(tree, node.id).at(-1)].join(" and ")}</p>
@@ -122,7 +122,7 @@ export function SkillAction({ skill, busy, onPlant }: { skill: ApiCatalogSkill; 
   if (skill.planted) {
     return (
       <Link href={`/skills/${skill.id}`} className={btn.quiet + " mt-3 min-h-11 px-0 text-sm"}>
-        Open in skill bed <span aria-hidden="true">→</span>
+        Open {skill.title} <span aria-hidden="true">→</span>
       </Link>
     );
   }
@@ -269,7 +269,7 @@ export function LeafDetail({
           )}
           {concept && (
             <Link href={`/skills/${skill.id}?c=${concept.id}`} className="tree-act tree-act-secondary tree-detail-more">
-              Open in skill bed <span aria-hidden="true">→</span>
+              Open {skill.title} <span aria-hidden="true">→</span>
             </Link>
           )}
         </div>
@@ -346,7 +346,7 @@ export function LeafDetail({
       {!concept && <p className="mt-2 text-caption text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}
       {concept && (
         <Link href={`/skills/${skill.id}?c=${concept.id}`} className={btn.quiet + " mt-2 min-h-11 px-0 text-sm"}>
-          Open in skill bed <span aria-hidden="true">→</span>
+          Open {skill.title} <span aria-hidden="true">→</span>
         </Link>
       )}
     </section>

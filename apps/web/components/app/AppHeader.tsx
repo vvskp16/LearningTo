@@ -40,7 +40,7 @@ export function AppHeader({
           <span className="font-display text-xl font-semibold tracking-[-0.01em]">LearningTo</span>
         </Link>
         <nav aria-label="Main" className="app-nav order-last -mx-2.5 flex w-full gap-1 text-ui sm:order-none sm:-mr-2.5 sm:ml-auto sm:w-auto">
-          {link("/", "Home", "home")}
+          {link("/", "Your garden", "home")}
           {link("/garden", "How skills grow", "garden")}
         </nav>
       </div>

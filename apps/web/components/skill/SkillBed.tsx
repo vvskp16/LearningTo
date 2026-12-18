@@ -1,6 +1,7 @@
 "use client";
 /** One skill's bed: its concepts as plants, grouped by topic, each naming what it builds on. */
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loading, Problem } from "@/components/app/States";
 import { Plant } from "@/components/plant/Plant";
@@ -62,13 +63,14 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
                 <Link href="/" className="inline-flex min-h-6 items-center hover:underline">← Your garden</Link>
               </nav>
               <Link href={`/?at=s-${skillId}`} className="inline-flex min-h-6 items-center text-link underline underline-offset-4 hover:text-ink">
-                See it on the planet
+                See it in your garden
               </Link>
             </div>
             <h1 className="page-title mt-2">{plot.skill.title}</h1>
             <p className="page-lede tabular-nums">
-              {solved} of {plot.concepts.length}{" "}
-              concepts growing.
+              {plot.planted
+                ? `${solved} of ${plot.concepts.length} concepts growing.`
+                : `Not in your garden yet. ${plot.concepts.length} concepts to grow.`}
             </p>
           </div>
           {plot.due_count > 0 && (
@@ -98,7 +100,14 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
             });
           }}
         />
-        <Detail innerRef={detailRef} concept={concept} state={states.get(concept.id)!} now={now} hasPrimary={plot.due_count > 0} />
+        <Detail
+          innerRef={detailRef}
+          concept={concept}
+          state={states.get(concept.id)!}
+          now={now}
+          hasPrimary={plot.due_count > 0}
+          plant={plot.planted || !learnerId ? null : { learnerId, skillId }}
+        />
       </div>
     </main>
   );
@@ -155,7 +164,7 @@ function ConceptList({
                     </span>
                     <span className="min-w-0">
                       <span className="block font-medium leading-tight">{c.title}</span>
-                      <span className={`mt-1 inline-block rounded-full text-caption ${st.tone === "due" ? "px-2" : ""} ${STATUS_CLASS[st.tone]}`}>{st.text}</span>
+                      {st.text && <span className={`mt-1 inline-block rounded-full text-caption ${st.tone === "due" ? "px-2" : ""} ${STATUS_CLASS[st.tone]}`}>{st.text}</span>}
                       {after.length > 0 && <span className="mt-0.5 block text-caption text-ink-3">Builds on {after.join(", ")}</span>}
                     </span>
                   </button>
@@ -175,6 +184,7 @@ function Detail({
   state,
   now,
   hasPrimary,
+  plant,
 }: {
   innerRef: React.RefObject<HTMLElement | null>;
   concept: ApiConcept;
@@ -182,7 +192,12 @@ function Detail({
   now: number;
   /** "Start checks" already holds the screen's one saffron button. */
   hasPrimary: boolean;
+  /** Set while the skill isn't planted: the one button plants it and opens practice, so there is no second gate. */
+  plant: { learnerId: string; skillId: string } | null;
 }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [plantError, setPlantError] = useState<string | null>(null);
   // The plant shows the stage and its health, so the panel adds only the name, what the
   // concept is, and the one next step. Words never restate what the picture already says.
   const cls = hasPrimary ? btn.secondary : btn.primary;
@@ -201,7 +216,32 @@ function Detail({
             <p className="mt-1 text-sm text-ink-2">{concept.summary}</p>
           </div>
         </div>
-        <Link href={action.href} className={cls}>{action.label}</Link>
+        {plant ? (
+          <>
+            <button
+              type="button"
+              className={`${cls} aria-disabled:cursor-wait`}
+              aria-disabled={busy || undefined}
+              onClick={async () => {
+                if (busy) return;
+                setBusy(true);
+                setPlantError(null);
+                try {
+                  await api.plant(plant.learnerId, plant.skillId);
+                  router.push(`/practice/${concept.id}`);
+                } catch (e) {
+                  setPlantError(e instanceof Error ? e.message : "Couldn't plant the skill. Try again.");
+                  setBusy(false);
+                }
+              }}
+            >
+              Plant and start
+            </button>
+            {plantError && <p role="alert" className="text-sm text-attn">{plantError}</p>}
+          </>
+        ) : (
+          <Link href={action.href} className={cls}>{action.label}</Link>
+        )}
         {hasChecks && <CheckLog concept={concept} now={now} />}
       </div>
     </aside>

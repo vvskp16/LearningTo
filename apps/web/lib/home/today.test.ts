@@ -175,7 +175,7 @@ describe("bedTopics", () => {
 describe("stateWords", () => {
   it("says stage in the key's words, and health only once a check has held", () => {
     const practised = solved("a", day(13), day(24));
-    expect(stateWords(practised, plantFor(practised, NOW))).toBe("Practised, no check held yet");
+    expect(stateWords(practised, plantFor(practised, NOW))).toBe("Solved alone, no check held yet");
     const recalled = solved("r", day(3), day(24), {
       attempts: [
         { at: day(3), kind: "practice", outcome: "alone" },

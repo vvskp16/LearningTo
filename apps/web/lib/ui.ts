@@ -1,7 +1,7 @@
 /**
  * Every button that can't be used yet looks the same: recessed (sunk fill, rule border, ink-3 text), never faded,
- * so a disabled button never reads as an action and two side by side always match. Same look as FirstSession's
- * inactive Plant. lib/design-lint.test.ts checks that every button look ends in this.
+ * so a disabled button never reads as an action and two side by side always match.
+ * lib/design-lint.test.ts checks that every button look ends in this.
  */
 export const DISABLED =
   "disabled:cursor-not-allowed disabled:border-rule disabled:bg-sunk disabled:text-ink-3 disabled:shadow-none disabled:brightness-100";

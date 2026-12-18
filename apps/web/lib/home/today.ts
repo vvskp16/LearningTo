@@ -343,7 +343,7 @@ export interface AreaSummary {
   /** Concepts the catalog offers in this area. */
   concepts: number;
   planted: number;
-  /** Solved at least once (seedling or beyond), the hero tree's "Practised". A concept with only missed attempts is "Tried, not solved yet" and is not counted. */
+  /** Solved at least once (seedling or beyond), solved with help or alone. A concept with only missed attempts is "Tried, not solved yet" and is not counted. */
   practised: number;
   /** Held at least one unaided check. */
   recalled: number;

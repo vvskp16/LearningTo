@@ -2,14 +2,11 @@
 
 import { useMemo, useRef, useState } from "react";
 import { Plant } from "@/components/plant/Plant";
-import { RecallGauge, RootsGauge } from "@/components/garden/Gauges";
 import {
   derivePlant,
-  GROWTH_STAGES,
   HEALTH_LABEL,
   HEALTH_MEANING,
   MIN_CHECK_GAP_DAYS,
-  nextGrowthStep,
   type Attempt,
   type AttemptKind,
   type Outcome,
@@ -80,8 +77,6 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
     setPulseKey(0);
   }
 
-  const next = nextGrowthStep(state);
-
   return (
     // Explicit tracks at every width: an implicit `auto` column would grow to the 400 px plant and overflow a phone.
     <div className="card-flush grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
@@ -101,24 +96,13 @@ export function GardenLab({ name = "Ledger lines" }: { name?: string }) {
       <div className="flex min-w-0 flex-col border-t border-rule md:border-l md:border-t-0 lg:grid lg:grid-cols-2">
         <section className="space-y-3 border-b border-rule px-5 py-4 lg:border-b-0 lg:border-r" aria-label="Plant state">
           <div>
-            <ol className="mb-2 flex gap-1" aria-label={`Growth stage ${state.stageIndex + 1} of ${GROWTH_STAGES.length}`}>
-              {GROWTH_STAGES.map((g, i) => (
-                <li
-                  key={g}
-                  className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i <= state.stageIndex ? "bg-grow" : "bg-rule"}`}
-                />
-              ))}
-            </ol>
             <h3 className="font-display text-xl font-bold">{stageName(state.stage)}</h3>
             <p className="text-sm text-ink-2">{STAGE_EARNED_BY[state.stage]}.</p>
-            {next && <p className="mt-1 text-sm text-ink-3">{next}</p>}
           </div>
           <div className="rounded-md bg-sunk px-3 py-2">
             <p className="font-medium">{HEALTH_LABEL[state.health]}</p>
             <p className="text-sm text-ink-2">{state.recall === null ? "Nothing to fade until you first solve it." : HEALTH_MEANING[state.health]}</p>
           </div>
-          <RecallGauge recall={state.recall} />
-          <RootsGauge stabilityDays={state.stabilityDays} />
           <p className="text-sm text-ink-3">
             {dueInDays === null
               ? "No check scheduled yet."

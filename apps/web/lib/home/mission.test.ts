@@ -173,7 +173,7 @@ describe("wording helpers", () => {
   it("names stages with the hero key's words", () => {
     expect(heroStageWord(null)).toBe("Not planted");
     expect(heroStageWord("seed")).toBe("Planted");
-    expect(heroStageWord("sapling")).toBe("Practised");
+    expect(heroStageWord("sapling")).toBe("Solved alone");
     expect(heroStageWord("blossom")).toBe("Recalled");
     expect(heroStageWord("green-fruit")).toBe("Held a week");
     expect(heroStageWord("ripe-fruit")).toBe("Held a month");

@@ -86,7 +86,7 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   await submit.click();
   await expect(page.getByText("Solved on your own")).toBeVisible();
   const learner = await page.evaluate(() => localStorage.getItem("learningto.learner"));
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home", exact: true }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Your garden", exact: true }).click();
   await page.getByText("Demo clock", { exact: true }).click();
   await page.getByRole("button", { name: "Skip 1 week" }).click();
 
@@ -222,7 +222,7 @@ test("the skill tree browses, searches, remembers the route and recovers from a 
   // No matches keeps the query and offers a way out.
   await page.getByRole("combobox").fill("xylophone");
   await expect(page.getByText("No matches for “xylophone”.")).toBeVisible();
-  await page.getByRole("button", { name: "Browse areas" }).click();
+  await page.getByRole("button", { name: "Browse all skills" }).click();
   // In List view the list is what the learner is working in, so focus lands on its root heading.
   await expect(page.getByRole("heading", { level: 2, name: "All skills", exact: true })).toBeFocused();
   await expect(page.getByRole("button", { name: /^Math.*concepts?/ }).first()).toBeVisible();
@@ -265,7 +265,7 @@ test("the retired orchard and tree links land on home, and the nav offers only h
   await page.goto("/orchard");
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Your garden" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Your garden" })).toHaveAttribute("href", "/");
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Skill tree" })).toHaveCount(0);
   await page.goto("/tree?at=s-mental-addition");
   await expect(page).toHaveURL(/\/\?at=s-mental-addition$/);
@@ -278,9 +278,6 @@ test("a new learner chooses their first skill beside the map, and today's task t
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Your garden" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Your first session" })).toBeVisible();
-  const plant = page.getByRole("button", { name: "Plant this skill" });
-  await expect(plant).toHaveAttribute("aria-disabled", "true");
-  await page.getByRole("radio", { name: "Mental addition" }).check();
   await page.getByRole("button", { name: "Plant Mental addition" }).click();
   // Planting replaces the first session with today's task, which names the concept to start with.
   await expect(page.getByRole("heading", { level: 2, name: "Up next: Two-digit addition" })).toBeVisible();

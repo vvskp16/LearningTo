@@ -7,7 +7,7 @@
  * in pixels) around a screen centre (cx, cy). Flying to an island tips it away from the viewer, so the ground and
  * its shore edge show at an angle with the sea and the horizon behind it, instead of a flat map from straight above.
  */
-import { clamp, dot3, inCoast, makeIsland, mulberry32, onSphere, TAU, wrapAngle, type Frame, type IslandShape, type Stand, type Vec3 } from "@/lib/planet/geometry";
+import { clamp, dot3, inCoast, makeIsland, mulberry32, onSphere, TAU, wrapAngle, type Frame, type IslandShape, type Vec3 } from "@/lib/planet/geometry";
 import type { PlanetIsland, PlanetModel, PlanetPlant, PlanetView } from "@/lib/planet/model";
 import { gardenPlantArt, gardenPlantHeight } from "./gardenArt";
 import { KOI, KOI_FIN, KOI_TAIL, koiPose, type KoiColours } from "./koi";

@@ -53,8 +53,8 @@ describe("plant status phrases", () => {
   });
 
   it("never claim recall from practice alone: health waits for a check that held", () => {
-    expect(statusPhrase(concept({ memory }), state("sapling", 3, "lush", 1))).toBe("Practised, no check held yet");
-    expect(statusPhrase(concept({ memory }), state("seedling", 2, "wilting", 0.7))).toBe("Practised, no check held yet");
+    expect(statusPhrase(concept({ memory }), state("sapling", 3, "lush", 1))).toBe("Solved alone, no check held yet");
+    expect(statusPhrase(concept({ memory }), state("seedling", 2, "wilting", 0.7))).toBe("Solved with help, no check held yet");
     expect(plantStatus(concept({ memory }), state("sapling", 3, "lush", 1))).toEqual({ text: "No check held yet", tone: "quiet" });
     expect(recallPhrase(state("sapling", 3, "lush", 1))).toBe("No check held yet");
     expect(recallPhrase(state("blossom", 4, "thirsty", 0.85))).toBe("Starting to fade");

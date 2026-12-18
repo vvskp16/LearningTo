@@ -207,11 +207,11 @@ export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, onAct,
         <div className="pl-zoom" role="group" aria-label="Zoom">
           <button type="button" aria-label="Zoom in" onClick={() => scene.current?.zoom(1.4)}>+</button>
           <button type="button" aria-label="Zoom out" onClick={() => scene.current?.zoom(1 / 1.4)}>−</button>
-          <button type="button" aria-label="Show the whole planet" title="Whole planet" disabled={selectedId === ROOT_ID} onClick={() => onSelect(ROOT_ID)}>
+          <button type="button" aria-label="Show the whole garden" title="Whole garden" disabled={selectedId === ROOT_ID} onClick={() => onSelect(ROOT_ID)}>
             <svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true"><circle cx={10} cy={10} r={7} fill="none" stroke="currentColor" strokeWidth={1.8} /><path d="M3.5 8.5c3 1.6 10 1.6 13 0M3.5 11.8c3 1.6 10 1.6 13 0" fill="none" stroke="currentColor" strokeWidth={1.4} /></svg>
           </button>
         </div>
-        <nav className="pl-strip" aria-label="Islands">
+        <nav className="pl-strip" aria-label="Topics">
           {model.islands.map((i) => (
             <button
               key={i.id}

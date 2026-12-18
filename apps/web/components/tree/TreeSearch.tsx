@@ -15,10 +15,10 @@ export function TreeSearch({
   leaves,
   onChoose,
   onBrowse,
-  label = "Search the skill tree",
+  label = "Search skills",
   placeholder = "What do you want to learn?",
-  enterHint = "Show in tree",
-  browseLabel = "Browse areas",
+  enterHint = "Show it",
+  browseLabel = "Browse all skills",
 }: {
   tree: SkillTree;
   leaves: Map<string, LeafStatus>;

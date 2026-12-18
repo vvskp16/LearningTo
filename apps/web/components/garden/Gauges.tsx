@@ -24,21 +24,3 @@ export function RecallGauge({ recall, target = 0.9, label = "Predicted recall" }
     </div>
   );
 }
-
-/** Long-term memory strength on a log scale: a day, a week, a month, a season. */
-export function RootsGauge({ stabilityDays }: { stabilityDays: number }) {
-  const share = stabilityDays > 0 ? Math.min(1, Math.log1p(stabilityDays) / Math.log1p(120)) : 0;
-  const words =
-    stabilityDays <= 0 ? "no roots yet" : stabilityDays < 1.5 ? "about a day" : `about ${Math.round(stabilityDays)} days`;
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="text-ink-3">Roots: memory holds</span>
-        <span className="font-medium tabular-nums text-ink">{words}</span>
-      </div>
-      <div className="mt-1.5 h-2 rounded-full bg-rule">
-        <div className="h-full rounded-full bg-[var(--root)] transition-[width] duration-700" style={{ width: `${share * 100}%` }} />
-      </div>
-    </div>
-  );
-}
