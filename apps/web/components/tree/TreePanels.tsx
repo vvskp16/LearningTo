@@ -6,7 +6,6 @@ import { countLine, countParts, KIND_LABEL, type SkillTree, type TreeNode } from
 import type { LeafStatus } from "@/lib/tree/leaf";
 import { nextStep, softNeedsLine, type Relations } from "@/lib/tree/relations";
 import { openedWhen, type RecentEntry } from "@/lib/tree/recent";
-import { GROWTH_STAGES } from "@/lib/plant/lifecycle";
 import { NOT_PLANTED, STAGE_PICTURE, stageName, stageWord } from "@/lib/plant/stage-words";
 import { DISABLED, btn } from "@/lib/ui";
 import { BranchIcon, StageIcon } from "./StageGlyph";
@@ -194,15 +193,14 @@ export function LeafDetail({
     </ul>
   );
   if (glass) {
-    const chips = (list: ApiConcept[], arrow: boolean) =>
+    const chips = (list: ApiConcept[], next: boolean) =>
       list.map((c) => {
         const id = tree.byConcept.get(c.id);
         if (!id) return null;
         return (
           <button key={c.id} type="button" className="tree-chip" onClick={() => onSelect(id)}>
-            {arrow && <span aria-hidden="true">→</span>}
             {c.title}
-            {!arrow && unpractisedIds.has(c.id) && <span className="text-caption opacity-80"> · not practised yet</span>}
+            {!next && unpractisedIds.has(c.id) && <span className="text-caption opacity-80"> · not practised yet</span>}
           </button>
         );
       });
@@ -229,21 +227,11 @@ export function LeafDetail({
             <p className="tree-glass-stage">{leaf.stage ? `${STAGE_PICTURE[leaf.stage]} · ${stageWord(leaf.stage)}` : NOT_PLANTED}</p>
           </div>
         </header>
-        {leaf.state && (
-          <>
-            <ol className="mt-4 grid grid-cols-7 gap-1" aria-label={`Growth stage ${leaf.state.stageIndex + 1} of 7`}>
-              {GROWTH_STAGES.map((g, i) => (
-                <li key={g} title={STAGE_PICTURE[g]} className={`tree-seg ${i <= leaf.state!.stageIndex ? "on" : ""}`} />
-              ))}
-            </ol>
-            <p className="mt-1.5 text-caption text-ink-2">Stages earned {leaf.state.stageIndex + 1} of 7</p>
-          </>
-        )}
         {!leaf.state && <p className="mt-3 text-caption text-ink-2">{leaf.earned}</p>}
         <dl className="tree-detail-more mt-3 space-y-2 text-sm">
           {relations.needsFirst.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <dt className="tree-rel-k">Needs first</dt>
+              <dt className="tree-rel-k">Builds on</dt>
               <dd className="contents">{chips(relations.needsFirst, false)}</dd>
             </div>
           )}
@@ -298,19 +286,12 @@ export function LeafDetail({
           <p className="text-caption text-ink-2">{leaf.earned}</p>
         </div>
       </div>
-      {leaf.state && (
-        <ol className="mt-2 grid grid-cols-7 gap-1" aria-label={`Growth stage ${leaf.state.stageIndex + 1} of 7`}>
-          {GROWTH_STAGES.map((g, i) => (
-            <li key={g} title={STAGE_PICTURE[g]} className={`h-1.5 rounded-full ${i <= leaf.state!.stageIndex ? "bg-grow" : "bg-rule"}`} />
-          ))}
-        </ol>
-      )}
 
       {needs && <p className="mt-3 rounded-lg bg-sunk px-3 py-2 text-sm text-ink-2">{needs}. You can still open it and start.</p>}
       <dl className="mt-3 space-y-3 text-sm">
         {relations.needsFirst.length > 0 && (
           <div>
-            <dt className="text-caption font-semibold text-ink-3">Needs first</dt>
+            <dt className="text-caption font-semibold text-ink-3">Builds on</dt>
             <dd>
               {relations.unpractised.length > 0 ? (
                 conceptLinks(relations.unpractised, true)

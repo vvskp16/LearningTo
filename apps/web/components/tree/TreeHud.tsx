@@ -40,7 +40,7 @@ export function TreeHud({
     <div className="tree-hud">
       <p className="tree-hud-stages">
         <span>
-          Stages earned <b>{earned} of {total}</b>
+          <b>{Math.round((earned / total) * 100)}%</b> grown
           <span className="sr-only"> in {scope.title}</span>
         </span>
         <span className="tree-hud-bar" aria-hidden="true">

@@ -200,7 +200,7 @@ export function IslandPlanet({ tree, selectedId, leaves, needs, onSelect, onAct,
         {model.example && (
           <p className="pl-news pl-example" role="note">
             <svg viewBox="-11 -11 22 22" width={22} height={22} aria-hidden="true" dangerouslySetInnerHTML={{ __html: SPROUT_ICON }} />
-            <span><b>Example garden.</b> Plant a skill to start your own.</span>
+            <span><b>Example garden.</b> {selectedId === ROOT_ID ? "Tap an island to see each stage up close. " : ""}Plant a skill to start your own.</span>
           </p>
         )}
         {news && <NewsCard news={news} onShow={onSelect} onClose={() => setNews(null)} />}

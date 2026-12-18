@@ -385,6 +385,10 @@ export function SkillTreeHome() {
   const catalogSkill = (id: string | null) => garden.catalog.find((s) => s.id === id) ?? null;
   const leafNode = selected.kind === "skill" ? selected : null;
   const night = view === "tree";
+  // A skill's panel, or one of its islands, offers that skill's Plant or Open, so an island is one tap from either.
+  // With a concept open, its own card carries the action instead, so the skill is never offered twice.
+  const panelSkill = !leafNode && (group.kind === "subarea" || group.kind === "topic") ? catalogSkill(group.skillId) : null;
+  const shownSkillId = leafNode ? leafNode.skillId : panelSkill?.id;
   const started = garden.beds.some((b) => b.concepts.some((c) => c.memory));
 
   return (
@@ -455,9 +459,9 @@ export function SkillTreeHome() {
               <h2 ref={listHeading} tabIndex={-1} className="font-display text-xl font-bold outline-none">{group.kind === "root" ? "All skills" : group.title}</h2>
               <p className="mt-1"><span className="tree-count">{countLine(tree, group.id)}</span></p>
               {/* On wide screens the side panel carries this; in a phone's List view it is the only place. */}
-              {group.kind === "subarea" && catalogSkill(group.skillId) && (
+              {panelSkill && (
                 <div className="lg:hidden">
-                  <SkillAction skill={catalogSkill(group.skillId)!} busy={busy} onPlant={plant} />
+                  <SkillAction skill={panelSkill} busy={busy} onPlant={plant} />
                 </div>
               )}
               <div className="mt-2">
@@ -512,7 +516,7 @@ export function SkillTreeHome() {
 
         {garden.beds.length === 0 ? (
           <div className="tree-today">
-            <FirstSession skills={garden.catalog.filter((s) => !s.planted)} busy={busy} onPlant={plant} />
+            <FirstSession skills={garden.catalog.filter((s) => !s.planted && s.id !== shownSkillId)} busy={busy} onPlant={plant} />
           </div>
         ) : (
           <TodayCard garden={garden} now={now} />
@@ -525,7 +529,7 @@ export function SkillTreeHome() {
               node={group}
               leaves={leaves}
               selectedId={selected.id}
-              skill={group.kind === "subarea" ? catalogSkill(group.skillId) : null}
+              skill={panelSkill}
               busy={busy}
               onSelect={(id) => select(id, "panel")}
               onPlant={plant}

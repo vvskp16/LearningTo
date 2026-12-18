@@ -210,7 +210,7 @@ function Detail({
     <aside ref={innerRef} aria-labelledby="detail-h" className="order-first scroll-mt-4 self-start card-flush overflow-hidden lg:order-none lg:sticky lg:top-4">
       <div className="space-y-4 p-(--card-pad)">
         <div className="flex items-center gap-4">
-          <Plant state={state} name={concept.title} seed={concept.id} size={120} className="shrink-0" />
+          <Plant state={state} name={concept.title} seed={concept.id} size={120} className="h-auto w-20 shrink-0 sm:w-[120px]" />
           <div className="min-w-0">
             <h2 id="detail-h" className="font-display text-xl font-bold leading-tight">{concept.title}</h2>
             <p className="mt-1 text-sm text-ink-2">{concept.summary}</p>

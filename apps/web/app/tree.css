@@ -292,8 +292,6 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 }
 .tree-glass-icon { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 14px; background: var(--tree-stage-bg); }
 .tree-glass-stage { font-size: 14px; font-weight: 600; color: var(--color-grow); margin-top: 2px; }
-.tree-seg { height: 6px; border-radius: 3px; background: var(--color-sunk); }
-.tree-seg.on { background: var(--grow-gradient); }
 .tree-rel-k { width: 82px; font-size: 13px; font-weight: 600; color: var(--color-ink-2); }
 .tree-chip {
   display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 11px; border-radius: 999px;

@@ -136,8 +136,8 @@ export default function GardenExplainer() {
           <p className="world-sub mb-6">Practise, take checks and let time pass. Watch what grows it and what only waters it.</p>
           <GardenLab />
           <p className="mt-4 text-sm text-ink-3">
-            Recall follows the FSRS forgetting curve. This sandbox uses a simple stand-in for memory strength; your real
-            plants use the FSRS scheduler on the server.
+            Memory fades a little each day and holds longer after every recall. This example uses a simple stand-in
+            for that; your own plants are timed from your real answers.
           </p>
         </section>
       </main>

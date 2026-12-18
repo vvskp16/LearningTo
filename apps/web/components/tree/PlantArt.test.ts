@@ -29,13 +29,13 @@ describe("PlantArt", () => {
     for (const [, ref] of page.matchAll(/url\(#([^)]+)\)/g)) expect(ids).toContain(ref);
   });
 
-  it("names the art only when asked, and badges needs-first without a lock", () => {
+  it("names the art only when asked, and fades needs-first with no badge or lock", () => {
     expect(html({ stage: "seed" })).toContain('aria-hidden="true"');
     expect(html({ stage: "seed", named: true })).toContain('role="img"');
     expect(html({ stage: "seed", title: "Seed" })).toContain('aria-label="Seed"');
     const first = html({ stage: "seedling", needsFirst: true });
     expect(first).toContain("grayscale");
-    expect(first).toContain("M50 57H63");
+    expect(first).not.toContain("M50 57H63");
   });
 
   it("StageIcon maps a wilting health band to faded art", () => {

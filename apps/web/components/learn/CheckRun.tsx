@@ -293,7 +293,7 @@ function Idle({ idle, done }: { idle: CheckIdle & { now: number }; done: number 
   let detail: string;
   let when: string | null = null;
   if (idle.kind === "unplanted") {
-    detail = "A check asks you to recall something you've practised, with no help. Choose a skill and practise its first concept. Its first check opens no sooner than a day after you last practise it.";
+    detail = "A check asks you to recall something you've practised, with no help. Choose a skill and practise its first concept.";
   } else if (idle.kind === "unstarted") {
     detail = `Solve a concept once. ${FIRST_CHECK_RULE}`;
   } else {

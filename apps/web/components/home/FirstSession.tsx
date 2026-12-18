@@ -4,13 +4,12 @@
  * each with its own Plant button that names the skill. There is no separate
  * choose-then-confirm step, so no button is ever shown disabled.
  */
-import { NotPlantedIcon } from "@/components/tree/StageGlyph";
 import type { ApiCatalogSkill } from "@/lib/api/types";
 import { plural } from "@/lib/home/today";
 import { btn } from "@/lib/ui";
 
 const STEPS = [
-  ["Plant a skill", "Each one is a few concepts you grow one at a time."],
+  ["Plant a skill", "Each skill is a handful of small ideas, called concepts, that you grow one at a time."],
   ["Try its first concept, with help", "Hints are free. Nothing is marked against you."],
   ["Come back the next day for a check", "One question, no help."],
 ] as const;
@@ -50,7 +49,7 @@ export function FirstSession({
         ))}
       </ol>
 
-      <ul className="mt-6 grid gap-3 @md:grid-cols-2" aria-label="Skills you can plant">
+      {skills.length > 0 && <ul className="mt-6 grid gap-3 @md:grid-cols-2" aria-label="Skills you can plant">
         {skills.map((s) => {
           const topics = s.areas.length;
           return (
@@ -60,11 +59,6 @@ export function FirstSession({
               <span className="mt-2 text-sm text-ink-2">
                 {s.summary} {topics > 0 ? `${plural(topics, "topic")}, ` : ""}
                 {plural(s.concepts, "concept")}.
-              </span>
-              <span aria-hidden="true" className="mt-3 flex flex-wrap gap-1">
-                {s.outline.map((c) => (
-                  <NotPlantedIcon key={c.id} size={18} />
-                ))}
               </span>
               <button
                 type="button"
@@ -77,7 +71,7 @@ export function FirstSession({
             </li>
           );
         })}
-      </ul>
+      </ul>}
       <p className="mt-3 text-sm text-ink-2">You can add more skills later.</p>
     </section>
   );

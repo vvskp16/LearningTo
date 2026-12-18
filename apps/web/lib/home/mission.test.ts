@@ -63,7 +63,7 @@ describe("todayMission", () => {
   it("explains the product to a first visit and jumps to the skill chooser", () => {
     const m = todayMission({ garden: garden([]), now: NOW });
     expect(m.kind).toBe("first-visit");
-    expect(m.body).toBe("Practise a skill with help, then come back after a gap to see what you can do on your own. The first check opens no sooner than a day later.");
+    expect(m.body).toBe("Practise a skill with help, then come back after a gap to see what you can do on your own.");
     expect(m.cta).toEqual({ label: "Choose a skill", href: "#first-h", focus: "first-h" });
   });
 

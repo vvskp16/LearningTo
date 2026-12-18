@@ -3,7 +3,7 @@
  * check log. One module, so a stage looks the same everywhere. The art itself lives in `PlantArt.tsx`
  * (the approved tree-look sprite); this file maps lifecycle stage and health to it.
  * - Faded (health thirsty, wilting, withering or dormant): the faded art or a dulled colour treatment.
- * - Needs first (`needsFirst`): desaturated with a small arrow badge, never a padlock.
+ * - Needs first (`needsFirst`): desaturated, never a padlock; the "Builds on" text says what comes first.
  */
 import type { GrowthStage, HealthBand } from "@/lib/plant/lifecycle";
 import { PlantArt, PlantArtMark } from "./PlantArt";
