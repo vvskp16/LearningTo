@@ -23,6 +23,8 @@ const LAND = 1.014;
 /** How far an island tips away when you fly to it. */
 const TILT = 0.86;
 const PLANT_SCALE = 0.00084;
+/** The focused island fills this much more of the screen than it used to, and plants shrink by the same amount, so the land reads bigger around them. */
+const FOCUS_ZOOM = 1.2;
 /** The camera may tip the poles towards the viewer this far, and no further. */
 const MAX_PITCH = 1.25;
 
@@ -863,7 +865,7 @@ export class PlanetScene {
     const r = this.rect();
     const rw = r.x1 - r.x0;
     const rh = r.y1 - r.y0;
-    const Rk = Math.max(this.baseR() * 1.8, Math.min((0.92 * rw) / (2.5 * I.rx), (0.86 * rh - 130) / (2.5 * I.ry * Math.cos(TILT))));
+    const Rk = Math.max(this.baseR() * 1.8, Math.min((0.92 * rw * FOCUS_ZOOM) / (2.5 * I.rx), ((0.86 * rh - 130) * FOCUS_ZOOM) / (2.5 * I.ry * Math.cos(TILT))));
     const ty = (r.y0 + r.y1) / 2 + Math.min(54, rh * 0.1);
     // Look from above the island's southern shore, so the ground tips away and the horizon shows behind it.
     return { yaw: -I.lon, pitch: I.lat - TILT, Rk, cx: (r.x0 + r.x1) / 2, cy: ty + Math.sin(TILT) * Rk * LAND, tilt: TILT };
@@ -999,7 +1001,7 @@ export class PlanetScene {
   }
 
   private plantScale() {
-    return Math.min(1.4, this.cam.Rk * PLANT_SCALE * (this.phone() ? 1.45 : 1));
+    return Math.min(1.4, this.cam.Rk * PLANT_SCALE * (this.phone() ? 1.45 : 1)) / FOCUS_ZOOM;
   }
 
   // ---------- drawing ----------
