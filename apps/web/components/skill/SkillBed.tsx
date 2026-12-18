@@ -3,25 +3,17 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loading, Problem } from "@/components/app/States";
-import { RecallGauge, RootsGauge } from "@/components/garden/Gauges";
 import { Plant } from "@/components/plant/Plant";
 import { StageIcon } from "@/components/tree/StageGlyph";
 import { CheckLog } from "@/components/skill/CheckLog";
 import { api, ApiError } from "@/lib/api/client";
 import { useLearner } from "@/lib/api/learner";
-import { plantFor, whenDue } from "@/lib/api/plant";
+import { plantFor } from "@/lib/api/plant";
 import type { ApiConcept, ApiPlot } from "@/lib/api/types";
-import {
-  GROWTH_STAGES,
-  nextGrowthStep,
-  recallChecked,
-  type PlantState,
-} from "@/lib/plant/lifecycle";
-import { stageName, STAGE_PICTURE } from "@/lib/plant/stage-words";
+import type { PlantState } from "@/lib/plant/lifecycle";
 import { startChecks } from "@/lib/home/mission";
-import { firstCheckOpensAt } from "@/lib/plant/evidence";
-import { STATUS_CLASS, plantStatus, recallPhrase } from "@/lib/plant/status";
-import { btn, pct } from "@/lib/ui";
+import { STATUS_CLASS, plantStatus } from "@/lib/plant/status";
+import { btn } from "@/lib/ui";
 
 export function SkillBed({ skillId, initial }: { skillId: string; initial: string | null }) {
   const { learnerId, error: learnerError, reset } = useLearner();
@@ -58,7 +50,6 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
   if (!plot) return <Wrap><Loading label="Walking to the bed" /></Wrap>;
 
   const concept = plot.concepts.find((c) => c.id === selected) ?? plot.concepts[0];
-  const byId = new Map(plot.concepts.map((c) => [c.id, c]));
   const solved = plot.concepts.filter((c) => c.memory).length;
 
   return (
@@ -107,7 +98,7 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
             });
           }}
         />
-        <Detail innerRef={detailRef} concept={concept} state={states.get(concept.id)!} now={now} byId={byId} onSelect={setSelected} hasPrimary={plot.due_count > 0} />
+        <Detail innerRef={detailRef} concept={concept} state={states.get(concept.id)!} now={now} hasPrimary={plot.due_count > 0} />
       </div>
     </main>
   );
@@ -183,124 +174,35 @@ function Detail({
   concept,
   state,
   now,
-  byId,
-  onSelect,
   hasPrimary,
 }: {
   innerRef: React.RefObject<HTMLElement | null>;
   concept: ApiConcept;
   state: PlantState;
   now: number;
-  byId: Map<string, ApiConcept>;
-  onSelect: (id: string) => void;
   /** "Start checks" already holds the screen's one saffron button. */
   hasPrimary: boolean;
 }) {
-  const main = hasPrimary ? btn.secondary : btn.primary;
-  const m = concept.memory;
-  const next = nextGrowthStep(state);
-  const missing = concept.prerequisites.filter((p) => !byId.get(p)?.memory);
-  // Before the first check, "Your checks" says when it opens; this line explains a later wait.
+  // The plant shows the stage and its health, so the panel adds only the name, what the
+  // concept is, and the one next step. Words never restate what the picture already says.
+  const cls = hasPrimary ? btn.secondary : btn.primary;
+  const action = concept.due
+    ? { href: `/check?concept=${concept.id}`, label: "Take the check" }
+    : { href: `/practice/${concept.id}`, label: concept.memory ? "Practise" : "Start practice" };
   const hasChecks = concept.attempts.some((a) => a.kind === "check");
-  const opensAt = firstCheckOpensAt(m);
-  const checkReason =
-    m && hasChecks && !concept.can_check && opensAt !== null
-      ? `Checks are a day or more after you last practise. The next one opens ${whenDue(opensAt, now)}.`
-      : null;
 
   return (
     <aside ref={innerRef} aria-labelledby="detail-h" className="order-first scroll-mt-4 self-start card-flush overflow-hidden lg:order-none lg:sticky lg:top-4">
-      <div className="flex items-center gap-3 border-b border-rule p-(--card-pad)">
-        <Plant state={state} name={concept.title} seed={concept.id} size={120} className="shrink-0" />
-        <div className="min-w-0">
+      <Plant state={state} name={concept.title} seed={concept.id} size={240} className="mx-auto block" />
+      <div className="space-y-4 border-t border-rule p-(--card-pad)">
+        <div>
           <h2 id="detail-h" className="font-display text-xl font-bold leading-tight">{concept.title}</h2>
           <p className="mt-1 text-sm text-ink-2">{concept.summary}</p>
         </div>
-      </div>
-
-      <div className="space-y-4 p-(--card-pad)">
-        <div>
-          <p className="text-sm">
-            <span className="font-medium">{stageName(state.stage)}</span>
-            {next && <span className="block text-ink-3">{next}</span>}
-          </p>
-          <ol className="mt-2 grid grid-cols-7 gap-1" aria-label={`Growth stage ${state.stageIndex + 1} of 7`}>
-            {GROWTH_STAGES.map((g, i) => (
-              <li key={g} title={STAGE_PICTURE[g]} className={`h-2 rounded-full ${i <= state.stageIndex ? "bg-grow" : "bg-rule"}`} />
-            ))}
-          </ol>
-        </div>
-
-        {m ? (
-          <div className="space-y-3">
-            <p className="text-sm text-ink-2">
-              <span className="font-medium text-ink">{recallPhrase(state)}.</span>{" "}
-              {!recallChecked(state)
-                ? "Practice alone can't show you've recalled it. A check can."
-                : state.health === "dormant" ? "One check wakes it." : state.health === "lush" ? "Nothing to do yet." : "A check brings it back."}
-            </p>
-            {recallChecked(state) && <RecallGauge recall={state.recall} />}
-            <RootsGauge stabilityDays={m.stability_days} />
-            <dl className="grid grid-cols-3 gap-2 border-t border-rule pt-3 text-center">
-              <Fact label="checks held" value={m.checks} />
-              <Fact label="not yet" value={m.lapses} />
-              <Fact label="next check" value={concept.due ? "now" : whenDue(Date.parse(m.due_at), now)} />
-            </dl>
-          </div>
-        ) : (
-          <p className="text-sm text-ink-2">
-            {concept.attempts.length
-              ? "You've tried it. Solve one, with hints if you like, to start the memory. Ruling out every other choice doesn't count."
-              : "A seed. Start practice to grow it."}
-          </p>
-        )}
-
-        {missing.length > 0 && (
-          <p className="rounded-md bg-sunk p-3 text-sm text-ink-2">
-            Grows best after{" "}
-            {missing.map((p, i) => (
-              <span key={p}>
-                {i > 0 && (i === missing.length - 1 ? " and " : ", ")}
-                <button type="button" className={btn.quiet + " px-0"} onClick={() => onSelect(p)}>
-                  {byId.get(p)?.title}
-                </button>
-              </span>
-            ))}
-            . You can still try it now.
-          </p>
-        )}
-
-        <div className="flex flex-wrap gap-3">
-          {concept.due ? (
-            <>
-              <Link href={`/check?concept=${concept.id}`} className={main}>Take the check</Link>
-              <Link href={`/practice/${concept.id}`} className={btn.secondary}>Practise</Link>
-            </>
-          ) : (
-            <>
-              <Link href={`/practice/${concept.id}`} className={main}>
-                {m ? "Practise" : "Start practice"}
-              </Link>
-              {concept.can_check && (
-                <Link href={`/check?concept=${concept.id}`} className={btn.secondary}>Check early</Link>
-              )}
-            </>
-          )}
-        </div>
-        {checkReason && <p className="text-caption text-ink-3">{checkReason}</p>}
-
-        <CheckLog concept={concept} now={now} />
+        <Link href={action.href} className={cls}>{action.label}</Link>
+        {hasChecks && <CheckLog concept={concept} now={now} />}
       </div>
     </aside>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-caption text-ink-3">{label}</dt>
-      <dd className="text-sm font-medium tabular-nums">{value}</dd>
-    </div>
   );
 }
 
