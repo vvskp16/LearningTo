@@ -62,7 +62,7 @@ export function RecentlyOpened({
         r,
         p,
         title: node.title,
-        href: p ? `/skills/${p.skillId}?c=${r.conceptId}` : `/tree?at=${nodeId}`,
+        href: p ? `/skills/${p.skillId}?c=${r.conceptId}` : `/?at=${nodeId}`,
         where: p ? p.skillTitle : (skill ?? ""),
       };
     })

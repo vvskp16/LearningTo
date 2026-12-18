@@ -328,16 +328,16 @@ export function welcomeLine(w: WelcomeBack): string {
  */
 export function searchHref(tree: SkillTree, nodeId: string, planted: ReadonlySet<string>): string {
   const node = tree.nodes.get(nodeId);
-  if (!node || node.kind === "root") return "/tree";
+  if (!node || node.kind === "root") return "/";
   if (node.skillId && planted.has(node.skillId)) {
     if (node.kind === "skill" && node.conceptId) return `/skills/${node.skillId}?c=${node.conceptId}`;
     if (node.kind === "subarea") return `/skills/${node.skillId}`;
   }
-  return `/tree?at=${encodeURIComponent(nodeId)}`;
+  return `/?at=${encodeURIComponent(nodeId)}`;
 }
 
 export interface AreaSummary {
-  /** The area's node id on the skill tree, for `/tree?at=`. */
+  /** The area's node id on the skill tree, for `/?at=`. */
   id: string;
   title: string;
   /** Concepts the catalog offers in this area. */

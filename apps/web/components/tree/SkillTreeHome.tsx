@@ -1,6 +1,6 @@
 "use client";
 /**
- * Home: the skill tree. One selection drives the map, the list, the
+ * Home: the island planet of every skill, with today's task beside it. One selection drives the map, the list, the
  * breadcrumbs, search and the side panel, and it lives in the address bar so
  * refresh, sharing and Back all return to the same place. Learner history
  * stays in this browser and never goes into the link.
@@ -19,7 +19,10 @@ import type { ApiGarden } from "@/lib/api/types";
 import { downloadCheckEvent } from "@/lib/calendar";
 import type { GrowthStage, HealthBand } from "@/lib/plant/lifecycle";
 import { KEY_ENTRIES, stageWord } from "@/lib/plant/stage-words";
-import { checksReady, startChecks } from "@/lib/home/mission";
+import { checksReady, FIRST_SESSION_ID, startChecks } from "@/lib/home/mission";
+import { nextCheckDays } from "@/lib/home/today";
+import { FirstSession } from "@/components/home/FirstSession";
+import { NextChecks } from "@/components/home/SidePanels";
 import { statusPhrase } from "@/lib/plant/status";
 import { buildTree, countLine, KIND_LABEL, pathTo, progressByConcept, ROOT_ID } from "@/lib/tree/catalog";
 import { leafStatus, type LeafStatus } from "@/lib/tree/leaf";
@@ -304,6 +307,19 @@ export function SkillTreeHome() {
     return () => window.removeEventListener("keydown", onKey);
   }, [tree, selectedId, select]);
 
+  // Links such as /check's "Choose a skill" (/#first-h) arrive before the page has drawn, so the
+  // browser cannot scroll to them. Once the data is in, go to that heading and focus it, once.
+  const hashDone = useRef(false);
+  useEffect(() => {
+    if (!garden || hashDone.current) return;
+    hashDone.current = true;
+    if (window.location.hash.slice(1) !== FIRST_SESSION_ID) return;
+    const el = document.getElementById(FIRST_SESSION_ID);
+    if (!el) return;
+    el.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
+    el.focus({ preventScroll: true });
+  }, [garden, reducedMotion]);
+
   const plant = async (skillId: string) => {
     if (!learnerId || !tree) return;
     setBusy(true);
@@ -377,7 +393,7 @@ export function SkillTreeHome() {
 
       <div className="tree-top flex flex-col gap-4 pt-7 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="tree-title">Your skill tree</h1>
+          <h1 className="tree-title">Your garden</h1>
           <p className="mt-1.5 text-[15px] text-ink-2">Explore what you can learn and pick up where you left off.</p>
         </div>
         <TreeSearch tree={tree} leaves={leaves} onChoose={(id) => select(id, "search")} onBrowse={() => select(ROOT_ID, "search")} />
@@ -505,7 +521,13 @@ export function SkillTreeHome() {
           </div>
         )}
 
-        <TodayCard garden={garden} now={now} />
+        {garden.beds.length === 0 ? (
+          <div className="tree-today">
+            <FirstSession skills={garden.catalog.filter((s) => !s.planted)} busy={busy} onPlant={plant} />
+          </div>
+        ) : (
+          <TodayCard garden={garden} now={now} />
+        )}
 
         <div className="tree-side flex min-w-0 flex-col gap-4">
           <div className={view === "list" || leafNode ? "hidden lg:block" : ""}>
@@ -521,6 +543,7 @@ export function SkillTreeHome() {
               headingRef={panelHeading}
             />
           </div>
+          <NextChecks days={nextCheckDays(garden, now)} />
           <RecentPanel tree={tree} recent={recent.slice(0, SHOWN)} leaves={leaves} now={now} onSelect={(id) => select(id, "panel")} />
           {started && <KeepGarden id={garden.learner.id} />}
           {garden.time_travel && garden.beds.length > 0 && <DemoClock busy={busy} onSkip={skip} />}
@@ -551,7 +574,6 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
     .map((c) => ({ c, s: plantFor(c, now, garden.desired_retention) }))
     .filter(({ s }) => s.stage === "blossom" || s.stage === "green-fruit" || s.stage === "ripe-fruit")
     .sort((a, b) => (a.s.recall ?? 1) - (b.s.recall ?? 1))[0];
-  const starter = garden.beds.length === 0 ? garden.catalog.find((s) => !s.planted) : undefined;
 
   const action = btn.primary + " tree-today-action min-h-11 w-full text-[15px] font-semibold";
   let title: string;
@@ -570,11 +592,6 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
       };
     }
     cta = <Link href="/check" className={action}>{startChecks(due)}</Link>;
-  } else if (starter) {
-    // The first skill is the learner's choice, made on Today; the tree only looks around.
-    title = "Choose your first skill";
-    body = "Today explains how a first session works and lets you pick a skill. Open any branch here to look around first.";
-    cta = <Link href="/" className={action}>Choose a skill to start</Link>;
   } else if (suggested) {
     const s = plantFor(suggested, now, garden.desired_retention);
     title = `Up next: ${suggested.title}`;
@@ -595,8 +612,8 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
     );
   }
   return (
-    <section aria-label="What to do now" className="tree-today">
-      <p className="font-display text-[1.6rem] font-bold leading-[1.1] tracking-[-0.01em]">{title}</p>
+    <section aria-labelledby="today-h" className="tree-today">
+      <h2 id="today-h" tabIndex={-1} className="font-display text-[1.6rem] font-bold leading-[1.1] tracking-[-0.01em] outline-none">{title}</h2>
       <p className="mt-2 text-[15px] leading-snug text-on-deck-2">{body}</p>
       {subject && (
         <div className="tree-today-subject">

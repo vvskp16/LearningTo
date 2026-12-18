@@ -333,7 +333,7 @@ function Outcome({
         <Link className={btn.secondary} href={`/skills/${skillId}?c=${conceptId}`}>
           Back to the bed
         </Link>
-        <Link className={`${btn.quiet} min-h-11 sm:min-h-6`} href={`/tree?at=k-${conceptId}`}>View in skill tree</Link>
+        <Link className={`${btn.quiet} min-h-11 sm:min-h-6`} href={`/?at=k-${conceptId}`}>View on the map</Link>
       </div>
       {result.memory_started && dueAt !== null && (
         <button type="button" className={btn.quiet + " min-h-11 px-0 text-sm sm:min-h-6"} onClick={() => downloadCheckEvent(dueAt, now)}>

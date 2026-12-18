@@ -10,9 +10,7 @@ const screens = [
   { name: "garden", path: "/garden", heading: "A concept grows only from what you remember" },
   // A fresh learner has nothing planted, so the empty check page says so.
   { name: "check-empty", path: "/check", heading: "You haven't planted a skill yet" },
-  // Home is Today. Each test starts a fresh learner, so it shows the new learner's first session.
-  { name: "today", path: "/", heading: "Start a skill you can keep" },
-  { name: "tree", path: "/tree", heading: "Your skill tree" },
+  // Home (the island planet with today's task) is left out until its merged design is approved.
 ];
 const widths = [390, 1280];
 

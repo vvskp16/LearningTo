@@ -79,7 +79,7 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
               <nav aria-label="Breadcrumb">
                 <Link href="/" className="inline-flex min-h-6 items-center hover:underline">← Today</Link>
               </nav>
-              <Link href={`/tree?at=s-${skillId}`} className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-on-deck">
+              <Link href={`/?at=s-${skillId}`} className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-on-deck">
                 See it on the tree
               </Link>
             </div>
