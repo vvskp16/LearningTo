@@ -97,7 +97,7 @@ describe("geometry", () => {
     const a = makeIsland("t-x", 2, 12, 5);
     const b = makeIsland("t-x", 2, 12, 5);
     expect(Array.from(a.U)).toEqual(Array.from(b.U));
-    expect(a.trees).toEqual(b.trees);
+    expect(a.deco).toEqual(b.deco);
   });
 
   it("keeps islands apart on a planet of twelve, and on one of forty", () => {

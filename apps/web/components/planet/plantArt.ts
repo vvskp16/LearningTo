@@ -138,14 +138,8 @@ export function plantArt(p: Pick<PlanetPlant, "stage" | "wilted">): string {
 
 export const plantHeight = (p: Pick<PlanetPlant, "stage">) => STAGE_HEIGHT[p.stage];
 
-/** Scenery that is not a concept: trees, grass and rocks. */
+/** Scenery that is not a concept: grass and rocks. */
 export const SCENERY = {
-  round:
-    '<ellipse cy="2" rx="17" ry="4.5" fill="#000" opacity=".18"/><path d="M-3.5,2 C-2.5,-14 -3,-30 -.5,-44 L.5,-44 C3,-30 2.5,-14 3.5,2Z" fill="#6c4328"/><path d="M0,-30 C-5,-36 -9,-38 -12,-44" stroke="#6c4328" stroke-width="2.2" fill="none"/>' +
-    '<circle cx="-13" cy="-50" r="15" fill="url(#pl-leaf-e)"/><circle cx="13" cy="-52" r="15" fill="url(#pl-leaf-d)"/><circle cx="0" cy="-64" r="19" fill="url(#pl-leaf-a)"/><circle cx="-7" cy="-70" r="7" fill="#fff" opacity=".14"/>',
-  pine:
-    '<ellipse cy="2" rx="13" ry="4" fill="#000" opacity=".18"/><path d="M-2.5,2 L-1.5,-16 L1.5,-16 L2.5,2Z" fill="#5c3a22"/>' +
-    '<path d="M0,-70 L15,-38 L-15,-38Z" fill="url(#pl-leaf-d)"/><path d="M0,-58 L19,-22 L-19,-22Z" fill="url(#pl-leaf-e)"/><path d="M0,-82 L11,-56 L-11,-56Z" fill="url(#pl-leaf-a)"/><path d="M0,-80 L-6,-62 L-1,-62Z" fill="#fff" opacity=".16"/>',
   tuft: '<path d="M-9,1 C-8,-6 -6,-10 -5,-14 C-4,-9 -3,-5 -2,0 C-1,-8 0,-13 1,-17 C2,-11 2,-6 3,0 C4,-6 6,-10 8,-12 C7,-7 7,-3 8,1Z" fill="#3f8f45"/><path d="M-2,0 C-1,-8 0,-13 1,-17 C2,-11 2,-6 3,0Z" fill="#6cc25e"/>',
   rock: '<ellipse cy="1" rx="10" ry="3" fill="#000" opacity=".16"/><path d="M-9,1 C-10,-5 -4,-9 1,-8 C7,-8 10,-4 9,1Z" fill="#9aa49c"/><path d="M-6,-3 C-4,-7 0,-7 3,-6" stroke="#fff" stroke-opacity=".35" stroke-width="1.4" fill="none"/>',
 } as const;

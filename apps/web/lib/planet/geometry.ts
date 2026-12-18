@@ -1,5 +1,5 @@
 /**
- * The island planet's shape: where each island sits on the sphere, its coast, and where its plants, trees and
+ * The island planet's shape: where each island sits on the sphere, its coast, and where its plants, grass and
  * rocks stand. Everything here comes from the catalog alone (island ids and concept counts), never from a
  * learner's progress, so the same catalog always makes the same planet and it can be cached for everyone.
  *
@@ -62,16 +62,13 @@ export function onSphere(f: Frame, u: number, v: number): Vec3 {
   return [f.c[0] * w + f.e[0] * u + f.n[0] * v, f.c[1] * w + f.e[1] * u + f.n[1] * v, f.c[2] * w + f.e[2] * u + f.n[2] * v];
 }
 
-export type StandKind = "round" | "pine" | "tuft" | "rock";
+export type StandKind = "tuft" | "rock";
 
 export interface Stand {
   id: string;
   u: number;
   v: number;
   kind: StandKind;
-  /** Sway phase and speed, for trees. */
-  ph: number;
-  w: number;
 }
 
 export interface IslandShape extends Frame {
@@ -87,8 +84,6 @@ export interface IslandShape extends Frame {
   V: Float64Array;
   /** One spot per concept, in learning order, along a path. */
   spots: [number, number][];
-  /** Trees at the back and sides, never in front of the names. */
-  trees: Stand[];
   /** Grass tufts and rocks, kept clear of the plants. */
   deco: Stand[];
   /** A lighter patch of ground. */
@@ -118,14 +113,6 @@ export function plantSpots(k: number, rx: number, ry: number): [number, number][
   return out;
 }
 
-const TREE_SLOTS: [number, number][] = [
-  [0, 0.92],
-  [180, 0.92],
-  [58, 0.84],
-  [90, 0.86],
-  [122, 0.84],
-];
-
 /** One island: placed by a Fibonacci spiral so neighbours never line up, shaped from a hash of its id. */
 export function makeIsland(id: string, index: number, count: number, k: number): IslandShape {
   const rnd = mulberry32(hashStr("island:" + id));
@@ -147,18 +134,6 @@ export function makeIsland(id: string, index: number, count: number, k: number):
   }
   const spots = plantSpots(k, rx, ry);
 
-  const slots = TREE_SLOTS.slice();
-  for (let i = slots.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1));
-    [slots[i], slots[j]] = [slots[j], slots[i]];
-  }
-  const nTrees = 3 + Math.floor(rnd() * 3);
-  const trees: Stand[] = [];
-  for (let i = 0; i < nTrees; i++) {
-    const [deg, rr] = slots[i];
-    const t = (deg * Math.PI) / 180;
-    trees.push({ id: `${id}-t${i}`, u: Math.cos(t) * rx * rr, v: Math.sin(t) * ry * rr, kind: rnd() < 0.35 ? "pine" : "round", ph: rnd() * TAU, w: 0.6 + rnd() * 0.5 });
-  }
   const hill: [number, number] = [(rnd() - 0.5) * 0.3 * rx, (0.1 + rnd() * 0.15) * ry];
   const deco: Stand[] = [];
   for (let t = 0; deco.length < 9 && t < 60; t++) {
@@ -167,9 +142,9 @@ export function makeIsland(id: string, index: number, count: number, k: number):
     const u = Math.cos(ang) * rx * rr;
     const v = Math.sin(ang) * ry * rr;
     if (spots.some((p) => Math.abs(p[0] - u) < 0.3 * rx && Math.abs(p[1] - v) < 0.46 * ry)) continue;
-    deco.push({ id: `${id}-d${deco.length}`, u, v, kind: rnd() < 0.7 ? "tuft" : "rock", ph: 0, w: 0 });
+    deco.push({ id: `${id}-d${deco.length}`, u, v, kind: rnd() < 0.7 ? "tuft" : "rock" });
   }
-  return { id, index, lat, lon, ...frameAt(lat, lon), rx, ry, U, V, spots, trees, deco, hill, ph: rnd() * TAU };
+  return { id, index, lat, lon, ...frameAt(lat, lon), rx, ry, U, V, spots, deco, hill, ph: rnd() * TAU };
 }
 
 /** Is (u, v) inside the coast grown by factor f? */

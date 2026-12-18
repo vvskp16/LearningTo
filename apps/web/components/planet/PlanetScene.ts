@@ -23,7 +23,6 @@ const LAND = 1.014;
 /** How far an island tips away when you fly to it. */
 const TILT = 0.86;
 const PLANT_SCALE = 0.00084;
-const TREE_SCALE = 0.00036;
 /** The camera may tip the poles towards the viewer this far, and no further. */
 const MAX_PITCH = 1.25;
 
@@ -139,16 +138,6 @@ interface PlantView {
   drawTok: number;
 }
 
-interface TreeView extends Stand {
-  isl: IslandView;
-  g: SVGGElement;
-  sw: SVGGElement;
-  on: boolean;
-  sx: number | null;
-  sy: number;
-  s: number;
-}
-
 interface IslandView {
   shape: IslandShape;
   data: PlanetIsland;
@@ -162,13 +151,11 @@ interface IslandView {
   dots: SVGGElement;
   lbl: SVGGElement;
   plants: PlantView[];
-  trees: TreeView[];
   vis: boolean;
   zc: number;
 }
 
 type StandItem =
-  | { kind: "tree"; isl: IslandView; u: number; v: number; g: SVGGElement; obj: TreeView }
   | { kind: "deco"; isl: IslandView; u: number; v: number; g: SVGGElement }
   | { kind: "plant"; isl: IslandView; u: number; v: number; g: SVGGElement; obj: PlantView };
 
@@ -232,8 +219,7 @@ interface Falling {
   y0: number;
   dist: number;
   petal: boolean;
-  plant: PlantView | null;
-  tree: TreeView | null;
+  plant: PlantView;
 }
 
 function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>, parent?: Element): SVGElementTagNameMap[K] {
@@ -532,15 +518,15 @@ export class PlanetScene {
       const sg = el("g", { "clip-path": `url(#pl-koi-${i})` }, b);
       const spots = c.spots.map(([, , l, w, col]) => el("ellipse", { rx: l, ry: w / 2, fill: col, opacity: 0.95 }, sg));
       const eyes: [SVGCircleElement, SVGCircleElement] = [el("circle", { r: 0.7, fill: "#141a1f" }, b), el("circle", { r: 0.7, fill: "#141a1f" }, b)];
-      // Slow and calm: a few pixels a second, the way koi cruise.
-      this.fish.push({ g, b, body, clip: cp, tail, fins, eyes, spots, c, k: 1.4 + rnd() * 0.22, a0: rnd() * TAU, spd: (0.032 + rnd() * 0.02) * (i % 2 ? -1 : 1), ph: rnd() * TAU });
+      // Slow and calm: they drift more than they swim, so they never pull the eye from the plants.
+      this.fish.push({ g, b, body, clip: cp, tail, fins, eyes, spots, c, k: 1.4 + rnd() * 0.22, a0: rnd() * TAU, spd: (0.012 + rnd() * 0.008) * (i % 2 ? -1 : 1), ph: rnd() * TAU });
     });
     for (let i = 0; i < 4; i++) {
       const shadow = el("ellipse", { rx: 7, ry: 2.2, fill: "#000", opacity: 0.14, display: "none" }, this.L.shadows);
       const g = el("g", { display: "none" }, this.L.birds);
       const line = el("path", { fill: "none", stroke: "#1d3a44", "stroke-opacity": 0.35, "stroke-width": 3.6, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
       const wing = el("path", { fill: "none", stroke: "#ffffff", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
-      this.birds.push({ g, wing, line, shadow, k: 0.45 + rnd() * 0.75, a0: rnd() * TAU, spd: (0.055 + rnd() * 0.03) * (i % 2 ? 1 : -1), h: 0.045 + rnd() * 0.035, ph: rnd() * TAU });
+      this.birds.push({ g, wing, line, shadow, k: 0.45 + rnd() * 0.75, a0: rnd() * TAU, spd: (0.02 + rnd() * 0.012) * (i % 2 ? 1 : -1), h: 0.045 + rnd() * 0.035, ph: rnd() * TAU });
     }
   }
 
@@ -581,11 +567,11 @@ export class PlanetScene {
       const deg = (Math.atan2((y2 - y) / sq, x2 - x) * 180) / Math.PI;
       // Now and then a fish swims deeper and fades, then comes back up.
       const dive = 0.4 + 0.6 * clamp(0.5 + Math.sin(T * 0.21 + f.ph) * 1.4, 0, 1);
-      const pose = koiPose(f.c, this.RM ? 0 : T * 3.1 + f.ph);
+      const pose = koiPose(f.c, this.RM ? 0 : T * 1.5 + f.ph);
       f.body.setAttribute("d", pose.body);
       f.clip.setAttribute("d", pose.body);
       f.tail.setAttribute("transform", `translate(${f1(pose.tail[0])},${f1(pose.tail[1])}) rotate(${f1(pose.tail[2])}) scale(0.85)`);
-      const fin = this.RM ? 0 : 14 * Math.sin(T * 1.7 + f.ph);
+      const fin = this.RM ? 0 : 12 * Math.sin(T * 0.9 + f.ph);
       f.fins[0].setAttribute("transform", `translate(${f1(pose.fins[0][0])},${f1(pose.fins[0][1])}) rotate(${f1(fin)})`);
       f.fins[1].setAttribute("transform", `translate(${f1(pose.fins[1][0])},${f1(pose.fins[1][1])}) scale(1,-1) rotate(${f1(fin)})`);
       pose.eyes.forEach(([ex, ey], i) => {
@@ -619,8 +605,8 @@ export class PlanetScene {
       const deg = (22 * (x2 - x)) / len;
       // Flap in bursts, glide in between.
       // Mostly gliding, with a few slow wing beats now and then.
-      const flapping = Math.sin(T * 0.33 + b.ph) > 0.45;
-      const wy = this.RM ? 4 : flapping ? 2.5 + 5 * Math.sin(T * 6.5 + b.ph) : 3 + 0.6 * Math.sin(T * 1.2 + b.ph);
+      const flapping = Math.sin(T * 0.2 + b.ph) > 0.55;
+      const wy = this.RM ? 4 : flapping ? 2.5 + 5 * Math.sin(T * 4 + b.ph) : 3 + 0.6 * Math.sin(T * 1.2 + b.ph);
       const d = `M-13,${f1(-wy * 0.35 + 1)} Q-7,${f1(-wy - 1)} 0,1.5 Q7,${f1(-wy - 1)} 13,${f1(-wy * 0.35 + 1)}`;
       const s = ps * 1.05;
       b.wing.setAttribute("d", d);
@@ -661,7 +647,6 @@ export class PlanetScene {
         dots: el("g", {}, g),
         lbl: el("g", { class: "pl-ilbl" }, this.L.labels),
         plants: [],
-        trees: [],
         vis: false,
         zc: 0,
       };
@@ -670,16 +655,8 @@ export class PlanetScene {
       const t = el("text", { "text-anchor": "middle", y: 16.5 }, iv.lbl);
       t.textContent = data.title;
 
-      for (const tr of shape.trees) {
-        const tg = el("g", { class: "pl-tree" });
-        const sw = el("g", {}, tg);
-        sw.innerHTML = SCENERY[tr.kind];
-        const tv: TreeView = { ...tr, isl: iv, g: tg, sw, on: true, sx: null, sy: 0, s: 1 };
-        iv.trees.push(tv);
-        this.stand.push({ kind: "tree", isl: iv, u: tr.u, v: tr.v, g: tg, obj: tv });
-      }
       for (const d of shape.deco) {
-        const dg = el("g", { class: "pl-tree" });
+        const dg = el("g", { class: "pl-deco" });
         dg.innerHTML = SCENERY[d.kind];
         this.stand.push({ kind: "deco", isl: iv, u: d.u, v: d.v, g: dg });
       }
@@ -739,7 +716,7 @@ export class PlanetScene {
       this.islands.push(iv);
       this.byId.set(data.id, iv);
     });
-    // Back to front within each island; plants go in their own layer above the sea and trees.
+    // Back to front within each island; plants go in their own layer above the sea and the grass.
     this.stand.sort((a, b) => a.isl.shape.index - b.isl.shape.index || b.v - a.v);
     for (const s of this.stand) (s.kind === "plant" ? this.L.plants : this.L.stand).appendChild(s.g);
   }
@@ -837,9 +814,6 @@ export class PlanetScene {
   private paintIsland(iv: IslandView) {
     const p = iv.data.progress;
     iv.land.setAttribute("fill", `url(#pl-land${p < 0.2 ? 0 : p < 0.55 ? 1 : 2})`);
-    // Trees fill in as the island grows.
-    const nT = p < 0.2 ? 1 : p < 0.45 ? 2 : iv.trees.length;
-    iv.trees.forEach((t, i) => (t.on = i < nT));
     iv.g.setAttribute("data-due", iv.data.due ? "true" : "false");
   }
 
@@ -1028,10 +1002,6 @@ export class PlanetScene {
     return Math.min(1.4, this.cam.Rk * PLANT_SCALE * (this.phone() ? 1.45 : 1));
   }
 
-  private treeScale() {
-    return clamp(this.cam.Rk * TREE_SCALE * (this.phone() ? 1.3 : 1) * 1.9, 0.2, 1.5);
-  }
-
   // ---------- drawing ----------
 
   private render() {
@@ -1054,7 +1024,6 @@ export class PlanetScene {
     const plantsOn = this.plantsOn;
     const breath = this.RM ? 0 : 0.035 * Math.sin(this.T * 1.1);
     const ps = this.plantScale();
-    const ts = this.treeScale();
     const phone = this.phone();
     const v = this.view;
     const focus = v.mode === "island" ? v.island : null;
@@ -1113,10 +1082,9 @@ export class PlanetScene {
     for (const s of this.stand) {
       const iv = s.isl;
       const I = iv.shape;
-      if (!iv.vis || (s.kind === "tree" && !s.obj.on)) {
+      if (!iv.vis) {
         s.g.setAttribute("display", "none");
         if (s.kind === "plant") this.hidePlant(s.obj);
-        if (s.kind === "tree") s.obj.sx = null;
         continue;
       }
       const p = this.standXY(I, s.u, s.v);
@@ -1130,20 +1098,6 @@ export class PlanetScene {
         s.g.removeAttribute("display");
         s.g.setAttribute("transform", `translate(${f1(p[0])},${f1(p[1])}) scale(${(ps * dk).toFixed(3)})`);
         s.g.setAttribute("opacity", op.toFixed(2));
-      } else if (s.kind === "tree") {
-        const op = clamp(p[2] / 0.15, 0, 1);
-        if (op <= 0) {
-          s.g.setAttribute("display", "none");
-          s.obj.sx = null;
-          continue;
-        }
-        s.g.removeAttribute("display");
-        s.g.setAttribute("transform", `translate(${f1(p[0])},${f1(p[1])}) scale(${(ts * dk).toFixed(3)})`);
-        s.g.setAttribute("opacity", op.toFixed(2));
-        if (!this.RM) s.obj.sw.setAttribute("transform", `rotate(${f1(0.45 * windLean(this.T, s.u / s.isl.shape.rx) + 0.6 * Math.sin(this.T * s.obj.w + s.obj.ph))})`);
-        s.obj.sx = p[0];
-        s.obj.sy = p[1];
-        s.obj.s = ts;
       } else {
         const pv = s.obj;
         const op = plantsOn * clamp((p[2] - 0.35) / 0.2, 0, 1);
@@ -1262,20 +1216,16 @@ export class PlanetScene {
     if (this.falling.length >= 5) return;
     const v = this.view;
     const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
-    let pool: TreeView[];
-    if (v.mode === "island" && this.plantsOn > 0.5) {
-      const iv = this.byId.get(v.island);
-      if (!iv) return;
-      const blooms = iv.plants.filter((p) => p.p.stage === 5 && !p.p.wilted && p.shown);
-      if (blooms.length && Math.random() < 0.35) return this.addFall({ petal: true, plant: pick(blooms), tree: null });
-      const fruit = iv.plants.filter((p) => p.p.stage >= 6 && p.shown);
-      if (fruit.length && Math.random() < 0.3) return this.addFall({ petal: false, plant: pick(fruit), tree: null });
-      pool = iv.trees.filter((t) => t.on && t.sx != null);
-    } else pool = this.islands.filter((i) => i.vis && i.zc > 0.45).flatMap((i) => i.trees.filter((t) => t.on && t.sx != null));
-    if (pool.length) this.addFall({ petal: false, plant: null, tree: pick(pool) });
+    if (v.mode !== "island" || this.plantsOn <= 0.5) return;
+    const iv = this.byId.get(v.island);
+    if (!iv) return;
+    const blooms = iv.plants.filter((p) => p.p.stage === 5 && !p.p.wilted && p.shown);
+    if (blooms.length && Math.random() < 0.35) return this.addFall({ petal: true, plant: pick(blooms) });
+    const fruit = iv.plants.filter((p) => p.p.stage >= 6 && p.shown);
+    if (fruit.length && Math.random() < 0.3) return this.addFall({ petal: false, plant: pick(fruit) });
   }
 
-  private addFall(o: { petal: boolean; plant: PlantView | null; tree: TreeView | null }) {
+  private addFall(o: { petal: boolean; plant: PlantView }) {
     const g = el("g", {}, this.L.leaves);
     const LEAF = "M0,0 C6,-7 18,-8 30,0 C18,8 6,7 0,0Z";
     let x0: number, y0: number, dist: number;
@@ -1285,18 +1235,12 @@ export class PlanetScene {
       x0 = (Math.random() - 0.5) * 36;
       y0 = -h * 0.7;
       dist = h * 0.75;
-    } else if (o.plant) {
+    } else {
       el("path", { d: LEAF, fill: "url(#pl-leaf-b)", transform: "translate(-15,0)" }, g);
       const h = gardenPlantHeight(o.plant.p);
       x0 = (Math.random() - 0.5) * 40;
       y0 = -h * 0.62;
       dist = h * 0.7;
-    } else {
-      const autumn = Math.random() < 0.4;
-      el("path", { d: LEAF, fill: autumn ? (Math.random() < 0.5 ? "#e7b54a" : "#d9893a") : "url(#pl-leaf-b)", transform: "translate(-15,0)" }, g);
-      x0 = (Math.random() - 0.5) * 28;
-      y0 = -58 - Math.random() * 14;
-      dist = 78 + Math.random() * 24;
     }
     this.falling.push({ ...o, g, t: 0, dur: 4.2 + Math.random() * 1.6, drift: (Math.random() - 0.5) * 46, spin: (Math.random() - 0.5) * 2, x0, y0, dist });
   }
@@ -1312,27 +1256,14 @@ export class PlanetScene {
       const f = this.falling[i];
       f.t += dt;
       const q = f.t / f.dur;
-      let bx: number, by: number, s: number;
-      if (f.plant) {
-        if (!f.plant.shown || this.plantsOn < 0.3) {
-          f.g.remove();
-          this.falling.splice(i, 1);
-          continue;
-        }
-        bx = f.plant.sx;
-        by = f.plant.sy;
-        s = f.plant.s;
-      } else {
-        const t = f.tree!;
-        if (t.sx == null || !t.on) {
-          f.g.remove();
-          this.falling.splice(i, 1);
-          continue;
-        }
-        bx = t.sx;
-        by = t.sy;
-        s = t.s;
+      if (!f.plant.shown || this.plantsOn < 0.3) {
+        f.g.remove();
+        this.falling.splice(i, 1);
+        continue;
       }
+      const bx = f.plant.sx;
+      const by = f.plant.sy;
+      const s = f.plant.s;
       const x = bx + (f.x0 + f.drift * q + Math.sin(q * 9 + f.spin) * 9) * s;
       const y = by + (f.y0 + q * f.dist) * s;
       const sc = s * (f.petal ? 1 : 0.5);

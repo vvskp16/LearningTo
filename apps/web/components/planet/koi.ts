@@ -18,20 +18,17 @@ export interface KoiColours {
   fin: string;
 }
 
-export const KOI: KoiColours[] = [
-  // Kohaku: white with red.
-  { body: "#fbf4ea", fin: "#fff6ee", spots: [[0.12, 0, 4.2, 3.4, "#e2452c"], [0.42, -0.6, 5.5, 3.2, "#e2452c"], [0.68, 0.8, 3.4, 2.2, "#e2452c"]] },
-  // Ogon: plain metallic orange.
-  { body: "#f39a33", fin: "#f7b866", spots: [[0.36, 0, 9, 1.6, "#ffc77a"]] },
-  // Yamabuki: plain yellow.
-  { body: "#f2cc48", fin: "#f8e08a", spots: [[0.36, 0, 9, 1.5, "#fbe48c"]] },
-  // Showa: black with red and white.
-  { body: "#23272c", fin: "#5a5f66", spots: [[0.14, 0.4, 4, 3, "#e2452c"], [0.46, -0.8, 4.6, 2.6, "#f6efe4"], [0.62, 0.9, 3.4, 2.3, "#e2452c"]] },
-  // Tancho: white with one red crown.
-  { body: "#f8f3ec", fin: "#fff8f2", spots: [[0.1, 0, 3.4, 3.2, "#d9362a"]] },
-  // Orange and white.
-  { body: "#f2863a", fin: "#f8b27c", spots: [[0.3, 0.5, 4.6, 2.8, "#fbf4ea"], [0.66, -0.6, 3.6, 2, "#fbf4ea"]] },
-];
+/**
+ * One quiet colour family for every fish: a soft apricot, a shade lighter or darker each, with a pale line down
+ * the back. Colour on this scene means something (a plant's stage, a ripe apple, what a plant needs), so the
+ * fish stay in one tone and never compete for the eye.
+ */
+const BACK = "#f8d3a2";
+export const KOI: KoiColours[] = ["#e9a463", "#e39a58", "#eeae70", "#e6a05f", "#f0b479", "#e29656"].map((body) => ({
+  body,
+  fin: "#f4c592",
+  spots: [[0.38, 0, 8.5, 1.3, BACK]],
+}));
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
