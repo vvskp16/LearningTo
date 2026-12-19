@@ -7,7 +7,8 @@ Status: active. Used by the visual-reviewer agent and by anyone reviewing a Lear
 - **Review what rendered.** Judge screenshots and interactions captured with `scripts/ui-shot.mjs`, never the implementer's description or the code alone.
 - **Machines check the measurable.** `ui-shot.mjs` reports page errors, failed requests, stuck loading, sideways overflow, unnamed controls, missing focus indicators, small text, low contrast and small targets. A clean report does not mean the design is good.
 - **People judge the rest.** Usability, hierarchy, consistency, craft and interaction quality need a reviewer's eyes, using the questions below and the ten heuristics, which every screen must pass.
-- **Report by severity.** Blocker, Major or Minor, each with the screenshot, what is wrong, why it matters to a learner, and a concrete fix.
+- **Report by severity.** Surface the task outcome and serious findings first. Give each issue one ID, reproducible evidence, learner impact and a concrete next action.
+- **Close the review.** Keep the reviewer's findings in the review record. A failed walkthrough or an unresolved Blocker or Major keeps the result open.
 - **A screen with a target image must match it.** Below the target's minimum score, or below an 85% estimate by eye, is a Blocker.
 
 ## How to run a review
@@ -50,6 +51,7 @@ Either below its bar is a Blocker. Report the number in the verdict line, for ex
 ## Judged by the reviewer
 
 **Usability**
+
 - Can a learner tell within five seconds what this screen is for and what to do next?
 - Is there one primary action, and is it the right one for this learner's state (new, growing, lapsed)?
 - Does every state (loading, empty, error, success, disabled) tell the learner what happened and what to do?
@@ -102,10 +104,52 @@ Severity: **Blocker** stops the main task or misleads about progress. **Major** 
 
 ## Report format
 
+Use the [review brief](../../.claude/skills/ui-design-loop/SKILL.md#review-brief) for the starting conditions. Return a short summary to the lead. Save the detailed work beside the captures in `.ui-shots/<task>/`. The lead should be able to act using the summary and open evidence only when needed.
+
+- Give the verdict, the observed first action, and the main task outcome.
+- List every Blocker and Major once. Group repeated symptoms and keep polish in a short separate note.
+- For each finding include the route, viewport, learner state, steps, impact, next action and evidence. Use the heuristic number where it applies.
+- Link the mechanical report, note any gaps, and include the two target match numbers when applicable.
+
+Record the walkthrough and findings in `review.json` before the lead changes the implementation. Use lower-case severity values. An empty findings list is valid for a passed walkthrough.
+
+```json
+{
+  "walkthrough": {
+    "status": "failed",
+    "evidence": "review.md#fresh-visit"
+  },
+  "findings": [
+    {
+      "id": "UX-1",
+      "severity": "major",
+      "observation": "The goal field appears only after opening a practice problem.",
+      "impact": "A learner cannot describe what they want from the first screen.",
+      "evidence": "before-390.png",
+      "nextAction": "Put goal entry before skill selection."
+    }
+  ]
+}
 ```
-Verdict: Ready | Needs changes | Blocked (with a target: score N of min, estimate N%)
-Blocker / Major / Minor
-- [screen @ width, state] What is wrong. Why it matters to a learner. Fix: concrete change. Evidence: <png path>
-Automated report: <path to report.md>, failures: <n>
-Not checked: <anything you could not capture>
+
+## Closing the review
+
+The lead investigates each serious finding and owns the decision. After a fix, the reviewer reruns the affected scenario and records the result. If evidence shows that a finding does not apply, share the reproduction or rule that settles it and have the reviewer confirm the withdrawal. Keep the original report and record the confirmed resolutions in `followup.json` with their evidence. A dispute that still affects the primary task stays open.
+
+```json
+{
+  "walkthrough": {
+    "status": "passed",
+    "evidence": "retest.md#fresh-visit"
+  },
+  "dispositions": [
+    {
+      "id": "UX-1",
+      "status": "fixed",
+      "evidence": "retest.md#ux-1"
+    }
+  ]
+}
 ```
+
+Run `node scripts/review-check.mjs .ui-shots/<task>/review.json .ui-shots/<task>/followup.json`. The equivalent `ui-review-check.mjs` command remains available. Omit the follow-up path when the first walkthrough passed and there are no serious findings. The check validates the written record and requires evidence for a passing walkthrough and every confirmed `fixed` or `withdrawn` disposition. The role of the check is to surface missing records. Read the linked evidence and run the product checks to establish what actually happened.

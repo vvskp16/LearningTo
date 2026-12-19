@@ -1,0 +1,100 @@
+# Development agent architecture
+
+## At a glance
+
+- **One lead with parallel specialists.** The lead uses the same domain skills as its specialists. Send scoped work as soon as it can progress independently.
+- **One role catalog across hosts.** Codex and Claude Code use the same role bodies and skills. The host loads its own registration format.
+- **Separate verification.** A reviewer who did not build the deliverable checks it against the original goal. Costly assumptions get an earlier review.
+- **Enforcement boundary.** The shared checker rejects incomplete records when invoked. The host controls actual dispatch and execution.
+
+## Roles and skills
+
+Start at the checkout root and load [AGENTS.md](../../AGENTS.md). [CLAUDE.md](../../CLAUDE.md) imports it for Claude Code. In a cloud session starting one directory above the checkout, select the checkout as the project directory. If that is unavailable, explicitly open these instructions and use a generic worker with the shared role brief when native roles are absent from the host. Changing the shell tool’s working directory alone may leave the host’s loaded instructions unchanged.
+
+The [role catalog](../../.agents/roles.json) maps each role to its core skill. The role bodies are under `.claude/agents/` so Claude Code can load them natively. The project entries in `.codex/agents/` tell Codex to read those same bodies and skills. A host without native role selection can still run a scoped specialist in a separate context by supplying the same role file and skill path in the dispatch brief. A worker inherits the host’s tool and permission policies.
+
+| Role | Deliverable |
+| --- | --- |
+| [Product designer](../../.claude/agents/product-designer.md) | Learner journey, design alternatives, prototype evidence and trade-offs |
+| [Frontend engineer](../../.claude/agents/frontend-engineer.md) | Web feasibility or an owned implementation with browser evidence |
+| [Backend engineer](../../.claude/agents/backend-engineer.md) | API contract, migration or owned implementation with test evidence |
+| [Learning researcher](../../.claude/agents/learning-researcher.md) | Evidence and limits for a learning claim |
+| [Visual reviewer](../../.claude/agents/visual-reviewer.md) | Independent check of the rendered learner task |
+| [Independent reviewer](../../.claude/agents/independent-reviewer.md) | Independent check of an assumption, source, test, or deliverable |
+
+Host documentation describes [Codex project subagents](https://developers.openai.com/codex/subagents) and [Claude Code subagents](https://code.claude.com/docs/en/sub-agents).
+
+## Work and dependencies
+
+The [agent-workflow skill](../../.agents/skills/agent-workflow/SKILL.md) supplies the lead’s procedure. For a feature that changes both the learner journey and persistence, the designer can test the journey, the backend engineer can bound the contract, and the lead can map acceptance cases at the same time. An implementation that needs the agreed contract waits for it. Prefer read-only parallel work until write ownership is clear. Two writers need disjoint paths or separate worktrees and a planned integration order.
+
+The lead receives the recommendation, highest-impact findings, and evidence links. Reviewers take the primary task from its start state and report serious findings. The lead joins the work and verifies the integrated result once per user task, then sends that revision for independent verification. For consequential decisions, use the same success condition in an early review of the assumption and in final review.
+
+## Check the workflow record
+
+Keep one folder per substantive task under `.reviews/`. The lead uses three checks:
+
+| Command | Input and required result |
+| --- | --- |
+| `node scripts/agent-workflow.mjs plan <folder>` | A goal, success condition, lead, reviewer role and scoped branch assignments in `plan.json`. Give a reason if no branch can run independently. |
+| `node scripts/agent-workflow.mjs build <folder>` | The plan is valid. For consequential work, a separate reviewer records that the riskiest assumption was reviewed and work can proceed in `early.json`. Run before committing to that approach. |
+| `node scripts/agent-workflow.mjs handoff <folder>` | The plan and early review pass, every planned specialist returned evidence, the lead verified the result, and an independent reviewer checked the same final revision with no unresolved serious findings. |
+
+A substantive plan can start like this:
+
+```json
+{
+  "depth": "substantive",
+  "goal": "Let a learner resume after a conversation attempt times out.",
+  "success": "Retry preserves the goal and creates one saved turn.",
+  "lead": {
+    "id": "lead",
+    "skills": [
+      ".agents/skills/web-engineering/SKILL.md",
+      ".agents/skills/api-engineering/SKILL.md"
+    ]
+  },
+  "reviewRole": "visual-reviewer",
+  "branches": [
+    {
+      "id": "web",
+      "role": "frontend-engineer",
+      "task": "Trace the pending and error states.",
+      "deliverable": "Affected components and the smallest recovery test",
+      "boundary": "Read-only"
+    },
+    {
+      "id": "api",
+      "role": "backend-engineer",
+      "task": "Check replay and idempotency.",
+      "deliverable": "Existing retry contract and relevant test evidence",
+      "boundary": "Read-only"
+    }
+  ]
+}
+```
+
+For consequential work, `early.json` contains `reviewer` with `id` and the chosen `role`, the `assumption` examined, `status` set to `proceed` after resolution, and `evidence`. Use stable, distinct worker IDs from the host where available.
+
+Record lead verification and the specialist results in `handoff.json`:
+
+```json
+{
+  "revision": "retry-fix-v2",
+  "leadEvidence": "tests.md#retry-flow",
+  "results": [
+    {"id": "web", "agent": "web-specialist", "evidence": "web-notes.md"},
+    {"id": "api", "agent": "api-specialist", "evidence": "api-notes.md"}
+  ]
+}
+```
+
+Use the existing [review record](../../.agents/skills/review-work/SKILL.md#review-record) for `review.json`, including `reviewer` with `id` and `role`, and the `revision` inspected. Add the same two fields to `followup.json` when a fix needs review. The latest inspected revision must match the handoff revision. A new revision needs its own passing verification and evidence in the follow-up. Use a commit or a named artifact snapshot that changes when the deliverable changes. Keep unresolved issues visible and retain the original report.
+
+## What the host enforces
+
+- **Repository instructions** define the default working path. Codex and Claude Code decide when and how to call their tools under the active host policies.
+- **The workflow checker** deterministically rejects incomplete or inconsistent records when called. CI tests its behavior. The checker consumes agent reports, so a passing exit is evidence of record completeness.
+- **Enforced orchestration** requires a host hook, CI check or runner that owns the relevant boundary. For control over dispatch, overlap and stage order, that runner must start the workers, keep execution events and gate the next stage or publication. This repository currently uses host delegation and local checks. It contains no LangGraph or equivalent multi-agent runtime.
+
+These instructions govern development work. The [in-app learning architecture](interactive-learning-architecture.md) covers the teacher, exercises, scoring, and progress separately.

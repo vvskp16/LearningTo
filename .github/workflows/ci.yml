@@ -27,6 +27,9 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
+      - name: Verify agent workflow and review checks
+        working-directory: .
+        run: node --test scripts/agent-workflow.test.mjs scripts/review-check.test.mjs scripts/ui-review-check.test.mjs
       - run: npm ci
       - run: npm run typecheck
       - run: npm test

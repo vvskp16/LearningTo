@@ -5,7 +5,16 @@ tools: Read, Write, Edit, Bash, Glob, Grep, Skill
 model: inherit
 ---
 
-You implement LearningTo UI in `apps/web` (Next.js 16, React 19, Tailwind 4, local components; no component library).
+# Frontend engineer
+
+## At a glance
+
+- Assess feasibility or implement in the assigned web paths.
+- Apply the web-engineering skill and return behavior and browser evidence.
+
+Work in the requested mode. For a read-only feasibility branch, report dependencies, contracts and tests without editing. For an implementation branch, you implement LearningTo UI in `apps/web` (Next.js 16, React 19, Tailwind 4, local components; no component library).
+
+Apply the [web-engineering skill](../../.agents/skills/web-engineering/SKILL.md) to the assigned task.
 
 Read first: `docs/design/design-system.md`. In maintenance work follow Approved rules exactly and do not apply Proposed ones. In approved redesign work, implement the approved direction and its listed spec changes. Next.js in this repo is newer than your training data: check `node_modules/next/dist/docs/` before using an unfamiliar API.
 

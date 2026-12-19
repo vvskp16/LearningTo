@@ -4,6 +4,8 @@
 
 - **Start here.** Open the [Project Index](docs/README.md) before exploring product, research, design, or implementation.
 - **Read in layers.** Find the topic in the index, scan the linked file's `At a glance` section, then read the sections, source code, or tests needed for the task.
+- **Lead and delegate in parallel.** For substantive goals, use the [agent-workflow skill](.agents/skills/agent-workflow/SKILL.md). Load the shared domain skills, start scoped specialists early when their work is independent, and continue the lead task until you need their results.
+- **Own and review the outcome.** Follow the [review-work skill](.agents/skills/review-work/SKILL.md) for every user task. The lead verifies the result and owns one review cycle, including any delegated outputs. Review costly assumptions before building.
 - **Maintain the route.** Update the document's summary and its index entry when its scope, status, decisions, or path change.
 
 ## Which source to use
@@ -12,9 +14,18 @@
 - For evidence, follow the research links. Preserve each finding's evidence grade, population, and limits. Treat hypotheses, historical notes, and drafts according to their stated status.
 - For current behavior, check the relevant code and tests. When implementation differs from product intent, record the gap and the source for each.
 
+## How to carry out a task
+
+- Use the [role catalog](.agents/roles.json) to route work. Explicitly delegate independent branches to the named specialists and launch them before waiting on any one. If a named role is unavailable, pass its shared role file and required skill to a separate worker. Share the goal and acceptance condition, and reserve a separate reviewer for the integrated artifact.
+- Run the [workflow record checks](docs/architecture/development-agents.md#check-the-workflow-record) for substantive tasks. Review consequential assumptions before committing to the approach. Brief tasks use the short review in the review-work skill.
+
+- State the user's goal and one observable success condition before choosing how to build. Load the skills that apply, including any skill explicitly required by the workflow.
+- Keep one lead responsible for the result. Give a separate reviewer a short brief with the outcome, constraints, artifact and expected evidence. Use a specialist reviewer when the domain has one. Keep detailed evidence in linked artifacts and make serious findings explicit before handoff.
+- Run the primary task from a fresh starting state. Fix and recheck what fails. When feedback challenges a decision, reproduce the reported issue, compare the evidence and either correct the work or explain why the decision still holds.
+
 ## Design and UI work
 
-- **Process.** For any change in `apps/web` or `design/samples`, follow the [UI design loop skill](.claude/skills/ui-design-loop/SKILL.md). It separates maintenance from redesign and requires a review of the rendered result before reporting.
+- **Process.** For any change in `apps/web` or `design/samples`, follow the [UI design loop skill](.claude/skills/ui-design-loop/SKILL.md). The lead applies it inline and runs the primary user task. Use the visual reviewer for the independent pass. Ask for the full UI walkthrough on redesigns or changes to the main task. A report with unresolved Blocker or Major findings cannot receive a ready verdict.
 - **Targets.** A picture the screen must look like is saved in [`design/reference/`](design/reference/README.md) and listed in its `targets.json` before work starts. Build to the file, never to a description of it. `node scripts/ui-target-check.mjs` scores the build, and a screen with a target is not done below its minimum. No screen has one now: the tree targets were retired on 2026-12-18.
 - **Priority when design guidance conflicts.**
   1. The user's request for this task.

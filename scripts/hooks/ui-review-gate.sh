@@ -24,7 +24,8 @@ done <<< "$changed"
   echo "UI files changed after the last review screenshot: ${stale[*]:0:5}${stale[5]:+ …}."
   echo "Before finishing, follow the ui-design-loop skill: capture the affected routes with"
   echo "node scripts/ui-shot.mjs <routes> --seed=growing --states (review stack on localhost:3100), look at the"
-  echo "images, and have the visual-reviewer agent check significant changes. If the change has no visual"
+  echo "images, and walk the primary learner task. For significant changes, run the independent review"
+  echo "and check its dispositions with node scripts/ui-review-check.mjs. If the change has no visual"
   echo "effect, say so in your reply instead."
 } >&2
 exit 2

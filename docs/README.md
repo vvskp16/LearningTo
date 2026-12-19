@@ -5,6 +5,7 @@
 - **Product.** Help adults build capabilities they can still use independently after time away.
 - **Evidence.** Start with a fresh, unaided check after a known gap. Use the research dossiers to see where the evidence ends and the pilot questions begin.
 - **Current stage.** A working demo covers sheet music and mental addition. Today includes an interactive 3D skill tree and the next learning action. The next gate is choosing and testing a first real use case.
+- **Development workflow.** One lead uses domain skills, runs scoped specialists in parallel when their work is independent, and obtains separate verification.
 - **Navigation.** Find your topic below, open its file, and read `At a glance` before following relevant sections or code.
 
 ## Product direction and design
@@ -20,7 +21,7 @@
 | Founding principles draft. Documents the original field metaphor, practice and proof distinction, and open founder decisions. | [`PRINCIPLES.md`](PRINCIPLES.md) |
 | Recall-cycle mockup. Try the unit-price flow through practice, delayed recall, application, and relearning. | [`design/samples/recall-cycle.html`](../design/samples/recall-cycle.html) |
 | Design system. Living spec for journeys, accessibility, components and Today: one header, a state-aware mission (relearn a missed check first) and one rotating tree with one growth marker per planted concept and a ring where a check is ready. Approved rules bind now, including one stage vocabulary (picture name plus meaning); Proposed rules await approval. | [`design/design-system.md`](design/design-system.md) |
-| UI review checklist. What scripts check automatically, what a reviewer judges, and how to report findings by severity. | [`design/review-checklist.md`](design/review-checklist.md) |
+| UI review checklist. Walk the learner's primary task, report findings by severity, and verify the disposition of each serious finding. | [`design/review-checklist.md`](design/review-checklist.md) |
 | Home baseline review. The visual reviewer's findings on the home before the pilot: hidden learning state and no lapse or first-visit framing are open; the phone-sheet, focus and planting defects are fixed on `/tree`. | [`design/2026-12-home-baseline-review.md`](design/2026-12-home-baseline-review.md) |
 | Skill trees. The 3D progress tree on Today, appearance controls, and the detailed catalog map and List view at `/tree`. | [`design/2026-12-skill-tree-home.md`](design/2026-12-skill-tree-home.md) |
 | Home pilot directions. Three home screens (A tree first, B today first, C skill beds first) with learner trade-offs; the founder approved a mix of B and C, now the Today home. | [`design/samples/pilot-home/README.md`](../design/samples/pilot-home/README.md) |
@@ -67,13 +68,23 @@
 
 | Topic and takeaway | File |
 | --- | --- |
-| Repository instructions. Follow the index, read summaries first, and keep the summary and index current with every document change. | [`AGENTS.md`](../AGENTS.md) |
+| Development agent architecture. See shared role registration, parallel dispatch, review gates and host enforcement limits. | [`architecture/development-agents.md`](architecture/development-agents.md) |
+| Lead workflow. Read the dispatch, integration and handoff steps for substantive goals. | [`agent-workflow/SKILL.md`](../.agents/skills/agent-workflow/SKILL.md) |
+| Role catalog and workflow checker. Map roles to core skills and verify each recorded stage. | [`roles.json`](../.agents/roles.json), [`agent-workflow.mjs`](../scripts/agent-workflow.mjs) |
+| Repository instructions. Own the outcome and use separate review for every task. Follow the relevant domain skills and maintain the index. | [`AGENTS.md`](../AGENTS.md) |
 | Claude Code entry point. Imports the shared repository instructions. | [`CLAUDE.md`](../CLAUDE.md) |
+| Review work. Define success, review risky assumptions early, and verify the deliverable with a separate reviewer. | [`review-work/SKILL.md`](../.agents/skills/review-work/SKILL.md) |
+| Independent reviewer. Challenge an assumption or check a concrete deliverable, then confirm resolutions with evidence. | [`independent-reviewer.md`](../.claude/agents/independent-reviewer.md) |
 | Documentation maintenance. Use when adding, moving, or changing documents, decisions, or skills. | [`documentation-maintenance/SKILL.md`](../.agents/skills/documentation-maintenance/SKILL.md) |
 | Learner-centered coaching. Use when teaching, practising, or assessing a skill to calibrate support and challenge to the learner's goal, response, and boundaries. | [`learner-centered-coaching/SKILL.md`](../.agents/skills/learner-centered-coaching/SKILL.md) |
-| UI design loop. Use for any screen, component, or restyle: choose maintenance or redesign, use the three design agents, verify on seeded screenshots, gate target matches by score, and record decisions; designer and reviewer run on Opus. | [`ui-design-loop/SKILL.md`](../.claude/skills/ui-design-loop/SKILL.md) |
-| Design agents. The product designer explores directions as mockups, the frontend engineer implements, and the visual reviewer independently judges what rendered. They load in new Claude Code sessions. | [`product-designer.md`](../.claude/agents/product-designer.md), [`frontend-engineer.md`](../.claude/agents/frontend-engineer.md), [`visual-reviewer.md`](../.claude/agents/visual-reviewer.md) |
+| UI design loop. The lead tests the task inline, delegates an independent review for major changes, closes serious findings, and records decisions. | [`ui-design-loop/SKILL.md`](../.claude/skills/ui-design-loop/SKILL.md) |
+| Product design. Ground a learner journey or prototype in goals, recovery and accessibility. | [`product-design/SKILL.md`](../.agents/skills/product-design/SKILL.md) |
+| Web engineering. Own a web contract or implementation and verify it in a browser. | [`web-engineering/SKILL.md`](../.agents/skills/web-engineering/SKILL.md) |
+| API engineering. Verify learner scope, contracts, scheduling or data migrations. | [`api-engineering/SKILL.md`](../.agents/skills/api-engineering/SKILL.md) |
+| API and learning specialists. Bound API changes or assess a learning claim in a parallel branch. | [`backend-engineer.md`](../.claude/agents/backend-engineer.md), [`learning-researcher.md`](../.claude/agents/learning-researcher.md) |
+| Design agents. The designer explores directions, the engineer assesses or implements, and the independent reviewer tests the learner's task. | [`product-designer.md`](../.claude/agents/product-designer.md), [`frontend-engineer.md`](../.claude/agents/frontend-engineer.md), [`visual-reviewer.md`](../.claude/agents/visual-reviewer.md) |
 | Visual verification tools. Serve seeded learners on a throwaway database, capture screens and interaction states with mechanical checks, compare before and after, score a screen against its target image, and keep approved visual baselines. | [`review-stack.sh`](../scripts/review-stack.sh), [`ui-shot.mjs`](../scripts/ui-shot.mjs), [`ui-states.mjs`](../scripts/ui-states.mjs), [`ui-compare.mjs`](../scripts/ui-compare.mjs), [`ui-target-check.mjs`](../scripts/ui-target-check.mjs), [`visual.spec.ts`](../apps/web/e2e/visual.spec.ts) |
+| Review record check. Check that verification passed and each serious finding has an evidence-backed disposition. | [`review-check.mjs`](../scripts/review-check.mjs) |
 | Project settings. Turn off account plugins this repo does not need, and ask for a visual review when UI files changed after the last screenshot. | [`settings.json`](../.claude/settings.json), [`ui-review-gate.sh`](../scripts/hooks/ui-review-gate.sh) |
 | Science grounding. Use when a product decision or learning claim depends on research. | [`science-grounding/SKILL.md`](../.claude/skills/science-grounding/SKILL.md) |
 | Evidence-grading reference. Grade each claim by the strength and fit of evidence. | [`references/rubric.md`](../.claude/skills/science-grounding/references/rubric.md) |
