@@ -166,6 +166,8 @@ each memory's last relevant exposure (backfilled from its last review or latest 
 `0005` adds each served item's `fresh` flag and kept `decision`. It merges the empty key-signature
 surfaces `sharp0` and `flat0` into `none0`, then backfills `fresh` for existing checks: a check is fresh
 unless an earlier item for the same learner and concept had its surface. Downgrading drops both
-columns and leaves `none0` in place. Enable row-level
+columns and leaves `none0` in place. `0006` adds the two Learn chat tables, with row-level security on.
+Run it before the API that uses it goes live, or Learn fails. Web previews call the live API, so a
+preview can't show API changes that aren't on `main` yet. Enable row-level
 security for every table to keep Supabase's public Data API from reading them. The API connects as the
 database owner, which is not affected by row-level security.

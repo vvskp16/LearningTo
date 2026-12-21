@@ -23,6 +23,13 @@ describe("sendToCoach", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+  it("says the chat is missing when the server has no such address", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ detail: "Not Found" }, 404));
+    vi.stubGlobal("fetch", fetch);
+    await expect(sendToCoach("l", { operation: "open", conceptId: null }, "k4")).rejects.toMatchObject({ code: "coach-missing" });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it("refuses a turn it can't show instead of dropping it", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply({ ...empty, turns: [{ id: 1, role: "coach", kind: "surprise" }] })));
     await expect(sendToCoach("l", { operation: "open", conceptId: null }, "k3")).rejects.toMatchObject({ code: "invalid-coach" });

@@ -69,7 +69,14 @@ export async function sendToCoach(learnerId: string, command: CoachCommand, key:
         signal: AbortSignal.timeout(15_000),
       });
       if (response.status >= 500) continue;
-      if (!response.ok) throw await responseError(response);
+      if (!response.ok) {
+        const error = await responseError(response);
+        // A server from before the chat existed has no such address. Asking again can't help.
+        if (error.status === 404 && !error.code && error.message === "Not Found") {
+          throw new ApiError("The chat isn't switched on here yet. Your garden still works, and you can practise from there.", 404, "coach-missing");
+        }
+        throw error;
+      }
       body = await response.json();
     } catch (error) {
       if (error instanceof ApiError) throw error;

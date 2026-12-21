@@ -75,7 +75,7 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
       setFailure({
         message: cause instanceof Error ? cause.message : "Something went wrong.",
         // A problem finished in another tab can't be answered again: fetch where things stand instead.
-        retry: stale ? { command: { operation: "open", conceptId: null }, key: crypto.randomUUID() } : { command, key },
+        retry: cause instanceof ApiError && cause.code === "coach-missing" ? undefined : stale ? { command: { operation: "open", conceptId: null }, key: crypto.randomUUID() } : { command, key },
       });
     } finally {
       inFlight.current = false;
@@ -119,9 +119,10 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
       <p className="text-attn">{failure.message}</p>
       {failure.retry && learnerId && (
         <button type="button" className={btn.secondary} onClick={() => send(learnerId, failure.retry!.command, failure.retry!.key)}>
-          {failure.retry.command.operation === "open" ? "Show where I am" : "Try again"}
+          {failure.retry.command.operation === "open" && snap ? "Show where I am" : "Try again"}
         </button>
       )}
+      {!failure.retry && <Link href="/" className={btn.secondary}>Your garden</Link>}
     </div>
   );
   if (!snap || !learnerId) return <Shell><h1 className="page-title">Learn</h1>{failed ? <div className="mt-6">{failed}</div> : <Loading label="Opening your conversation" />}</Shell>;

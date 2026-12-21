@@ -146,6 +146,15 @@ test("a dropped connection keeps the words, shows the way back and never sends t
   await expect(page.getByRole("textbox")).toHaveValue("");
 });
 
+test("a server without the chat says so and points to the garden", async ({ page }) => {
+  await page.route(commandUrl, (route) => route.fulfill({ status: 404, json: { detail: "Not Found" } }));
+  await page.goto("/learn");
+  const notice = page.getByRole("alert").filter({ hasText: "isn't switched on here yet" });
+  await expect(notice.getByRole("button")).toHaveCount(0);
+  await notice.getByRole("link", { name: "Your garden" }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
 for (const size of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
   test(`the problem, its choices and its button fit above the input at ${size.width}px`, async ({ page }) => {
     await page.setViewportSize(size);
