@@ -31,6 +31,7 @@ Rules this module enforces:
 from __future__ import annotations
 
 import random
+import re
 import secrets
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -355,6 +356,7 @@ def _serve(
     rng: random.Random | None = None,
     *,
     preferred_seed: int | None = None,
+    item: Item | None = None,
 ) -> ServedItem:
     history = _served(session, learner, spec.id)
     last_seen: dict[str, datetime] = {}
@@ -368,7 +370,7 @@ def _serve(
         # Never practise the problem an open check is waiting on.
         avoid |= {s.surface for s in history if s.purpose == "check" and s.resolved_at is None}
         tries = SEED_TRIES
-    item = pick_item(spec, avoid, last_seen, rng, preferred_seed=preferred_seed, tries=tries)
+    item = item or pick_item(spec, avoid, last_seen, rng, preferred_seed=preferred_seed, tries=tries)
     served = ServedItem(
         learner_id=learner.id,
         concept_id=spec.id,
@@ -453,6 +455,55 @@ def start_practice(
     return _view(session, served)
 
 
+def _form(item: Item) -> tuple[Any, ...]:
+    """What kind of question this is: its wording without the particular notes and numbers, its clef, and
+    for sums whether a ten is carried. Two items of one form are solved the same way."""
+    wording = re.sub(r"\b[A-G][♯♭]?(?=[\s?.,]|$)|\d+", "_", item.prompt)
+    carries = None
+    if item.figure_kind == "text" and re.fullmatch(r"\d+ \+ \d+", item.figure["text"]):
+        carries = sum(int(n) % 10 for n in item.figure["text"].split(" + ")) >= 10
+    return wording, item.figure.get("clef"), carries
+
+
+def _item_like(spec: ConceptSpec, like: Item, recent: set[str]) -> Item | None:
+    """Another problem of the same form, unseen lately if there is one. Some forms have small banks, and a
+    repeated example of the right kind teaches more than a new one of the wrong kind."""
+    rng = random.Random(secrets.randbits(32))
+    repeat = None
+    for _ in range(CHECK_SEED_TRIES):
+        try:
+            item = generate_verified(spec, rng.randrange(2**31))
+        except UnverifiedItem:
+            continue
+        if item.surface == like.surface or _form(item) != _form(like):
+            continue
+        if item.surface not in recent:
+            return item
+        repeat = repeat or item
+    return repeat
+
+
+def show_example(
+    session: Session, learner: Learner, concept_id: str, now: datetime, rng: random.Random | None = None,
+    *, like: Item | None = None,
+) -> Item:
+    """Serve a verified problem already worked out. Seeing it is an exposure, and its surface counts as
+    seen, so no later check can reuse it. It is closed from the start: nothing here can be answered.
+    `like` asks for one solved the same way as that problem."""
+    found = find_concept(concept_id)
+    if found is None:
+        raise NotFound("No such concept.", "concept-not-found")
+    skill, spec = found
+    _bed_for_concept(session, learner, skill, now)
+    recent = {s.surface for s in _served(session, learner, concept_id)[:PRACTICE_AVOID_RECENT]}
+    chosen = _item_like(spec, like, recent) if like else None
+    served = _serve(session, learner, spec, "example", now, rng, item=chosen)
+    served.resolved_at, served.outcome = now, "shown"
+    _record_exposure(session, learner, concept_id, now)
+    session.flush()
+    return _rebuild(served)
+
+
 def start_check(
     session: Session,
     learner: Learner,
@@ -535,6 +586,8 @@ def submit_answer(
 ) -> dict[str, Any]:
     served = _load(session, learner, item_id)
     item = _rebuild(served)
+    if served.purpose == "example":
+        raise Conflict("This one was shown worked out. Try the next one.", "already-resolved")
     if served.resolved_at is not None:
         return _replay(session, served, item, choice_id)
     valid = {c.id for c in item.choices}

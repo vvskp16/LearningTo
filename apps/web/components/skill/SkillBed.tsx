@@ -203,7 +203,7 @@ function Detail({
   const cls = hasPrimary ? btn.secondary : btn.primary;
   const action = concept.due
     ? { href: `/check?concept=${concept.id}`, label: "Take the check" }
-    : { href: `/practice/${concept.id}`, label: concept.memory ? "Practise" : "Start practice" };
+    : { href: `/learn?concept=${concept.id}`, label: concept.memory ? "Practise" : "Start practice" };
   const hasChecks = concept.attempts.some((a) => a.kind === "check");
 
   return (
@@ -228,7 +228,7 @@ function Detail({
                 setPlantError(null);
                 try {
                   await api.plant(plant.learnerId, plant.skillId);
-                  router.push(`/practice/${concept.id}`);
+                  router.push(`/learn?concept=${concept.id}`);
                 } catch (e) {
                   setPlantError(e instanceof Error ? e.message : "Couldn't plant the skill. Try again.");
                   setBusy(false);

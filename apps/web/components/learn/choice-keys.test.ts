@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { choiceIndexForKey, typesText } from "./choice-keys";
+import { choiceIndexForKey, typesText, usesNumbers } from "./choice-keys";
 
 describe("choiceIndexForKey", () => {
   it("maps a to d, in either case, to the first four choices", () => {
     expect(["a", "b", "c", "d"].map((key) => choiceIndexForKey({ key }, 4))).toEqual([0, 1, 2, 3]);
     expect(["A", "B", "C", "D"].map((key) => choiceIndexForKey({ key }, 4))).toEqual([0, 1, 2, 3]);
+  });
+  it("uses 1 to 4 where the choices are note names, so a letter never means a position there", () => {
+    expect(usesNumbers(["F", "B♭"]) && usesNumbers(["C then G"])).toBe(true);
+    expect(usesNumbers(["Half note", "D major", "Line 1"])).toBe(false);
+    expect(["1", "4", "a"].map((key) => choiceIndexForKey({ key }, 4, true))).toEqual([0, 3, null]);
   });
   it("ignores letters past the last choice and other keys", () => {
     expect(choiceIndexForKey({ key: "d" }, 3)).toBeNull();

@@ -5,7 +5,8 @@
 - **Learning rules.** FastAPI owns verified items, answer keys, help, attempt records, and FSRS-5 scheduling.
 - **Protocols.** Routine Workbench commands return A2UI surfaces in JSON. Streaming clients can send AG-UI requests and receive A2UI messages as events.
 - **Retries and model use.** Command receipts replay completed responses. Sending a finished item's resolving answer again, under any key, replays its original decision; a different answer gets `409 already-resolved`. A re-sent wrong answer is not a second wrong try. With an OpenAI key, GPT-6 Luna at high reasoning ranks verified practice variants. A verified fallback covers missing credentials or provider failure.
-- **Operations.** Run tests on SQLite or Postgres and apply migrations through `0005` before serving this version.
+- **Coach.** `POST /api/learners/{id}/coach/commands` runs the Learn conversation: pacing rules, free-text reading and the open problem. It needs no model.
+- **Operations.** Run tests on SQLite or Postgres and apply migrations through `0006` before serving this version.
 - **Evidence gap.** A check counts only a day or more after the last relevant exposure: a practice answer, a hint or a check's revealed answer. Each check attempt records its `gap_days`. FSRS still schedules from the last review.
 - **Fresh checks.** A check searches up to 400 verified items for a problem the learner has not seen. When the bank is exhausted it still runs and moves the schedule, but is marked `fresh: false` (founder default D1); the web earns no milestone from it. Every concept has at least 20 distinct problems (tested), so a bank is not used up after a few practices.
 - **Voided checks.** Practice or help on a concept closes its open check ungraded (`outcome: "void"`, no attempt, no FSRS change). Answering it returns `409 check-void`; the next check uses a new problem.
@@ -59,12 +60,32 @@ uv run ruff check .
 | `services/loop.py` | The loop rules: help ladder, first solve starts memory (alone = Good, with help or one slip = Hard), a solve found by ruling out choices (two or more distinct wrong picks) starts nothing, only checks move memory, checks are unaided, use unseen siblings and come a day or more after the last relevant exposure (practice answer, hint or revealed answer). Each exposure also keeps the concept off the due list for a day and voids a check opened before it. Each check attempt records its actual gap and whether its problem was fresh. Help on a finished problem records nothing. Checks fall due at the start of the learner's own day (their time zone is kept on the learner), never sooner than a day after the last review. Grading accepts equivalent spellings of the key (G and G♮). |
 | `services/evidence.py` | Builds the read-only evidence audit. It writes nothing and records no exposure. |
 | `services/workbench.py` | Validates Workbench commands and constructs A2UI 1.0 surfaces from verified problems. |
+| `services/coach.py` | The Learn conversation: opens a sitting, serves problems at a help level, adapts it, folds the talk away for checks. Uses `loop.py` for every learning fact. |
+| `services/coach_words.py` | Reads typed answers and requests without a model, and catches replies that give the answer away. |
+| `services/coach_model.py` | Optional model that sorts free text and words a short explanation. It never sees an answer key; bad or missing output falls back to authored text. |
 | `services/practice_planner.py` | Sends up to three verified candidates to the optional model. A rank is applied only if the variant still passes the learning loop's recent-item rule. Timeout, invalid output and provider failure fall back to the deterministic item bank. |
 | `models.py` | Learners, beds (planted skills), served problems, attempts, memories. |
 | `main.py` | HTTP routes under `/api`. |
 
 The pilot has no accounts: the browser keeps an unguessable learner id. The web app shows it as a
 garden link (`/?garden=<id>`) that opens the same garden on another device.
+
+## Coach protocol
+
+`POST /api/learners/{learner_id}/coach/commands` takes one command with an `Idempotency-Key` header and
+returns the whole sitting: concept, help level and reason, turns, the live problem and the next moves.
+Repeating a key replays its response.
+
+| `operation` | Does |
+| --- | --- |
+| `open` | Resumes the sitting, or starts one. `conceptId` moves to that concept |
+| `say` | Free text: an answer, a question or a request |
+| `support` | Sets the help `level`: 0 shown, 1 started, 2 alone |
+| `move` | Runs one of the moves the last response offered |
+| `action` | An A2UI answer from the live problem |
+
+During a check `turns` is empty, and practice moves return `409 check-open`. Sittings live in
+`coach_sessions` and `coach_turns` (migration `0006`) and resume for six hours.
 
 ## Workbench protocol
 

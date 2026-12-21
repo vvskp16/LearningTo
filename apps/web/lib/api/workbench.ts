@@ -39,8 +39,25 @@ const result = z.object({
   gap_days: z.number().nullable().optional(),
 }).strict();
 
-const state = z.object({ item, result: result.nullable(), ruledOut: z.array(z.string()) }).strict();
-const payload = z.object({ state, messages: z.array(z.unknown()).min(1) }).strict();
+const duration = z.enum(["w", "h", "q", "8", "16"]);
+const accidental = z.enum(["sharp", "flat", "natural"]);
+const staffEvent = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("note"), pos: z.number().int().min(-24).max(24), dur: duration,
+    acc: accidental.nullable(), dots: z.number().int().min(0).max(2), tie: z.boolean(), mark: z.boolean() }).strict(),
+  z.object({ type: z.literal("rest"), dur: duration, dots: z.number().int().min(0).max(2) }).strict(),
+  z.object({ type: z.literal("gap") }).strict(),
+]);
+export const staffFigure = z.object({
+  clef: z.enum(["treble", "bass"]).nullable(),
+  key: z.object({ kind: z.enum(["sharp", "flat"]), count: z.number().int().min(0).max(7),
+    positions: z.array(z.number().int()).max(7) }).strict().nullable(),
+  time: z.tuple([z.number().int().positive(), z.number().int().positive()]).nullable(),
+  events: z.array(staffEvent).max(64),
+}).strict();
+export const textFigure = z.string().min(1).max(400);
+
+export const exerciseState = z.object({ item, result: result.nullable(), ruledOut: z.array(z.string()) }).strict();
+const payload = z.object({ state: exerciseState, messages: z.array(z.unknown()).min(1) }).strict();
 export type ExerciseItem = z.infer<typeof item>;
 export type ExerciseResult = z.infer<typeof result>;
 
@@ -69,7 +86,7 @@ type Command = { operation: "practice"; conceptId: string }
   | { operation: "check"; conceptId: string | null }
   | ({ operation: "action" } & ExerciseAction);
 
-export type ExerciseFrame = z.infer<typeof state> & { messages: unknown[] };
+export type ExerciseFrame = z.infer<typeof exerciseState> & { messages: unknown[] };
 
 export class ExerciseInterrupted extends ApiError {
   constructor(readonly retry: () => Promise<ExerciseFrame>) {

@@ -2,7 +2,7 @@
 
 ## At a glance
 
-- **Screens.** The Next.js app shows the skill tree home, skill beds, practice, and unaided checks.
+- **Screens.** The Next.js app shows Learn (the adaptive conversation), the skill tree home, skill beds, practice, and unaided checks.
 - **Shared widgets.** Practice and checks render the registered A2UI catalog and send actions over the JSON command route.
 - **Verification.** Playwright runs the production web build and FastAPI with a temporary database and a local model double.
 - **Visual baselines.** `e2e/visual.spec.ts` compares approved screens with committed screenshots. Refresh them only after an approved visual change.
@@ -13,6 +13,7 @@ from unaided recall and shows fading recall as the FSRS curve falls.
 | Route | Screen |
 | --- | --- |
 | `/` | Skill tree: browse areas, subareas, topics and skills; search; recents; due checks; plant a skill; demo clock. `?at=<node>` keeps the selection |
+| `/learn` | The conversation: problems, help, talk and checks. `?concept=<id>` starts on one concept; practice links lead here |
 | `/orchard` | Retired. Redirects to `/` |
 | `/skills/[skillId]` | A skill's bed: plants laid out along prerequisites, with a detail panel |
 | `/practice/[conceptId]` | Workbench: problem, choices, help ladder, the concept's plant |

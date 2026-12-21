@@ -10,6 +10,7 @@ Status: living specification, v0.1. Approved items describe what the app does to
 - **Keep.** Plant illustrations that encode real learning state, one primary action per screen (leaf green since the Daybreak look), a separate help colour, Fraunces for display with IBM Plex Sans, the focus ring, and reduced-motion support.
 - **Improve (proposed).** One page width and canvas colour, a fixed type scale with 16 px body text, three radii and three elevations, disabled states that do not rely on opacity, and retiring generic treatments (monospace caps eyebrows, middle-dot strings, arrow-suffixed buttons).
 - **Home is Today (approved).** One `AppHeader`, then today's mission beside the rotating 3D tree, which shows one earned stage per planted concept. The mission is the page's h1 and holds its only saffron action, chosen from the learner's state (`lib/home/mission.ts`); a concept whose last check missed is offered for relearning first. The hero holds the page's only tree, with a ring on markers whose check is ready. Progress (the action card, progress by area with a link to `/tree`, next checks) and skill beds follow. The catalog map and List view live at `/tree`. See [Home: Today](#home-today-approved-2026-12-14).
+- **Learn is the core screen (implemented for review).** One conversation holds problems, help and checks. Its rules are in [Learn: the adaptive conversation](2026-12-learn-chat.md).
 - **One stage vocabulary (approved).** Every screen takes stage words from `apps/web/lib/plant/stage-words.ts`: a picture name plus what it proves. See [Stage vocabulary](#stage-vocabulary-approved-2026-12-16).
 - **Known defects.** Several labels are 11–12 px. Fixed 2026-12-16: the skill tree (`/tree`) now uses the header's 72rem container and the app's one canvas colour.
 - **References.** For maintenance, the running app plus the approved baselines in `apps/web/e2e/visual.spec.ts-snapshots/`. Farm, orchard and valley studies are historical and are not design references.
@@ -33,7 +34,7 @@ When this spec and the code disagree, the approved rule wins and the code is a d
 | --- | --- | --- |
 | J1 First visit: find and plant a skill | `/` (first session), `/skills/[id]` | What LearningTo does, and the one first step |
 | J2 Practise with help | `/practice/[concept]` | The problem, the choices, and that help is allowed and costs nothing |
-| J3 Return for an unaided check | `/` → `/check` | That checks are ready, what a check proves, and that it is one answer with no help |
+| J3 Return for an unaided check | `/` → `/check`, or `/learn` | That checks are ready, what a check proves, and that it is one answer with no help |
 | J4 Come back after a lapse | `/`, `/check` | What faded, that nothing earned is lost, and the way back |
 | J5 Browse and understand progress | `/` (Your skills), `/tree`, `/skills/[id]`, `/garden` | Where each capability stands and what to tend next |
 
@@ -240,6 +241,17 @@ The founder approved a mix of pilot directions B and C ([pilot directions](../..
 - **Main and side columns.** Under "Your progress" the main column holds the action card (or the first session). The side column holds By area, Next checks by day, Recently opened, Keep this garden and the demo clock. Each section hides when it is empty. On phones it stacks below.
 - **Tokens added.** `--text-caption` (13/18). The stage-glyph colours (`--tree-leaf-*`, `--tree-stage-bg`) moved to `:root` so glyphs draw outside the tree.
 
+## Conversation rules (implemented for review, 2026-12-21)
+
+These adjust older rules where they would harm a conversation. [Full spec](2026-12-learn-chat.md)
+
+- **One title.** The concept is the h1. A problem in the thread is an h2 with no label above it.
+- **One primary action** still holds, counting the live problem and the buttons above the input together.
+- **Checks may open from the conversation** when the conversation is fully folded away first.
+- **Headings that take focus from code draw no ring.** The ring is for things a person can operate.
+- **Note names get number badges.** Choices such as "B" wear 1 to 4, because "A: B" contradicts itself. Everything else keeps A to D.
+- **Staves crop to their notes** in the thread, so the problem and its choices fit one screen.
+
 ## Feedback and states
 
 | State | Approved convention | Proposed change |
@@ -347,6 +359,7 @@ A new page needs nothing extra: the audit finds it. A page with a `[param]` need
 
 | Date | Decision | Status | Rationale |
 | --- | --- | --- | --- |
+| 2026-12-21 | Learn: one conversation with the live problem held by the input, a visible and overridable help setting, folded checks and a stem that marks finished problems. The UI loop now lets a combined design-and-build request proceed without a separate approval stop | Implemented for review | Founder asked for research, design and build of the core chat, and to refactor rules that block good design. [Directions compared](2026-12-learn-chat.md#directions-compared) |
 | 2026-12-18 | Layout standard: one 80rem page container and gutter for the header and every page, one card with one padding, and source and browser tests that fail when a page breaks them | Implemented for review | Founder review: tabs changed width, the header resized between pages, and card padding was missing in places; asked for a written standard and tests for these basics. |
 | 2026-12-18 | Daybreak: retire the night look. Warm paper pages (#f6f2ea), white cards with a hairline and soft shadow, leaf green for the one primary action, Fraunces display type, a header with no band, and the planet window without frames or stars so the blue globe is the one rich thing on the page | Implemented for review | Founder review: the dark header and home dominated the UI and the colours; asked for a cleaner, calmer, more creative look. |
 | 2026-12-16 | Tree look matched to the founder's target image (`design/samples/tree-look/`): on Today and `/tree`, a smooth warm-brown tapered tree with few opaque, muted leaves drawn behind the wood; stage plants as gradient art (`components/tree/PlantArt.tsx`) sized about 70 px at 1280; a white name plus one stage-coloured line ("Blossom · Recalled") beside each plant, going name-only or hidden rather than drifting; area names that yield to labels; a thin warm-to-cyan lit path from the trunk to the selected plant; a teal halo and ring on the selected plant; glass card, controls bar and (on `/tree`) a mini-map. On phones `/tree` opens a non-modal peek sheet that expands with More. This supersedes the bark fissures in the 2026-12-15 realistic-wood rule and the "no glow" note on the glyph set: a static glow on the path and halo is allowed, with no animation loops or particles | Approved (founder) | The founder judged the first build far from the target and asked to fix the look itself, then set leaf density: "keep only few leaves ... opaque, just stay in background giving full tree feeling". Our stage words, "Needs X first" (no padlocks) and "Faded" (not Wilted) stay; no %, Mastered or streaks. |

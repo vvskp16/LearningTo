@@ -136,7 +136,7 @@ def _exercise(item: dict, ruled_out: list[str], answer_id: str | None) -> list[d
     return messages
 
 
-def _interaction(session: Session, learner: Learner, command: Interaction, now: datetime) -> tuple[dict, Any]:
+def interact(session: Session, learner: Learner, command: Interaction, now: datetime) -> tuple[dict, Any]:
     action = command.action
     item_id = action.context.itemId
     if isinstance(action, HelpAction):
@@ -167,11 +167,20 @@ def execute(
     elif isinstance(command, Check):
         item = loop.start_check(session, learner, command.conceptId, now)
     else:
-        item, result = _interaction(session, learner, command, now)
+        item, result = interact(session, learner, command, now)
 
-    ruled_out = list(dict.fromkeys(session.scalars(select(Attempt.choice_id).where(
-        Attempt.item_id == item["id"], ~Attempt.correct, Attempt.choice_id != loop.DONT_KNOW,
-    )))) if isinstance(command, Interaction) else []
+    ruled_out = ruled_out_choices(session, item["id"]) if isinstance(command, Interaction) else []
+    return render(item, result, ruled_out)
+
+
+def ruled_out_choices(session: Session, item_id: str) -> list[str]:
+    return list(dict.fromkeys(session.scalars(select(Attempt.choice_id).where(
+        Attempt.item_id == item_id, ~Attempt.correct, Attempt.choice_id != loop.DONT_KNOW,
+    ).order_by(Attempt.id))))
+
+
+def render(item: dict[str, Any], result: dict[str, Any] | None, ruled_out: list[str]) -> dict[str, Any]:
+    """The state and A2UI surfaces for one problem, shared by the Workbench and the coach."""
     return jsonable_encoder({
         "state": {"item": _state_item(item), "result": result, "ruledOut": ruled_out},
         "messages": _exercise(item, ruled_out, result.get("answer_id") if result else None),

@@ -1,0 +1,439 @@
+"""The coach: pacing, honest help, checks in the conversation, typed answers and the optional model."""
+
+from __future__ import annotations
+
+import json
+from uuid import uuid4
+
+import httpx
+import pytest
+from sqlalchemy import select
+
+from learningto_api import db
+from learningto_api.config import get_settings
+from learningto_api.content import items
+from learningto_api.models import Attempt, CoachSession, Memory, ServedItem
+from learningto_api.services import coach_model, coach_words, loop
+
+ADDITION = "add-two-digit-numbers"
+SHOWN, STARTED, ALONE = 0, 1, 2
+
+
+@pytest.fixture
+def learner(client):
+    return client.post("/api/learners", json={}).json()["id"]
+
+
+def raw(client, learner, command, key=None):
+    headers = {"Idempotency-Key": key or uuid4().hex}
+    return client.post(f"/api/learners/{learner}/coach/commands", json=command, headers=headers)
+
+
+def send(client, learner, operation, **command):
+    response = raw(client, learner, {"operation": operation, **command})
+    assert response.is_success, response.text
+    return response.json()
+
+
+def move(client, learner, name, **context):
+    return send(client, learner, "move", move=name, **context)
+
+
+@pytest.fixture
+def talk(client, learner):
+    """A learner with mental addition planted and its first problem on screen."""
+    return move_plant(client, learner)
+
+
+def move_plant(client, learner):
+    send(client, learner, "open")
+    return move(client, learner, "plant", skillId="mental-addition")
+
+
+def stored(item_id):
+    with next(db.get_session()) as session:
+        return session.get(ServedItem, item_id).snapshot
+
+
+def right(snap):
+    item = stored(snap["live"]["state"]["item"]["id"])
+    return next(c for c in item["choices"] if c["id"] == item["answer_id"])
+
+
+def wrong(snap, skip=0):
+    item = stored(snap["live"]["state"]["item"]["id"])
+    return [c for c in item["choices"] if c["id"] != item["answer_id"]][skip]
+
+
+def solve(client, learner, snap):
+    return send(client, learner, "say", text=right(snap)["label"])
+
+
+def kinds(snap):
+    return [(t["role"], t["kind"]) for t in snap["turns"]]
+
+
+def labels(snap):
+    return [m["label"] for m in snap["moves"]]
+
+
+def test_first_visit_plants_nothing_until_chosen(client, learner):
+    snap = send(client, learner, "open")
+    assert snap["live"] is None and snap["concept"] is None
+    assert "Mental addition" in labels(snap)
+    assert client.get(f"/api/learners/{learner}/garden").json()["beds"] == []
+    snap = send(client, learner, "open", conceptId="treble-notes")
+    assert labels(snap) == ["Plant Read sheet music and start"]
+    assert client.get(f"/api/learners/{learner}/garden").json()["beds"] == []
+
+
+def test_new_concept_shows_an_example_then_a_different_problem(talk):
+    assert talk["support"]["level"] == SHOWN
+    example = next(t for t in talk["turns"] if t["kind"] == "example")
+    live = stored(talk["live"]["state"]["item"]["id"])
+    assert example["figure"] != live["figure"] and example["answer"] in " ".join(example["steps"])
+    assert "answer_id" not in json.dumps(talk["live"])
+
+
+def test_solving_after_the_example_fades_it_and_two_alone_moves_on(client, learner, talk):
+    snap = solve(client, learner, talk)
+    task = snap["turns"][-2]
+    assert task["kind"] == "task" and task["outcome"] == "alone" and task["next_due_at"]
+    assert snap["support"]["level"] == ALONE and snap["live"] is None
+    snap = move(client, learner, "next")
+    assert sum(t["kind"] == "example" for t in snap["turns"]) == 1
+    snap = solve(client, learner, snap)
+    assert "two in a row on your own" in snap["turns"][-1]["text"]
+
+
+def test_two_misses_in_a_row_add_help_and_one_does_not(client, learner, talk):
+    snap = send(client, learner, "support", level=ALONE)
+    for expected in (ALONE, STARTED):
+        snap = send(client, learner, "say", text=wrong(snap)["label"])
+        assert snap["live"]["feedback"] and len(snap["live"]["state"]["ruledOut"]) == 1
+        snap = solve(client, learner, snap)
+        assert snap["support"]["level"] == expected
+        snap = move(client, learner, "next")
+    # The key idea is now open from the start, and is recorded as help.
+    assert snap["turns"][-1]["kind"] == "hint" and snap["turns"][-1]["given"] is True
+    snap = solve(client, learner, snap)
+    assert snap["turns"][-2]["outcome"] == "with-help" and snap["support"]["level"] == STARTED
+    snap = solve(client, learner, move(client, learner, "next"))
+    assert snap["support"]["level"] == ALONE
+
+
+def test_asking_for_a_hint_moves_nothing_and_counts_as_help(client, learner, talk):
+    send(client, learner, "support", level=ALONE)
+    move(client, learner, "next")
+    snap = move(client, learner, "hint")
+    assert snap["turns"][-1]["rung"] == 1 and labels(snap)[0] == "Walk me through it"
+    snap = solve(client, learner, snap)
+    assert snap["turns"][-2]["outcome"] == "with-help" and snap["support"]["level"] == ALONE
+
+
+def test_changing_help_never_takes_the_open_problem_away_and_is_confirmed(client, learner, talk):
+    open_id = talk["live"]["state"]["item"]["id"]
+    for level, words in ((STARTED, "key idea"), (ALONE, "no help unless you ask"), (SHOWN, "worked out")):
+        snap = send(client, learner, "support", level=level)
+        assert snap["live"]["state"]["item"]["id"] == open_id
+        assert snap["support"] == {"level": level, "chosen": True, "reason": "You chose this."}
+        said = [t for t in snap["turns"] if t["id"] > talk["turns"][-1]["id"] and t["kind"] == "text"]
+        assert words in said[-1]["text"]
+
+
+def test_an_example_is_solved_the_same_way_as_the_problem_below_it(client, learner):
+    def form(prompt, figure):
+        kind = "text" if "text" in figure else "staff"
+        return loop._form(items.Item("x", 0, "", prompt, figure, (), "", (), kind))
+
+    send(client, learner, "open")
+    for snap in (
+        move(client, learner, "plant", skillId="mental-addition"),
+        move(client, learner, "plant", skillId="read-sheet-music"),
+        move(client, learner, "go", conceptId="treble-notes"),
+        move(client, learner, "go", conceptId="key-signatures"),
+        *(move(client, learner, "next") for _ in range(4)),
+    ):
+        shown = [t for t in snap["turns"] if t["kind"] == "example"][-1]
+        live = stored(snap["live"]["state"]["item"]["id"])
+        assert form(shown["prompt"], shown["figure"]) == form(live["prompt"], live["figure"])
+        assert shown["figure"] != live["figure"] or shown["prompt"] != live["prompt"]
+
+
+def test_help_after_an_example_does_not_repeat_its_key_idea(client, learner, talk):
+    assert labels(talk)[0] == "Walk me through it"
+    snap = move(client, learner, "hint")
+    assert snap["turns"][-1]["rung"] == 2 and labels(snap)[0] == "Show me the answer"
+
+
+def test_only_asking_for_the_answer_shows_it(client, learner, talk):
+    for text in ("I'm stuck", "I'm confused", "help", "I don't get it", "why do you split the tens?"):
+        snap = send(client, learner, "say", text=text)
+        assert max(t.get("rung", 0) for t in snap["turns"]) == 2
+    assert labels(snap)[0] == "Show me the answer"
+    snap = send(client, learner, "say", text="show me the answer")
+    assert snap["turns"][-1]["rung"] == 3
+    snap = solve(client, learner, snap)
+    assert "from start to finish" in snap["turns"][-1]["text"]
+
+
+def test_a_question_opens_one_step_then_admits_it_has_no_answer(client, learner, talk):
+    send(client, learner, "support", level=ALONE)
+    move(client, learner, "next")
+    snap = send(client, learner, "say", text="why do you split the tens?")
+    assert snap["turns"][-1]["kind"] == "hint" and snap["turns"][-1]["rung"] == 1
+    snap = send(client, learner, "say", text="who invented adding?")
+    assert "don't have an answer" in snap["turns"][-1]["text"]
+    assert max(t.get("rung", 0) for t in snap["turns"]) == 1
+    assert solve(client, learner, snap)["turns"][-2]["outcome"] == "with-help"
+
+
+def test_why_not_gets_the_reason_written_for_that_choice(client, learner, talk):
+    missed = wrong(talk)
+    send(client, learner, "say", text=missed["label"])
+    snap = send(client, learner, "say", text=f"I'm confused, why isn't it {missed['label']}?")
+    assert missed["why"] in snap["turns"][-1]["text"] and snap["live"]
+
+
+def test_a_question_about_a_neighbour_is_answered_from_its_own_lesson(client, learner):
+    send(client, learner, "open", conceptId="treble-notes")
+    snap = move(client, learner, "plant", skillId="read-sheet-music", conceptId="treble-notes")
+    open_id = snap["live"]["state"]["item"]["id"]
+    snap = send(client, learner, "say", text="what is a ledger line?")
+    assert snap["turns"][-1]["title"] == "Ledger lines extend the staff"
+    assert snap["live"]["state"]["item"]["id"] == open_id and "Go to Ledger lines" in labels(snap)
+
+
+@pytest.mark.parametrize("text", [
+    "where do I start counting?", "I can't stop getting these mixed up", "is a higher line a later note?",
+    "I keep swapping them with one another when I go fast", "do I go on from the bottom line?",
+])
+def test_a_question_never_costs_the_open_problem(client, learner, talk, text):
+    snap = send(client, learner, "say", text=text)
+    assert snap["live"]["state"]["item"]["id"] == talk["live"]["state"]["item"]["id"]
+
+
+@pytest.mark.parametrize("text", [
+    "I'd like to read sheet music. Get me going.", "read sheet music", "I want to read sheet music",
+])
+def test_a_goal_in_plain_words_starts_that_skill(client, learner, text):
+    send(client, learner, "open")
+    snap = send(client, learner, "say", text=text)
+    assert snap["concept"]["skill_id"] == "read-sheet-music" and snap["live"]
+
+
+def test_a_near_goal_is_offered_and_an_unknown_one_is_refused_honestly(client, learner):
+    send(client, learner, "open")
+    snap = send(client, learner, "say", text="help me with music")
+    assert labels(snap) == ["Read sheet music"] and snap["live"] is None
+    snap = send(client, learner, "say", text="teach me to bake bread")
+    assert "can't teach that yet" in snap["turns"][-1]["text"] and len(snap["moves"]) == 2
+
+
+def test_a_hedged_answer_is_graded_only_after_a_yes(client, learner, talk):
+    guess = wrong(talk)
+    snap = send(client, learner, "say", text=f"is it {guess['label']}?")
+    assert snap["live"]["state"]["ruledOut"] == []
+    with next(db.get_session()) as session:
+        assert session.scalars(select(Attempt)).all() == []
+    snap = send(client, learner, "say", text="yes")
+    assert snap["live"]["state"]["ruledOut"] == [guess["id"]]
+
+
+def test_choices_submit_through_the_same_surface_and_stale_ones_are_refused(client, learner, talk):
+    item_id, choice = talk["live"]["state"]["item"]["id"], right(talk)["id"]
+    action = {"operation": "action", "version": "1.0", "action": {
+        "name": "submit-answer", "surfaceId": f"exercise-{item_id}", "sourceComponentId": "choices",
+        "timestamp": "2026-01-05T09:00:00Z", "context": {"itemId": item_id, "choiceId": choice},
+    }}
+    key = uuid4().hex
+    first = raw(client, learner, action, key)
+    assert first.json()["turns"][-2]["outcome"] == "alone"
+    assert raw(client, learner, action, key).json() == first.json()
+    late = raw(client, learner, action)
+    assert late.status_code == 409 and late.json()["code"] == "stale-problem"
+    with next(db.get_session()) as session:
+        assert len(session.scalars(select(Attempt)).all()) == 1
+
+
+def test_check_folds_the_conversation_and_gives_no_help(client, learner, talk, clock):
+    solve(client, learner, talk)
+    clock.advance(4)
+    snap = send(client, learner, "open")
+    assert "One check is ready" in snap["turns"][0]["text"] and len(snap["turns"]) == 1
+    snap = move(client, learner, "check")
+    assert snap["live"]["state"]["item"]["purpose"] == "check"
+    assert snap["turns"] == [] and snap["support"] is None and snap["moves"] == []
+    for command in (
+        {"operation": "say", "text": "hint"}, {"operation": "support", "level": 0},
+        {"operation": "move", "move": "hint"}, {"operation": "move", "move": "next"},
+    ):
+        assert raw(client, learner, command).status_code == 409
+    item_id, choice = snap["live"]["state"]["item"]["id"], right(snap)["id"]
+    snap = send(client, learner, "action", version="1.0", action={
+        "name": "submit-answer", "surfaceId": f"exercise-{item_id}", "sourceComponentId": "choices",
+        "timestamp": "2026-01-05T09:00:00Z", "context": {"itemId": item_id, "choiceId": choice},
+    })
+    task = next(t for t in snap["turns"] if t["kind"] == "task")
+    assert task["purpose"] == "check" and task["outcome"] == "alone" and task["gap_days"] == pytest.approx(4)
+    [check] = client.get(f"/api/learners/{learner}/evidence").json()["checks"]
+    assert check["counts_for_stage"] is True
+
+
+def test_leaving_a_check_keeps_it_unless_the_thread_explains_it(client, learner, talk, clock):
+    solve(client, learner, talk)
+    clock.advance(4)
+    send(client, learner, "open")
+    snap = move(client, learner, "check")
+    item_id = snap["live"]["state"]["item"]["id"]
+    snap = move(client, learner, "leave-check")
+    assert "still open" in snap["turns"][-1]["text"]
+    assert move(client, learner, "check")["live"]["state"]["item"]["id"] == item_id
+    # An explanation of this concept in the same sitting: going back to it would answer the check.
+    with next(db.get_session()) as session:
+        from learningto_api.models import CoachTurn
+
+        row = session.scalars(select(CoachSession).order_by(CoachSession.updated_at.desc())).first()
+        session.add(CoachTurn(
+            session_id=row.id, concept_id=ADDITION, role="coach", kind="hint", body={}, at=clock.now,
+        ))
+        session.commit()
+    snap = move(client, learner, "leave-check")
+    assert "closed without a result" in snap["turns"][-1]["text"]
+    with next(db.get_session()) as session:
+        assert session.get(ServedItem, item_id).outcome == "void"
+
+
+def test_an_example_is_an_exposure_and_never_comes_back_as_a_check(client, learner, talk, clock):
+    solve(client, learner, talk)
+    clock.advance(4)
+    send(client, learner, "open", conceptId=ADDITION)
+    send(client, learner, "open")
+    snap = move(client, learner, "next")
+    before = snap["live"]["state"]["item"]["id"]
+    snap = send(client, learner, "support", level=SHOWN)
+    assert snap["live"]["state"]["item"]["id"] == before
+    with next(db.get_session()) as session:
+        assert session.scalar(select(Memory)).last_exposure_at == clock.now
+        examples = session.scalars(select(ServedItem).where(ServedItem.purpose == "example")).all()
+    assert len(examples) == 2
+    concept = client.get(f"/api/learners/{learner}/evidence").json()["concepts"][0]
+    assert concept["examples_shown"] == 2 and concept["checks_served"] == 0
+    refused = client.post(f"/api/learners/{learner}/items/{examples[0].id}/answer", json={"choice_id": "a"})
+    assert refused.status_code == 409
+
+
+def test_a_sitting_resumes_then_ends_after_hours_away(client, learner, talk, clock):
+    assert send(client, learner, "open")["turns"] == talk["turns"]
+    clock.advance(0.5)
+    snap = send(client, learner, "say", text="hello")
+    assert snap["session_id"] != talk["session_id"]
+
+
+def test_learners_cannot_reach_each_other(client, learner, talk):
+    other = client.post("/api/learners", json={}).json()["id"]
+    item_id = talk["live"]["state"]["item"]["id"]
+    send(client, other, "open")
+    response = raw(client, other, {"operation": "action", "version": "1.0", "action": {
+        "name": "submit-answer", "surfaceId": f"exercise-{item_id}", "sourceComponentId": "choices",
+        "timestamp": "2026-01-05T09:00:00Z", "context": {"itemId": item_id, "choiceId": "a"},
+    }})
+    assert response.status_code == 409
+
+
+@pytest.mark.parametrize(("text", "options", "expected"), [
+    ("a", ["C", "A", "B"], "A"),
+    ("it's a", ["C", "A", "B"], "A"),
+    ("G E", ["C then G", "G then E"], "G then E"),
+    ("g then e", ["C then G", "G then E"], "G then E"),
+    ("b", ["C then G", "G then E"], None),
+    ("2", ["C then G", "G then E"], "G then E"),
+    ("b", ["Whole note", "Half note"], "Half note"),
+    ("Bb", ["B", "B♭"], "B♭"),
+    ("f sharp", ["F", "F♯"], "F♯"),
+    ("a third", ["2nd", "3rd"], "3rd"),
+    ("4", ["2 beats", "4 beats"], "4 beats"),
+    ("1 1/2", ["1 beat", "1½ beats"], "1½ beats"),
+    ("line 3", ["Line 3", "Space 3"], "Line 3"),
+    ("3", ["Line 3", "Space 3"], None),
+    ("53", ["43", "53"], "53"),
+    ("52", ["43", "53"], None),
+    ("what does a mean here", ["A", "B"], None),
+    ("i need help", ["A", "B"], None),
+])
+def test_typed_answers(text, options, expected):
+    choices = [{"id": chr(97 + i), "label": label} for i, label in enumerate(options)]
+    picked = coach_words.typed_choice(text, choices)
+    assert next((c["label"] for c in choices if c["id"] == picked), None) == expected
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("I'm stuck", "hint"),
+    ("what's the answer?", "answer"),
+    ("one more please", "next"),
+    ("can we stop now?", "stop"), ("skip this one", "next"), ("I'm done for today", "stop"),
+    ("where do I start counting?", "explain"),
+    ("quiz me", "check"), ("is it harder than bass?", "explain"),
+    ("show me how", "example"), ("this is too easy", "less-help"),
+    ("can it be easier", "more-help"), ("next please", "next"), ("I don't need help", "less-help"),
+    ("why is it hollow?", "explain"), ("that's enough for today", "stop"), ("purple", "unclear"),
+])
+def test_intents(text, expected):
+    assert coach_words.intent(text) == expected
+
+
+@pytest.fixture
+def model(monkeypatch):
+    calls = []
+    reply = {"intent": "explain", "reply": "Look at the ones first."}
+
+    def post(url, **kwargs):
+        calls.append(json.loads(kwargs["json"]["messages"][1]["content"]))
+        if reply.get("fail"):
+            raise httpx.ConnectError("down")
+        body = {"choices": [{"message": {"content": json.dumps(reply)}}]}
+        return httpx.Response(200, json=body, request=httpx.Request("POST", url))
+
+    monkeypatch.setenv("LEARNINGTO_PRACTICE_MODEL_API_KEY", "test")
+    get_settings.cache_clear()
+    monkeypatch.setattr(coach_model.httpx, "post", post)
+    return calls, reply
+
+
+def test_model_words_an_explanation_without_seeing_the_key(client, learner, model):
+    calls, _ = model
+    talk = move_plant(client, learner)
+    snap = send(client, learner, "say", text="why do the ones matter so much here?")
+    assert snap["turns"][-1] == {**snap["turns"][-1], "text": "Look at the ones first.", "source": "model"}
+    assert set(calls[0]) == {"concept", "lesson", "problem", "learner_message"}
+    assert "answer" not in json.dumps(calls[0]["problem"])
+    # Typed answers and short requests never wait on the model.
+    send(client, learner, "say", text="hint")
+    # The reply was help, so the solve is recorded with it.
+    assert solve(client, learner, talk)["turns"][-2]["outcome"] == "with-help"
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("bad", ["leak", "link", "long", "fail"])
+def test_unusable_model_replies_fall_back_to_the_lesson(client, learner, model, bad):
+    _, reply = model
+    move_plant(client, learner)
+    send(client, learner, "support", level=ALONE)
+    talk = move(client, learner, "next")
+    reply.update({
+        "leak": {"reply": f"The sum is {right(talk)['label']}."}, "link": {"reply": "See https://example.com"},
+        "long": {"reply": "word " * 200}, "fail": {"fail": True},
+    }[bad])
+    snap = send(client, learner, "say", text="why do the ones matter so much here?")
+    assert snap["turns"][-1]["kind"] == "hint"
+    assert all(t.get("source") != "model" for t in snap["turns"])
+
+
+def test_a_model_misreading_cannot_reveal_or_end_a_problem(client, learner, model):
+    _, reply = model
+    talk = move_plant(client, learner)
+    for misread in ("answer", "next", "stop"):
+        reply.update({"intent": misread, "reply": ""})
+        snap = send(client, learner, "say", text="hmm where do the ones go in this kind of sum?")
+        assert snap["live"]["state"]["item"]["id"] == talk["live"]["state"]["item"]["id"]
+        assert max(t.get("rung", 0) for t in snap["turns"]) < 3

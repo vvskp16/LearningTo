@@ -12,18 +12,26 @@ const HALF = SP / 2;
 const TOP_POS = 16; // room above the staff for ledger notes
 const BOTTOM_POS = -8;
 const PAD_Y = 10;
-const HEIGHT = (TOP_POS - BOTTOM_POS) * HALF + PAD_Y * 2;
 const SLOT = 58;
 
 const y = (pos: number) => PAD_Y + (TOP_POS - pos) * HALF;
 
+/** The rows a figure needs: the clef and stems always, ledger notes and their accidentals when there are any. */
+function rows(figure: Figure): [top: number, bottom: number] {
+  const at = figure.events.flatMap((e) => (e.type === "note" ? [e.pos] : []));
+  return [Math.min(TOP_POS, Math.max(12, ...at.map((p) => p + 3))), Math.max(BOTTOM_POS, Math.min(-4, ...at.map((p) => p - 3)))];
+}
+
 const INK = "var(--color-ink)";
 
-export function Staff({ figure, className, label = "Music notation for this problem" }: {
+export function Staff({ figure, className, label = "Music notation for this problem", cropped }: {
   figure: Figure;
   className?: string;
   label?: string;
+  /** Drop the empty rows above and below, where height is scarce. */
+  cropped?: boolean;
 }) {
+  const [top, bottom] = cropped ? rows(figure) : [TOP_POS, BOTTOM_POS];
   let x = 14;
   const parts: React.ReactNode[] = [];
 
@@ -75,7 +83,7 @@ export function Staff({ figure, className, label = "Music notation for this prob
 
   return (
     <svg
-      viewBox={`0 0 ${width} ${HEIGHT}`}
+      viewBox={`0 ${y(top) - PAD_Y} ${width} ${(top - bottom) * HALF + PAD_Y * 2}`}
       role="img"
       aria-label={label}
       className={className}

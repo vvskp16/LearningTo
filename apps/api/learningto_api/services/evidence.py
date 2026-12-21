@@ -56,6 +56,7 @@ class _ConceptTally:
     practice_items: int = 0
     practice_attempts: int = 0
     help_opens: int = 0
+    examples_shown: int = 0
     checks_served: int = 0
     checks_passed: int = 0
     checks_qualifying: int = 0
@@ -109,6 +110,9 @@ def learner_evidence(session: Session, learner: Learner, now: datetime) -> dict[
     checks: list[dict[str, Any]] = []
     for s in served:
         t = tally(s.concept_id)
+        if s.purpose == "example":
+            t.examples_shown += 1
+            continue
         if s.purpose == "practice":
             t.practice_items += 1
             # Help rungs opened on this problem. A stale or repeated request opens no new rung.
@@ -167,6 +171,7 @@ def learner_evidence(session: Session, learner: Learner, now: datetime) -> dict[
                 "practice_items": t.practice_items,
                 "practice_attempts": t.practice_attempts,
                 "help_opens": t.help_opens,
+                "examples_shown": t.examples_shown,
                 "checks_served": t.checks_served,
                 "checks_passed": t.checks_passed,
                 "checks_qualifying": t.checks_qualifying,

@@ -37,7 +37,10 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   // Planting lands on the skill to start with, ready to try.
   await expect(page.getByRole("heading", { name: "Two-digit addition", exact: true })).toBeVisible();
   const initialResponse = page.waitForResponse(workbenchUrl);
-  await page.getByRole("region", { name: "Two-digit addition", exact: true }).getByRole("link", { name: "Start practice" }).click();
+  // The garden's link leads to the conversation (learn.spec.ts); the plain practice page serves the same problems.
+  await expect(page.getByRole("region", { name: "Two-digit addition", exact: true }).getByRole("link", { name: "Start practice" }))
+    .toHaveAttribute("href", `/learn?concept=${addition}`);
+  await page.goto(`/practice/${addition}`);
   await expect(page.getByRole("heading", { name: "What is the sum?" })).toBeVisible();
   const initial = await initialResponse;
   expect(initial.headers()["content-type"]).toContain("application/json");
@@ -282,6 +285,6 @@ test("a new learner chooses their first skill beside the map, and today's task t
   // Planting replaces the first session with today's task, which names the concept to start with.
   await expect(page.getByRole("heading", { level: 2, name: "Up next: Two-digit addition" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Your first session" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Start practice/ }).first()).toHaveAttribute("href", "/practice/add-two-digit-numbers");
+  await expect(page.getByRole("link", { name: /Start practice/ }).first()).toHaveAttribute("href", "/learn?concept=add-two-digit-numbers");
   expect(exceptions).toEqual([]);
 });

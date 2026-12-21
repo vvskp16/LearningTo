@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { choiceIndexForKey, typesText } from "./choice-keys";
+import { choiceIndexForKey, typesText, usesNumbers } from "./choice-keys";
 
 /** The answer choices: one radio group, with wrong picks marked in amber, never red. */
 export function Choices({
@@ -19,19 +19,21 @@ export function Choices({
   disabled?: boolean;
 }) {
   const group = useRef<HTMLFieldSetElement>(null);
-  const latest = useRef({ choices, ruledOut, onSelect, disabled });
-  useEffect(() => { latest.current = { choices, ruledOut, onSelect, disabled }; });
+  const numbered = usesNumbers(choices.map((choice) => choice.label));
+  const badge = (index: number) => String.fromCharCode((numbered ? 49 : 65) + index);
+  const latest = useRef({ choices, ruledOut, onSelect, disabled, numbered });
+  useEffect(() => { latest.current = { choices, ruledOut, onSelect, disabled, numbered }; });
 
-  // Letter keys: a to d pick the badged choice while focus is anywhere in the question (its heading,
+  // Badge keys: a to d (1 to 4 for note names) pick the badged choice while focus is anywhere in the question (its heading,
   // the choices; the surface marks it with data-question), but never in a text field. They select only; the answer button submits.
   useEffect(() => {
     const scope = group.current?.closest("[data-question]") ?? group.current;
     if (!scope) return;
     const onKey = (event: KeyboardEvent) => {
-      const { choices: list, ruledOut: out, onSelect: select, disabled: off } = latest.current;
+      const { choices: list, ruledOut: out, onSelect: select, disabled: off, numbered: byNumber } = latest.current;
       const focused = document.activeElement;
       if (off || !focused || !scope.contains(focused) || typesText(focused as HTMLElement)) return;
-      const index = choiceIndexForKey(event, list.length);
+      const index = choiceIndexForKey(event, list.length, byNumber);
       const choice = index === null ? undefined : list[index];
       if (!choice || out.has(choice.id)) return;
       event.preventDefault();
@@ -46,7 +48,7 @@ export function Choices({
 
   return (
     <fieldset ref={group} className="grid gap-2 sm:grid-cols-2" disabled={disabled}>
-      <legend className="sr-only">Choose one answer. Letter keys A to D pick a choice.</legend>
+      <legend className="sr-only">Choose one answer. Keys {badge(0)} to {badge(choices.length - 1)} pick a choice.</legend>
       {choices.map((c, i) => {
         const out = ruledOut.has(c.id);
         const right = correctId === c.id;
@@ -74,7 +76,7 @@ export function Choices({
               checked={isSelected}
               disabled={out || disabled}
               onChange={() => onSelect(c.id)}
-              aria-keyshortcuts={i < 4 ? String.fromCharCode(65 + i) : undefined}
+              aria-keyshortcuts={i < 4 ? badge(i) : undefined}
               className="sr-only"
             />
             <kbd
@@ -83,7 +85,7 @@ export function Choices({
                 isSelected || right ? "border-deck bg-deck text-on-deck" : "border-rule-strong text-ink-3"
               }`}
             >
-              {String.fromCharCode(65 + i)}
+              {badge(i)}
             </kbd>
             <span className="font-medium">{c.label}</span>
             {right && <span className="ml-auto text-sm font-medium text-grow">Answer</span>}

@@ -4,7 +4,7 @@
  * arrows move, Enter shows the result in the tree, Escape closes, and "/"
  * jumps here from anywhere outside a text field.
  */
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useId, useMemo, useRef, useState } from "react";
 import { KIND_LABEL, searchTree, type SkillTree } from "@/lib/tree/catalog";
 import type { LeafStatus } from "@/lib/tree/leaf";
 import { stageWord } from "@/lib/plant/stage-words";
@@ -41,7 +41,8 @@ export function TreeSearch({
   const hits = useMemo(() => searchTree(tree, query), [tree, query]);
   const showing = open && query.trim().length > 0;
 
-  useEffect(() => {
+  // A layout effect, so "/" works from the moment the box is on screen.
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
