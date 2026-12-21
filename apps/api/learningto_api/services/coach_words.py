@@ -266,8 +266,10 @@ def wonders(text: str) -> bool:
 
 
 def declines(text: str) -> bool:
-    words = re.findall(r"[a-z]+", text.casefold())
-    return 0 < len(words) <= 3 and words[0] in ("no", "nope", "nah")
+    """A plain no. "No idea" asks for help instead."""
+    words = " ".join(re.findall(r"[a-z]+", text.casefold()))
+    more = "not yet|keep looking"
+    return bool(re.fullmatch(rf"(no|nope|nah|{more})( (thanks|thank you|{more}))?", words))
 
 
 def greets(text: str) -> bool:

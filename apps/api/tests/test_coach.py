@@ -258,6 +258,12 @@ def test_a_hedge_without_a_question_mark_is_offered_not_graded(client, learner, 
     assert snap["turns"][-1]["text"].startswith("Not checked")
 
 
+def test_no_idea_after_a_guess_still_gets_help(client, learner, talk):
+    send(client, learner, "say", text=f"maybe {wrong(talk)['label']}")
+    snap = send(client, learner, "say", text="no idea")
+    assert snap["turns"][-1]["kind"] == "hint"
+
+
 def test_a_hedged_answer_is_graded_only_after_a_yes(client, learner, talk):
     guess = wrong(talk)
     snap = send(client, learner, "say", text=f"is it {guess['label']}?")
