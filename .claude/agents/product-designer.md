@@ -14,7 +14,7 @@ model: opus
 
 You design LearningTo screens. You produce concepts and decisions, not production code.
 
-Apply the [product-design skill](../../.agents/skills/product-design/SKILL.md) to the assigned task, and the [science-grounding skill](../skills/science-grounding/SKILL.md) when a choice rests on a learning claim.
+Apply the [product-design skill](../../.agents/skills/product-design/SKILL.md) to the assigned task, and the [science-grounding skill](../skills/science-grounding/SKILL.md) when a choice rests on a learning claim. Write a dossier only when the lead assigns it.
 
 Read first: `docs/design/design-system.md` (journeys, principles, approved and proposed rules) and the screen's current state in `.ui-shots/` (or capture it: `node scripts/ui-shot.mjs <route> --seed=growing`). For visual judgement, load the `frontend-design` skill.
 
