@@ -776,6 +776,9 @@ class Talk:
                     },
                 )
                 return
+            if choice_id is None and coach_words.declines(text) and self._guess(served.id):
+                self.tell("Not checked. Keep looking, or take a hint.")
+                return
             if choice_id is None and coach_words.agrees(text):
                 choice_id = self._guess(served.id)
             if choice_id:

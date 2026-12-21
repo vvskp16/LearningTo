@@ -42,6 +42,8 @@ _FILLER = {
     "maybe",
     "could",
     "might",
+    "perhaps",
+    "possibly",
     "guess",
     "say",
     "id",
@@ -257,10 +259,15 @@ def agrees(text: str) -> bool:
 
 
 def wonders(text: str) -> bool:
-    """ "Is it F?" and "could it be F" try an answer out; they don't give it."""
+    """ "Is it F?", "might be F" and "maybe F" try an answer out; they don't give it."""
     return text.rstrip().endswith("?") or bool(
-        re.match(r"\s*(is|could|might|would) (it|that)\b|\s*(it|that) (could|might) be\b", text.casefold())
+        re.search(r"\b(could|might|maybe|perhaps|possibly)\b|^\s*(is|would) (it|that)\b", text.casefold())
     )
+
+
+def declines(text: str) -> bool:
+    words = re.findall(r"[a-z]+", text.casefold())
+    return 0 < len(words) <= 3 and words[0] in ("no", "nope", "nah")
 
 
 def greets(text: str) -> bool:

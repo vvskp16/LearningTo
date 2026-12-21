@@ -245,11 +245,17 @@ def test_a_greeting_is_not_refused(client, learner):
     assert "Pick one of these" in snap["turns"][-1]["text"]
 
 
-def test_a_guess_without_a_question_mark_is_offered_not_graded(client, learner, talk):
+@pytest.mark.parametrize(
+    "words", ["could it be {}", "might be {}", "{} could be it", "maybe {}", "perhaps {}", "is that {}"]
+)
+def test_a_hedge_without_a_question_mark_is_offered_not_graded(client, learner, talk, words):
     guess = wrong(talk)
-    snap = send(client, learner, "say", text=f"could it be {guess['label']}")
+    snap = send(client, learner, "say", text=words.format(guess["label"]))
     assert snap["live"]["state"]["ruledOut"] == []
     assert "Shall I check" in snap["turns"][-1]["text"]
+    snap = send(client, learner, "say", text="no")
+    assert snap["live"]["state"]["ruledOut"] == []
+    assert snap["turns"][-1]["text"].startswith("Not checked")
 
 
 def test_a_hedged_answer_is_graded_only_after_a_yes(client, learner, talk):
