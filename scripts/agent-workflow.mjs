@@ -16,7 +16,7 @@ export function checkPlan(plan) {
     problems.push("Use substantive or consequential for a recorded workflow.");
   }
   const skills = plan?.lead?.skills;
-  const knownSkills = new Set(Object.values(roles).map((role) => role.skill));
+  const knownSkills = new Set(Object.values(roles).flatMap((role) => role.skills));
   if (!Array.isArray(skills) || !skills.some((skill) => knownSkills.has(skill))) {
     problems.push("Record at least one shared domain skill used by the lead.");
   }
@@ -40,8 +40,10 @@ export function checkPlan(plan) {
       problems.push(`${branch.id} needs a specialist role from the role catalog.`);
       continue;
     }
-    if (!Array.isArray(skills) || !skills.includes(role.skill)) {
-      problems.push(`The lead must load ${role.skill} for ${branch.id}.`);
+    for (const skill of role.skills) {
+      if (!Array.isArray(skills) || !skills.includes(skill)) {
+        problems.push(`The lead must load ${skill} for ${branch.id}.`);
+      }
     }
     if (!present(branch.boundary)) problems.push(`${branch.id} needs a read-only or named write boundary.`);
   }

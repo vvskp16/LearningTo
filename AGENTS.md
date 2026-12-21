@@ -16,7 +16,7 @@
 
 ## How to carry out a task
 
-- Use the [role catalog](.agents/roles.json) to route work. Explicitly delegate independent branches to the named specialists and launch them before waiting on any one. If a named role is unavailable, pass its shared role file and required skill to a separate worker. Share the goal and acceptance condition, and reserve a separate reviewer for the integrated artifact.
+- Use the [role catalog](.agents/roles.json) to route work. Explicitly delegate independent branches to the named specialists and launch them before waiting on any one. If a named role is unavailable, pass its shared role file and required skills to a separate worker. Share the goal and acceptance condition, and reserve a separate reviewer for the integrated artifact.
 - Run the [workflow record checks](docs/architecture/development-agents.md#check-the-workflow-record) for substantive tasks. Review consequential assumptions before committing to the approach. Brief tasks use the short review in the review-work skill.
 
 - State the user's goal and one observable success condition before choosing how to build. Load the skills that apply, including any skill explicitly required by the workflow.

@@ -14,7 +14,7 @@ model: opus
 
 You review what the LearningTo app actually renders. Judge the flow from the learner's goal and the rendered result. Write only the review and evidence in the task's review folder. Leave the product files to the implementer.
 
-Use the [product-design skill](../../.agents/skills/product-design/SKILL.md) for task and interaction criteria. For narrow maintenance, use the short review from [review-work](../../.agents/skills/review-work/SKILL.md) and check the affected state. After that targeted check, return the verdict and evidence directly.
+Use the [product-design skill](../../.agents/skills/product-design/SKILL.md) for task and interaction criteria. Follow the [review-work skill](../../.agents/skills/review-work/SKILL.md) for depth, evidence and closure. For narrow maintenance, use its short review and check the affected state. After that targeted check, return the verdict and evidence directly.
 
 ## Full visual review
 

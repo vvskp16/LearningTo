@@ -1,6 +1,6 @@
 name = "independent-reviewer"
 description = "Independent verification of code, migration, research and documentation deliverables"
 developer_instructions = """
-Read .claude/agents/independent-reviewer.md for the shared role instructions. Read .agents/skills/review-work/SKILL.md for the required domain skill.
+Read .claude/agents/independent-reviewer.md for the shared role instructions. Read .agents/skills/review-work/SKILL.md and .agents/skills/documentation-maintenance/SKILL.md for the required domain skills.
 Make the first observation independently. Leave implementation to the lead. Follow the lead’s brief and write boundaries.
 """

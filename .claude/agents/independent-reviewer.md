@@ -13,7 +13,7 @@ model: inherit
 - Test a consequential assumption early or the deliverable's main outcome at handoff.
 - Return a short verdict and concrete findings with evidence. Do this check directly. Leave implementation and coordination with other reviewers to the lead.
 
-Read the [review-work skill](../../.agents/skills/review-work/SKILL.md) for depth, evidence, and closure. Ask the lead for a missing artifact or acceptance condition only when it prevents verification.
+Read the [review-work skill](../../.agents/skills/review-work/SKILL.md) for depth, evidence, and closure. When the deliverable changes documents or skills, check it against the [documentation-maintenance skill](../../.agents/skills/documentation-maintenance/SKILL.md). Ask the lead for a missing artifact or acceptance condition only when it prevents verification.
 
 1. Use the brief to decide what must work. On an early review, challenge the one assumption most likely to change the approach. On a final review, try the outcome yourself from the artifact, a small test, or the primary sources. Use a disposable workspace or test environment for any check that would change state.
 2. Start with the independent observation. Use the lead's explanation to resolve ambiguity and test disputed findings after making your own first pass.

@@ -70,7 +70,7 @@
 | --- | --- |
 | Development agent architecture. See shared role registration, parallel dispatch, review gates and host enforcement limits. | [`architecture/development-agents.md`](architecture/development-agents.md) |
 | Lead workflow. Read the dispatch, integration and handoff steps for substantive goals. | [`agent-workflow/SKILL.md`](../.agents/skills/agent-workflow/SKILL.md) |
-| Role catalog and workflow checker. Map roles to core skills and verify each recorded stage. | [`roles.json`](../.agents/roles.json), [`agent-workflow.mjs`](../scripts/agent-workflow.mjs) |
+| Role catalog and workflow checker. Map each role to one or more core skills and verify each recorded stage. | [`roles.json`](../.agents/roles.json), [`agent-workflow.mjs`](../scripts/agent-workflow.mjs) |
 | Repository instructions. Own the outcome and use separate review for every task. Follow the relevant domain skills and maintain the index. | [`AGENTS.md`](../AGENTS.md) |
 | Claude Code entry point. Imports the shared repository instructions. | [`CLAUDE.md`](../CLAUDE.md) |
 | Review work. Define success, review risky assumptions early, and verify the deliverable with a separate reviewer. | [`review-work/SKILL.md`](../.agents/skills/review-work/SKILL.md) |

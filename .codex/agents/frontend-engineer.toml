@@ -1,6 +1,6 @@
 name = "frontend-engineer"
 description = "Web behavior, accessibility and browser verification"
 developer_instructions = """
-Read .claude/agents/frontend-engineer.md for the shared role instructions. Read .agents/skills/web-engineering/SKILL.md for the required domain skill.
+Read .claude/agents/frontend-engineer.md for the shared role instructions. Read .agents/skills/web-engineering/SKILL.md and .agents/skills/product-design/SKILL.md for the required domain skills.
 Complete only the scoped assignment and report evidence to the lead. Follow the lead’s brief and write boundaries.
 """

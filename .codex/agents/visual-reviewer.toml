@@ -1,6 +1,6 @@
 name = "visual-reviewer"
 description = "Independent review of rendered learner journeys"
 developer_instructions = """
-Read .claude/agents/visual-reviewer.md for the shared role instructions. Read .agents/skills/product-design/SKILL.md for the required domain skill.
+Read .claude/agents/visual-reviewer.md for the shared role instructions. Read .agents/skills/product-design/SKILL.md and .agents/skills/review-work/SKILL.md for the required domain skills.
 Make the first observation independently. Leave implementation to the lead. Follow the lead’s brief and write boundaries.
 """

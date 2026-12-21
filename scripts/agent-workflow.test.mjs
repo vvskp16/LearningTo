@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { checkBuild, checkHandoff, checkPlan } from "./agent-workflow.mjs";
 
 const catalog = JSON.parse(readFileSync(new URL("../.agents/roles.json", import.meta.url), "utf8"));
-const apiSkill = catalog["backend-engineer"].skill;
+const apiSkill = catalog["backend-engineer"].skills[0];
 const plan = {
   goal: "Preserve a goal after a retry.",
   success: "Retry creates one saved turn.",
@@ -24,25 +24,38 @@ const handoff = {
 };
 const review = { reviewer, revision: "v2", verification: { status: "passed", evidence: "test.log" }, findings: [] };
 
-test("the role catalog resolves to both host registrations and a shared skill", () => {
+test("the role catalog resolves to both host registrations and its shared skills", () => {
   for (const [name, role] of Object.entries(catalog)) {
     const codex = readFileSync(new URL(`../.codex/agents/${name}.toml`, import.meta.url), "utf8");
     const claude = readFileSync(new URL(`../.claude/agents/${name}.md`, import.meta.url), "utf8");
-    const skill = readFileSync(new URL(`../${role.skill}`, import.meta.url), "utf8");
     assert.ok(codex.includes(`name = "${name}"`));
     assert.ok(codex.includes(`.claude/agents/${name}.md`));
-    assert.ok(codex.includes(role.skill));
     assert.ok(claude.includes(`name: ${name}\n`));
-    assert.match(skill, /^---\nname: .+/);
+    assert.ok(role.skills.length > 0);
+    for (const path of role.skills) {
+      assert.match(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"), /^---\nname: .+/);
+      assert.ok(codex.includes(path), `${name}.toml must name ${path}`);
+      const [folder, file] = path.split("/").slice(-2);
+      assert.ok(claude.includes(`${folder}/${file}`), `${name}.md must link ${path}`);
+    }
   }
 });
 
 test("the lead needs each assigned specialist's skill and cannot use a reviewer as a writer", () => {
   assert.deepEqual(checkPlan(plan), []);
-  const ungrounded = { ...plan, lead: { id: "lead", skills: [catalog["frontend-engineer"].skill] } };
+  const ungrounded = { ...plan, lead: { id: "lead", skills: [catalog["frontend-engineer"].skills[0]] } };
   assert.match(checkPlan(ungrounded).join("\n"), /lead must load/);
   const wrongRole = { ...plan, branches: [{ ...plan.branches[0], role: plan.reviewRole }] };
   assert.match(checkPlan(wrongRole).join("\n"), /needs a specialist role/);
+});
+
+test("the lead needs every skill of a specialist that holds several", () => {
+  const branches = [{ ...plan.branches[0], role: "frontend-engineer" }];
+  const [first, ...rest] = catalog["frontend-engineer"].skills;
+  assert.ok(rest.length > 0);
+  const partial = { ...plan, branches, lead: { id: "lead", skills: [first] } };
+  for (const skill of rest) assert.ok(checkPlan(partial).join("\n").includes(skill));
+  assert.deepEqual(checkPlan({ ...partial, lead: { id: "lead", skills: [first, ...rest] } }), []);
 });
 
 test("a deliberate serial task can record why it has no independent branch", () => {
