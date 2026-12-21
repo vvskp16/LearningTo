@@ -11,16 +11,16 @@
 
 Start at the checkout root and load [AGENTS.md](../../AGENTS.md). [CLAUDE.md](../../CLAUDE.md) imports it for Claude Code. In a cloud session starting one directory above the checkout, select the checkout as the project directory. If that is unavailable, explicitly open these instructions and use a generic worker with the shared role brief when native roles are absent from the host. Changing the shell tool’s working directory alone may leave the host’s loaded instructions unchanged.
 
-The [role catalog](../../.agents/roles.json) maps each role to one or more core skills. The lead loads all of them for every specialist it assigns, so add a skill only when the role regularly needs it. The role bodies are under `.claude/agents/` so Claude Code can load them natively. The project entries in `.codex/agents/` tell Codex to read those same bodies and skills. A host without native role selection can still run a scoped specialist in a separate context by supplying the same role file and skill paths in the dispatch brief. A worker inherits the host’s tool and permission policies.
+The [role catalog](../../.agents/roles.json) maps each role to its required `skills` and any `optionalSkills`. For every specialist it assigns, the lead loads the required ones. Specialist and lead load an optional one only when the task calls for it, and the checker does not demand it. The role bodies are under `.claude/agents/` so Claude Code can load them natively. The project entries in `.codex/agents/` tell Codex to read those same bodies and skills. A host without native role selection can still run a scoped specialist in a separate context by supplying the same role file and skill paths in the dispatch brief. A worker inherits the host’s tool and permission policies.
 
-| Role | Core skills | Deliverable |
+| Role | Skills (required; optional) | Deliverable |
 | --- | --- | --- |
-| [Product designer](../../.claude/agents/product-designer.md) | [product-design](../../.agents/skills/product-design/SKILL.md), [science-grounding](../../.claude/skills/science-grounding/SKILL.md) | Learner journey, design alternatives, prototype evidence and trade-offs |
-| [Frontend engineer](../../.claude/agents/frontend-engineer.md) | [web-engineering](../../.agents/skills/web-engineering/SKILL.md), [product-design](../../.agents/skills/product-design/SKILL.md) | Web feasibility or an owned implementation with browser evidence |
+| [Product designer](../../.claude/agents/product-designer.md) | [product-design](../../.agents/skills/product-design/SKILL.md); optional: [science-grounding](../../.claude/skills/science-grounding/SKILL.md) | Learner journey, design alternatives, prototype evidence and trade-offs |
+| [Frontend engineer](../../.claude/agents/frontend-engineer.md) | [web-engineering](../../.agents/skills/web-engineering/SKILL.md); optional: [product-design](../../.agents/skills/product-design/SKILL.md) | Web feasibility or an owned implementation with browser evidence |
 | [Backend engineer](../../.claude/agents/backend-engineer.md) | [api-engineering](../../.agents/skills/api-engineering/SKILL.md) | API contract, migration or owned implementation with test evidence |
-| [Learning researcher](../../.claude/agents/learning-researcher.md) | [science-grounding](../../.claude/skills/science-grounding/SKILL.md), [documentation-maintenance](../../.agents/skills/documentation-maintenance/SKILL.md) | Evidence and limits for a learning claim |
+| [Learning researcher](../../.claude/agents/learning-researcher.md) | [science-grounding](../../.claude/skills/science-grounding/SKILL.md); optional: [documentation-maintenance](../../.agents/skills/documentation-maintenance/SKILL.md) | Evidence and limits for a learning claim |
 | [Visual reviewer](../../.claude/agents/visual-reviewer.md) | [product-design](../../.agents/skills/product-design/SKILL.md), [review-work](../../.agents/skills/review-work/SKILL.md) | Independent check of the rendered learner task |
-| [Independent reviewer](../../.claude/agents/independent-reviewer.md) | [review-work](../../.agents/skills/review-work/SKILL.md), [documentation-maintenance](../../.agents/skills/documentation-maintenance/SKILL.md) | Independent check of an assumption, source, test, or deliverable |
+| [Independent reviewer](../../.claude/agents/independent-reviewer.md) | [review-work](../../.agents/skills/review-work/SKILL.md); optional: [documentation-maintenance](../../.agents/skills/documentation-maintenance/SKILL.md) | Independent check of an assumption, source, test, or deliverable |
 
 Host documentation describes [Codex project subagents](https://developers.openai.com/codex/subagents) and [Claude Code subagents](https://code.claude.com/docs/en/sub-agents).
 
@@ -51,7 +51,6 @@ A substantive plan can start like this:
     "id": "lead",
     "skills": [
       ".agents/skills/web-engineering/SKILL.md",
-      ".agents/skills/product-design/SKILL.md",
       ".agents/skills/api-engineering/SKILL.md"
     ]
   },

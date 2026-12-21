@@ -32,7 +32,7 @@ test("the role catalog resolves to both host registrations and its shared skills
     assert.ok(codex.includes(`.claude/agents/${name}.md`));
     assert.ok(claude.includes(`name: ${name}\n`));
     assert.ok(role.skills.length > 0);
-    for (const path of role.skills) {
+    for (const path of [...role.skills, ...(role.optionalSkills ?? [])]) {
       assert.match(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"), /^---\nname: .+/);
       assert.ok(codex.includes(path), `${name}.toml must name ${path}`);
       const [folder, file] = path.split("/").slice(-2);
@@ -49,13 +49,13 @@ test("the lead needs each assigned specialist's skill and cannot use a reviewer 
   assert.match(checkPlan(wrongRole).join("\n"), /needs a specialist role/);
 });
 
-test("the lead needs every skill of a specialist that holds several", () => {
+test("the lead needs a specialist's required skills and may skip its optional ones", () => {
   const branches = [{ ...plan.branches[0], role: "frontend-engineer" }];
-  const [first, ...rest] = catalog["frontend-engineer"].skills;
-  assert.ok(rest.length > 0);
-  const partial = { ...plan, branches, lead: { id: "lead", skills: [first] } };
-  for (const skill of rest) assert.ok(checkPlan(partial).join("\n").includes(skill));
-  assert.deepEqual(checkPlan({ ...partial, lead: { id: "lead", skills: [first, ...rest] } }), []);
+  const { skills, optionalSkills } = catalog["frontend-engineer"];
+  assert.ok(optionalSkills.length > 0);
+  assert.deepEqual(checkPlan({ ...plan, branches, lead: { id: "lead", skills } }), []);
+  const problems = checkPlan({ ...plan, branches, lead: { id: "lead", skills: optionalSkills } }).join("\n");
+  for (const skill of skills) assert.ok(problems.includes(skill));
 });
 
 test("a deliberate serial task can record why it has no independent branch", () => {

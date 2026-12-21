@@ -3,7 +3,9 @@
     "kind": "specialist",
     "scope": "Learner goals, interaction choices and prototypes",
     "skills": [
-      ".agents/skills/product-design/SKILL.md",
+      ".agents/skills/product-design/SKILL.md"
+    ],
+    "optionalSkills": [
       ".claude/skills/science-grounding/SKILL.md"
     ]
   },
@@ -11,7 +13,9 @@
     "kind": "specialist",
     "scope": "Web behavior, accessibility and browser verification",
     "skills": [
-      ".agents/skills/web-engineering/SKILL.md",
+      ".agents/skills/web-engineering/SKILL.md"
+    ],
+    "optionalSkills": [
       ".agents/skills/product-design/SKILL.md"
     ]
   },
@@ -26,7 +30,9 @@
     "kind": "specialist",
     "scope": "Learning evidence, claim limits and pilot validation",
     "skills": [
-      ".claude/skills/science-grounding/SKILL.md",
+      ".claude/skills/science-grounding/SKILL.md"
+    ],
+    "optionalSkills": [
       ".agents/skills/documentation-maintenance/SKILL.md"
     ]
   },
@@ -42,7 +48,9 @@
     "kind": "reviewer",
     "scope": "Independent verification of code, migration, research and documentation deliverables",
     "skills": [
-      ".agents/skills/review-work/SKILL.md",
+      ".agents/skills/review-work/SKILL.md"
+    ],
+    "optionalSkills": [
       ".agents/skills/documentation-maintenance/SKILL.md"
     ]
   }

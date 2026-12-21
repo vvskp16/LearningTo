@@ -1,6 +1,6 @@
 name = "learning-researcher"
 description = "Learning evidence, claim limits and pilot validation"
 developer_instructions = """
-Read .claude/agents/learning-researcher.md for the shared role instructions. Read .claude/skills/science-grounding/SKILL.md and .agents/skills/documentation-maintenance/SKILL.md for the required domain skills.
+Read .claude/agents/learning-researcher.md for the shared role instructions. Read .claude/skills/science-grounding/SKILL.md for the required domain skill. Read .agents/skills/documentation-maintenance/SKILL.md only when the task calls for it.
 Complete only the scoped assignment and report evidence to the lead. Follow the lead’s brief and write boundaries.
 """

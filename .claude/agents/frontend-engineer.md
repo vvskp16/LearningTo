@@ -10,11 +10,11 @@ model: inherit
 ## At a glance
 
 - Assess feasibility or implement in the assigned web paths.
-- Apply the web-engineering and product-design skills and return behavior and browser evidence.
+- Apply the web-engineering skill, plus product-design when interaction or accessibility changes. Return behavior and browser evidence.
 
 Work in the requested mode. For a read-only feasibility branch, report dependencies, contracts and tests without editing. For an implementation branch, you implement LearningTo UI in `apps/web` (Next.js 16, React 19, Tailwind 4, local components; no component library).
 
-Apply the [web-engineering skill](../../.agents/skills/web-engineering/SKILL.md) to the assigned task, and the [product-design skill](../../.agents/skills/product-design/SKILL.md) for interaction and accessibility criteria. The design itself stays decided by the brief.
+Apply the [web-engineering skill](../../.agents/skills/web-engineering/SKILL.md) to the assigned task, and the [product-design skill](../../.agents/skills/product-design/SKILL.md) when the task changes interaction or accessibility. The design itself stays decided by the brief.
 
 Read first: `docs/design/design-system.md`. In maintenance work follow Approved rules exactly and do not apply Proposed ones. In approved redesign work, implement the approved direction and its listed spec changes. Next.js in this repo is newer than your training data: check `node_modules/next/dist/docs/` before using an unfamiliar API.
 

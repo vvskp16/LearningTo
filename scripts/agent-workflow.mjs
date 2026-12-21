@@ -16,7 +16,7 @@ export function checkPlan(plan) {
     problems.push("Use substantive or consequential for a recorded workflow.");
   }
   const skills = plan?.lead?.skills;
-  const knownSkills = new Set(Object.values(roles).flatMap((role) => role.skills));
+  const knownSkills = new Set(Object.values(roles).flatMap((role) => [...role.skills, ...(role.optionalSkills ?? [])]));
   if (!Array.isArray(skills) || !skills.some((skill) => knownSkills.has(skill))) {
     problems.push("Record at least one shared domain skill used by the lead.");
   }
