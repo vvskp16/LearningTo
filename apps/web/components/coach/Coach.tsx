@@ -122,6 +122,7 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
           {failure.retry.command.operation === "open" && snap ? "Show where I am" : "Try again"}
         </button>
       )}
+      {!failure.retry && conceptId && <Link href={`/practice/${conceptId}`} className={btn.primary}>Practise without the chat</Link>}
       {!failure.retry && <Link href="/" className={btn.secondary}>Your garden</Link>}
     </div>
   );

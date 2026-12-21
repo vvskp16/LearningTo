@@ -73,7 +73,7 @@ export async function sendToCoach(learnerId: string, command: CoachCommand, key:
         const error = await responseError(response);
         // A server from before the chat existed has no such address. Asking again can't help.
         if (error.status === 404 && !error.code && error.message === "Not Found") {
-          throw new ApiError("The chat isn't switched on here yet. Your garden still works, and you can practise from there.", 404, "coach-missing");
+          throw new ApiError("The chat isn't switched on here yet. Your garden and checks still work.", 404, "coach-missing");
         }
         throw error;
       }

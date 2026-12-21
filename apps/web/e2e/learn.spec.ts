@@ -153,6 +153,11 @@ test("a server without the chat says so and points to the garden", async ({ page
   await expect(notice.getByRole("button")).toHaveCount(0);
   await notice.getByRole("link", { name: "Your garden" }).click();
   await expect(page).toHaveURL(/\/$/);
+  await page.goto("/learn?concept=treble-notes");
+  await page.getByRole("link", { name: "Practise without the chat" }).click();
+  await expect(page).toHaveURL(/\/practice\/treble-notes$/);
+  await page.getByRole("button", { name: "Plant Read sheet music and start" }).click();
+  await expect(page.getByRole("button", { name: "Check answer" })).toBeVisible();
 });
 
 for (const size of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
