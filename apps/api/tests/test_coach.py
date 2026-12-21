@@ -227,7 +227,29 @@ def test_a_near_goal_is_offered_and_an_unknown_one_is_refused_honestly(client, l
     snap = send(client, learner, "say", text="help me with music")
     assert labels(snap) == ["Read sheet music"] and snap["live"] is None
     snap = send(client, learner, "say", text="teach me to bake bread")
-    assert "can't teach that yet" in snap["turns"][-1]["text"] and len(snap["moves"]) == 2
+    assert "can't match that" in snap["turns"][-1]["text"] and len(snap["moves"]) == 2
+
+
+@pytest.mark.parametrize(
+    "text", ["i want to get better at adding numbers in my head", "help me with maths", "sums please"]
+)
+def test_everyday_words_find_the_skill(client, learner, text):
+    send(client, learner, "open")
+    snap = send(client, learner, "say", text=text)
+    assert labels(snap) == ["Mental addition"]
+
+
+def test_a_greeting_is_not_refused(client, learner):
+    send(client, learner, "open")
+    snap = send(client, learner, "say", text="hello")
+    assert "Pick one of these" in snap["turns"][-1]["text"]
+
+
+def test_a_guess_without_a_question_mark_is_offered_not_graded(client, learner, talk):
+    guess = wrong(talk)
+    snap = send(client, learner, "say", text=f"could it be {guess['label']}")
+    assert snap["live"]["state"]["ruledOut"] == []
+    assert "Shall I check" in snap["turns"][-1]["text"]
 
 
 def test_a_hedged_answer_is_graded_only_after_a_yes(client, learner, talk):

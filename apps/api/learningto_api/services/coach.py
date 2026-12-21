@@ -765,7 +765,7 @@ class Talk:
         if served is not None:
             choices = loop._rebuild(served).public()["choices"]
             choice_id = coach_words.typed_choice(text, choices)
-            if choice_id and text.rstrip().endswith("?"):
+            if choice_id and coach_words.wonders(text):
                 label = next(c["label"] for c in choices if c["id"] == choice_id)
                 self.add(
                     "text",
@@ -859,7 +859,7 @@ class Talk:
             topic = coach_words.topic_words(skill.title)
             if topic and topic <= said:
                 full.append(skill)
-            elif (topic | coach_words.topic_words(skill.domain) | {"add", "adding"} & topic) & said:
+            elif (topic | coach_words.related_words(skill.domain)) & said:
                 near.append(skill)
         if concept:
             self.go(concept)
@@ -873,12 +873,12 @@ class Talk:
             ]
         elif words in ("next", "check") and self.row.moves and self.row.moves[0]["primary"]:
             self.move(Move(**self.row.moves[0]["command"]))
-        elif words in ("next", "hint", "explain") or not said:
+        elif words in ("next", "hint", "explain") or not said or coach_words.greets(text):
             self.tell("Pick one of these to begin. You can change your mind at any point.")
         else:
             self.tell(
-                "I can't teach that yet. I only teach skills whose answers I can check for certain, and"
-                " these are the ones I have."
+                "I can't match that to a skill I teach. I only teach skills whose answers I can check for"
+                " certain, and these are the ones I have."
             )
             self.row.moves = [
                 _move(s.title, "plant", detail=s.summary, skillId=s.id)

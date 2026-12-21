@@ -40,6 +40,8 @@ _FILLER = {
     "beats",
     "major",
     "maybe",
+    "could",
+    "might",
     "guess",
     "say",
     "id",
@@ -252,6 +254,29 @@ def agrees(text: str) -> bool:
         "okay",
         "please",
     )
+
+
+def wonders(text: str) -> bool:
+    """ "Is it F?" and "could it be F" try an answer out; they don't give it."""
+    return text.rstrip().endswith("?") or bool(
+        re.match(r"\s*(is|could|might|would) (it|that)\b|\s*(it|that) (could|might) be\b", text.casefold())
+    )
+
+
+def greets(text: str) -> bool:
+    words = re.findall(r"[a-z]+", text.casefold())
+    return 0 < len(words) <= 3 and words[0] in ("hi", "hello", "hey", "morning", "evening", "good")
+
+
+# Everyday words for a domain, so a goal needn't use a skill's own name.
+_RELATED = {
+    "math": ["maths", "mathematics", "arithmetic", "add", "adding", "addition", "sum", "number"],
+    "music": ["musical", "note", "piano", "score", "rhythm"],
+}
+
+
+def related_words(domain: str) -> set[str]:
+    return {domain.casefold(), *_RELATED.get(domain.casefold(), [])}
 
 
 def names(text: str, label: str) -> bool:
