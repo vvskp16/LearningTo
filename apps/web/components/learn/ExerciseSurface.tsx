@@ -6,7 +6,7 @@ import { CommonSchemas } from "@a2ui/web_core/v1_0";
 import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { z } from "zod";
 import { Staff } from "@/components/music/Staff";
-import { catalogId, exerciseAction, helpRung, type ExerciseAction, type ExerciseFrame } from "@/lib/api/workbench";
+import { catalogId, exerciseAction, helpRung, staffFigure, textFigure, type ExerciseAction, type ExerciseFrame } from "@/lib/api/workbench";
 import { btn } from "@/lib/ui";
 import { Choices } from "./Choices";
 import { HelpLadder } from "./HelpLadder";
@@ -18,6 +18,8 @@ const Interaction = createContext<{
   focusHint?: boolean;
   /** Where this check sits in the session, such as "1 of 3". */
   position?: string;
+  /** Inside the conversation the page already has its title, so the problem is a second-level heading. */
+  inThread?: boolean;
 }>({ busy: false });
 
 const stack = createComponentImplementation({
@@ -38,8 +40,15 @@ const prompt = createComponentImplementation({
     mode: z.enum(["practice", "check"]),
   }).strict(),
 }, function ExercisePrompt({ props }) {
-  const { position } = useContext(Interaction);
+  const { position, inThread } = useContext(Interaction);
   const isCheck = props.mode === "check";
+  if (inThread && !isCheck) {
+    return (
+      <div className="border-b border-rule px-(--card-pad) py-3">
+        <h2 id={TASK_HEADING_ID} tabIndex={-1} className="font-display text-xl font-semibold outline-none sm:text-2xl">{props.text}</h2>
+      </div>
+    );
+  }
   return (
     <div className={`border-b border-rule px-(--card-pad) py-3 sm:py-4 ${isCheck ? "bg-grow-bg" : ""}`}>
       <p className={`eyebrow flex flex-wrap gap-x-1.5 ${isCheck ? "text-grow" : "text-ink-3"}`}>
@@ -52,38 +61,32 @@ const prompt = createComponentImplementation({
           </>
         ) : "Practice · help allowed"}
       </p>
-      <h1 id={TASK_HEADING_ID} tabIndex={-1} className="mt-1 font-display text-2xl font-bold md:text-3xl">{props.text}</h1>
+      <h1 id={TASK_HEADING_ID} tabIndex={-1} className="mt-1 font-display text-2xl font-bold outline-none md:text-3xl">{props.text}</h1>
     </div>
   );
 });
 
-const duration = z.enum(["w", "h", "q", "8", "16"]);
-const accidental = z.enum(["sharp", "flat", "natural"]);
-const staffEvent = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("note"), pos: z.number().int().min(-24).max(24), dur: duration,
-    acc: accidental.nullable(), dots: z.number().int().min(0).max(2), tie: z.boolean(), mark: z.boolean() }).strict(),
-  z.object({ type: z.literal("rest"), dur: duration, dots: z.number().int().min(0).max(2) }).strict(),
-  z.object({ type: z.literal("gap") }).strict(),
-]);
 const staff = createComponentImplementation({
   name: "StaffFigure",
-  schema: z.object({ figure: z.object({
-    clef: z.enum(["treble", "bass"]).nullable(),
-    key: z.object({ kind: z.enum(["sharp", "flat"]), count: z.number().int().min(0).max(7),
-      positions: z.array(z.number().int()).max(7) }).strict().nullable(),
-    time: z.tuple([z.number().int().positive(), z.number().int().positive()]).nullable(),
-    events: z.array(staffEvent).max(64),
-  }).strict() }).strict(),
-}, ({ props }) => (
-  <div className="border-b border-rule bg-sunk px-(--card-pad) py-3 sm:py-6">
-    {/* Shorter on phones so the choices and the answer button fit the first screen. */}
-    <Staff figure={{ ...props.figure, time: props.figure.time && [props.figure.time[0], props.figure.time[1]] }} className="mx-auto h-auto max-h-52 w-full sm:max-h-72" />
-  </div>
-));
+  schema: z.object({ figure: staffFigure }).strict(),
+}, function StaffFigure({ props }) {
+  const { inThread } = useContext(Interaction);
+  const figure = { ...props.figure, time: props.figure.time && [props.figure.time[0], props.figure.time[1]] as [number, number] };
+  // Shorter on phones and in the conversation, so the choices and the answer button stay in view with it.
+  return inThread ? (
+    <div className="border-b border-rule bg-sunk px-(--card-pad) py-2">
+      <Staff cropped figure={figure} className="mx-auto h-auto max-h-36 w-full sm:max-h-44" />
+    </div>
+  ) : (
+    <div className="border-b border-rule bg-sunk px-(--card-pad) py-3 sm:py-6">
+      <Staff figure={figure} className="mx-auto h-auto max-h-52 w-full sm:max-h-72" />
+    </div>
+  );
+});
 
-const textFigure = createComponentImplementation({
+const text = createComponentImplementation({
   name: "TextFigure",
-  schema: z.object({ text: z.string().min(1).max(400) }).strict(),
+  schema: z.object({ text: textFigure }).strict(),
 }, ({ props }) => (
   <p className="wrap-anywhere border-b border-rule bg-sunk px-(--card-pad) py-6 text-center font-display text-4xl font-bold tabular-nums sm:py-8 md:text-5xl">
     {props.text}
@@ -148,7 +151,7 @@ const help = createComponentImplementation({
   return <HelpLadder opened={props.opened} rungs={props.rungs} onOpen={props.openHelp} busy={busy} finished={props.resolved} focusHint={focusHint} />;
 });
 
-export const workbenchCatalog = new Catalog(catalogId, "1.0", [stack, prompt, staff, textFigure, choices, help], []);
+export const workbenchCatalog = new Catalog(catalogId, "1.0", [stack, prompt, staff, text, choices, help], []);
 
 const surfaceId = z.string();
 const version = z.literal("1.0");
@@ -230,12 +233,13 @@ export function useExerciseSurfaces(
   return frame ? rendered : null;
 }
 
-export function ExerciseSurface({ surface, busy, feedback, focusHint, position }: {
+export function ExerciseSurface({ surface, busy, feedback, focusHint, position, inThread }: {
   surface: ReturnType<typeof createExerciseProcessor>["main"];
   busy: boolean;
   feedback?: ReactNode;
   focusHint?: boolean;
   position?: string;
+  inThread?: boolean;
 }) {
-  return <Interaction.Provider value={{ busy, feedback, focusHint, position }}><div data-question><A2uiSurface surface={surface} /></div></Interaction.Provider>;
+  return <Interaction.Provider value={{ busy, feedback, focusHint, position, inThread }}><div data-question><A2uiSurface surface={surface} /></div></Interaction.Provider>;
 }

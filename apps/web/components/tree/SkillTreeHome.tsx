@@ -351,7 +351,7 @@ export function SkillTreeHome() {
       return;
     }
     if (learnerId) recordRecent(learnerId, node.conceptId, now);
-    router.push(concept.due ? `/check?concept=${concept.id}` : `/practice/${concept.id}`);
+    router.push(concept.due ? `/check?concept=${concept.id}` : `/learn?concept=${concept.id}`);
   };
 
   const skip = async (days: number) => {
@@ -590,7 +590,7 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
     title = `Up next: ${suggested.title}`;
     body = nextDue ? `No checks due. Next check ${whenDue(nextDue, now)}.` : "Nothing is due. A good moment to grow something new.";
     subject = { stage: s.stage, health: suggested.memory ? s.health : null, name: suggested.title, line: stageWord(s.stage) };
-    cta = <Link href={`/practice/${suggested.id}`} className={action}>Start practice <span aria-hidden="true">→</span></Link>;
+    cta = <Link href={`/learn?concept=${suggested.id}`} className={action}>Start practice <span aria-hidden="true">→</span></Link>;
   } else {
     title = "You’re caught up";
     body = nextDue ? (

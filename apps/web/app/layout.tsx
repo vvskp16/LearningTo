@@ -4,6 +4,7 @@ import "./globals.css";
 import "./world.css";
 // Every stylesheet loads here, once, so a page looks the same however you reach it.
 import "./tree.css";
+import "./coach.css";
 import "@/components/planet/planet.css";
 
 const display = Fraunces({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-fraunces" });

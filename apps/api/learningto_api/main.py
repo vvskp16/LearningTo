@@ -28,7 +28,7 @@ from . import db
 from .config import get_settings
 from .content.catalog import SKILLS, find_concept, get_skill
 from .models import Learner, WorkbenchRun
-from .services import evidence, loop, practice_planner, workbench
+from .services import coach, coach_model, evidence, loop, practice_planner, workbench
 
 logger = logging.getLogger(__name__)
 workbench_commands = TypeAdapter(workbench.Command)
@@ -272,6 +272,45 @@ def workbench_command(
 ) -> dict[str, Any]:
     response.headers["Cache-Control"] = "no-store"
     return apply_workbench_run(session, learner_id, idempotency_key, command, now)
+
+
+@app.post("/api/learners/{learner_id}/coach/commands")
+def coach_command(
+    learner_id: Annotated[str, Path(pattern=r"^[0-9a-f]{32}$")],
+    command: coach.Command,
+    idempotency_key: Annotated[str, Header(pattern=r"^[A-Za-z0-9._-]{1,64}$")],
+    response: Response,
+    session: SessionDep,
+    now: NowDep,
+) -> dict[str, Any]:
+    """One turn of the conversation. Returns the whole sitting, so a client never has to merge."""
+    response.headers["Cache-Control"] = "no-store"
+    key = (learner_id, idempotency_key)
+    heard = None
+    if isinstance(command, coach.Say) and get_settings().practice_api_key:
+        # Read what the model needs, then release the transaction before waiting on it.
+        learner = learner_or_404(session, learner_id)
+        asked = None
+        if session.get(WorkbenchRun, key) is None:
+            asked = coach.hear(session, learner, command.text, loop.learner_now(learner, now))
+        session.rollback()
+        if asked is not None:
+            reading = coach_model.read(command.text, asked[1])
+            heard = coach.Heard(reading, asked[0] or None) if reading else None
+
+    command_data = command.model_dump(mode="json")
+    with session.begin():
+        learner = lock_learner(session, learner_id)
+        previous = session.get(WorkbenchRun, key)
+        if previous is not None:
+            if previous.command != command_data:
+                raise loop.Conflict("This run ID was already used for a different action.", "run-conflict")
+            return previous.response
+        snapshot = coach.execute(session, learner, command, loop.learner_now(learner, now), heard)
+        session.add(WorkbenchRun(
+            learner_id=learner_id, run_id=idempotency_key, command=command_data, response=snapshot,
+        ))
+        return snapshot
 
 
 @app.post("/api/learners/{learner_id}/workbench", response_class=StreamingResponse)

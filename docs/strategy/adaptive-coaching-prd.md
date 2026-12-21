@@ -1,6 +1,6 @@
 # LearningTo Adaptive Coaching PRD
 
-**Proposed pilot scope** · 12 December 2026
+**Pilot scope, partly built** · 12 December 2026, updated 21 December 2026
 
 ## At a glance
 
@@ -8,6 +8,7 @@
 - **Challenge.** Fade help after independent success. Offer a low-stakes stretch when the prerequisite is visible and the learner wants it.
 - **Learner control.** Let learners choose pace, pause, or decline. Keep competence separate from confidence and willingness.
 - **Evidence and preferences.** Preserve unaided delayed-check rules. Save optional preferences across sessions with permission and edit or delete controls.
+- **Built.** [Learn](../design/2026-12-learn-chat.md) suggests one task, fades help with independent success and lets the learner override it. Stretch, saved preferences across sittings and the pilot comparison are not built.
 - **Pilot.** Compare rules-based coaching with a fixed help sequence on delayed recall, burden, and task fit. Test stretch separately.
 
 ## Product goal

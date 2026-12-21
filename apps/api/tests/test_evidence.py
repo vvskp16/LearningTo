@@ -77,6 +77,7 @@ def test_a_fresh_pass_counts_for_the_stage(client, learner, clock):
         "practice_items": 1,
         "practice_attempts": 2,
         "help_opens": 2,
+        "examples_shown": 0,
         "checks_served": 1,
         "checks_passed": 1,
         "checks_qualifying": 1,

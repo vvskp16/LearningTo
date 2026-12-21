@@ -4,7 +4,7 @@
 
 - **Product.** Help adults build capabilities they can still use independently after time away.
 - **Evidence.** Start with a fresh, unaided check after a known gap. Use the research dossiers to see where the evidence ends and the pilot questions begin.
-- **Current stage.** A working demo covers sheet music and mental addition. Today includes an interactive 3D skill tree and the next learning action. The next gate is choosing and testing a first real use case.
+- **Current stage.** A working demo covers sheet music and mental addition. Learn (`/learn`) teaches in one adaptive conversation. Today includes an interactive 3D skill tree and the next learning action. The next gate is choosing and testing a first real use case.
 - **Development workflow.** One lead uses domain skills, runs scoped specialists in parallel when their work is independent, and obtains separate verification.
 - **Navigation.** Find your topic below, open its file, and read `At a glance` before following relevant sections or code.
 
@@ -16,6 +16,7 @@
 | Roadmap and decision gates. Choose one real use case before instrumenting a pilot and testing 30-day outcomes or added personalization; the demo already records exposure gaps and unseen checks. | [`strategy/product-roadmap.md`](strategy/product-roadmap.md) |
 | Recall cycle and UX. Walk through planting, supported practice, delayed checks, recovery after a miss, and application, with the demo's current evidence rules and remaining gaps. | [`strategy/2026-12-recall-product.md`](strategy/2026-12-recall-product.md) |
 | Adaptive coaching requirements. Suggest one attainable task, fade help with independent success, and let learners opt into a bounded stretch. | [`strategy/adaptive-coaching-prd.md`](strategy/adaptive-coaching-prd.md) |
+| Learn chat. The core screen: one conversation where the live problem stays by the input, help adapts in view and can be overridden, and checks fold the talk away. Implemented for review. | [`design/2026-12-learn-chat.md`](design/2026-12-learn-chat.md) |
 | Deterministic design. Share the learning rules and widget catalog, version skill structures, and serve content within the limits of its verifier. | [`strategy/2026-12-deterministic-ground.md`](strategy/2026-12-deterministic-ground.md) |
 | Interactive learning architecture. Define what models generate, what widgets and engines own, and how exercises earn reliable evidence, with what the demo verifies today. | [`architecture/interactive-learning-architecture.md`](architecture/interactive-learning-architecture.md) |
 | Founding principles draft. Documents the original field metaphor, practice and proof distinction, and open founder decisions. | [`PRINCIPLES.md`](PRINCIPLES.md) |
@@ -38,6 +39,7 @@
 | Founding review. Retrieval and spacing support the core loop, while the garden and live AI need product-specific validation. | [`science/2026-12-founding-review.md`](science/2026-12-founding-review.md) |
 | Retention equation. Test learner, topic, and learner-by-topic effects on delayed recall against fixed spacing and FSRS-5. | [`science/2026-12-retention-model.md`](science/2026-12-retention-model.md) |
 | Coaching evidence. Match guidance to the learner's task and response, then test independent recall and burden in adults. | [`science/2026-12-learner-centered-coaching.md`](science/2026-12-learner-centered-coaching.md) |
+| Adaptive chat evidence. Help tied to an attempt is supported; the gain from conversation, fading rules and learner control is mixed or untested on delayed recall. | [`science/2026-12-adaptive-chat.md`](science/2026-12-adaptive-chat.md) |
 | Retrieval and spacing notes. Trace effects, moderators, transfer, feedback, and scheduling benchmarks to their sources. | [`science/notes/retrieval_spacing_retention.md`](science/notes/retrieval_spacing_retention.md) |
 | Mapping and practice notes. Use prerequisite maps for orientation and fade worked examples as learners gain expertise. | [`science/notes/mapping_practice_expertise.md`](science/notes/mapping_practice_expertise.md) |
 | Motivation and metaphor notes. Treat garden visuals as a progress aid and test autonomy, comprehension, and workload directly. | [`science/notes/motivation_metaphor_load.md`](science/notes/motivation_metaphor_load.md) |
@@ -62,7 +64,8 @@
 | Web screens and end-to-end setup. Practice and check share a widget catalog, and the browser tests run both apps against a local model double. | [`apps/web/README.md`](../apps/web/README.md) |
 | Learning rules and scheduling. Inspect the domain services for serving tasks, recording attempts, computing the next check, and auditing the evidence record. | [`services/loop.py`](../apps/api/learningto_api/services/loop.py), [`services/evidence.py`](../apps/api/learningto_api/services/evidence.py), [`fsrs.py`](../apps/api/learningto_api/fsrs.py) |
 | Workbench implementation. Inspect the command handler and client renderer for protocol, replay, and widget behavior. | [`services/workbench.py`](../apps/api/learningto_api/services/workbench.py), [`ExerciseSurface.tsx`](../apps/web/components/learn/ExerciseSurface.tsx) |
-| End-to-end behavior. Read the executable scenarios for the supported practice and recall flows. | [`workbench.spec.ts`](../apps/web/e2e/workbench.spec.ts) |
+| Coach implementation. Inspect the conversation rules, free-text reading and optional model wording, and the screen that renders them. | [`services/coach.py`](../apps/api/learningto_api/services/coach.py), [`coach_words.py`](../apps/api/learningto_api/services/coach_words.py), [`coach_model.py`](../apps/api/learningto_api/services/coach_model.py), [`Coach.tsx`](../apps/web/components/coach/Coach.tsx) |
+| End-to-end behavior. Read the executable scenarios for the supported practice and recall flows. | [`learn.spec.ts`](../apps/web/e2e/learn.spec.ts), [`workbench.spec.ts`](../apps/web/e2e/workbench.spec.ts) |
 
 ## Skills and repository instructions
 

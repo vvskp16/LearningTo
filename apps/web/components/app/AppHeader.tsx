@@ -1,9 +1,9 @@
 import Link from "next/link";
 
-type Section = "home" | "garden";
+type Section = "learn" | "home" | "garden";
 
 /**
- * The header: a small sprout mark, the name, and two quiet links on the paper, with no bar behind them.
+ * The header: a small sprout mark, the name, and three quiet links on the paper, with no bar behind them.
  * The current page is marked by a green dot under its link (`.app-nav` in app/world.css), so the planet stays
  * the one rich thing on screen. On phones the links take a second row, so every section stays one tap away.
  * `skip` adds a skip link as the first focus stop, hidden until focused.
@@ -40,6 +40,7 @@ export function AppHeader({
           <span className="font-display text-xl font-semibold tracking-[-0.01em]">LearningTo</span>
         </Link>
         <nav aria-label="Main" className="app-nav order-last -mx-2.5 flex w-full gap-1 text-ui sm:order-none sm:-mr-2.5 sm:ml-auto sm:w-auto">
+          {link("/learn", "Learn", "learn")}
           {link("/", "Your garden", "home")}
           {link("/garden", "How skills grow", "garden")}
         </nav>

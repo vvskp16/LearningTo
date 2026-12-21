@@ -33,7 +33,13 @@ class ModelDouble(BaseHTTPRequestHandler):
         if self.path != "/v1/chat/completions" or self.headers.get("Authorization") != "Bearer browser-test":
             return self.send_error(404)
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        options = json.loads(request["messages"][1]["content"])["variants"]
+        asked = json.loads(request["messages"][1]["content"])
+        if "learner_message" in asked:  # the coach reading free text
+            worded = "Tens and ones are counted apart, then put together."
+            reply = worded if "bridge" in asked["learner_message"] else ""
+            content = json.dumps({"intent": "explain", "reply": reply})
+            return self.send_json({"choices": [{"message": {"content": content}}]})
+        options = asked["variants"]
         selections.append(options[1]["figure"])
         self.send_json({"choices": [{"message": {"content": '{"index":1}'}}]})
 

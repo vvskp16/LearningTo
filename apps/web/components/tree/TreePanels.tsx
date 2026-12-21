@@ -253,7 +253,7 @@ export function LeafDetail({
           ) : concept.due ? (
             <Link href={`/check?concept=${concept.id}`} className="tree-act tree-act-primary" onClick={onOpenAction}>Take the check</Link>
           ) : (
-            <Link href={`/practice/${concept.id}`} className="tree-act tree-act-primary" onClick={onOpenAction}>{m ? "Practise" : "Start practice"}</Link>
+            <Link href={`/learn?concept=${concept.id}`} className="tree-act tree-act-primary" onClick={onOpenAction}>{m ? "Practise" : "Start practice"}</Link>
           )}
           {concept && (
             <Link href={`/skills/${skill.id}?c=${concept.id}`} className="tree-act tree-act-secondary tree-detail-more">
@@ -321,7 +321,7 @@ export function LeafDetail({
         ) : concept.due ? (
           <Link href={`/check?concept=${concept.id}`} className={strongBtn} onClick={onOpenAction}>Take the check</Link>
         ) : (
-          <Link href={`/practice/${concept.id}`} className={strongBtn} onClick={onOpenAction}>{m ? "Practise" : "Start practice"}</Link>
+          <Link href={`/learn?concept=${concept.id}`} className={strongBtn} onClick={onOpenAction}>{m ? "Practise" : "Start practice"}</Link>
         )}
       </div>
       {!concept && <p className="mt-2 text-caption text-ink-3">Planting adds every concept in {skill.title} as a seed. Nothing is lost by waiting.</p>}

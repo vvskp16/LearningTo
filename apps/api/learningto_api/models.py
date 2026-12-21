@@ -59,13 +59,15 @@ class ServedItem(Base):
     concept_id: Mapped[str] = mapped_column(String(64))
     seed: Mapped[int] = mapped_column(Integer)
     surface: Mapped[str] = mapped_column(String(64))
-    purpose: Mapped[str] = mapped_column(String(16))  # practice | check
+    # practice | check | example: a worked problem the coach showed, closed when served and never answered.
+    purpose: Mapped[str] = mapped_column(String(16))
     snapshot: Mapped[dict[str, Any]] = mapped_column(JSON)
     served_at: Mapped[datetime] = mapped_column(UTCDateTime())
     help_rung: Mapped[int] = mapped_column(Integer, default=0)  # highest rung opened, 0 = none
     wrong_tries: Mapped[int] = mapped_column(Integer, default=0)
     resolved_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     # alone | with-help | not-yet, or void: a check cancelled by a later exposure, never graded.
+    # Examples close as `shown`.
     outcome: Mapped[str | None] = mapped_column(String(16), nullable=True)
     # Checks only: True when the learner had not seen this surface for the concept before. False when
     # the item bank was exhausted and a seen surface was reused. Null for practice.
@@ -127,3 +129,40 @@ class Memory(Base):
     due_at: Mapped[datetime] = mapped_column(UTCDateTime())
     checks: Mapped[int] = mapped_column(Integer, default=0)
     lapses: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class CoachSession(Base):
+    """One sitting with the coach. A new one starts after a few hours away."""
+
+    __tablename__ = "coach_sessions"
+    __table_args__ = (Index("ix_coach_session_learner", "learner_id", "updated_at"),)
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    learner_id: Mapped[str] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"))
+    concept_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # The one problem the learner is on. Finished problems live on as `task` turns.
+    active_item_id: Mapped[str | None] = mapped_column(
+        ForeignKey("served_items.id", ondelete="SET NULL"), nullable=True
+    )
+    # Help setting per concept for this sitting (see services/coach.py). A preference and a pacing
+    # rule, never evidence of skill.
+    support: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    # The next steps offered under the conversation.
+    moves: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime())
+
+
+class CoachTurn(Base):
+    """One entry in the conversation: words, a hint, a worked example or a finished problem."""
+
+    __tablename__ = "coach_turns"
+    __table_args__ = (Index("ix_coach_turn_session", "session_id", "id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    session_id: Mapped[str] = mapped_column(ForeignKey("coach_sessions.id", ondelete="CASCADE"))
+    concept_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    role: Mapped[str] = mapped_column(String(8))  # coach | learner
+    kind: Mapped[str] = mapped_column(String(16))  # text | hint | example | task
+    body: Mapped[dict[str, Any]] = mapped_column(JSON)
+    at: Mapped[datetime] = mapped_column(UTCDateTime())

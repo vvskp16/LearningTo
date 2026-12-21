@@ -250,12 +250,12 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                         Next check · {remaining} left
                       </button>
                     ) : nextNew ? (
-                      <Link className={btn.primary} href={`/practice/${nextNew.id}`}>Learn something new: {nextNew.title}</Link>
+                      <Link className={btn.primary} href={`/learn?concept=${nextNew.id}`}>Learn something new: {nextNew.title}</Link>
                     ) : (
                       <Link className={btn.primary} href="/">Back to your garden</Link>
                     )
                   ) : (
-                    <Link className={btn.primary} href={`/practice/${item.concept_id}`}>Practise it</Link>
+                    <Link className={btn.primary} href={`/learn?concept=${item.concept_id}`}>Practise it</Link>
                   )}
                   {!result.correct && remaining > 0 && (
                     <button type="button" className={btn.secondary} onClick={() => learnerId && play(learnerId, null)} disabled={busy}>
@@ -310,7 +310,7 @@ function Idle({ idle, done }: { idle: CheckIdle & { now: number }; done: number 
           <Link className={btn.primary} href="/#first-h">Choose a skill</Link>
         ) : (
           <>
-            {practice && <Link className={btn.primary} href={`/practice/${practice.id}`}>Practise {practice.title}</Link>}
+            {practice && <Link className={btn.primary} href={`/learn?concept=${practice.id}`}>Practise {practice.title}</Link>}
             <Link className={practice ? btn.secondary : btn.primary} href="/">Back to your garden</Link>
           </>
         )}

@@ -9,11 +9,22 @@
 const focusRing = { name: "keyboard-focus", steps: [{ press: "Tab", times: 4 }] };
 
 export const STATES = {
-  // Today. From the top, eight Tabs pass the skip link and the header (logo, three links, Day, Night) and
+  // Today. From the top, nine Tabs pass the skip link and the header (logo, three links, Day, Night) and
   // land on the hero mission's one action: Start N checks or Try a problem (Choose a skill for a new learner).
   "/": [
     { name: "search", steps: [{ role: "combobox", name: "Find a skill", do: "fill", value: "note" }] },
-    { name: "keyboard-focus", steps: [{ press: "Tab", times: 8 }] },
+    { name: "keyboard-focus", steps: [{ press: "Tab", times: 9 }] },
+  ],
+  // The conversation. Every state here records something for the learner (a served problem, a hint, a message).
+  "/learn": [
+    { name: "started", mutates: true, steps: [{ css: ".coach-dock button", wait: 900 }] },
+    {
+      name: "hint",
+      mutates: true,
+      seeds: ["growing", "new"],
+      steps: [{ css: ".coach-dock button", wait: 900 }, { role: "button", name: "Give me a hint", wait: 900 }],
+    },
+    { name: "keyboard-focus", steps: [{ press: "Tab", times: 6 }] },
   ],
   "/tree": [
     { name: "list-view", steps: [{ role: "button", name: "List" }] },
@@ -31,7 +42,7 @@ export const STATES = {
     focusRing,
   ],
   // The "Grow one yourself" sandbox runs in the browser only; clicking it never records anything for the learner.
-  // Seven Tabs pass the header (logo, three links, Day, Night) and land on the stage strip.
+  // Eight Tabs pass the header (logo, three links, Day, Night) and land on the stage strip.
   "/garden": [
     {
       name: "sandbox-grown",
@@ -42,7 +53,7 @@ export const STATES = {
         { role: "button", name: "Recalled it", wait: 13000 },
       ],
     },
-    { name: "keyboard-focus", steps: [{ press: "Tab", times: 7 }] },
+    { name: "keyboard-focus", steps: [{ press: "Tab", times: 8 }] },
   ],
   // A skill's bed. The growing and lapsed learners have one check on Lines and spaces, so selecting it
   // shows "Your checks" with a row; phones select from the list, wider screens from the map.

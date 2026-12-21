@@ -5,6 +5,7 @@
 ## At a glance
 
 - **Experience.** Use conversation to find the learner's goal and coach. Use the workbench to practise, demonstrate, and revisit a capability.
+- **Built.** The demo joins the two in [Learn](../design/2026-12-learn-chat.md): one live workbench problem inside the conversation, with grading outside the model.
 - **Generation.** Let models propose skill plans, context, and exercise parameters. The application admits valid content into authored templates with bounded controls.
 - **Interaction depth.** Start with native response widgets. Add an authored, parameterized engine when manipulation itself teaches or measures the skill.
 - **Evidence.** Give open-topic coaching broad coverage. Award recall evidence only for a fresh, independently scored response after a measured exposure gap.
