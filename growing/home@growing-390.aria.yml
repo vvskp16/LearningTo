@@ -1,0 +1,63 @@
+- banner:
+  - link "Skip to today's task":
+    - /url: "#today-h"
+  - link "LearningTo":
+    - /url: /
+  - navigation "Main":
+    - link "Learn":
+      - /url: /learn
+    - link "Your garden":
+      - /url: /
+    - link "How skills grow":
+      - /url: /garden
+- main:
+  - status
+  - heading "Your garden" [level=1]
+  - paragraph: Explore what you can learn and pick up where you left off.
+  - text: Search skills
+  - combobox "Search skills"
+  - status
+  - region "Skill browser":
+    - navigation "Breadcrumb":
+      - list:
+        - listitem: All skills
+    - group "View":
+      - button "Map"
+      - button "List" [pressed]
+    - heading "All skills" [level=2]
+    - paragraph: 2 skills · 3 topics · 13 concepts
+    - list:
+      - listitem:
+        - button "Music 1 skill · 3 topics · 12 concepts"
+      - listitem:
+        - button "Math 1 skill · 1 concept"
+    - link "What the plants mean":
+      - /url: /garden
+  - region "3 checks ready":
+    - heading "3 checks ready" [level=2]
+    - paragraph: See what you can still recall on your own, without help.
+    - link "Start 3 checks":
+      - /url: /check
+  - region "Next checks":
+    - heading "Next checks" [level=2]
+    - paragraph: Nothing to do for these until the day comes.
+    - list:
+      - listitem:
+        - paragraph: Tomorrow Wed 23 Dec
+        - list:
+          - listitem: Ledger lines Solved alone, no check held yet
+      - listitem:
+        - paragraph: Next Tuesday Tue 29 Dec
+        - list:
+          - listitem: Treble clef notes Recalled, holding well
+      - listitem:
+        - paragraph: Next Friday Fri 1 Jan
+        - list:
+          - listitem: Lines and spaces Recalled, holding well
+  - region "Keep this garden":
+    - heading "Keep this garden" [level=2]
+    - paragraph: "It lives in this browser only. Your private garden link opens it on another device. Keep the link to yourself: anyone who has it can use your garden."
+    - button "Copy your garden link"
+    - status
+  - group: Demo clock
+- alert

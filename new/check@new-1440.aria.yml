@@ -1,0 +1,20 @@
+- banner:
+  - link "Skip to the check":
+    - /url: "#task-h"
+  - link "LearningTo":
+    - /url: /
+  - navigation "Main":
+    - link "Learn":
+      - /url: /learn
+    - link "Your garden":
+      - /url: /
+    - link "How skills grow":
+      - /url: /garden
+- main:
+  - heading "Nothing to check yet" [level=1]
+  - paragraph: Solve a concept once. Its first check opens no sooner than a day after you last practise it.
+  - link "Practise Lines and spaces":
+    - /url: /learn?concept=lines-spaces
+  - link "Back to your garden":
+    - /url: /
+- alert

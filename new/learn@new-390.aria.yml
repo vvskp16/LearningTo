@@ -1,0 +1,23 @@
+- banner:
+  - link "Skip to where you are":
+    - /url: "#coach-now"
+  - link "LearningTo":
+    - /url: /
+  - navigation "Main":
+    - link "Learn":
+      - /url: /learn
+    - link "Your garden":
+      - /url: /
+    - link "How skills grow":
+      - /url: /garden
+- main:
+  - heading "Learn" [level=1]
+  - log "Conversation":
+    - paragraph: What would you like to be able to do? Pick one and I'll show you the first piece of it.
+  - button "Read sheet music Name notes on the staff, read rhythms and key signatures."
+  - button "Mental addition Add two-digit numbers by grouping tens and ones."
+  - text: Write to the coach
+  - textbox "Write to the coach":
+    - /placeholder: Ask, or say what's next
+  - button "Send" [disabled]
+- alert
