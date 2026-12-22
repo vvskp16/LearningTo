@@ -45,6 +45,7 @@ from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..content.catalog import SKILLS, find_concept, get_skill
 from ..content.items import ConceptSpec, Item, SkillSpec, UnverifiedItem, generate_verified
+from ..content.slips import Slip, offers, slip_for
 from ..fsrs import Memory as FsrsMemory
 from ..fsrs import Rating, Scheduler, retrievability
 from ..models import Attempt, Bed, Learner, Memory, ServedItem
@@ -60,6 +61,12 @@ PRACTICE_AVOID_RECENT = 3
 DECISION_TIMES = ("next_due_at",)
 # Wrong picks after which a correct answer counts as found by elimination, not solved.
 ELIMINATION_TRIES = 2
+# How long Pause holds a recall nudge back.
+PAUSE = timedelta(days=7)
+# Removing a concept with fewer held checks than this asks the learner to confirm first: most learners drop
+# an item after one correct recall, which costs recall (Kornell & Bjork 2008; design-system "Nudge, never
+# force").
+SAFE_REMOVE_CHECKS = 2
 
 
 class LoopError(Exception):
@@ -155,6 +162,15 @@ class ConceptState:
     planted_at: datetime
     # Whether each check attempt's problem was fresh, by item id.
     fresh: dict[str, bool | None] = field(default_factory=dict)
+    # The named mistake behind the latest wrong answer since the last held check, if any.
+    slip: Slip | None = None
+
+    def resting(self, now: datetime) -> bool:
+        """Paused or removed by the learner's answer to a nudge: never due, so nothing asks about it."""
+        m = self.memory
+        if m is None:
+            return False
+        return m.removed_at is not None or (m.paused_until is not None and now < m.paused_until)
 
     def recall(self, now: datetime) -> float | None:
         if self.memory is None:
@@ -165,7 +181,12 @@ class ConceptState:
         return self.memory is not None and now - last_exposure(self.memory) >= MIN_CHECK_GAP
 
     def is_due(self, now: datetime) -> bool:
-        return self.memory is not None and self.can_check(now) and now >= self.memory.due_at
+        return (
+            self.memory is not None
+            and self.can_check(now)
+            and now >= self.memory.due_at
+            and not self.resting(now)
+        )
 
     def as_dict(self, now: datetime, ready: bool, suggested: bool) -> dict[str, Any]:
         m = self.memory
@@ -203,6 +224,15 @@ class ConceptState:
             "recall": self.recall(now),
             "can_check": self.can_check(now),
             "due": self.is_due(now),
+            # The learner's answer to a recall nudge: paused until a time, or removed from recall.
+            "paused_until": m.paused_until if m and m.paused_until and now < m.paused_until else None,
+            "removed": bool(m and m.removed_at),
+            # Removing asks first while the concept has held fewer than SAFE_REMOVE_CHECKS checks.
+            "remove_needs_confirm": bool(m and m.checks < SAFE_REMOVE_CHECKS),
+            # What the recall will aim at: the learner's last named mistake, never an answer.
+            "slip": None
+            if self.slip is None
+            else {"id": self.slip.id, "did": self.slip.did, "rule": self.slip.rule},
             "ready": ready,
             "suggested": suggested,
         }
@@ -231,9 +261,36 @@ def concept_states(
     if check_items:
         rows = session.execute(select(ServedItem.id, ServedItem.fresh).where(ServedItem.id.in_(check_items)))
         fresh = dict(rows.tuples().all())
+    slips = _last_slips(session, by_concept)
     return [
-        ConceptState(c, by_concept[c.id], memories.get(c.id), planted_at, fresh) for c in skill.concepts
+        ConceptState(c, by_concept[c.id], memories.get(c.id), planted_at, fresh, slips.get(c.id))
+        for c in skill.concepts
     ]
+
+
+def _last_slips(session: Session, by_concept: dict[str, list[Attempt]]) -> dict[str, Slip]:
+    """Each concept's latest wrong answer since its last held check, read as a named slip."""
+    wrong: dict[str, Attempt] = {}
+    for concept_id, attempts in by_concept.items():
+        for a in reversed(attempts):  # newest first
+            if a.kind == "check" and a.correct:
+                break  # a held check clears what came before it
+            if not a.correct and a.choice_id != DONT_KNOW:
+                wrong[concept_id] = a
+                break
+    if not wrong:
+        return {}
+    ids = {a.item_id for a in wrong.values()}
+    rows = session.execute(select(ServedItem.id, ServedItem.snapshot).where(ServedItem.id.in_(ids)))
+    snapshots = dict(rows.tuples().all())
+    found: dict[str, Slip] = {}
+    for concept_id, a in wrong.items():
+        choices = (snapshots.get(a.item_id) or {}).get("choices", [])
+        choice = next((c for c in choices if c["id"] == a.choice_id), None)
+        slip = slip_for(concept_id, choice and choice.get("why"))
+        if slip is not None:
+            found[concept_id] = slip
+    return found
 
 
 def skill_plot(session: Session, learner: Learner, skill: SkillSpec, now: datetime) -> dict[str, Any]:
@@ -325,12 +382,18 @@ def _served(session: Session, learner: Learner, concept_id: str) -> list[ServedI
 
 def pick_item(
     spec: ConceptSpec, avoid: set[str], last_seen: dict[str, datetime], rng: random.Random | None = None,
-    *, preferred_seed: int | None = None, tries: int = SEED_TRIES,
+    *, preferred_seed: int | None = None, tries: int = SEED_TRIES, aim: str | None = None,
 ) -> Item:
-    """A verified item whose surface is not in `avoid`; else the least recently seen one."""
+    """A verified item whose surface is not in `avoid`; else the least recently seen one.
+
+    With `aim` (a slip id), an unseen item that offers that trap among its wrong choices is preferred, and
+    the first unseen item is kept as the fallback. Freshness still comes first: an aimed item is never a
+    seen one when an unseen one exists.
+    """
     rng = rng or random.Random(secrets.randbits(32))
     now_floor = min(last_seen.values(), default=None) or datetime.min.replace(tzinfo=UTC)
     best: Item | None = None
+    unseen: Item | None = None
     for attempt in range(tries):
         seed = preferred_seed if attempt == 0 and preferred_seed is not None else rng.randrange(2**31)
         try:
@@ -338,10 +401,15 @@ def pick_item(
         except UnverifiedItem:
             continue  # never serve a problem whose key failed its second reading
         if item.surface not in avoid:
-            return item
+            if aim is None or offers(item, aim):
+                return item
+            unseen = unseen or item
+            continue
         # Every surface in `avoid` was seen before, so it has a last-seen time.
         if best is None or last_seen.get(item.surface, now_floor) < last_seen.get(best.surface, now_floor):
             best = item
+    if unseen is not None:
+        return unseen
     if best is None:
         raise LoopError("Could not write a verified problem.", "no-verified-item")
     return best
@@ -357,6 +425,7 @@ def _serve(
     *,
     preferred_seed: int | None = None,
     item: Item | None = None,
+    aim: str | None = None,
 ) -> ServedItem:
     history = _served(session, learner, spec.id)
     last_seen: dict[str, datetime] = {}
@@ -370,7 +439,7 @@ def _serve(
         # Never practise the problem an open check is waiting on.
         avoid |= {s.surface for s in history if s.purpose == "check" and s.resolved_at is None}
         tries = SEED_TRIES
-    item = item or pick_item(spec, avoid, last_seen, rng, preferred_seed=preferred_seed, tries=tries)
+    item = item or pick_item(spec, avoid, last_seen, rng, preferred_seed=preferred_seed, tries=tries, aim=aim)
     served = ServedItem(
         learner_id=learner.id,
         concept_id=spec.id,
@@ -540,10 +609,61 @@ def start_check(
         raise Conflict(
             "A check counts only a day or more after you last practised or saw the answer.", "too-soon"
         )
+    # Choosing Recall answers the nudge: a paused or removed concept comes back.
+    memory.paused_until = memory.removed_at = None
     if open_check is not None:
         return _view(session, open_check)
-    served = _serve(session, learner, spec, "check", now, rng)
+    found_slip = _last_slips(session, {concept_id: _attempts(session, learner, concept_id)}).get(concept_id)
+    served = _serve(session, learner, spec, "check", now, rng, aim=found_slip.id if found_slip else None)
     return _view(session, served)
+
+
+def _attempts(session: Session, learner: Learner, concept_id: str) -> list[Attempt]:
+    return list(
+        session.scalars(
+            select(Attempt)
+            .where(Attempt.learner_id == learner.id, Attempt.concept_id == concept_id)
+            .order_by(Attempt.at, Attempt.id)
+        ).all()
+    )
+
+
+def answer_nudge(
+    session: Session, learner: Learner, concept_id: str, action: str, now: datetime, *, confirm: bool = False
+) -> dict[str, Any]:
+    """Pause, remove or bring back a concept's recall nudges. Recall itself is `start_check`.
+
+    Nothing here touches evidence or the FSRS schedule: a paused or removed concept simply stops being due,
+    and coming back shows its true state, faded or not.
+    """
+    found = find_concept(concept_id)
+    if found is None:
+        raise NotFound("No such concept.", "concept-not-found")
+    skill, _ = found
+    memory = _memory(session, learner.id, concept_id)
+    if memory is None:
+        raise Conflict("Solve this concept once before it can be recalled.", "not-started")
+    if action == "pause":
+        memory.paused_until, memory.removed_at = now + PAUSE, None
+    elif action == "remove":
+        if memory.checks < SAFE_REMOVE_CHECKS and not confirm:
+            so_far = (
+                "You've recalled this once."
+                if memory.checks == 1
+                else "You haven't recalled this after a break yet."
+            )
+            raise Conflict(
+                f"{so_far} People who drop a concept this early tend to remember it less well later. "
+                "Remove it anyway?",
+                "confirm-remove",
+            )
+        memory.removed_at, memory.paused_until = now, None
+    elif action == "resume":
+        memory.paused_until = memory.removed_at = None
+    else:
+        raise LoopError("Choose pause, remove or resume.", "bad-action")
+    session.flush()
+    return skill_plot(session, learner, skill, now)
 
 
 def _load(session: Session, learner: Learner, item_id: str) -> ServedItem:

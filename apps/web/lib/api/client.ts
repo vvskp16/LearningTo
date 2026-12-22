@@ -1,6 +1,6 @@
 /** Thin fetch wrapper. Requests go to /api, which Next rewrites to the API server. */
 import { normalizeGarden } from "./garden";
-import type { ApiGarden, ApiPlot } from "./types";
+import type { ApiGarden, ApiPlot, NudgeAction } from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -50,6 +50,10 @@ export const api = {
   plant: (lid: string, skillId: string) =>
     call<ApiPlot>(`/learners/${lid}/beds`, { method: "POST", body: { skill_id: skillId } }),
   plot: (lid: string, skillId: string) => call<ApiPlot>(`/learners/${lid}/skills/${skillId}`),
+  /** Answer a recall nudge. Remove of a concept held fewer than two checks fails with code "confirm-remove"
+   * and the warning to show, until it is sent again with `confirm`. */
+  nudge: (lid: string, conceptId: string, action: NudgeAction, confirm = false) =>
+    call<ApiPlot>(`/learners/${lid}/concepts/${conceptId}/nudge`, { method: "POST", body: { action, confirm } }),
   advanceClock: (lid: string, days: number) =>
     call<{ offset_days: number; now: string }>(`/learners/${lid}/clock`, { method: "POST", body: { days } }),
 };

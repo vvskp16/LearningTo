@@ -1,0 +1,187 @@
+{
+  "reviewer": { "id": "visual-reviewer-pr22", "role": "visual-reviewer" },
+  "revision": "9735c2d",
+  "verdict": "Needs changes: walkthrough passed, 1 Major (paused and removed concepts still listed in Next checks as due 'Later today'), design 3.20 (quality 3, originality 3, craft 4, function 3), below the 3.5 bar.",
+  "browser": "No local browser in this session. Used the CI screens from branch ui-shots/pr-22, commit 'UI screens for PR #22 at 9735c2d38e6f404e69fee57aed887853cc3e413f' (real Chromium in CI), at .ui-shots/pr22/. No target image exists for these screens; no before shots compared.",
+  "imagesOpened": [
+    "growing/home@growing-1440-view.png",
+    "growing/home@growing-1440-full.png",
+    "growing/home@growing-1440~recall-remove-warning-view.png",
+    "growing/home@growing-1440~recall-paused-full.png",
+    "growing/home@growing-1440~keyboard-focus-view.png",
+    "growing/home@growing-390-view.png",
+    "growing/home@growing-390-full.png",
+    "growing/home@growing-390~recall-remove-warning-full.png",
+    "growing/home@growing-390~recall-paused-full.png",
+    "growing/skills-read-sheet-music@growing-1440~due-concept-nudge-view.png",
+    "growing/skills-read-sheet-music@growing-390~due-concept-nudge-full.png",
+    "growing/check@growing-1440-view.png",
+    "growing/check@growing-390-view.png",
+    "tour/home@growing-390-primary.png",
+    "design/calibration/2026-12-17-painted-tree.webp",
+    "design/calibration/2026-12-18-island-focused.webp",
+    "design/calibration/2026-12-18-daybreak-skill-page.webp"
+  ],
+  "reportsRead": [
+    "growing/report@growing.md",
+    "tour/home@growing-1440.md",
+    "tour/home@growing-390.md",
+    "tour/skills-read-sheet-music@growing-1440.md",
+    "tour/skills-read-sheet-music@growing-390.md"
+  ],
+  "walkthrough": {
+    "status": "passed",
+    "evidence": "Brief: growing learner on / wants to skip Bass clef notes this week and see what tripped them up on Note values before checking it. First action found: the 'Ready for recall' card directly under '2 checks ready' at 1440 (home@growing-1440-view.png); at 390 it is the third card, one scroll down, below 'All skills' (home@growing-390-full.png). Each due concept (Note values, Bass clef notes; plus Two-digit addition at 390) has Recall, 'Pause a week' and 'Remove'. Note values reads 'Last time you mixed up two note shapes. This recall asks about it.' with no rule or answer. Pause takes the concept off the list and the count drops ('1 check ready', 'Note values is paused until Tue 29 Dec.', home@growing-1440~recall-paused-full.png). Remove on a concept with no held check shows the warning with 'Remove anyway' and 'Keep it' first (home@growing-1440~recall-remove-warning-view.png, 390 too). 'Start N checks' is the only filled button on the page at both widths; the keyboard tour marks it as the only primary (Tab 17 at 1440, Tab 12 at 390) and every nudge control has a focus ring and a full accessible name ('Pause Bass clef notes a week'). The task finishes, but the Next checks card then contradicts the pause (UX-1)."
+  },
+  "findings": [
+    {
+      "id": "UX-1",
+      "severity": "major",
+      "heuristic": "1 Visibility of system status; 4 Consistency",
+      "title": "Paused (and removed) concepts stay in Next checks as due 'Later today'",
+      "route": "/, growing learner, 390 and 1440",
+      "observation": "After 'Pause a week' on Note values, the Ready for recall card says 'Note values is paused until Tue 29 Dec.' while the Next checks card on the same page lists Note values under 'Later today, Tue 22 Dec'. The same happens to Two-digit addition after it was paused at 390. Cause: nextCheckDays and nextCheckAt in apps/web/lib/home/today.ts (and checkIdle in lib/api/garden.ts) keep every concept with memory && !due and date it from checkOpensAt(memory), ignoring paused_until and removed. A removed concept's past due_at is clamped to now, so it would sit under 'Later today' indefinitely.",
+      "steps": "Seed growing, open /, choose 'Pause a week' on any Ready for recall row, read Next checks.",
+      "impact": "The learner who chose to skip a concept this week is told on the same screen that its check comes later today; after Remove, the concept never leaves the schedule. Undermines trust in the very choice the feature exists to offer, and the empty-state 'next check' wording can name a check that will never come.",
+      "evidence": ".ui-shots/pr22/growing/home@growing-1440~recall-paused-full.png (Next checks: 'Later today ... Note values'), .ui-shots/pr22/growing/home@growing-390~recall-paused-full.png (Two-digit addition), .ui-shots/pr22/growing/home@growing-1440-full.png (Two-digit addition 'Later today' after the 390 pause)",
+      "nextAction": "In nextCheckDays, nextCheckAt and checkIdle, skip removed concepts and date a paused one from max(checkOpensAt, paused_until), labelled as paused (e.g. 'Paused until Tue 29 Dec') or left out. Add a unit test for both, and an assertion in e2e/recall.spec.ts that Next checks does not show the paused concept as due today."
+    },
+    {
+      "id": "DS-1",
+      "severity": "major",
+      "heuristic": "8 Aesthetic and minimalist design",
+      "title": "Design score 3.20 is below the 3.5 bar",
+      "route": "/, growing learner",
+      "observation": "Quality 3, originality 3, craft 4, function 3 (reasons in design). The nudge is a fifth stacked white text card in the side column; it repeats the checks card with a second name ('Recall' vs 'Start N checks') and uses no plant, so words carry state the picture could carry.",
+      "impact": "Per the checklist a weighted score under 3.5 is a Major: the screen works but reads as another list of links rather than part of the garden.",
+      "evidence": ".ui-shots/pr22/growing/home@growing-1440-full.png, .ui-shots/pr22/growing/home@growing-390-full.png",
+      "nextAction": "Fix UX-1 (function), then consider UX-3: fold the per-concept Recall, Pause and Remove into the '2 checks ready' card under its primary button, each row with the concept's plant glyph as Next checks already does, so one card holds one fact."
+    },
+    {
+      "id": "UX-2",
+      "severity": "minor",
+      "heuristic": "1 Visibility; 3 User control",
+      "title": "Pause feedback lands at the bottom of the card, with no undo on home",
+      "observation": "After Pause the row disappears and the status line appears below the remaining nudges ('Two-digit addition is paused until Tue 29 Dec.' under Bass clef notes). 'Bring it back' exists only on the skill page.",
+      "impact": "Feedback is not where the learner was looking; an accidental pause needs a trip to the skill page to undo.",
+      "evidence": ".ui-shots/pr22/growing/home@growing-390~recall-paused-full.png",
+      "nextAction": "Show the message in the place the row was, with an inline 'Bring it back' (Undo) for the session."
+    },
+    {
+      "id": "UX-3",
+      "severity": "minor",
+      "heuristic": "4 Consistency; 8 Minimalism",
+      "title": "Two cards and two names for the same due concepts",
+      "observation": "'2 checks ready / Start 2 checks' and 'Ready for recall / Recall' list the same concepts; the act is called a check in one card and a recall in the other.",
+      "impact": "A learner may wonder whether Recall and a check are different things; each fact appears twice.",
+      "evidence": ".ui-shots/pr22/growing/home@growing-1440-view.png",
+      "nextAction": "One card: heading '2 ready for recall' (or keep 'checks' throughout), primary 'Start 2 checks', then the per-concept rows with Pause and Remove."
+    },
+    {
+      "id": "UX-4",
+      "severity": "minor",
+      "title": "At 390 Ready for recall sits below All skills; at 1440 it is under the checks card",
+      "observation": "Card order differs by width: 390 shows checks, All skills list, then Ready for recall below the first screen.",
+      "impact": "On a phone the nudge is one scroll away and separated from the checks it belongs to.",
+      "evidence": ".ui-shots/pr22/growing/home@growing-390-view.png, home@growing-390-full.png",
+      "nextAction": "Place Ready for recall directly after the checks card at every width (or merge as in UX-3)."
+    },
+    {
+      "id": "UX-5",
+      "severity": "minor",
+      "heuristic": "5 Error prevention",
+      "title": "Warning styles 'Remove anyway' stronger than 'Keep it', and its copy speaks of a single recall to someone with none",
+      "observation": "'Remove anyway' is a bordered secondary button, 'Keep it' a quiet link. With zero held checks the text reads 'You haven't recalled this after a break yet. People who stop after a single recall tend to remember less later.'",
+      "impact": "The destructive choice looks like the default; the reason given does not quite fit a learner who has never recalled it.",
+      "evidence": ".ui-shots/pr22/growing/home@growing-1440~recall-remove-warning-view.png",
+      "nextAction": "Give Keep it the bordered style and Remove anyway the quiet one; for zero checks say e.g. 'You haven't recalled this after a break yet. People who drop items this early tend to remember less later.'"
+    },
+    {
+      "id": "UX-6",
+      "severity": "minor",
+      "title": "Slip line is vague for the learner's 'what tripped me up' question",
+      "observation": "'Last time you mixed up two note shapes.' does not say which shapes.",
+      "impact": "The learner learns the kind of slip but not the specific confusion they asked about.",
+      "evidence": ".ui-shots/pr22/growing/home@growing-1440-view.png; apps/api/learningto_api/content/slips.py note-shape-mixup",
+      "nextAction": "Where the wrong choice names the shapes, say them ('mixed up a half note and a quarter note'); the correcting rule can stay after the check."
+    },
+    {
+      "id": "UX-7",
+      "severity": "minor",
+      "title": "Expected 409 for the remove warning is reported as a failure by ui-shot",
+      "observation": "report@growing.md lists 'Failures: HTTP 409 POST .../nudge' at 390 and 1440. The 409 is the confirm-remove step (loop.answer_nudge), not a fault.",
+      "impact": "The mechanical gate ('no 4xx') now fails on every run for this state, which trains readers to ignore it and can hide a real failure.",
+      "evidence": ".ui-shots/pr22/growing/report@growing.md",
+      "nextAction": "Return 200 with needs_confirm, or let ui-shot allow the documented confirm-remove code for that state only."
+    },
+    {
+      "id": "UX-8",
+      "severity": "minor",
+      "title": "CI state 'due-concept-nudge' captured a paused concept, not a due one",
+      "observation": "States share one seeded learner; recall-paused ran first, so the skill page capture shows Note values 'Recall paused ... Bring it back' and no due nudge. Bass clef notes (the due one) was not selected.",
+      "impact": "The skill page's due nudge has no screen evidence; it is covered only by e2e/recall.spec.ts on /skills/mental-addition.",
+      "evidence": ".ui-shots/pr22/growing/skills-read-sheet-music@growing-1440~due-concept-nudge-view.png, -390~due-concept-nudge-full.png",
+      "nextAction": "Select the concept with 'Check ready' in that state, and add a separate 'paused-concept' state for the Bring it back view."
+    }
+  ],
+  "behaviours": [
+    {
+      "id": "B1",
+      "status": "passed",
+      "evidence": "home@growing-1440-view.png and home@growing-390-full.png: 'Ready for recall' lists each due concept with Recall (secondary, outlined), 'Pause a week' and 'Remove'; 'Start N checks' is the only filled button. tour/home@growing-1440.md and -390.md mark only 'Start 1 check' as primary; 'Recall Bass clef notes' is a link (RecallNudge.tsx renders /check?concept=)."
+    },
+    {
+      "id": "B2",
+      "status": "passed",
+      "evidence": "home@growing-1440~recall-paused-full.png: Note values leaves the list and the count drops from 2 to 1 check; apps/api/tests/test_nudges.py test_pause_holds_the_nudge_back_for_a_week_then_it_returns (due list empty, /checks returns nothing-due, returns after 7 days). Note UX-1: Next checks still shows the paused concept as due later today."
+    },
+    {
+      "id": "B3",
+      "status": "passed",
+      "evidence": "home@growing-1440~recall-remove-warning-view.png and -390: warning with 'Remove anyway' and 'Keep it' before anything changes; test_nudges.py test_remove_warns_until_two_checks_have_held_and_keeps_the_evidence (409 confirm-remove, evidence kept) and test_remove_needs_no_warning_after_two_held_checks; apps/web/e2e/recall.spec.ts asserts the warning takes focus, Keep it returns focus to Remove, and Remove anyway shows 'Out of recall'."
+    },
+    {
+      "id": "B4",
+      "status": "passed",
+      "evidence": "skills-read-sheet-music@growing-1440~due-concept-nudge-view.png and -390: Note values tile reads 'Recall paused', detail reads 'Recall paused until Tue 29 Dec. Bring it back' (ResumeRecall in RecallNudge.tsx); e2e recall.spec.ts clicks Bring it back and gets the nudge again; test_nudges.py test_choosing_recall_brings_a_paused_concept_back."
+    },
+    {
+      "id": "B5",
+      "status": "passed",
+      "evidence": "home@growing-1440-view.png: 'Last time you mixed up two note shapes. This recall asks about it.' with no rule or answer; test_nudges.py test_recall_names_the_last_slip_and_the_check_offers_the_same_trap and test_the_slip_never_reaches_the_problem_screen. No CI screen shows a check opened from a slip (the captured /check was Bass clef notes, with no slip)."
+    },
+    {
+      "id": "B6",
+      "status": "passed",
+      "evidence": "apps/api/tests/test_nudges.py test_every_feedback_line_names_a_slip at 9735c2d; CI ran the API tests green on 9735c2d per the lead. Not rerun in this session."
+    }
+  ],
+  "design": {
+    "quality": {
+      "score": 3,
+      "why": "Calm and in the Daybreak paper look, and the planet still leads at 1440, but the nudge is a fifth stacked white text card that repeats the checks card; recall state is said in words with no plant, against the CAL-2 lesson that the picture carries the meaning."
+    },
+    "originality": {
+      "score": 3,
+      "why": "Naming the learner's last slip is a choice only this product would make; the surface is a generic card of rows with a button and two text links."
+    },
+    "craft": {
+      "score": 4,
+      "why": "Shared left edges, token colours, 44 px targets, focus rings on every control, no text under 13 px or AA failures; the warning panel is tidy. Feedback line lands at the card's foot and Remove anyway outweighs Keep it."
+    },
+    "function": {
+      "score": 3,
+      "why": "The task finishes from home at both widths and by keyboard, but after a pause the same page says the paused concept's check comes later today (UX-1), and check vs recall name one act twice."
+    },
+    "weighted": 3.2,
+    "calibration": "CAL-1, CAL-2, CAL-3, CAL-4",
+    "prediction": "Fail until fixed, like CAL-3: the look is calm, but a word Major (Next checks contradicting Pause) and a text card where plants could carry the state would draw 'fix the Majors' before a push.",
+    "founderPrediction": "Fail until fixed, like CAL-3: calm look, but Next checks contradicting Pause and a duplicated text card would draw 'fix the Majors' first."
+  },
+  "notVerified": [
+    "No local browser: the task was judged from CI screens and the CI keyboard tour, not walked live.",
+    "API and e2e tests not rerun here; relied on CI passing on 9735c2d.",
+    "No screen of the skill page's due nudge (UX-8) or of a check aimed at a slip.",
+    "No lapsed-seed screens were in the CI set."
+  ]
+}

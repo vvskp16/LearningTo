@@ -1,0 +1,24 @@
+{
+  "depth": "substantive",
+  "goal": "Build the founder's agreed recall-nudge decisions (2026-12-22): a nudge offers Recall, Pause and Remove, warns before removing a concept recalled at most once, and aims the recall at the learner's last named mistake.",
+  "success": "A growing learner with a concept ready for recall sees it on home and on the skill page with Recall, Pause a week and Remove; pausing or removing takes it off the due list until they bring it back; the nudge names their last slip and the check it opens offers that same trap.",
+  "lead": {
+    "id": "lead",
+    "skills": [
+      ".agents/skills/api-engineering/SKILL.md",
+      ".agents/skills/web-engineering/SKILL.md",
+      ".agents/skills/product-design/SKILL.md"
+    ]
+  },
+  "reviewRole": "visual-reviewer",
+  "behaviours": [
+    { "id": "B1", "check": "Home for the growing seed shows a 'Ready for recall' card listing each due concept with Recall (a link to /check?concept=...), 'Pause a week' and 'Remove', and the Today card keeps the only filled primary button." },
+    { "id": "B2", "check": "Pausing a due concept removes it from the due list and the check queue for seven days, then it returns (API test test_pause_holds_the_nudge_back_for_a_week_then_it_returns)." },
+    { "id": "B3", "check": "Remove on a concept with fewer than two held checks shows the warning first; 'Keep it' returns focus to Remove and changes nothing; 'Remove anyway' takes it out of recall and keeps its evidence (API test and e2e recall.spec.ts)." },
+    { "id": "B4", "check": "A paused or removed concept's skill page says so with 'Bring it back', which returns it to recall; choosing Recall also brings it back." },
+    { "id": "B5", "check": "The nudge names the learner's last slip ('Last time you ...') without showing the correcting rule or any answer, and the check it opens offers the same trap among its choices (API test test_recall_names_the_last_slip_and_the_check_offers_the_same_trap)." },
+    { "id": "B6", "check": "Every wrong-choice feedback line from every generator maps to a named slip (API test test_every_feedback_line_names_a_slip)." }
+  ],
+  "branches": [],
+  "noParallelWorkReason": "The founder agreed the design in review; the API contract and the two UI surfaces depend on each other, so one lead writes both. Independent judgement comes from the visual reviewer on the CI screens."
+}

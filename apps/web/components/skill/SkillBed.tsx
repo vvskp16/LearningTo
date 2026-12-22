@@ -7,6 +7,7 @@ import { Loading, Problem } from "@/components/app/States";
 import { Plant } from "@/components/plant/Plant";
 import { StageIcon } from "@/components/tree/StageGlyph";
 import { CheckLog } from "@/components/skill/CheckLog";
+import { RecallNudge, ResumeRecall, type NudgeDone } from "@/components/recall/RecallNudge";
 import { api, ApiError } from "@/lib/api/client";
 import { useLearner } from "@/lib/api/learner";
 import { plantFor } from "@/lib/api/plant";
@@ -21,6 +22,7 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
   const [plot, setPlot] = useState<ApiPlot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(initial);
+  const [said, setSaid] = useState<{ message: string; conceptId: string } | null>(null);
   const detailRef = useRef<HTMLElement>(null);
 
   const load = useCallback(
@@ -107,6 +109,12 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
           now={now}
           hasPrimary={plot.due_count > 0}
           plant={plot.planted || !learnerId ? null : { learnerId, skillId }}
+          learnerId={learnerId}
+          said={said?.conceptId === concept.id ? said : null}
+          onNudge={(done: NudgeDone) => {
+            setPlot(done.plot);
+            setSaid({ message: done.message, conceptId: done.concept.id });
+          }}
         />
       </div>
     </main>
@@ -185,6 +193,9 @@ function Detail({
   now,
   hasPrimary,
   plant,
+  learnerId,
+  said,
+  onNudge,
 }: {
   innerRef: React.RefObject<HTMLElement | null>;
   concept: ApiConcept;
@@ -194,6 +205,10 @@ function Detail({
   hasPrimary: boolean;
   /** Set while the skill isn't planted: the one button plants it and opens practice, so there is no second gate. */
   plant: { learnerId: string; skillId: string } | null;
+  learnerId: string | null;
+  /** What the learner's last nudge choice did, announced once; the panel itself shows the new state. */
+  said: { message: string } | null;
+  onNudge: (done: NudgeDone) => void;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -239,9 +254,15 @@ function Detail({
             </button>
             {plantError && <p role="alert" className="text-sm text-attn">{plantError}</p>}
           </>
+        ) : concept.due && learnerId ? (
+          <RecallNudge concept={concept} learnerId={learnerId} primary={!hasPrimary} onDone={onNudge} />
         ) : (
-          <Link href={action.href} className={cls}>{action.label}</Link>
+          <>
+            <Link href={action.href} className={cls}>{action.label}</Link>
+            {learnerId && <ResumeRecall concept={concept} learnerId={learnerId} onDone={onNudge} />}
+          </>
         )}
+        <p role="status" className="sr-only">{said?.message}</p>
         {hasChecks && <CheckLog concept={concept} now={now} />}
       </div>
     </aside>

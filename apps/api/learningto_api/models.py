@@ -129,6 +129,10 @@ class Memory(Base):
     due_at: Mapped[datetime] = mapped_column(UTCDateTime())
     checks: Mapped[int] = mapped_column(Integer, default=0)
     lapses: Mapped[int] = mapped_column(Integer, default=0)
+    # The learner's answer to a recall nudge (design-system "Nudge, never force"). While paused or removed
+    # the concept is never due, so no nudge or check asks about it; its evidence and FSRS state are kept.
+    paused_until: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    removed_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
 
 class CoachSession(Base):
