@@ -332,12 +332,13 @@ for (const size of SIZES) {
         if (route.request().method() === "POST") await new Promise((done) => setTimeout(done, 1500));
         await route.continue();
       });
-      const conversation = page.getByRole("log", { name: "Conversation" });
-      const helps = await conversation.getByRole("region", { name: "Help" }).count();
+      // Help for the open problem shows in the conversation on phones and beside it on laptops, so count both.
+      const helpShown = page.locator("main").getByRole("region", { name: "Help" });
+      const helps = await helpShown.count();
       await hint(page).first().dblclick();
-      await expect(conversation.getByRole("region", { name: "Help" })).toHaveCount(helps + 1);
+      await expect(helpShown).toHaveCount(helps + 1);
       await page.waitForLoadState("networkidle");
-      await expect(conversation.getByRole("region", { name: "Help" })).toHaveCount(helps + 1);
+      await expect(helpShown).toHaveCount(helps + 1);
 
       const menu = page.getByRole("button", { name: /^Help with each problem/ });
       await menu.click();
