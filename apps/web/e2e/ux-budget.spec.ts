@@ -72,7 +72,7 @@ async function measure(page: Page): Promise<Measure> {
       checkInView: check ? whole(check, dockTop) : null,
       choicesInView: fieldset ? whole(fieldset, dockTop) : null,
       inputInView: whole(document.querySelector(".coach-say")),
-      frameTop: Math.round(frame?.getBoundingClientRect().top ?? 0),
+      frameTop: Math.round(frame?.getBoundingClientRect().top ?? 0) + 0, // + 0 turns -0 into 0
       helpPanel: Array.from(document.querySelectorAll('[role="group"]')).some(
         (g) => g.getAttribute("aria-labelledby") && /Help with each problem/.test(g.textContent ?? "") && shown(g) && !g.closest(".coach-help-menu"),
       ),
@@ -209,7 +209,9 @@ for (const size of SIZES) {
       await pick(page, true);
       const before = await record(page, "picked");
       await page.getByRole("button", { name: "Check answer" }).click();
-      await expect(page.getByRole("button", { name: "Next one" })).toBeVisible();
+      // After two alone in a row the coach suggests a break: "One more of these" takes Next one's place.
+      const next = page.getByRole("button", { name: /^(Next one|One more of these)$/ });
+      await expect(next).toBeVisible();
       const m = await record(page, "after Check");
       expect(m.primary).toBe(1);
       expect(m.actions.length, m.actions.join(", ")).toBeLessThanOrEqual(2);
@@ -217,12 +219,12 @@ for (const size of SIZES) {
       expect(m.long).toEqual([]);
       await expect(page.getByText(/^Next check opens/)).toBeHidden();
       steady(m, before);
-      await page.getByRole("button", { name: "Next one" }).click();
+      await next.click();
       await expect(live(page).getByRole("heading", { level: 2 })).toBeVisible();
-      const next = await record(page, "after Next one");
-      steady(next, m);
-      expect(next.choicesInView).toBe(true);
-      expect(next.checkInView).toBe(true);
+      const after = await record(page, "after Next one");
+      steady(after, m);
+      expect(after.choicesInView).toBe(true);
+      expect(after.checkInView).toBe(true);
     });
 
     test("A6 a wrong answer: a short reply, the problem kept, the page steady", async ({ page }) => {

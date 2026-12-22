@@ -298,7 +298,7 @@ class Talk:
     def greet(self) -> None:
         garden = loop.garden(self.session, self.learner, self.now)
         if not garden["beds"]:
-            self.tell("What would you like to be able to do? Pick one to start.")
+            self.tell("What would you like to be able to do?")
             # One primary: the first skill, so a first-time learner has one obvious place to start.
             self.row.moves = [
                 _move(s["title"], "plant", primary=i == 0, detail=s["summary"], skillId=s["id"])
