@@ -29,6 +29,17 @@ async function start(page: Page) {
   await expect(live(page).getByRole("heading", { level: 2 })).toBeVisible();
 }
 
+const SHORT: Record<string, string> = { "Show me one first": "Worked example", "Start me off": "Key idea", "On my own": "No help" };
+const helpMenu = (page: Page) => page.getByRole("button", { name: /^Help with each problem/ });
+
+/** Choose a help level from the menu inside the input (UX pass 2026-12-22), and wait for it to show as chosen. */
+async function setHelp(page: Page, level: string) {
+  const group = page.getByRole("group", { name: "Help with each problem" });
+  if (!(await group.isVisible())) await helpMenu(page).click();
+  await group.getByRole("button", { name: level }).click();
+  await expect(helpMenu(page)).toHaveAccessibleName(`Help with each problem: ${SHORT[level]}`);
+}
+
 async function advanceDays(page: Page, days: number) {
   const learner = await page.evaluate(() => localStorage.getItem("learningto.learner"));
   expect((await page.request.post(`/api/learners/${learner}/clock`, { data: { days } })).ok()).toBe(true);
@@ -39,20 +50,18 @@ test("a new learner is shown one, solves one alone, and help steps back", async 
   page.on("pageerror", (error) => exceptions.push(error.message));
   await start(page);
   await expect(page.getByRole("heading", { level: 1, name: "Two-digit addition" })).toBeVisible();
-  await expect(thread(page).getByRole("region", { name: "Worked example" })).toBeVisible();
-  const setting = page.getByRole("group", { name: "Help with each problem" });
-  await expect(setting.getByRole("button", { name: "Show me one first" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("region", { name: "Worked example" })).toBeVisible();
+  await expect(helpMenu(page)).toHaveAccessibleName("Help with each problem: Worked example");
 
   await pick(page, (label, right) => label === right);
   await expect(thread(page).getByText("Solved on your own")).toBeVisible();
-  await expect(setting.getByRole("button", { name: "On my own" })).toHaveAttribute("aria-pressed", "true");
+  await expect(helpMenu(page)).toHaveAccessibleName("Help with each problem: No help");
   await page.getByRole("button", { name: "Next one" }).click();
   await expect(live(page).getByRole("heading", { level: 2 })).toBeFocused();
 
   // The learner's own choice applies at once, and a reload resumes the same conversation.
-  await setting.getByRole("button", { name: "Start me off" }).click();
-  await expect(setting.getByRole("button", { name: "Start me off" })).toHaveAttribute("aria-pressed", "true");
-  await expect(thread(page).getByRole("region", { name: "Help" })).toHaveCount(1);
+  await setHelp(page, "Start me off");
+  await expect(page.getByRole("region", { name: "Help", exact: true })).toHaveCount(1);
   const figure = await live(page).getByText(/^\d+ \+ \d+$/).innerText();
   await page.reload();
   await expect(live(page).getByText(figure)).toBeVisible();
@@ -77,23 +86,16 @@ test("changing help back and forth leaves one line for the latest choice (founde
   await start(page);
   await pick(page, (label, right) => label === right);
   await expect(thread(page).getByText("Solved on your own")).toBeVisible();
-  const setting = page.getByRole("group", { name: "Help with each problem" });
-  for (const name of ["Show me one first", "Start me off", "Show me one first", "Start me off", "On my own"]) {
-    await setting.getByRole("button", { name }).click();
-    await expect(setting.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
-  }
+  for (const name of ["Show me one first", "Start me off", "Show me one first", "Start me off", "On my own"]) await setHelp(page, name);
   await expect(thread(page).getByText(/^The next one /)).toHaveCount(1);
   await expect(thread(page).getByText("The next one comes with no help. You can still ask for it.")).toBeVisible();
 
   // On an open problem too: one notice, and choosing "Show me one first" again adds no second example.
   await page.getByRole("button", { name: "Next one" }).click();
   await expect(live(page).getByRole("heading", { level: 2 })).toBeVisible();
-  const examples = await thread(page).getByRole("region", { name: "Worked example" }).count();
-  for (const name of ["Start me off", "On my own", "Start me off", "On my own", "Show me one first", "On my own", "Show me one first"]) {
-    await setting.getByRole("button", { name }).click();
-    await expect(setting.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
-  }
-  await expect(thread(page).getByRole("region", { name: "Worked example" })).toHaveCount(examples + 1);
+  const examples = await page.getByRole("region", { name: "Worked example" }).count();
+  for (const name of ["Start me off", "On my own", "Start me off", "On my own", "Show me one first", "On my own", "Show me one first"]) await setHelp(page, name);
+  await expect(page.getByRole("region", { name: "Worked example" })).toHaveCount(examples + 1);
   await expect(thread(page).getByText(/^(From the next one|No help from here|The worked example is above)/)).toHaveCount(1);
   // A reload shows the same conversation, with nothing added.
   const lines = await thread(page).locator(":scope > div").count();
@@ -101,7 +103,7 @@ test("changing help back and forth leaves one line for the latest choice (founde
   await expect(thread(page).locator(":scope > div")).toHaveCount(lines);
 });
 
-test("on a phone, picking an answer brings its button into view, and help can be changed by the input", async ({ page }) => {
+test("on a phone, picking an answer brings its button into view, and help can be changed from the input", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await start(page);
   await live(page).locator("fieldset label").first().click();
@@ -111,8 +113,7 @@ test("on a phone, picking an answer brings its button into view, and help can be
     return button.y + button.height <= dock.y;
   }).toBe(true);
   const figure = await live(page).getByText(/^\d+ \+ \d+$/).innerText();
-  await page.getByRole("button", { name: /Change/ }).click();
-  await page.getByRole("button", { name: "On my own" }).click();
+  await setHelp(page, "On my own");
   await expect(thread(page).getByText(/^From the next one, no help/)).toBeVisible();
   await expect(live(page).getByText(figure)).toBeVisible();
 });

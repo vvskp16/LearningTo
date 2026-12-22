@@ -298,20 +298,19 @@ class Talk:
     def greet(self) -> None:
         garden = loop.garden(self.session, self.learner, self.now)
         if not garden["beds"]:
-            self.tell(
-                "What would you like to be able to do? Pick one and I'll show you the first piece of it."
-            )
+            self.tell("What would you like to be able to do? Pick one to start.")
+            # One primary: the first skill, so a first-time learner has one obvious place to start.
             self.row.moves = [
-                _move(s["title"], "plant", detail=s["summary"], skillId=s["id"])
-                for s in garden["catalog"][:4]
+                _move(s["title"], "plant", primary=i == 0, detail=s["summary"], skillId=s["id"])
+                for i, s in enumerate(garden["catalog"][:4])
             ]
             return
         due, new = garden["due"], self._suggest(garden)
         if due:
-            count = "One check is" if len(due) == 1 else f"{len(due)} checks are"
             self.tell(
-                f"{count} ready. A check is one new question with no help, to see what you can still do"
-                " on your own."
+                "One check is ready: one question, no help."
+                if len(due) == 1
+                else f"{len(due)} checks are ready: one question each, no help."
             )
             names = [c["title"] for c in due]
             start = "Start the check" if len(due) == 1 else f"Start {len(due)} checks"
@@ -376,10 +375,7 @@ class Talk:
                 )
             ]
         elif self._is_due(concept_id):
-            self.tell(
-                f"A check on {spec.title} is ready: one new question, no help. Practising first moves it"
-                " to a day after you practise."
-            )
+            self.tell(f"A check on {spec.title} is ready: one question, no help.")
             self.row.moves = [
                 _move("Take the check", "check", primary=True, conceptId=concept_id),
                 _move("Practise first", "next"),
@@ -422,12 +418,8 @@ class Talk:
         self.row.active_item_id = None
         memory = self.row.concept_id and loop._memory(self.session, self.learner.id, self.row.concept_id)
         self.tell(
-            "Good place to stop. What you did is saved."
-            + (
-                f" A check on {self.title()} comes next, when there has been time to forget."
-                if memory
-                else ""
-            )
+            "Good place to stop, and your progress is saved."
+            + (" A check comes back once you've had time to forget." if memory else "")
         )
         self.row.moves = [_move("Carry on", "next")] if self.row.concept_id else []
 
@@ -687,10 +679,7 @@ class Talk:
         if correct:
             self.tell(f"You still had {self.title()}, with no help and no reminder.")
         else:
-            self.tell(
-                "This one has slipped for now. Everything you earned stays. A little practice"
-                " brings it back, and the next check comes a day after that."
-            )
+            self.tell("This one has slipped. What you earned stays, and a little practice brings it back.")
         moves = []
         if more:
             left = "Next check" if len(more) == 1 else f"Next check, {len(more)} left"
@@ -749,19 +738,13 @@ class Talk:
             "Try the next one on your own.",
         )[state["level"]]
         if served.outcome == "not-yet":
-            self.tell(
-                "Ruling out the others finds the answer without showing you know it. Read how it works,"
-                " then try a similar one."
-            )
+            self.tell("Ruling out the others found it, but that doesn't show you know it. Read how it works.")
         elif served.help_rung == len(HINT_LABELS):
             self.tell(f"You've now seen how this one goes from start to finish. {coming}")
         elif served.outcome == "with-help":
             self.tell(f"Solved, with some help along the way. {coming}")
         elif state["alone"] >= ENOUGH_ALONE:
-            self.tell(
-                "That's two in a row on your own. The useful test now is time: the check shows whether"
-                " it stayed, so this is a good moment for something else."
-            )
+            self.tell("Two in a row on your own. Time is the next test, so try something else.")
             self.row.moves = [
                 *([{**onward, "primary": True}] if onward else []),
                 _move("One more of these", "next", primary=not onward),

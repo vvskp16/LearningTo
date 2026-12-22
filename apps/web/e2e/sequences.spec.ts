@@ -19,6 +19,7 @@ import * as fc from "fast-check";
 const live = (page: Page) => page.locator("#coach-now");
 const thread = (page: Page) => page.getByRole("log", { name: "Conversation" });
 const LEVELS = ["Show me one first", "Start me off", "On my own"] as const;
+const SHORT = { "Show me one first": "Worked example", "Start me off": "Key idea", "On my own": "No help" } as const;
 const NOTICE = /^(The next one |From the next one|No help from here|The worked example is above)/;
 
 type Model = { errors: string[] };
@@ -79,14 +80,16 @@ class SetHelp implements fc.AsyncCommand<Model, Real> {
   constructor(readonly level: (typeof LEVELS)[number], readonly required = false) {}
   check = () => true;
   async run(model: Model, { page }: Real) {
+    // The setting is a menu inside the input (UX pass 2026-12-22). Checks are unaided, so it is not shown during one.
+    const menu = page.getByRole("button", { name: /^Help with each problem/ });
+    if (!needs(Number(await menu.isVisible()), this.required, `the help menu for "${this.level}"`)) return holdsTheRules(page, model);
     const setting = page.getByRole("group", { name: "Help with each problem" });
+    if (!(await setting.isVisible())) await menu.click();
     const button = setting.getByRole("button", { name: this.level });
-    // Checks are unaided, so the setting is not shown during one: nothing to press.
-    if (!needs(Number(await button.isVisible()), this.required, `the help level "${this.level}"`)) return holdsTheRules(page, model);
     const before = (await lines(page)).length;
     if ((await button.getAttribute("aria-pressed")) === "true") await button.click(); // already chosen: no request
     else await pressAndWait(page, () => button.click());
-    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(menu).toHaveAccessibleName(`Help with each problem: ${SHORT[this.level]}`);
     await holdsTheRules(page, model, before);
   }
   toString = () => `SetHelp(${this.level})`;

@@ -103,7 +103,7 @@ def test_solving_after_the_example_fades_it_and_two_alone_moves_on(client, learn
     snap = move(client, learner, "next")
     assert sum(t["kind"] == "example" for t in snap["turns"]) == 1
     snap = solve(client, learner, snap)
-    assert "two in a row on your own" in snap["turns"][-1]["text"]
+    assert "two in a row on your own" in snap["turns"][-1]["text"].lower()
 
 
 def test_two_misses_in_a_row_add_help_and_one_does_not(client, learner, talk):

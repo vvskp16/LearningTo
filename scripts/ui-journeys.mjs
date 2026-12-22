@@ -21,10 +21,10 @@ async function startLearning({ page, base }) {
   await page.locator("#coach-now h2").first().waitFor();
 }
 
-/** Choose a help level, on the panel beside the conversation or, on a phone, through the Change button. */
+/** Choose a help level from the menu inside the input (UX pass 2026-12-22). */
 async function setHelp({ page }, level) {
   const group = page.getByRole("group", { name: "Help with each problem" });
-  if (!(await group.first().isVisible())) await page.getByRole("button", { name: "Change" }).click();
+  if (!(await group.first().isVisible())) await page.getByRole("button", { name: /^Help with each problem/ }).click();
   await group.first().getByRole("button", { name: level }).click();
   await page.waitForLoadState("networkidle");
 }

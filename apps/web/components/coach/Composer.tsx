@@ -16,7 +16,7 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
   centred?: boolean;
   /** A failure, kept in view here because the thread may be scrolled anywhere. */
   notice: ReactNode;
-  /** The help setting on narrow screens, where there is no room beside the conversation. */
+  /** The help-level menu, inside the input's box like the chat apps' model menu. */
   support: ReactNode;
   moves: CoachMove[];
   solving: boolean;
@@ -43,6 +43,7 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
   );
   const say = (
     <form className="coach-say" onSubmit={(event) => { event.preventDefault(); if (text && !busy) onSay(text); }}>
+      {support}
       <label htmlFor="coach-say" className="sr-only">{solving ? "Type your answer or ask a question" : "Write to the coach"}</label>
       <input id="coach-say" ref={inputRef} type="text" value={draft} maxLength={LIMIT} autoComplete="off" enterKeyHint="send"
         placeholder={centred ? "Say what you'd like to learn" : solving ? "Answer, or ask about it" : "Ask, or say what's next"}
@@ -53,7 +54,6 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
   return (
     <div className={centred ? "coach-dock coach-dock-centre" : "coach-dock"}>
       {notice}
-      {support}
       {centred ? <>{say}{choices}</> : <>{choices}{say}</>}
       {draft.length >= LIMIT && <p role="status" className="text-ui text-attn">That&apos;s the most that fits, {LIMIT} characters. Anything after it was left out.</p>}
     </div>

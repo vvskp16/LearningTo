@@ -11,6 +11,7 @@ seeded, so a failure replays exactly.
 from __future__ import annotations
 
 import random
+import re
 
 from test_coach import raw, send, stored
 
@@ -37,8 +38,19 @@ def repeats(snap, after: int = 0) -> list[str]:
     return found
 
 
+MAX_WORDS = 25
+MAX_SENTENCES = 2
+
+
+def too_long(text: str) -> bool:
+    """A coach line a learner has to stop and read (UX pass 2026-12-22, T3 in .reviews/ux-pass/plan.json)."""
+    sentences = [s for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s]
+    return len(text.split()) > MAX_WORDS or len(sentences) > MAX_SENTENCES
+
+
 def test_random_clicking_never_repeats_a_line(client, clock):
     problems: dict[str, tuple[int, list[str]]] = {}
+    wordy: dict[str, int] = {}
     for seed in range(SEEDS):
         rnd = random.Random(seed)
         learner = client.post("/api/learners", json={}).json()["id"]
@@ -78,4 +90,9 @@ def test_random_clicking_never_repeats_a_line(client, clock):
                 snap = response.json()
                 for line in repeats(snap, mark):
                     problems.setdefault(line, (seed, steps[-6:]))
+                for t in snap["turns"]:
+                    if t["kind"] == "text" and t["role"] == "coach" and too_long(t["text"]):
+                        wordy.setdefault(t["text"], seed)
     assert problems == {}, problems
+    # Every coach line the sweep reaches is short: at most 25 words and 2 sentences.
+    assert wordy == {}, wordy
