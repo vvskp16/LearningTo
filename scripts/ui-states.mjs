@@ -9,11 +9,11 @@
 const focusRing = { name: "keyboard-focus", steps: [{ press: "Tab", times: 4 }] };
 
 export const STATES = {
-  // Today. From the top, nine Tabs pass the skip link and the header (logo, three links, Day, Night) and
-  // land on the hero mission's one action: Start N checks or Try a problem (Choose a skill for a new learner).
+  // Your garden (the island planet). Search, the list view, and keyboard focus past the skip link and the header.
   "/": [
-    { name: "search", steps: [{ role: "combobox", name: "Find a skill", do: "fill", value: "note" }] },
-    { name: "keyboard-focus", steps: [{ press: "Tab", times: 9 }] },
+    { name: "search", steps: [{ role: "combobox", name: "Search skills", do: "fill", value: "note" }] },
+    { name: "list-view", steps: [{ role: "button", name: "List" }] },
+    { name: "keyboard-focus", steps: [{ press: "Tab", times: 6 }] },
   ],
   // The conversation. Every state here records something for the learner (a served problem, a hint, a message).
   "/learn": [
@@ -25,13 +25,6 @@ export const STATES = {
       steps: [{ css: ".coach-dock button", wait: 900 }, { role: "button", name: "Give me a hint", wait: 900 }],
     },
     { name: "keyboard-focus", steps: [{ press: "Tab", times: 6 }] },
-  ],
-  "/tree": [
-    { name: "list-view", steps: [{ role: "button", name: "List" }] },
-    { name: "search", steps: [{ role: "combobox", name: "Search the skill tree", do: "fill", value: "note" }] },
-    // Tree view names areas "… , Area"; List view (the phone default) does not, so match the start only.
-    { name: "area-open", steps: [{ role: "button", name: /^Music\b/ }] },
-    focusRing,
   ],
   // The seeded new learner hasn't planted Read sheet music, so practice asks first and /check has nothing to answer.
   "/practice/treble-notes": [

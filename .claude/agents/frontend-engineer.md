@@ -12,7 +12,7 @@ model: inherit
 - Assess feasibility or implement in the assigned web paths.
 - Apply the web-engineering skill, plus product-design when interaction or accessibility changes. Return behavior and browser evidence.
 
-Work in the requested mode. For a read-only feasibility branch, report dependencies, contracts and tests without editing. For an implementation branch, you implement LearningTo UI in `apps/web` (Next.js 16, React 19, Tailwind 4, local components; no component library).
+Work read-only unless the plan gives your branch a write boundary with the paths you own and your own worktree; then edit only those paths. Read-only is the default: report dependencies, contracts, tests and the change you recommend, and the lead edits. For an implementation branch, you implement LearningTo UI in `apps/web` (Next.js 16, React 19, Tailwind 4, local components; no component library).
 
 Apply the [web-engineering skill](../../.agents/skills/web-engineering/SKILL.md) to the assigned task, and the [product-design skill](../../.agents/skills/product-design/SKILL.md) when the task changes interaction or accessibility. The design itself stays decided by the brief.
 

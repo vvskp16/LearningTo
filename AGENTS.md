@@ -21,7 +21,7 @@
 - Use the [role catalog](.agents/roles.json) to route work. Explicitly delegate independent branches to the named specialists and launch them before waiting on any one. If a named role is unavailable, pass its shared role file and the skills the task needs to a separate worker. Share the goal and acceptance condition, and reserve a separate reviewer for the integrated artifact.
 - Run the [workflow record checks](docs/architecture/development-agents.md#check-the-workflow-record) for substantive tasks. Review consequential assumptions before committing to the approach. Brief tasks use the short review in the review-work skill.
 
-- State the user's goal and one observable success condition before choosing how to build. Load the skills that apply, including any skill explicitly required by the workflow.
+- State the user's goal, one observable success condition and, for substantive work, the testable behaviours that make it done, before choosing how to build. Specialists read and advise by default; the lead edits. Load the skills that apply, including any skill explicitly required by the workflow.
 - Keep one lead responsible for the result. Give a separate reviewer a short brief with the outcome, constraints, artifact and expected evidence. Use a specialist reviewer when the domain has one. Keep detailed evidence in linked artifacts and make serious findings explicit before handoff.
 - Run the primary task from a fresh starting state. Fix and recheck what fails. When feedback challenges a decision, reproduce the reported issue, compare the evidence and either correct the work or explain why the decision still holds.
 

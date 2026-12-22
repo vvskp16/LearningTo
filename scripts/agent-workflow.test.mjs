@@ -11,6 +11,7 @@ const plan = {
   depth: "substantive",
   lead: { id: "lead", skills: [apiSkill] },
   reviewRole: "independent-reviewer",
+  behaviours: [{ id: "B1", check: "Retrying the same request leaves one saved turn." }],
   branches: [{
     id: "api", role: "backend-engineer", task: "Trace idempotency",
     deliverable: "Retry contract and evidence", boundary: "Read-only",
@@ -22,7 +23,10 @@ const handoff = {
   leadEvidence: "tests.md",
   results: [{ id: "api", agent: "api-worker", evidence: "api.md" }],
 };
-const review = { reviewer, revision: "v2", verification: { status: "passed", evidence: "test.log" }, findings: [] };
+const review = {
+  reviewer, revision: "v2", verification: { status: "passed", evidence: "test.log" }, findings: [],
+  behaviours: [{ id: "B1", status: "passed", evidence: "test.log#retry" }],
+};
 
 test("the role catalog resolves to both host registrations and its shared skills", () => {
   for (const [name, role] of Object.entries(catalog)) {
@@ -98,4 +102,22 @@ test("a revision change cannot inherit a passing check from an earlier revision"
   const followup = { reviewer, revision: "v2", dispositions: [] };
   const problems = checkHandoff(plan, { handoff, review: before, followup });
   assert.match(problems.join("\n"), /different revision needs its own passing verification/);
+});
+
+test("a plan lists testable behaviours, and the final review passes each one", () => {
+  assert.match(checkPlan({ ...plan, behaviours: [] }).join("\n"), /testable behaviours/);
+  assert.match(checkPlan({ ...plan, behaviours: [{ id: "B1" }] }).join("\n"), /unique ID and a check/);
+  const failing = { ...review, behaviours: [{ id: "B1", status: "failed", evidence: "test.log" }] };
+  assert.match(checkHandoff(plan, { handoff, review: failing }).join("\n"), /B1 needs a passing result/);
+  const missing = { ...review, behaviours: [] };
+  assert.match(checkHandoff(plan, { handoff, review: missing }).join("\n"), /no result for behaviour B1/);
+});
+
+test("specialists are read-only unless one branch names its paths and worktree", () => {
+  const writer = { ...plan.branches[0], id: "api-write", boundary: "Write apps/api" };
+  assert.match(checkPlan({ ...plan, branches: [writer] }).join("\n"), /paths it owns and its own worktree/);
+  const owned = { ...writer, paths: ["apps/api/"], worktree: "../lt-api" };
+  assert.deepEqual(checkPlan({ ...plan, branches: [owned] }), []);
+  const second = { ...owned, id: "api-write-2" };
+  assert.match(checkPlan({ ...plan, branches: [owned, second] }).join("\n"), /Only one specialist branch may write/);
 });

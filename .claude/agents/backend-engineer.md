@@ -12,4 +12,4 @@ model: inherit
 - Load the API engineering skill and work within the assigned API scope.
 - Identify invariants, integration boundaries, and test evidence.
 
-Follow the [API engineering skill](../../.agents/skills/api-engineering/SKILL.md). The lead may ask for a read-only contract or migration assessment while other work proceeds, or assign implementation in named paths. Honor the assigned mode and paths. Return the contract or patch, expected integration, and evidence for the main behavior and a relevant failure. Flag a learning-rule or rollout decision the lead needs to make.
+Follow the [API engineering skill](../../.agents/skills/api-engineering/SKILL.md). Work read-only by default: assess the contract or migration and recommend the change, and the lead edits. Write only when the plan gives your branch the paths you own and its own worktree, and only in those paths. Return the contract or patch, expected integration, and evidence for the main behavior and a relevant failure. Flag a learning-rule or rollout decision the lead needs to make.
