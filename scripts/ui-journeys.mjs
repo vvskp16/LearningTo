@@ -33,7 +33,9 @@ async function setHelp({ page }, level) {
 async function follow({ page }, name) {
   const menu = page.getByRole("button", { name: "Open the menu" });
   if (await menu.isVisible().catch(() => false)) await menu.click();
-  await page.getByRole("link", { name }).first().click();
+  // Only a link the learner can see, matched exactly: "Learn" must not match "LearningTo", nor a link in a closed drawer.
+  const exact = typeof name === "string";
+  await page.getByRole("link", { name, exact }).locator("visible=true").first().click();
   await page.waitForLoadState("networkidle");
 }
 
