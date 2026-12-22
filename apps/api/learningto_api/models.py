@@ -170,3 +170,20 @@ class CoachTurn(Base):
     kind: Mapped[str] = mapped_column(String(16))  # text | hint | example | task
     body: Mapped[dict[str, Any]] = mapped_column(JSON)
     at: Mapped[datetime] = mapped_column(UTCDateTime())
+
+
+class MapLink(Base):
+    """One link the learner built in their own map of a skill: `concept` builds on `builds_on`.
+
+    Guided building (design-system "Guided building, not building from scratch", 2026-12-22): the learner
+    connects the skill map's own parts, then compares. Links are the learner's claims, never evidence of
+    skill.
+    """
+
+    __tablename__ = "map_links"
+
+    learner_id: Mapped[str] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"), primary_key=True)
+    skill_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    concept_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    builds_on: Mapped[str] = mapped_column(String(64), primary_key=True)
+    at: Mapped[datetime] = mapped_column(UTCDateTime())

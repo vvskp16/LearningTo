@@ -8,6 +8,7 @@ import { Plant } from "@/components/plant/Plant";
 import { StageIcon } from "@/components/tree/StageGlyph";
 import { CheckLog } from "@/components/skill/CheckLog";
 import { RecallNudge, ResumeRecall, type NudgeDone } from "@/components/recall/RecallNudge";
+import { SkillMap } from "@/components/map/SkillMap";
 import { api, ApiError } from "@/lib/api/client";
 import { useLearner } from "@/lib/api/learner";
 import { plantFor } from "@/lib/api/plant";
@@ -82,6 +83,10 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
           )}
         </div>
       </section>
+
+      <div className="mt-6">
+        <SkillMap plot={plot} learnerId={learnerId} onPlot={setPlot} />
+      </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <ConceptList
