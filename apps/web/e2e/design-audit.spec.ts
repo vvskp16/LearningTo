@@ -208,7 +208,19 @@ for (const route of ROUTES) {
       await expect(page.locator("h1").first()).toBeVisible();
       await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
       await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(400);
+      // Measure the settled page: wait for entrance animations (fades, slides) to end, so a card caught
+      // half-faded-in is not read as low contrast. Endless ones (sway, spin) are left running.
+      await page.evaluate(() =>
+        Promise.race([
+          Promise.all(
+            document.getAnimations()
+              .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime ?? Infinity))
+              .map((a) => a.finished.catch(() => undefined)),
+          ),
+          new Promise((done) => setTimeout(done, 5000)),
+        ]),
+      );
+      await page.waitForTimeout(200);
 
       expect(errors, "1. script errors").toEqual([]);
       const findings = await page.evaluate(audit);

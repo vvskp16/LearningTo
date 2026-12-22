@@ -23,12 +23,26 @@ export function checkPlan(plan) {
   if (roles[plan?.reviewRole]?.kind !== "reviewer") {
     problems.push("Choose a separate reviewer role from the role catalog.");
   }
+  // Done is a list of testable behaviours agreed before building, each checked by the reviewer at handoff.
+  const behaviours = Array.isArray(plan?.behaviours) ? plan.behaviours : [];
+  if (!behaviours.length) {
+    problems.push("List the testable behaviours that make the task done (behaviours: [{ id, check }]).");
+  }
+  const behaviourIds = new Set();
+  for (const b of behaviours) {
+    if (!present(b?.id) || behaviourIds.has(b.id) || !present(b.check)) {
+      problems.push("Each behaviour needs a unique ID and a check someone else can run.");
+      continue;
+    }
+    behaviourIds.add(b.id);
+  }
   if (!Array.isArray(plan?.branches)) return [...problems, "Record a branches array."];
   if (!plan.branches.length && !present(plan.noParallelWorkReason)) {
     problems.push("Explain why this task has no independent specialist branch.");
   }
 
   const ids = new Set();
+  const writers = [];
   for (const branch of plan.branches) {
     if (!present(branch?.id) || ids.has(branch.id) || !present(branch.task) || !present(branch.deliverable)) {
       problems.push("Each branch needs a unique ID, scoped task, and deliverable.");
@@ -45,7 +59,18 @@ export function checkPlan(plan) {
         problems.push(`The lead must load ${skill} for ${branch.id}.`);
       }
     }
-    if (!present(branch.boundary)) problems.push(`${branch.id} needs a read-only or named write boundary.`);
+    if (!present(branch.boundary)) {
+      problems.push(`${branch.id} needs a read-only or named write boundary.`);
+    } else if (!/^read-only\b/i.test(branch.boundary.trim())) {
+      // One writer: specialists read and advise. A branch that writes names its paths and its own worktree.
+      writers.push(branch.id);
+      if (!Array.isArray(branch.paths) || !branch.paths.length || !present(branch.worktree)) {
+        problems.push(`${branch.id} writes, so it needs the paths it owns and its own worktree.`);
+      }
+    }
+  }
+  if (writers.length > 1) {
+    problems.push(`Only one specialist branch may write at a time; ${writers.join(", ")} all write. Make the rest read-only.`);
   }
   return problems;
 }
@@ -102,6 +127,16 @@ export function checkHandoff(plan, { handoff, review, followup }) {
     if (verified?.status !== "passed" || !present(verified.evidence)) {
       problems.push("A different revision needs its own passing verification and evidence.");
     }
+  }
+  // Every planned behaviour has a result from the reviewer on the final revision, and all of them passed.
+  const checked = new Map();
+  for (const record of [review, followup]) {
+    for (const r of Array.isArray(record?.behaviours) ? record.behaviours : []) if (present(r?.id)) checked.set(r.id, r);
+  }
+  for (const b of Array.isArray(plan.behaviours) ? plan.behaviours : []) {
+    const r = checked.get(b.id);
+    if (!r) problems.push(`The review has no result for behaviour ${b.id}.`);
+    else if (r.status !== "passed" || !present(r.evidence)) problems.push(`Behaviour ${b.id} needs a passing result with evidence.`);
   }
   return [...problems, ...checkReview(review, followup)];
 }

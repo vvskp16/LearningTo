@@ -231,8 +231,10 @@ function settle({ first, before, next, typed, opening }: {
     const target = wrong && !newProblem
       ? document.getElementById("coach-feedback")
       : turn ?? (newProblem ? document.getElementById(TASK_HEADING_ID) : null);
-    // Someone typing keeps the input, unless the control they used (Try again) has gone.
-    if (!opening && (!typed || document.activeElement === document.body)) target?.focus({ preventScroll: true });
+    // Someone typing keeps the input, unless the control they used (Try again) has gone. A learner who has moved
+    // to the input while the reply was on its way keeps it too, so a fast typist's Enter is never lost.
+    const typing = document.activeElement?.id === "coach-say";
+    if (!opening && !typing && (!typed || document.activeElement === document.body)) target?.focus({ preventScroll: true });
     if (checking) {
       window.scrollTo({ top: 0 });
       return;

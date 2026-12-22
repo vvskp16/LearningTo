@@ -27,7 +27,7 @@ Host documentation describes [Codex project subagents](https://developers.openai
 
 ## Work and dependencies
 
-The [agent-workflow skill](../../.agents/skills/agent-workflow/SKILL.md) supplies the lead’s procedure. For a feature that changes both the learner journey and persistence, the designer can test the journey, the backend engineer can bound the contract, and the lead can map acceptance cases at the same time. An implementation that needs the agreed contract waits for it. Prefer read-only parallel work until write ownership is clear. Two writers need disjoint paths or separate worktrees and a planned integration order.
+The [agent-workflow skill](../../.agents/skills/agent-workflow/SKILL.md) supplies the lead’s procedure. For a feature that changes both the learner journey and persistence, the designer can test the journey, the backend engineer can bound the contract, and the lead can map acceptance cases at the same time. An implementation that needs the agreed contract waits for it. Specialists work read-only by default: they read, test and advise, and the lead makes the edits. At most one specialist branch may write at a time, and it names the paths it owns and its own worktree; the plan check rejects anything else. Why: Cognition found that parallel writers make conflicting hidden decisions, while helpers that only read and a single writer work ([Multi-Agents: What's Actually Working](https://cognition.com/blog/multi-agents-working)).
 
 The lead receives the recommendation, highest-impact findings, and evidence links. Reviewers take the primary task from its start state and report serious findings. The lead joins the work and verifies the integrated result once per user task, then sends that revision for independent verification. For consequential decisions, use the same success condition in an early review of the assumption and in final review.
 
@@ -37,9 +37,9 @@ Keep one folder per substantive task under `.reviews/` and commit it with the ch
 
 | Command | Input and required result |
 | --- | --- |
-| `node scripts/agent-workflow.mjs plan <folder>` | A goal, success condition, lead, reviewer role and scoped branch assignments in `plan.json`. Give a reason if no branch can run independently. |
+| `node scripts/agent-workflow.mjs plan <folder>` | A goal, success condition, the testable behaviours that make it done, lead, reviewer role and scoped branch assignments in `plan.json`. Give a reason if no branch can run independently. |
 | `node scripts/agent-workflow.mjs build <folder>` | The plan is valid. For consequential work, a separate reviewer records that the riskiest assumption was reviewed and work can proceed in `early.json`. Run before committing to that approach. |
-| `node scripts/agent-workflow.mjs handoff <folder>` | The plan and early review pass, every planned specialist returned evidence, the lead verified the result, and an independent reviewer checked the same final revision with no unresolved serious findings. |
+| `node scripts/agent-workflow.mjs handoff <folder>` | The plan and early review pass, every planned specialist returned evidence, the lead verified the result, and an independent reviewer checked the same final revision, passed every planned behaviour with evidence, and left no unresolved serious finding. |
 
 A substantive plan can start like this:
 
@@ -56,6 +56,10 @@ A substantive plan can start like this:
     ]
   },
   "reviewRole": "visual-reviewer",
+  "behaviours": [
+    { "id": "B1", "check": "After a timed-out answer, Retry shows the same goal and the thread has one saved turn." },
+    { "id": "B2", "check": "Retrying the same request twice still leaves one saved turn (API test)." }
+  ],
   "branches": [
     {
       "id": "web",
@@ -89,6 +93,8 @@ Record lead verification and the specialist results in `handoff.json`:
   ]
 }
 ```
+
+**Done is agreed before building.** `behaviours` lists what must be true when the task is done, each as a check someone else can run. The reviewer records a result for each in `review.json` (or `followup.json` after fixes): `"behaviours": [{ "id": "B1", "status": "passed", "evidence": "retest.md#b1" }]`. Why: Anthropic's harness had builder and evaluator agree a list of testable behaviours before each sprint, each with a hard threshold ([Harness design for long-running apps](https://www.anthropic.com/engineering/harness-design-long-running-apps)).
 
 Use the existing [review record](../../.agents/skills/review-work/SKILL.md#review-record) for `review.json`, including `reviewer` with `id` and `role`, and the `revision` inspected. Add the same two fields to `followup.json` when a fix needs review. The latest inspected revision must match the handoff revision. A new revision needs its own passing verification and evidence in the follow-up. Use a commit or a named artifact snapshot that changes when the deliverable changes. Keep unresolved issues visible and retain the original report.
 

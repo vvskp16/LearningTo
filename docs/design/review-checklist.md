@@ -146,7 +146,7 @@ Use the [review brief](../../.claude/skills/ui-design-loop/SKILL.md#review-brief
 - For each finding include the route, viewport, learner state, steps, impact, next action and evidence. Use the heuristic number where it applies.
 - Link the mechanical report, note any gaps, and include the two target match numbers when applicable.
 
-Record the walkthrough, findings and design score in `review.json` before the lead changes the implementation. Include `reviewer` with `id` and `role`, and the `revision` inspected. Use lower-case severity values. An empty findings list is valid for a passed walkthrough.
+Record the walkthrough, findings, design score and, when the plan lists behaviours, a result for each in `review.json` before the lead changes the implementation. Include `reviewer` with `id` and `role`, and the `revision` inspected. Use lower-case severity values. An empty findings list is valid for a passed walkthrough.
 
 ```json
 {
