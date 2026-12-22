@@ -48,6 +48,12 @@ The **check** is the product's proof. Its success measure is 30-day unaided succ
 4. **Forgiving return.** Fading is shown gently and always paired with the way back. No streaks, no loss framing. *Evidence:* same notes, streaks and loss aversion.
 5. **The metaphor carries information.** Plants and the tree show real state (stage, health, due). Their value as a progress aid is a hypothesis under test, so they must never hide plain-language status.
 
+## Watch items (not rules)
+
+Watch items are research findings to test in a future redesign. They are neither approved nor proposed rules and bind no work.
+
+- **Shared control on the learner map (watch, 2026-12-22).** In [Long and Aleven 2017](https://link.springer.com/doi/10.1007/s11257-016-9186-6), an open learner model helped learning in the larger study only when students also shared control over which problem to do next. For LearningTo's learner map, that suggests letting the learner choose the next skill from two or three gaps the map highlights. It adds design complexity, so test it when the learner map or next-step flow is designed; until then it does not change principle 2 (one next step).
+
 ## Visual identity
 
 **Approved.**
