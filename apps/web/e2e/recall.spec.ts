@@ -26,8 +26,12 @@ test("a concept ready for recall can be paused, brought back and removed after a
   await page.goto("/learn");
   await page.getByRole("button", { name: /^Mental addition/ }).click();
   await expect(live(page).getByRole("heading", { level: 2 })).toBeVisible();
-  await pick(page, (label, right) => label !== right);
-  await pick(page, (label, right) => label === right);
+  const right = await answer(page);
+  await pick(page, (label, sum) => label !== sum);
+  await expect(live(page).getByText("Not yet.")).toBeVisible();
+  await page.getByRole("textbox").fill(right);
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Solved on a later try")).toBeVisible();
   const learner = await page.evaluate(() => localStorage.getItem("learningto.learner"));
   expect((await page.request.post(`/api/learners/${learner}/clock`, { data: { days: 14 } })).ok()).toBe(true);
 
