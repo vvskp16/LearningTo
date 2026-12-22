@@ -387,7 +387,7 @@ class Talk:
         else:
             if self.planted:
                 # One line, not two: what just happened and where it starts (review F1, 2026-12-22).
-                self.tell(f"{self.planted} is planted. Let's start with {_mid_sentence(spec.title)}.")
+                self.tell(f"{self.planted} is planted. First, {_mid_sentence(spec.title)}.")
             else:
                 self.tell(f"Let's work on {_mid_sentence(spec.title)}. {spec.summary}")
             self.serve()
