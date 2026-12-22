@@ -14,7 +14,7 @@ test("the map opens from the gauge, layers open on click, and built links are ch
   const mine = section.getByRole("figure", { name: "Your map" });
   await expect(skillMap.getByRole("button", { expanded: false })).toHaveCount(3);
   await skillMap.getByRole("button", { name: /^The staff/ }).click();
-  await expect(skillMap.getByText("Treble clef notes")).toBeVisible();
+  await expect(skillMap.getByText("Treble clef notes", { exact: true })).toBeVisible();
   await expect(mine.getByRole("button", { name: /^The staff/ })).toHaveAttribute("aria-expanded", "true");
 
   await section.getByRole("group", { name: "Build your links for a block" }).getByRole("button", { name: "The staff" }).click();
