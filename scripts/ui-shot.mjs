@@ -207,8 +207,13 @@ async function keyboardWalk(page, stops = 30) {
     const s = await page.evaluate(() => {
       const e = document.activeElement;
       if (!e || e === document.body) return null;
-      const cs = getComputedStyle(e);
-      const ring = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== "none";
+      const drawn = (el) => {
+        const cs = getComputedStyle(el);
+        return (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== "none";
+      };
+      // A field inside a box that rings itself with :focus-within (the Learn composer) shows its ring on the box.
+      const box = e.parentElement?.closest(":focus-within");
+      const ring = drawn(e) || (box && box !== document.body && box.contains(e) && box.matches("form, label, [role='group'], [role='search']") && drawn(box));
       const name = (e.getAttribute("aria-label") || e.innerText || e.getAttribute("placeholder") || e.tagName).trim().replace(/\s+/g, " ").slice(0, 30);
       return { name: `${e.tagName.toLowerCase()} "${name}"`, ring };
     });
