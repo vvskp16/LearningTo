@@ -1,18 +1,13 @@
 "use client";
 /**
- * A new learner's first step: what a first session is, then one card per skill,
- * each with its own Plant button that names the skill. There is no separate
- * choose-then-confirm step, so no button is ever shown disabled.
+ * A new learner's first step: one line on what a first session is, then one card per skill, each with its own Plant
+ * button that names the skill; the first is the screen's one primary action. There is no separate choose-then-confirm
+ * step, so no button is ever shown disabled.
  */
 import type { ApiCatalogSkill } from "@/lib/api/types";
 import { plural } from "@/lib/home/today";
 import { btn } from "@/lib/ui";
 
-const STEPS = [
-  ["Plant a skill", "Each skill is a handful of small ideas, called concepts, that you grow one at a time."],
-  ["Try its first concept, with help", "Hints are free. Nothing is marked against you."],
-  ["Come back the next day for a check", "One question, no help."],
-] as const;
 
 export function FirstSession({
   skills,
@@ -27,30 +22,11 @@ export function FirstSession({
   return (
     <section aria-labelledby="first-h" className="card @container">
       <h2 id="first-h" tabIndex={-1} className="scroll-mt-6 font-display text-2xl font-bold text-balance">Your first session</h2>
-      <ol className="mt-4 flex flex-col gap-3">
-        {STEPS.map(([title, detail], i) => (
-          <li key={title} className="flex gap-3">
-            <span
-              aria-hidden="true"
-              className={`grid size-7 shrink-0 place-items-center rounded-full border text-sm font-semibold ${
-                i === 0 ? "border-deck bg-deck text-on-deck" : "border-rule-strong text-ink-2"
-              }`}
-            >
-              {i + 1}
-            </span>
-            <span className="min-w-0">
-              <span className={`block ${i === 0 ? "font-semibold" : "font-medium text-ink-2"}`}>
-                <span className="sr-only">Step {i + 1}: </span>
-                {title}
-              </span>
-              <span className="block text-sm text-ink-2">{detail}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
+      {/* One line, not three numbered steps: the buttons below are the first step (review F3, 2026-12-22). */}
+      <p className="mt-2 text-ink-2">Plant a skill and try its first problem, with free hints. A one-question check comes the next day.</p>
 
       {skills.length > 0 && <ul className="mt-6 grid gap-3 @md:grid-cols-2" aria-label="Skills you can plant">
-        {skills.map((s) => {
+        {skills.map((s, i) => {
           const topics = s.areas.length;
           return (
             <li key={s.id} className="flex flex-col rounded-lg border border-rule p-4">
@@ -64,7 +40,8 @@ export function FirstSession({
                 type="button"
                 aria-disabled={busy}
                 onClick={() => !busy && onPlant(s.id)}
-                className={`${btn.secondary} mt-4 min-h-11 self-start text-base aria-disabled:cursor-wait`}
+                // One primary on the screen: the first skill, so a new learner sees where to start.
+                className={`${i === 0 ? btn.primary : btn.secondary} mt-4 min-h-11 self-start text-base aria-disabled:cursor-wait`}
               >
                 Plant {s.title}
               </button>

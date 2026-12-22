@@ -1,3 +1,4 @@
+import { appendFileSync, mkdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -55,7 +56,9 @@ async function measure(page: Page): Promise<Measure> {
     const newTurns = Array.from(document.querySelectorAll<HTMLElement>("[data-new]")).filter(
       (el) => !el.closest("#coach-now") && !el.closest("details:not([open])"),
     );
-    const said = newTurns.map((el) => el.innerText).join(" ");
+    // The reply to a wrong answer sits inside the live problem; it counts as coach words too (review F6).
+    const feedback = document.querySelector<HTMLElement>("#coach-now #coach-feedback");
+    const said = [...newTurns.map((el) => el.innerText), feedback?.innerText ?? ""].join(" ");
     const long = newTurns
       .flatMap((el) => Array.from(el.querySelectorAll<HTMLElement>("p, li")))
       .map((p) => p.innerText.trim())
@@ -80,11 +83,26 @@ async function measure(page: Page): Promise<Measure> {
   });
 }
 
+const NOTICE = /^(The next one |No help from here)/;
+
+/**
+ * Print one line per step into the CI log, with the width, and keep the same rows in test-results/ux-measure.jsonl,
+ * so a before and after can be read without rerunning anything (U1).
+ */
 async function record(page: Page, step: string) {
   const m = await measure(page);
-  test.info().annotations.push({ type: "measure", description: `${step}: ${JSON.stringify(m)}` });
-  console.log(`[ux-budget] ${test.info().title} | ${step} | ${JSON.stringify(m)}`);
+  const width = page.viewportSize()?.width ?? 0;
+  test.info().annotations.push({ type: "measure", description: `${width} ${step}: ${JSON.stringify(m)}` });
+  console.log(`[ux-budget] ${width}px | ${test.info().title} | ${step} | ${JSON.stringify(m)}`);
+  mkdirSync("test-results", { recursive: true });
+  appendFileSync("test-results/ux-measure.jsonl", `${JSON.stringify({ width, test: test.info().title, step, ...m })}\n`);
   return m;
+}
+
+/** Coach sentences in the conversation, to find any said twice. */
+async function sentences(page: Page) {
+  const lines = await page.getByRole("log", { name: "Conversation" }).locator('[id^="turn-"] p.leading-relaxed').allInnerTexts().catch(() => []);
+  return lines.flatMap((l) => l.split(/(?<=[.!?])\s+/)).map((x) => x.trim()).filter((x) => x.split(/\s+/).length > 2);
 }
 
 /** The page stays where it was: the sidebar (laptop) or phone bar doesn't move and the input is in view. */
@@ -144,6 +162,8 @@ for (const size of SIZES) {
       const problem = await record(page, "first problem");
       expect(problem.primary, "nothing to check until a choice is picked").toBe(0);
       expect(problem.actions.length).toBeLessThanOrEqual(2);
+      expect(problem.words, "coach words with the first problem (T3, review F1)").toBeLessThanOrEqual(40);
+      expect(problem.checkInView).toBe(true);
       // Clicks 2 and 3: pick, Check.
       await pick(page, true);
       expect((await record(page, "picked")).primary).toBe(1);
@@ -154,6 +174,14 @@ for (const size of SIZES) {
       if (size.width >= 1024) {
         await expect(page.locator("#app-side").getByRole("link", { name: /Two-digit addition/ })).toBeVisible();
       }
+      // Back stays in LearningTo: the garden, with the new skill and one way on (A1 back stress, review F4).
+      await page.goBack();
+      await expect(page).toHaveURL(/\/$/);
+      const home = await record(page, "back to the garden");
+      expect(home.primary, "one way on from the garden").toBe(1);
+      await page.goForward();
+      await expect(page).toHaveURL(/\/learn$/);
+      await expect(page.getByText("Solved on your own")).toHaveCount(1);
     });
 
     test("A2 a new problem: choices, Check and the input in view; two actions beside it; no help panel", async ({ page }) => {
@@ -190,16 +218,23 @@ for (const size of SIZES) {
       await growing(page);
       const before = await record(page, "before");
       const menu = page.getByRole("button", { name: /^Help with each problem/ });
-      for (const level of ["Start me off", "On my own", "Start me off", "On my own", "Start me off"]) {
+      // The founder's kind of sequence, every level and back again (escape E-1, review F2).
+      for (const level of ["Start me off", "On my own", "Start me off", "Show me one first", "On my own", "Show me one first", "Start me off"]) {
         await menu.click();
         await page.getByRole("group", { name: "Help with each problem" }).getByRole("button", { name: level }).click();
         await page.waitForLoadState("networkidle");
       }
       const m = await record(page, "after five changes");
       expect(m.helpPanel).toBe(false);
-      const notices = await page.getByRole("log", { name: "Conversation" }).getByText(/^(The next one |From the next one|No help from here|The worked example is above)/).allInnerTexts();
+      const notices = await page.getByRole("log", { name: "Conversation" }).getByText(NOTICE).allInnerTexts();
       expect(notices.length).toBeLessThanOrEqual(1);
       for (const n of notices) expect(n.split(/\s+/).length).toBeLessThanOrEqual(12);
+      const said = await sentences(page);
+      expect(said.filter((x, i) => said.indexOf(x) !== i), "a sentence said twice").toEqual([]);
+      await expect(page.getByRole("region", { name: "Worked example" })).toHaveCount(1);
+      await page.reload();
+      await expect(live(page).getByRole("heading", { level: 2 })).toBeVisible();
+      await expect(page.getByRole("log", { name: "Conversation" }).getByText(NOTICE)).toHaveCount(notices.length);
       expect(m.checkInView).toBe(true);
       steady(m, before);
     });
@@ -265,19 +300,58 @@ for (const size of SIZES) {
     });
 
     test("A8 Recent fills as soon as a concept opens, and opens it where it was left", async ({ page }) => {
-      test.skip(size.width < 1024, "the sidebar is a drawer on phones; the laptop run checks the list");
       await page.goto("/learn");
       await page.getByRole("button", { name: /^Mental addition/ }).click();
       await expect(live(page).getByRole("heading", { level: 2 })).toBeVisible();
-      const recent = page.locator("#app-side").getByRole("region", { name: "Recent" });
+      // On a phone the sidebar is the drawer behind the menu button (review F5: this ran at 1440 only).
+      const menu = page.getByRole("button", { name: "Open the menu" });
+      const phone = size.width < 1024;
+      const side = phone ? page.getByRole("dialog", { name: "LearningTo" }) : page.locator("#app-side");
+      if (phone) await menu.click();
+      const recent = side.getByRole("region", { name: "Recent" });
       await expect(recent.getByRole("link", { name: /Two-digit addition/ })).toBeVisible();
+      if (phone) await page.keyboard.press("Escape");
       const before = await record(page, "problem open");
-      await page.locator("#app-side").getByRole("link", { name: "Your garden" }).click();
+      if (phone) await menu.click();
+      await side.getByRole("link", { name: "Your garden" }).click();
       await expect(page).toHaveURL(/\/$/);
+      if (phone) await menu.click();
       await recent.getByRole("link", { name: /Two-digit addition/ }).click();
       await expect(live(page).getByRole("heading", { level: 2 })).toBeVisible();
       const m = await record(page, "back from Recent");
       steady(m, before);
+      if (!phone) await expect(recent.getByRole("link", { name: /Two-digit addition/ })).toHaveCount(1);
+    });
+
+    test("slow network: a second press is ignored, and help shows it is saving (stress sets, review F5)", async ({ page }) => {
+      await growing(page);
+      // Every answer, hint and help change now takes 1.5 s, as on a slow phone connection.
+      await page.route("**/api/**", async (route) => {
+        if (route.request().method() === "POST") await new Promise((done) => setTimeout(done, 1500));
+        await route.continue();
+      });
+      const conversation = page.getByRole("log", { name: "Conversation" });
+      const helps = await conversation.getByRole("region", { name: "Help" }).count();
+      await hint(page).first().dblclick();
+      await expect(conversation.getByRole("region", { name: "Help" })).toHaveCount(helps + 1);
+      await page.waitForLoadState("networkidle");
+      await expect(conversation.getByRole("region", { name: "Help" })).toHaveCount(helps + 1);
+
+      const menu = page.getByRole("button", { name: /^Help with each problem/ });
+      await menu.click();
+      await page.getByRole("group", { name: "Help with each problem" }).getByRole("button", { name: /On my own/ }).click();
+      await expect(menu).toHaveAttribute("aria-busy", "true");
+      await expect(menu).not.toHaveAttribute("aria-busy", "true", { timeout: 10_000 });
+
+      const solved = await conversation.getByText(/^Solved/).count();
+      await pick(page, true);
+      await page.getByRole("button", { name: "Check answer" }).dblclick();
+      await expect(conversation.getByText(/^Solved/)).toHaveCount(solved + 1, { timeout: 10_000 });
+      await page.waitForLoadState("networkidle");
+      await expect(conversation.getByText(/^Solved/)).toHaveCount(solved + 1);
+      const m = await record(page, "after a slow double Check");
+      expect(m.primary).toBe(1);
+      steady(m, m);
     });
   });
 }

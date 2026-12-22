@@ -76,14 +76,15 @@ export function Turn({ turn, now, narrow = false }: { turn: CoachTurn; now: numb
     return (
       <section aria-label="Worked example" className={`grid max-w-2xl gap-x-8 gap-y-3 rounded-lg bg-help-bg px-4 py-4 ${narrow ? "" : "sm:grid-cols-[auto_minmax(0,1fr)] sm:px-5"}`}>
         <div className={narrow ? "" : "sm:w-56"}>
-          <p className="font-semibold text-help">Here is one worked out</p>
+          <p className="font-semibold text-help">Worked example</p>
           <p className="mt-1 text-ink">{turn.prompt}</p>
           <div className="mt-2"><Figure kind={turn.figure_kind} figure={turn.figure} /></div>
         </div>
         <div>
           <p className="font-semibold text-ink">{turn.idea.title}</p>
           <Steps steps={[...turn.idea.steps, ...turn.steps]} />
-          <p className="mt-3 text-ink">Answer: <strong className="font-semibold">{turn.answer}</strong></p>
+          {/* Say the answer once: when the last step already ends on it, a separate line only repeats it. */}
+          {!endsOn(turn.steps.at(-1), turn.answer) && <p className="mt-3 text-ink">Answer: <strong className="font-semibold">{turn.answer}</strong></p>}
         </div>
       </section>
     );
@@ -156,4 +157,11 @@ function Mark({ task }: { task: Task }) {
       {kind === "flower" && <>{[0, 72, 144, 216, 288].map((turn) => <ellipse key={turn} className="petal" cx="0" cy="-6.5" rx="4" ry="5.5" transform={`rotate(${turn})`} />)}<circle className="heart" r="3" /></>}
     </svg>
   );
+}
+
+/** Whether a step's last word is the answer ("… = 75." for 75), so the example need not state it again. */
+export function endsOn(step: string | undefined, answer: string): boolean {
+  if (!step) return false;
+  const last = step.trim().replace(/[.!]$/, "").split(/\s+/).at(-1);
+  return last === answer;
 }

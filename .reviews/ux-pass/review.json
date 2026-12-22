@@ -1,0 +1,289 @@
+{
+  "reviewer": {
+    "id": "breaker-ux-1",
+    "role": "breaker"
+  },
+  "revision": "deb94c8",
+  "walkthrough": {
+    "status": "failed",
+    "evidence": "Watched all six CI break recordings frame by frame (frames under /home/claude/frames-review/) and read ux-budget-after.log and the specs that print it; ran apps/api tests/test_repeats.py and test_coach.py locally (83 passed). Core gains hold: 3 clicks from first screen to a checked answer, one help menu in the input, one escalating hint, Check and input in view, no page jump, Recent fills at once. Fails: help lines still pile up on an open problem (F2), 61 coach words on the first problem (F1), Home for a new learner unchanged (F3), Back after the first problem likely leaves the app (F4), slow-network and several stress cases untested (F5), and the measurement has blind spots (F6). Krug: obvious first action yes on /learn, no on Home (F3); scanning weakened by help lines and a 45-word worked example above the problem on phones (F1, F2); recovery fine for wrong answers (problem kept, Check stays) but Back exits (F4); familiar patterns mostly followed (menu by the input like ChatGPT/Claude, one escalating hint like Khan) with departures F7 and F8."
+  },
+  "live": {
+    "source": "ci-recording",
+    "evidence": "ui-shots/pr-28 at deb94c8: break/learn-double-390.webm 0-5.4 s, break/learn-double-1440.webm 0-7.2 s, break/learn-help-390.webm 0-15.1 s, break/learn-help-1440.webm 0-20.2 s, break/pages-390.webm 0-5.7 s, break/pages-1440.webm 0-6.0 s (1440 runs use a 1440x900 viewport recorded at 1280x800); frames /home/claude/frames-review/*-sheet-*.png, ld1440-1.5.png; plus .reviews/ux-pass/ux-budget-after.log from CI's browser tests at deb94c8."
+  },
+  "behaviours": [
+    {
+      "id": "U1",
+      "status": "failed",
+      "evidence": "scripts/ui-measure.mjs was not built and no measure.json is written; CI's screens job does not measure. e2e/ux-budget.spec.ts counts and fails some states, but its log lines do not name the width, its word count skips #coach-now (A6 'after Check' logs 0 words while learn-double-1440.webm 2.0 s shows a 14-word 'Not yet.' line), A1/A8 first-problem words (61) are recorded but not asserted, A8 is skipped at 390, and spacing and empty bands are not measured. See F6."
+    },
+    {
+      "id": "U2",
+      "status": "failed",
+      "evidence": "Built as specified: help is one menu inside the input (learn-help-390.webm 2.9-5.9 s), one Hint button steps 'Give me a hint' > 'Walk me through it' > 'Show me the answer' then disappears (log A3 hint 1-3, both widths), one primary Next one after an answer (learn-double-1440.webm 3.25 s). Fails the 'stress set' part: no slow-network test anywhere, no fold-toggle test, and toggling help on an open problem piles lines (F2, F5)."
+    },
+    {
+      "id": "U3",
+      "status": "passed",
+      "evidence": "apps/api/tests/test_repeats.py caps every coach text line the sweep reaches at 25 words and 2 sentences; ran locally with test_coach.py: 83 passed. Note the cap is per line, so a stack of lines (F2) or a line plus a worked example (F1) can still exceed T3's 40 words per action."
+    },
+    {
+      "id": "U4",
+      "status": "failed",
+      "evidence": "Home itself is unchanged: a new learner who reaches '/' (sidebar 'Your garden', a second tab, a link) sees no primary button, two equal 'Plant ...' buttons and the 3-step 'Your first session' explainer (pages-390.webm 0.5-1.25 s and 3.5-3.75 s, pages-1440.webm 0.33-1.67 s, new/home@new-1440.aria.yml lines 51-62). Only the first visit avoids it by redirecting to /learn. After planting, Home shows one primary (tour/home@growing-390.md tab 11 'Start 1 check'). See F3."
+    },
+    {
+      "id": "U5",
+      "status": "passed",
+      "evidence": "frameTop 0 in every [ux-budget] line at both widths, steady() asserted after Hint, Next one and the Recent link; the sidebar and phone bar stay put in learn-double-390.webm 3.5-4.0 s and learn-double-1440.webm 3.5-4.75 s. Recent shows 'Two-digit addition' the moment the first problem opens, no reload (learn-double-1440.webm 0.75-1.0 s; ux-budget A8 laptop)."
+    },
+    {
+      "id": "A1",
+      "status": "failed",
+      "evidence": "Then mostly met: first screen one primary (log A1 'first screen' primary 1, words <=40 asserted), 3 clicks to a checked answer with no screen to click past (learn-double-1440.webm 0.5-1.9 s; 'Opening your conversation' is a sub-second placeholder only), no duplicate labels asserted, Recent and Skills once (learn-double-1440.webm 1.0 s). Fails: the first problem carries 61 coach words (F1); Back from the first problem most likely leaves the app (F4, from code, not recorded); double-click on start and slow network not exercised (F5); the '/' to /learn redirect itself is in no recording (F14)."
+    },
+    {
+      "id": "A2",
+      "status": "passed",
+      "evidence": "Log A2 at both widths: choices, Check and input fully in view, 2 actions (Give me a hint, Skip this one), no help panel, 0 coach words, one primary after a pick. Video learn-double-1440.webm 4.75-7.0 s and learn-double-390.webm 4.5-5.25 s: earlier turns under 'Show earlier 5 messages', choices about 9 px apart and Check about 20 px under the last choice (1440, scaled from the 1280 recording). Double-click on Check checked once (learn-double 2.9-3.0 s). Not exercised: A/B/A toggle on choices, slow network (F5). Empty band at 1440x813 not measured (F11)."
+    },
+    {
+      "id": "A3",
+      "status": "passed",
+      "evidence": "One Hint button that escalates and then goes: log A3 hint 1/2/3 words 14/26/18, actions 2/2/1, Check in view, frameTop 0 at both widths. A fast double press moved one step (learn-double-390.webm 2.4-2.75 s, learn-double-1440.webm 2.5-2.75 s: one block added, label to 'Show me the answer'). On 1440 the hint goes to the side column and Check stays put. Not exercised: fold toggling, reload or Back after a step, slow network (F5). Copy slip F10."
+    },
+    {
+      "id": "A4",
+      "status": "failed",
+      "evidence": "Menu is one control by the input showing the current level and no panel is anywhere (learn-help-390.webm 2.9-7.9 s). On an open problem the conversation gains a line per kind of change: learn-help-1440.webm 10.5-14.0 s and 19.5 s show 'Here's the key idea to start from. The next ones begin this way too.', 'Here's one like it, worked out. Yours is still open below.' and 'The worked example is above. Yours is still open below.' together; learn-help-390.webm 8.0-8.7 s shows a 17-word notice (cap 12). No visible saving state under delay. See F2, F5."
+    },
+    {
+      "id": "A5",
+      "status": "passed",
+      "evidence": "Log A5 both widths: after Check one primary, 1 other action (Stop here), 23 words, no 'Next check opens' line; after Next one frameTop 0 and choices and Check in view. Video learn-double-1440.webm 3.0-4.0 s: headline '37 Solved with help', working folded behind 'See how', one 2-sentence line; Next one double-clicked opened one problem (3.5-4.0 s, also 390 3.5-3.75 s). Not exercised: reload on the feedback, slow network (F5). Side column reflow F12."
+    },
+    {
+      "id": "A6",
+      "status": "failed",
+      "evidence": "Learner sees 'Not yet. Count the tens again and check whether you added an extra one.' in the problem card, the wrong choice struck out, Check still in view and the page steady (learn-double-1440.webm 2.0-2.75 s, learn-double-390.webm 2.0-2.75 s; log A6 frameTop 0, Check in view). Acceptance asks for exactly one primary; the build shows none until a new pick (log A6 'after Check' primary 0) and ux-budget relaxed the check to <=1 (F9). The 14 feedback words are invisible to the measure (F6)."
+    },
+    {
+      "id": "A7",
+      "status": "passed",
+      "evidence": "CI log only, no recording of this state: ux-budget A7 'after the missed check' at both widths has 24 coach words, no long paragraph, one primary, 1 other action, no help panel, input in view, and zero 'The next one' lines asserted. Coach copy is 'This one has slipped. What you earned stays, and a little practice brings it back.' (coach.py diff). Stress cases (reload, double-click, slow network) not exercised (F5)."
+    },
+    {
+      "id": "A8",
+      "status": "blocked",
+      "evidence": "1440 passes: Recent fills when the first problem opens without a reload (learn-double-1440.webm 0.75-1.0 s) and coming back through Recent is steady (log A8 'back from Recent', frameTop 0). The 390 run with the drawer closed is skipped in ux-budget.spec.ts and in no recording, and the twice, toggle between two concepts, Back/Forward and slow-network cases are not exercised (F5)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "major",
+      "title": "The first problem carries 61 coach words (target 40)",
+      "steps": "New guest on /learn; press Mental addition.",
+      "learner_sees": "Three coach lines plus a 45-word worked example before the first problem; at 390 the example fills the top half of the screen and the heading scrolls away.",
+      "evidence": "ux-budget-after.log A1 'first problem' and A8 'problem open': words 61 at both widths; learn-double-390.webm 1.0-1.5 s; learn-double-1440.webm 1.0-1.5 s; ld1440-1.5.png.",
+      "guard": "Assert words <= 40 for A1 'first problem' and A8 'problem open' in apps/web/e2e/ux-budget.spec.ts (recorded today but not asserted), or fold the example behind one tap on phones."
+    },
+    {
+      "id": "F2",
+      "severity": "major",
+      "title": "Changing help on an open problem still piles up lines, two of them saying the same thing",
+      "steps": "Open a problem; in the help menu choose Start me off, On my own, Start me off, Show me one first, On my own, Show me one first.",
+      "learner_sees": "Four lines above the problem: 'The next ones begin this way too' then 'From the next one, you start with the key idea'; 'Yours is still open below' twice; one notice of 17 words (A4 cap 12). They survive reload and Back.",
+      "evidence": "learn-help-1440.webm 10.5-14.0 s and 19.5 s; learn-help-390.webm 8.0-10.4 s; coach.py lines 606-622 add these as tell() lines, which notice() never replaces; the A4 test and the sequences NOTICE regex only match 'The next one|From the next one|No help from here|The worked example is above'.",
+      "guard": "Extend the NOTICE pattern in apps/web/e2e/sequences.spec.ts and the A4 check in ux-budget.spec.ts to every help line ('Here's the key idea', 'Here's one like it') and assert at most one help line per open problem, each <= 12 words; same rule in apps/api/tests/test_repeats.py."
+    },
+    {
+      "id": "F3",
+      "severity": "major",
+      "title": "Home for a new learner is unchanged: no primary, two equal Plant buttons, a 3-step explainer",
+      "steps": "As a new guest open Learn, then press Your garden (or open '/' in a second tab).",
+      "learner_sees": "'Your first session' with three numbered steps and 'Plant Read sheet music' / 'Plant Mental addition' as two equal outlined buttons; nothing marks where to start.",
+      "evidence": "pages-390.webm 0.5-1.25 s and 3.5-3.75 s; pages-1440.webm 0.33-1.67 s; new/home@new-1440.aria.yml lines 51-62; baseline.md row 'First visit, home'.",
+      "guard": "A ux-budget test for '/' with learningto.entered set and no planting: primary == 1, words <= 40, one press to the first problem."
+    },
+    {
+      "id": "F4",
+      "severity": "major",
+      "title": "Back after the first problem probably leaves LearningTo (not recorded; inferred from code)",
+      "steps": "Brand-new visitor opens '/' from another site, starts a skill, presses Back.",
+      "learner_sees": "Most likely the previous site, not the first screen with the skill started (A1 back stress).",
+      "evidence": "FirstVisit.tsx uses router.replace('/learn') and Coach.tsx:98 keeps the URL with history.replaceState, so the visit has a single history entry. No recording covers it: the pages journey marks the tab as entered. Doubt: I could not run a browser here.",
+      "guard": "ux-budget A1: after the first problem, page.goBack() stays on LearningTo and shows the skill started with one primary; Forward returns to the same problem."
+    },
+    {
+      "id": "F5",
+      "severity": "major",
+      "title": "Large parts of the stress set are not exercised, slow network not at all",
+      "steps": "Read the acceptance stress sets against e2e/*.spec.ts and scripts/ui-journeys.mjs.",
+      "learner_sees": "Unknown: on a slow phone network, whether Check, Hint, Next one and the help menu show they are busy and ignore a second press. The help menu has no visible saving state (SupportSetting.tsx sets only aria-disabled).",
+      "evidence": "No page.route delay in any spec or journey (only abort/404 in learn.spec.ts:167-179); A8 skipped at 390; no A/B/A choice toggle, no fold toggling of hints or working, no reload on feedback, no double-click on the start card.",
+      "guard": "Add a 2 s delayed-route step per control to scripts/ui-journeys.mjs and ux-budget.spec.ts, and run A8 at 390 through the drawer."
+    },
+    {
+      "id": "F6",
+      "severity": "major",
+      "title": "The measurement (U1) has blind spots, so 'measured, not judged' does not yet hold",
+      "steps": "Compare ux-budget-after.log with the recordings.",
+      "learner_sees": "Nothing directly; the numbers can pass while the screen does not (A6 logs 0 words with 14 words on screen; A4 logs 0 words while lines pile up).",
+      "evidence": "measure() filters out anything inside #coach-now; log lines carry no width; no measure.json; screens job does not measure; scripts/ui-measure.mjs absent.",
+      "guard": "Count #coach-now feedback and new help lines, print the size in each [ux-budget] line, and write a measure.json artifact from CI."
+    },
+    {
+      "id": "F7",
+      "severity": "minor",
+      "title": "The help menu uses two vocabularies, and 'Worked example' sits beside 'Walk me through it'",
+      "steps": "Open the help menu.",
+      "learner_sees": "Closed it reads 'Worked example / Key idea / No help'; open the options are 'Show me one first / Start me off / On my own'. Chat apps show the chosen option's own name.",
+      "evidence": "learn-help-390.webm 2.9-3.7 s; SupportSetting.tsx LEVELS vs SHORT.",
+      "guard": "Rule in docs/design/conventions.md: a menu's closed label is the chosen option's label."
+    },
+    {
+      "id": "F8",
+      "severity": "minor",
+      "title": "The primary button moves between Check and Next one",
+      "steps": "Answer right and press Check.",
+      "learner_sees": "Check is inside the problem card; Next one appears in the row above the input, about 190 px lower at 1440. The spec cites Duolingo's one fixed spot as the reason for this section.",
+      "evidence": "learn-double-1440.webm 3.0 vs 3.25 s.",
+      "guard": "ux-budget: the primary's position before and after Check stays within a set distance, or a written reason in the spec."
+    },
+    {
+      "id": "F9",
+      "severity": "minor",
+      "title": "After a wrong answer there is no primary, but A6 asks for exactly one; the test was relaxed",
+      "steps": "Pick a wrong answer and press Check.",
+      "learner_sees": "Check greyed until a new pick; reasonable, but differs from the agreed scenario.",
+      "evidence": "log A6 'after Check' primary 0; ux-budget.spec.ts A6 expects <= 1; learn-double-390.webm 2.0-2.75 s.",
+      "guard": "Lead or founder decides; then the acceptance and the test say the same thing."
+    },
+    {
+      "id": "F10",
+      "severity": "minor",
+      "title": "Walk-through copy says '1 tens'",
+      "steps": "Press Walk me through it on 12 + 25.",
+      "learner_sees": "'Split 12 into 1 tens and 2 ones.'",
+      "evidence": "learn-double-1440.webm 2.75 s.",
+      "guard": "Unit test on the place-value step text for a tens digit of 1."
+    },
+    {
+      "id": "F11",
+      "severity": "minor",
+      "title": "Empty band between the problem and the action row on a short thread at 1440",
+      "steps": "Start a skill at 1440 wide.",
+      "learner_sees": "About 142 px of empty space between the problem card and Hint/Skip at 1440x900; at 1440x813 not measured (likely about 55 px). Doubt stated: the recording is scaled.",
+      "evidence": "learn-double-1440.webm 1.5 s, ld1440-1.5.png (126 px in the 1280x800 recording).",
+      "guard": "Measure the largest gap between the newest turn and the input in ux-budget (A2 asks <= 64 px)."
+    },
+    {
+      "id": "F12",
+      "severity": "minor",
+      "title": "The side column reflows after Check and Next one",
+      "steps": "At 1440, answer right, press Check, then Next one.",
+      "learner_sees": "The plant card jumps from the top of the side column to the bottom and back as the example comes and goes.",
+      "evidence": "learn-double-1440.webm 3.25-4.0 s.",
+      "guard": "ux-budget: the plant card's top does not change between 'after Check' and 'after Next one', or a transition."
+    },
+    {
+      "id": "F13",
+      "severity": "minor",
+      "title": "'Opening your conversation...' flickers on every load",
+      "steps": "Open or reload /learn.",
+      "learner_sees": "A Learn heading that fades in and out with 'Opening your conversation...' for up to a second before the content.",
+      "evidence": "learn-help-390.webm 0-0.67 s and 11.67 s; learn-double-1440.webm 4.25-4.5 s.",
+      "guard": "Keep the shell and show a skeleton of the conversation instead of a separate placeholder."
+    },
+    {
+      "id": "F14",
+      "severity": "minor",
+      "title": "The first-visit redirect is not in any recording, and could flash Home",
+      "steps": "Brand-new visitor opens '/'.",
+      "learner_sees": "Unknown; the redirect runs in a client effect after Home renders and an async learner lookup, so the globe may show briefly. As UX the proposal is sound (ChatGPT and Claude open on the input), but it changes approved journey J1 and is the founder's call.",
+      "evidence": "FirstVisit.tsx; pages journey sets learningto.entered; no break journey starts at '/' as a new visitor.",
+      "guard": "A break journey 'first visit from /' at 390 and 1440."
+    }
+  ],
+  "beforeAfter": [
+    {
+      "flow": "First visit",
+      "measure": "clicks to first checked answer",
+      "before": "4 (Plant, Start practice, pick, Check), with an 'Opening your conversation' screen between",
+      "after390": "3",
+      "after1440": "3"
+    },
+    {
+      "flow": "First visit",
+      "measure": "primary buttons",
+      "before": "0 before planting, 2 'Start practice' after (1440)",
+      "after390": "1",
+      "after1440": "1"
+    },
+    {
+      "flow": "First visit",
+      "measure": "other actions / words",
+      "before": "14 controls, 135 words (1440); 390 not measured",
+      "after390": "1 other skill card; <=40 words (asserted, exact count not logged)",
+      "after1440": "same"
+    },
+    {
+      "flow": "Start a skill (first problem)",
+      "measure": "primary / actions / coach words / Check in view",
+      "before": "1 / 11 controls / 196 words / no at 1440 (C, D and Check below the fold); 390 not measured",
+      "after390": "0 until a pick, then 1 / 2 / 61 / yes",
+      "after1440": "0 until a pick, then 1 / 2 / 61 / yes"
+    },
+    {
+      "flow": "Practise a problem",
+      "measure": "clicks / primary / actions / coach words / Check in view",
+      "before": "2 / 1 / 6 beside the answer (2 actions + 3 help levels + input ask) / about 80 (worked example) / no at 1440; 390 not measured",
+      "after390": "2 / 1 after pick / 2 / 0 / yes",
+      "after1440": "2 / 1 after pick / 2 / 0 / yes"
+    },
+    {
+      "flow": "Get help",
+      "measure": "clicks per step / actions / coach words / Check in view",
+      "before": "1 / 6 (help in three places) / 26 / not measured",
+      "after390": "1 / 2,2,1 / 14,26,18 / yes",
+      "after1440": "1 / 2,2,1 / 14,26,18 / yes (hint in side column)"
+    },
+    {
+      "flow": "Change help level on an open problem",
+      "measure": "lines added",
+      "before": "a new line per click (E-1, founder's screenshot)",
+      "after390": "3 to 4 help lines after six changes (video 8.0-10.4 s); logged 0 words",
+      "after1440": "4 lines (video 10.5-14.0 s); logged 0 words"
+    },
+    {
+      "flow": "Wrong answer",
+      "measure": "primary / actions / coach words / Check in view",
+      "before": "not measured",
+      "after390": "0 / 2 / logged 0, 14 on screen / yes",
+      "after1440": "0 / 2 / logged 0, 14 on screen / yes"
+    },
+    {
+      "flow": "Right answer and next",
+      "measure": "clicks / primary / actions / coach words / page jump",
+      "before": "1 / 1 / 3 + 3 help levels / 40 with 'Next check opens Friday 25 Dec.' / 54 px jump, input pushed out",
+      "after390": "1 / 1 / 1 / 23 / 0 px, input in view",
+      "after1440": "1 / 1 / 1 / 23 / 0 px, input in view"
+    },
+    {
+      "flow": "Missed check (lapsed)",
+      "measure": "primary / actions / coach words",
+      "before": "1 / 3 + 3 help levels / about 190 in view (1440)",
+      "after390": "1 / 1 / 24",
+      "after1440": "1 / 1 / 24"
+    },
+    {
+      "flow": "Return later via Recent",
+      "measure": "clicks / primary / actions / coach words / Check in view",
+      "before": "not possible: Recent never filled",
+      "after390": "not measured (test skipped)",
+      "after1440": "1 from the garden / 0 until a pick / 2 / 0 / yes, sidebar steady"
+    }
+  ]
+}

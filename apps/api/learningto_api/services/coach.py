@@ -43,6 +43,7 @@ CLEAN_TO_FADE = 2
 MISSES_TO_ADD = 2
 ENOUGH_ALONE = 2
 HINT_LABELS = ("Give me a hint", "Walk me through it", "Show me the answer")
+GREETING = "What would you like to be able to do?"
 
 
 class Open(workbench.CommandModel):
@@ -186,6 +187,7 @@ def execute(
 class Talk:
     def __init__(self, session: Session, learner: Learner, row: CoachSession, now: datetime) -> None:
         self.session, self.learner, self.row, self.now = session, learner, row, now
+        self.planted: str | None = None  # a skill this turn planted, named in the line that starts it
 
     # -------------------------------------------------------------- reading state
 
@@ -267,9 +269,10 @@ class Talk:
     def tell(self, text: str, source: str = "authored") -> None:
         self.add("text", {"text": text, "source": source})
 
-    def notice(self, text: str) -> None:
+    def notice(self, text: str | None) -> None:
         """Say what a setting change means. A new notice replaces any earlier one since the learner last
-        answered or wrote, so toggling a setting back and forth leaves one line, for the latest choice."""
+        answered or wrote, so toggling a setting back and forth leaves one line, for the latest choice.
+        With no text it only clears them, for a change whose help arrives with its own caption."""
         recent = self.session.scalars(
             select(CoachTurn)
             .where(CoachTurn.session_id == self.row.id)
@@ -282,7 +285,8 @@ class Talk:
             if turn.kind == "text" and turn.body.get("notice"):
                 self.session.delete(turn)
         self.session.flush()
-        self.add("text", {"text": text, "source": "authored", "notice": True})
+        if text:
+            self.add("text", {"text": text, "source": "authored", "notice": True})
 
     # -------------------------------------------------------------- opening and moving
 
@@ -298,7 +302,7 @@ class Talk:
     def greet(self) -> None:
         garden = loop.garden(self.session, self.learner, self.now)
         if not garden["beds"]:
-            self.tell("What would you like to be able to do?")
+            self.tell(GREETING)
             # One primary: the first skill, so a first-time learner has one obvious place to start.
             self.row.moves = [
                 _move(s["title"], "plant", primary=i == 0, detail=s["summary"], skillId=s["id"])
@@ -381,7 +385,11 @@ class Talk:
                 _move("Practise first", "next"),
             ]
         else:
-            self.tell(f"Let's work on {_mid_sentence(spec.title)}. {spec.summary}")
+            if self.planted:
+                # One line, not two: what just happened and where it starts (review F1, 2026-12-22).
+                self.tell(f"{self.planted} is planted. Let's start with {_mid_sentence(spec.title)}.")
+            else:
+                self.tell(f"Let's work on {_mid_sentence(spec.title)}. {spec.summary}")
             self.serve()
 
     def move(self, command: Move) -> None:
@@ -602,25 +610,28 @@ class Talk:
                     "The next one comes with no help. You can still ask for it.",
                 )[level]
             )
-        elif level == SHOWN and self._example_shown(served):
-            self.notice("The worked example is above. Yours is still open below.")
         elif level == SHOWN:
-            self.tell("Here's one like it, worked out. Yours is still open below.")
-            self._example()
-            state = {**state, "example_for": served.id}
-            if served.help_rung == 0:
-                state["led"] = served.id
-            self._keep(state)
+            # Help that comes with this problem gets one caption, once; what the setting means from here is
+            # one notice that the next change replaces. So changing back and forth never stacks lines.
+            if self._example_shown(served):
+                self.notice("The next one comes with a worked example too.")
+            else:
+                self.notice(None)
+                self.tell("Here's one like it, worked out.")
+                self._example()
+                state = {**state, "example_for": served.id}
+                if served.help_rung == 0:
+                    state["led"] = served.id
+                self._keep(state)
         elif level == STARTED and self._next_help(served) == 0:
-            self.tell("Here's the key idea to start from. The next ones begin this way too.")
+            self.notice(None)
+            self.tell("Here's the key idea to start from.")
             self._open_rung(given=True)
             self._keep({**state, "given": 1})
         elif level == STARTED:
-            self.notice("From the next one, you start with the key idea.")
+            self.notice("The next one starts with the key idea.")
         elif served.help_rung or self._led(served):
-            self.notice(
-                "From the next one, no help unless you ask. Finish this one, or skip it to start now."
-            )
+            self.notice("The next one comes with no help. Finish or skip this one.")
         else:
             self.notice("No help from here unless you ask.")
         if served is not None:
@@ -829,7 +840,7 @@ class Talk:
             if target != level:
                 self.set_support(target)
             elif served is not None:
-                self.tell("Here's another like it, worked out. Yours is still open below.")
+                self.tell("Here's another like it, worked out.")
                 self._example()
             if served is None:
                 self.serve()
@@ -903,7 +914,14 @@ class Talk:
         )
         if planted is None:
             loop.plant_skill(self.session, self.learner, skill.id, self.now)
-            self.tell(f"{skill.title} is planted in your garden.")
+            self.planted = skill.title
+            # The opening question was the empty screen's prompt, as in ChatGPT and Claude; once a skill is
+            # chosen it is not part of the conversation (review F1, 2026-12-22).
+            said = self.session.scalars(select(CoachTurn).where(CoachTurn.session_id == self.row.id)).all()
+            if said and all(t.role == "coach" and t.body.get("text") == GREETING for t in said):
+                for turn in said:
+                    self.session.delete(turn)
+                self.session.flush()
         if concept_id not in skill.by_id:
             concept_id = None
             if planted is not None:

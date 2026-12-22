@@ -14,7 +14,7 @@
   "lead": { "id": "lead", "skills": [".agents/skills/quality-loop/SKILL.md", ".agents/skills/product-design/SKILL.md", ".agents/skills/web-engineering/SKILL.md", ".agents/skills/review-work/SKILL.md"] },
   "reviewRole": "breaker",
   "behaviours": [
-    { "id": "U1", "check": "scripts/ui-measure.mjs records, per route, width and state, the primary buttons in view, actions in view, words in view and whether the answer button is in view; CI's screens job writes measure.json and fails a state over its target." },
+    { "id": "U1", "check": "apps/web/e2e/ux-budget.spec.ts records, per width and state, the primary buttons in view, actions in view, coach words (including the reply inside the live problem) and whether the choices, the answer button and the input are in view; it prints each row with its width into the CI log and test-results/ux-measure.jsonl, and fails a state over its target. (Revised 2026-12-22 after review F6: the planned scripts/ui-measure.mjs was folded into this test, which runs in CI's browser job.)" },
     { "id": "U2", "check": "/learn: help level is one menu by the input; one Hint button escalates; after an answer one primary Next; browser tests cover each with the stress set." },
     { "id": "U3", "check": "Coach copy: the API's lines meet T3 (pytest word and sentence caps on every coach message the sweep produces)." },
     { "id": "U4", "check": "Home: a new learner sees one primary action that plants and opens the first problem; after planting one Start, not two." },

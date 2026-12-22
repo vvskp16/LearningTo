@@ -133,12 +133,26 @@ def test_asking_for_a_hint_moves_nothing_and_counts_as_help(client, learner, tal
 
 def test_changing_help_never_takes_the_open_problem_away_and_is_confirmed(client, learner, talk):
     open_id = talk["live"]["state"]["item"]["id"]
-    for level, words in ((STARTED, "key idea"), (ALONE, "no help unless you ask"), (SHOWN, "worked out")):
+    for level, words in ((STARTED, "key idea"), (ALONE, "no help"), (SHOWN, "worked")):
         snap = send(client, learner, "support", level=level)
         assert snap["live"]["state"]["item"]["id"] == open_id
         assert snap["support"] == {"level": level, "chosen": True, "reason": "You chose this."}
         said = [t for t in snap["turns"] if t["id"] > talk["turns"][-1]["id"] and t["kind"] == "text"]
-        assert words in said[-1]["text"]
+        assert words in said[-1]["text"].lower()
+
+
+def test_changing_help_back_and_forth_leaves_one_short_notice_and_says_nothing_twice(client, learner, talk):
+    """The founder's sequence on an open problem (review F2, 2026-12-22): captions come once with the help
+    they introduce, and what the setting means from here is a single notice of at most 12 words."""
+    start = talk["turns"][-1]["id"]
+    for level in (STARTED, ALONE, STARTED, SHOWN, ALONE, SHOWN, STARTED, ALONE):
+        snap = send(client, learner, "support", level=level)
+    said = [t["text"] for t in snap["turns"] if t["id"] > start and t["kind"] == "text"]
+    notices = [line for line in said if line.startswith(("The next one", "No help from here"))]
+    assert len(notices) <= 1, said
+    assert all(len(n.split()) <= 12 for n in notices)
+    sentences = [x.strip() for line in said for x in line.split(".") if x.strip()]
+    assert len(sentences) == len(set(sentences)), said
 
 
 def test_an_example_is_solved_the_same_way_as_the_problem_below_it(client, learner):

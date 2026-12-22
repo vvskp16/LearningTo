@@ -40,7 +40,7 @@ export function SupportSetting({ support, busy, onChange }: {
   return (
     <div ref={root} className="coach-help">
       <button ref={toggle} type="button" className="coach-help-toggle" aria-expanded={open} aria-controls={`${id}-menu`}
-        onClick={() => setOpen(!open)}>
+        aria-busy={busy || undefined} onClick={() => setOpen(!open)}>
         <span className="sr-only">Help with each problem: </span>
         {SHORT[support.level]}
         <svg viewBox="0 0 12 12" width={12} height={12} aria-hidden="true"><path d="M3 7.5 6 4.5l3 3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -57,7 +57,9 @@ export function SupportSetting({ support, busy, onChange }: {
                   toggle.current?.focus({ preventScroll: true });
                   if (support.level !== level) onChange(level as SupportLevel);
                 }}>
-                {label}
+                {/* The name the closed menu shows, then what it means, so the two read as one setting (review F7). */}
+                <span className="block font-semibold">{SHORT[level]}</span>
+                <span className="block text-ui text-ink-2">{label}</span>
               </button>
             ))}
           </div>

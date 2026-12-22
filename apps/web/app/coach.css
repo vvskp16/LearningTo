@@ -101,3 +101,6 @@
 /* A short window (an open phone keyboard, high zoom) has no room for a fixed foot: let it scroll. */
 @media (max-height: 34rem) { .coach-dock { position: relative; } }
 @media (prefers-reduced-motion: reduce) { [data-new] .coach-mark, [data-new] > *, .coach-live { animation: none; } }
+
+/* Saving a help change: the menu shows it is busy and ignores presses until the reply arrives (review F5). */
+.coach-help-toggle[aria-busy="true"] { cursor: wait; opacity: 0.6; }

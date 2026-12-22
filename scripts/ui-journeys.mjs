@@ -59,7 +59,7 @@ async function answer({ page }, right, { double = false } = {}) {
  * from here…", "The worked example is above…". A help change replaces its own notice, so more than one in a row
  * means they are piling up (escape E-1: the old coach added a different notice per click, so no two were equal).
  */
-export const NOTICE = /^(The next one |From the next one|No help from here|The worked example is above)/;
+export const NOTICE = /^(The next one |No help from here)/;
 export function stackedNotices(lines) {
   let run = 0;
   for (let i = lines.length - 1; i >= 0 && NOTICE.test(lines[i]); i -= 1) run += 1;

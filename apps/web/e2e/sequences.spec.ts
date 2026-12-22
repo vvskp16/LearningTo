@@ -20,7 +20,7 @@ const live = (page: Page) => page.locator("#coach-now");
 const thread = (page: Page) => page.getByRole("log", { name: "Conversation" });
 const LEVELS = ["Show me one first", "Start me off", "On my own"] as const;
 const SHORT = { "Show me one first": "Worked example", "Start me off": "Key idea", "On my own": "No help" } as const;
-const NOTICE = /^(The next one |From the next one|No help from here|The worked example is above)/;
+const NOTICE = /^(The next one |No help from here)/;
 
 type Model = { errors: string[] };
 type Real = { page: Page };

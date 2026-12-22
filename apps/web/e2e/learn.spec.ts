@@ -96,7 +96,7 @@ test("changing help back and forth leaves one line for the latest choice (founde
   const examples = await page.getByRole("region", { name: "Worked example" }).count();
   for (const name of ["Start me off", "On my own", "Start me off", "On my own", "Show me one first", "On my own", "Show me one first"]) await setHelp(page, name);
   await expect(page.getByRole("region", { name: "Worked example" })).toHaveCount(examples + 1);
-  await expect(thread(page).getByText(/^(From the next one|No help from here|The worked example is above)/)).toHaveCount(1);
+  await expect(thread(page).getByText(/^(The next one |No help from here)/)).toHaveCount(1);
   // A reload shows the same conversation, with nothing added.
   const lines = await thread(page).locator(":scope > div").count();
   await page.reload();
