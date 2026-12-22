@@ -1,0 +1,160 @@
+- link "Skip to the page":
+  - /url: "#content"
+- banner:
+  - button "Open the menu"
+  - link "LearningTo":
+    - /url: /
+  - link "Learn":
+    - /url: /learn
+- main:
+  - heading "How skills grow" [level=1]
+  - paragraph: Each concept in your garden is a plant. Practice waters the soil; recalling it on your own, days later, is what makes it grow. When recall fades the plant shows it slowly, and one check brings it back.
+  - navigation "On this page":
+    - link "Seed to fruit":
+      - /url: "#life-h"
+    - link "When recall fades":
+      - /url: "#fade-h"
+    - link "What each part means":
+      - /url: "#parts-h"
+    - link "Grow one yourself":
+      - /url: "#lab-h"
+  - region "From seed to ripe fruit":
+    - heading "From seed to ripe fruit" [level=2]
+    - paragraph: Each stage is earned by one thing you did. Growth is never taken away.
+    - list "The seven growth stages":
+      - listitem:
+        - 'img "An example concept: Seed — planted, not solved yet."'
+        - paragraph: "1"
+        - heading "Seed — planted" [level=3]
+        - paragraph: You chose to learn it
+      - listitem:
+        - 'img "An example concept: Sprout — tried, not solved yet."'
+        - paragraph: "2"
+        - heading "Sprout — tried" [level=3]
+        - paragraph: You tried it
+      - listitem:
+        - 'img "An example concept: Seedling — solved with help, no check held yet."'
+        - paragraph: "3"
+        - heading "Seedling — solved with help" [level=3]
+        - paragraph: You solved one, help allowed
+      - listitem:
+        - 'img "An example concept: Sapling — solved alone, no check held yet."'
+        - paragraph: "4"
+        - heading "Sapling — solved alone" [level=3]
+        - paragraph: You solved a similar one alone
+      - listitem:
+        - 'img "An example concept: Blossom — recalled, holding well."'
+        - paragraph: "5"
+        - heading "Blossom — recalled" [level=3]
+        - paragraph: You recalled it alone a day later
+      - listitem:
+        - 'img "An example concept: Green fruit — held a week, holding well."'
+        - paragraph: "6"
+        - heading "Green fruit — held a week" [level=3]
+        - paragraph: It held for a week
+      - listitem:
+        - 'img "An example concept: Ripe fruit — held a month, holding well."'
+        - paragraph: "7"
+        - heading "Ripe fruit — held a month" [level=3]
+        - paragraph: It held for a month
+  - region "When recall fades, the plant shows it":
+    - heading "When recall fades, the plant shows it" [level=2]
+    - paragraph: One concept, last recalled on day 9, then left alone. The leaves dull and droop first, then fall. The roots hold, so nothing is lost.
+    - list "Fading over time, then one check later":
+      - listitem:
+        - 'img "An example concept: Green fruit — held a week, holding well."'
+        - heading "Lush" [level=3]
+        - paragraph: 5 days without recall
+        - text: Recall 97%
+        - meter "Recall"
+      - listitem:
+        - 'img "An example concept: Green fruit — held a week, starting to fade."'
+        - heading "Thirsty" [level=3]
+        - paragraph: 25 days without recall
+        - text: Recall 87%
+        - meter "Recall"
+      - listitem:
+        - 'img "An example concept: Green fruit — held a week, faded for a while."'
+        - heading "Wilting" [level=3]
+        - paragraph: 60 days without recall
+        - text: Recall 74%
+        - meter "Recall"
+      - listitem:
+        - 'img "An example concept: Green fruit — held a week, faded a lot, roots hold."'
+        - heading "Withering" [level=3]
+        - paragraph: 150 days without recall
+        - text: Recall 58%
+        - meter "Recall"
+      - listitem:
+        - 'img "An example concept: Green fruit — held a week, dormant, roots alive."'
+        - heading "Dormant" [level=3]
+        - paragraph: 400 days without recall
+        - text: Recall 40%
+        - meter "Recall"
+      - listitem:
+        - 'img "An example concept: Ripe fruit — held a month, holding well."'
+        - heading "One check later" [level=3]
+        - paragraph: Recalled alone, so it's lush, and it held long enough to ripen.
+        - text: Recall 100%
+        - meter "Recall"
+  - region "What each part means":
+    - heading "What each part means" [level=2]
+    - heading "Earned, never lost" [level=3]
+    - term: Stem and branches
+    - definition: How far the concept has come, from first try to first recall alone.
+    - term: Blossom
+    - definition: You recalled it alone on an unseen problem, a day or more after you last practised it.
+    - term: Fruit
+    - definition: Sets when you recall it again on a later day, a week or more after you last practised it. Ripens from green to red when a recall holds for a month, with checks passed on three different days.
+    - heading "Recall today" [level=3]
+    - term: Leaf colour and droop
+    - definition: Fade slowly as predicted recall drops below 90%.
+    - term: Soil
+    - definition: Dark and moist when recall is strong; pale and cracked when it has faded.
+    - term: Fallen leaves and fruit
+    - definition: Recall has faded for weeks. They lie on the soil, still yours.
+    - heading "Long-term memory" [level=3]
+    - term: Roots
+    - definition: How long the memory holds. They deepen with every well-spaced recall and never die.
+    - term: Winter buds
+    - definition: "On a dormant plant: bare branches with buds. The roots are alive and one check wakes it."
+    - heading "What you do" [level=3]
+    - term: Rain
+    - definition: Practice, with or without help. It waters the soil but cannot make the plant grow.
+    - term: Pollen rising
+    - definition: Recalling it on your own. When that earns a stage, the plant grows there leaf by leaf.
+  - region "Grow one yourself":
+    - heading "Grow one yourself" [level=2]
+    - paragraph: Practise, take checks and let time pass. Watch what grows it and what only waters it.
+    - text: Day 0 Ledger lines
+    - 'img "Ledger lines: Seed — planted, not solved yet."'
+    - paragraph: Seed — planted, lush.
+    - region "Plant state":
+      - heading "Seed — planted" [level=3]
+      - paragraph: You chose to learn it.
+      - paragraph: Lush
+      - paragraph: Nothing to fade until you first solve it.
+      - paragraph: No check scheduled yet.
+    - region "Actions":
+      - group "Practise (waters the soil)":
+        - text: Practise (waters the soil)
+        - button "Try it"
+        - button "Solve with help"
+        - button "Solve alone"
+      - 'group "Check: an unseen problem, no help"':
+        - text: "Check: an unseen problem, no help"
+        - button "Recalled it" [disabled]
+        - button "Not yet" [disabled]
+        - paragraph: Solve it once first, with or without help.
+      - group "Let time pass":
+        - text: Let time pass
+        - button "A day"
+        - button "A week"
+        - button "A month"
+        - button "A season"
+    - region "What happened":
+      - heading "What happened" [level=3]
+      - button "Start over"
+      - paragraph: The seed is planted. Try it to make it sprout.
+    - paragraph: Memory fades a little each day and holds longer after every recall. This example uses a simple stand-in for that; your own plants are timed from your real answers.
+- alert

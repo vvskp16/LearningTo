@@ -1,0 +1,18 @@
+- link "Skip to where you are":
+  - /url: "#coach-now"
+- banner:
+  - button "Open the menu"
+  - link "LearningTo":
+    - /url: /
+  - link "Learn":
+    - /url: /learn
+- main:
+  - heading "What would you like to be able to do?" [level=1]
+  - paragraph: Pick one and I'll show you the first piece of it. Or say it in your own words.
+  - text: Write to the coach
+  - textbox "Write to the coach":
+    - /placeholder: Say what you'd like to learn
+  - button "Send" [disabled]
+  - button "Read sheet music Name notes on the staff, read rhythms and key signatures."
+  - button "Mental addition Add two-digit numbers by grouping tens and ones."
+- alert
