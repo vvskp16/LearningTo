@@ -217,7 +217,7 @@ function Sidebar({ path, folded, onFold, onClose }: { path: string; folded: bool
 function Profile({ garden, folded }: { garden: ApiGarden | null; folded: boolean }) {
   const [open, setOpen] = useState(false);
   const id = useId();
-  const name = garden?.learner.name?.trim() || "Your garden";
+  const name = garden?.learner.name?.trim() || "Guest";
   return (
     <div className="relative border-t border-rule px-2 py-2">
       {open && (
