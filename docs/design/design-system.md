@@ -54,6 +54,16 @@ Watch items are research findings to test in a future redesign. They are neither
 
 - **Shared control on the learner map (watch, 2026-12-22).** In [Long and Aleven 2017](https://link.springer.com/doi/10.1007/s11257-016-9186-6), an open learner model helped learning in the larger study only when students also shared control over which problem to do next. For LearningTo's learner map, that suggests letting the learner choose the next skill from two or three gaps the map highlights. It adds design complexity, so test it when the learner map or next-step flow is designed; until then it does not change principle 2 (one next step).
 
+## Agreed product decisions (2026-12-22)
+
+The founder agreed these in review of the [LearningTo two-map research](https://claude.ai/artifact/5ucdU1xj99yAdM8KX6Yq7Q) on 2026-12-22. They set the direction for the learner map and recall nudges, which are not built yet: apply them when those features are designed or built. They do not change shipped screens on their own.
+
+- **Nudge, never force.** A recall nudge offers three choices: Recall, Pause and Remove. Before removing a skill that has been recalled only once, warn the learner, because one recall is usually too early to drop it.
+- **Adaptive map view, not always two maps.** By default the learner sees a simple progress gauge. The two maps (the AI's map of the topic and the learner's map) open on a tap, stay small and highlight only the gap between them. Guidance fades as the learner advances. The gauge follows [Honest health](#stage-vocabulary-approved-2026-12-16): no memory percentage, and no recall figure before a check has held.
+- **Layered AI map.** The AI's map shows 3 to 5 top-level blocks. Deeper layers open on click. Links that cross branches stay visible between the top blocks, so hiding a layer never hides a relationship.
+- **Guided building, not building from scratch.** The learner builds their map by connecting a few of the AI map's own parts, then sees what matches, what is missing and what is wrong.
+- **Recall targets the misconception.** A nudge asks about the specific thing the learner got wrong, not about the skill in general.
+
 ## Visual identity
 
 **Approved.**
@@ -365,6 +375,7 @@ A new page needs nothing extra: the audit finds it. A page with a `[param]` need
 
 | Date | Decision | Status | Rationale |
 | --- | --- | --- | --- |
+| 2026-12-22 | Learner map and recall nudges: nudge never force (Recall, Pause, Remove), a gauge by default with the two maps on tap, a layered AI map of 3 to 5 top blocks, guided map building, and recall aimed at the misconception. See [Agreed product decisions](#agreed-product-decisions-2026-12-22) | Approved (founder), not built | Founder review of the [two-map research](https://claude.ai/artifact/5ucdU1xj99yAdM8KX6Yq7Q). |
 | 2026-12-21 | Learn: one conversation with the live problem held by the input, a visible and overridable help setting, folded checks and a stem that marks finished problems. The UI loop now lets a combined design-and-build request proceed without a separate approval stop | Implemented for review | Founder asked for research, design and build of the core chat, and to refactor rules that block good design. [Directions compared](2026-12-learn-chat.md#directions-compared) |
 | 2026-12-18 | Layout standard: one 80rem page container and gutter for the header and every page, one card with one padding, and source and browser tests that fail when a page breaks them | Implemented for review | Founder review: tabs changed width, the header resized between pages, and card padding was missing in places; asked for a written standard and tests for these basics. |
 | 2026-12-18 | Daybreak: retire the night look. Warm paper pages (#f6f2ea), white cards with a hairline and soft shadow, leaf green for the one primary action, Fraunces display type, a header with no band, and the planet window without frames or stars so the blue globe is the one rich thing on the page | Implemented for review | Founder review: the dark header and home dominated the UI and the colours; asked for a cleaner, calmer, more creative look. |
