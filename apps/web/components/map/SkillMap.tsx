@@ -29,7 +29,7 @@ import {
 } from "@/lib/map/model";
 import { btn } from "@/lib/ui";
 
-const BLOCK_H = 48;
+const BLOCK_H = 60;
 const CONCEPT_H = 40;
 const ARC_W = 84;
 
@@ -202,7 +202,7 @@ function ArcMap({
   const notStarted = (cid: string) => mineMap && !byId.get(cid)?.memory;
 
   return (
-    <figure aria-labelledby={`${id}-h`} className="rounded-lg bg-sunk p-3">
+    <figure aria-labelledby={`${id}-h`} className="self-start rounded-lg bg-sunk p-3">
       <figcaption id={`${id}-h`} className="mb-2 font-semibold">{title}</figcaption>
       <div className="relative" style={{ height }}>
         <ul className="absolute inset-y-0 left-0" style={{ right: ARC_W }}>
@@ -276,13 +276,15 @@ function BlockRow({
       type="button"
       aria-expanded={row.open}
       onClick={() => onToggle(row.id)}
-      className={`flex h-11 min-w-0 flex-1 items-center gap-2 rounded-md border bg-surface px-2.5 text-left hover:bg-canvas ${
+      className={`flex h-[3.25rem] min-w-0 flex-1 items-center gap-2 rounded-md border bg-surface px-2.5 text-left hover:bg-canvas ${
         mineMap && gapCount > 0 && !row.open ? "border-dashed border-attn" : "border-rule-strong"
       }`}
     >
       <span aria-hidden="true" className={`text-ink-3 transition-transform ${row.open ? "rotate-90" : ""}`}>›</span>
-      <span className="min-w-0 flex-1 truncate font-medium">{row.block.title}</span>
-      <span className="shrink-0 text-caption text-ink-3">{detail}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium leading-tight">{row.block.title}</span>
+        <span className="block truncate text-caption text-ink-3">{detail}</span>
+      </span>
     </button>
   );
 }
@@ -438,9 +440,15 @@ function Builder({
                       }`}
                     >
                       <span aria-hidden="true">{on ? "✓" : "+"}</span>
-                      {titleOf(p)}
-                      {!scope.has(p) && <span className="text-caption text-ink-3">(other block)</span>}
-                      {v && <span className="text-caption font-medium">{v === "matched" ? ", matches" : v === "wrong" ? ", not in the skill’s map" : ", missing"}</span>}
+                      <span>
+                        {titleOf(p)}
+                        {!scope.has(p) && <span className="text-caption text-ink-3"> (other block)</span>}
+                      </span>
+                      {v && (
+                        <span className={`border-l pl-1.5 text-caption font-medium ${v === "matched" ? "border-grow text-grow" : "border-attn text-attn"}`}>
+                          {v === "matched" ? "Matches" : v === "wrong" ? "Not in the map" : "Missing"}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
