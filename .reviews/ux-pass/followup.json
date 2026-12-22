@@ -3,107 +3,107 @@
     "id": "breaker-ux-1",
     "role": "breaker"
   },
-  "revision": "3506a4a",
+  "revision": "fe8dc39",
   "verification": {
     "status": "failed",
-    "evidence": "Second follow-up. 3506a4a differs from b05eb1f only in .reviews/ux-pass (git diff --stat), so CI at b05eb1f is the evidence. Watched all six break recordings at b05eb1f frame by frame (/home/claude/frames-followup2/: 4 fps sheets, 16 fps around the first problem and Next one), read ux-budget-after.txt (42 rows), the diff 4980ef9..b05eb1f and the specs; ran the whole API suite locally (239 passed, rc 0) and an SQLite probe of eight help changes (/tmp/probe/test_probe2.py: the newest turn id rises on every change, 4..13, none reused). Fixed and confirmed: F6 (ids increase, A4 now logs 8 words for the notice, band measured), N1 (no headline restated: '44 Solved with help' / 'You'll see one more worked out before the next.'; '77 Solved on your own' / 'Straight after the example, too. Try the next one on your own.'), N2 (the example after the key idea shows only Tens/Ones/Together at both widths), F11 (band 0 with a problem open at both widths; reply sits directly above Next one). Still open: N8 (Major, split from N1's second example, which the lead did not change): after a solve, toggling help and ending on the level the reply announced leaves 'Try the next one on your own.' directly above 'The next one comes with no help. You can still ask for it.' Minors: N9 (bottom-aligned talk snaps earlier lines up with no transition while short), N10 (band measure counts folded turns; spacing still unasserted), N11 (390 first problem flashes its opening line, then jumps), plus F8, F9, F12, F13, F14, N3-N7 unchanged. Founder decisions: F9, N4, N6, N9 (bottom-aligned talk) and F14."
+    "evidence": "Third follow-up. fe8dc39 differs from f1eb6f8 only in .reviews/ux-pass/ux-budget-after.txt (git diff --stat), so CI at f1eb6f8 is the evidence; the six break videos in /home/claude/shots28 match origin/ui-shots/pr-28 (md5), whose commit names f1eb6f8f0bbb. Watched learn-help-390/1440 around the solve and every help change (4 fps sheets 2.0-7.5 s, 8 fps at 1440 6.5-7.25 s, 2 fps 7.0-11.5 s at 390), learn-double-390/1440 around the solve and Next one (/home/claude/frames-followup3/); read the diff 3506a4a..f1eb6f8 (coach.py _after_practice, test_coach.py) and the ux-budget rows; ran the API suite locally (240 passed, rc 0, including test_a_help_change_after_a_solve_replaces_the_plan_it_announced). N8 is fixed: after a solve the plan is one notice, and every help change replaces it with one line, ending on the announced 'The next one comes with no help. You can still ask for it.' (learn-help-390.webm 2.25-6.75 s; learn-help-1440.webm 2.5-7.25 s). No blocker or major is open. Verification stays failed on two plan checks, not on a learner-visible defect: U2 (browser tests still do not cover the stress set: fold toggles, A/B/A, slow Next/Skip, Back or reload after a hint) and U4 (Home still two presses to a problem, N5; whether Home matters for a first visit is the founder's J1 decision, F14). The lead either adds the U2 tests and fixes N5, or the founder waives them. New: N12 (minor, copy). N3 widened (every helped solve now leaves a 'The next one ...' line above the problem Next one opens), still minor. Founder decisions still open: F9 (A6 primary after a wrong answer), N4 (Back to the garden), N6 (captions vs A4 'one line'), N9 (bottom-aligned talk), F14 (first visit opens /learn)."
   },
   "live": {
     "source": "ci-recording",
-    "evidence": "ui-shots/pr-28 at b05eb1f (code identical to 3506a4a): break/learn-double-390.webm 0.5-1.25 s (first problem, 16 fps: line shown at 0.75 s, jump at 0.81 s), 1.5-2.75 s (wrong answer, hint), 3.0-4.25 s (right answer 'Solved with help', Next one, reload); break/learn-double-1440.webm 0.75-1.25 s (bottom-aligned first problem, band under the heading), 3.0-4.25 s (Next one, F12); break/learn-help-390.webm 2.25-6.75 s (solve, help toggles, N8 at 6.0-6.75 s), 7.25-11.0 s (key idea then worked example without the idea, N2), 11.25-14.25 s (reload, Back); break/learn-help-1440.webm 4.5-7.25 s (N8 at 6.25-7.25 s; Next one 16 fps 6.6-7.1 s, lines snap up about 140 recorded px), 10.5-13.25 s (side column: key idea card, example without it); break/pages-390.webm and pages-1440.webm 0-3.0 s (Home, empty state unchanged); break/report.md 'Nothing found'. 1440 runs are recorded at 1280x800. Native 390 frame /home/claude/frames-followup2/ld390-1.5.png for spacing. Plus .reviews/ux-pass/ux-budget-after.txt from CI's browser tests at b05eb1f."
+    "evidence": "ui-shots/pr-28 at f1eb6f8 (code identical to fe8dc39): break/learn-help-390.webm 2.25-2.5 s (solve: '77 Solved on your own' / 'Right after the example, too.' / 'The next one comes with no help. You can still ask for it.'), 2.75-6.5 s (five help changes, each one line replacing the last: 'comes with an example worked out first' / 'starts with the key idea' / back to 'no help'), 6.75-7.25 s (Next one; notice stays above 44 + 48, N3), 7.5-11.0 s (open-problem help: first change removes that notice, then captions and 'Finish or skip this one' notices); break/learn-help-1440.webm 2.5 s (solve), 3.2 s (menu reason line), 6.5-7.25 s (8 fps: last change ends on 'The next one comes with no help. You can still ask for it.', one line, fades in), 7.6 s (Next one); break/learn-double-390.webm 0.6-1.0 s (first problem, N11 unchanged), 3.0-4.5 s ('52 Solved with help' / 'The next one comes with a worked example.', Next one double-clicked, reload); break/learn-double-1440.webm 3.25-4.6 s (same at 1440; notice directly above 27 + 28 after Next one); break/report.md 'Nothing found'. Frames in /home/claude/frames-followup3/ (lh390-sheet.png, lh1440-sheet.png, lh1440-key.png, lh1440-next.png, lh390-open.png, ld390-sheet.png, ld1440-key.png, ld390-open.png). 1440 runs recorded at 1280x800. Plus .reviews/ux-pass/ux-budget-after.txt (42 rows from CI's browser tests at f1eb6f8)."
   },
   "behaviours": [
     {
       "id": "U1",
       "status": "passed",
-      "evidence": "Every row carries its width and the new band; the replaced help notice is now counted (A4 'after five changes' 8 words at both widths, was 0) because SQLite ids no longer repeat (probe: 4..13 rising); the reply inside the live problem is counted (A6 9 words); first problem now honestly 39 coach words, asserted <=40 (1 word of margin). Over-target states fail the test. Gaps that are not in U1's wording are raised as N10: band counts folded turns (A5 'after Check' -342/-201 while the video shows the reply right above Next one) and A2's choice spacing is still not asserted."
+      "evidence": "Unchanged rows and asserts at f1eb6f8 (42 rows, each with width and band; over-target states fail). Row changes since b05eb1f are content variance and measurement: A6 'after Check' 14 words (was 9; a longer wrong-answer line, under 40), A5 390 'after Next one' band -38 (was 0, unasserted, see N10). Gaps outside U1's wording stay under N10."
     },
     {
       "id": "U2",
       "status": "failed",
-      "evidence": "Menu, escalating Hint and one primary Next one hold (learn-help-390.webm 2.75-5.75 s; log A3 hint 1-3; learn-double-1440.webm 3.0 s). Not met: (1) the stress set is still not covered in browser tests: fold toggles of hints and working, A/B/A choice toggle, Next one and Skip on a slow network, Back or reload after a hint step; (2) N8 (Major): after a solve, help changes that end on the announced level say the plan twice."
+      "evidence": "Menu, escalating Hint and one primary Next one hold (learn-help-390.webm 2.25-2.75 s; learn-double-390.webm 3.0-3.5 s; log A3 hint 1-3). N8 is fixed (one line for the plan after any number of changes after a solve; pytest test_a_help_change_after_a_solve_replaces_the_plan_it_announced). Still failed on the plan's own wording, 'browser tests cover each with the stress set': fold toggles of hints and working, A/B/A choice toggle, Next one and Skip on a slow network, Back or reload after a hint step are in no browser test. No ux-budget step toggles help after Check either (N8's guard was added as a pytest only)."
     },
     {
       "id": "U3",
       "status": "passed",
-      "evidence": "apps/api suite 239 passed locally at 3506a4a (uv run --locked pytest -q -p no:warnings, rc 0), including the per-line word and sentence sweep; new replies 'Nice work.' and 'Straight after the example, too. ...' are within caps. No test was added for N1's or N2's rule itself (ux-budget A4 now reads help cards for repeats; nothing asserts the reply never restates the outcome label)."
+      "evidence": "apps/api suite 240 passed locally at fe8dc39 (uv run --locked pytest -q -p no:warnings, rc 0), including the per-line word and sentence sweep and the new N8 test. New lines 'Right after the example, too.' and 'The next one comes with a worked example.' are within caps. Copy doubts are N12 (minor), not cap breaches."
     },
     {
       "id": "U4",
       "status": "failed",
-      "evidence": "Unchanged since 4980ef9 (SkillTreeHome.tsx not in the diff): new-learner Home has one primary 'Plant Read sheet music' (pages-390.webm 0.5-1.0 s) but Plant shows 'Up next' with Start practice, so Home is two presses from a problem (N5). Whether Home matters for a first visit depends on the founder's J1 decision (F14), since '/' now redirects new visitors to /learn."
+      "evidence": "Unchanged (SkillTreeHome.tsx not in the diff since 4980ef9): Plant on Home leads to 'Up next' / Start practice, two presses from a problem (N5). Needs the founder's J1 decision (F14) on whether Home is on a first visit's path at all; until then it fails as written."
     },
     {
       "id": "U5",
       "status": "passed",
-      "evidence": "frameTop 0 and input in view in all 42 rows; steady() after Hint, Next one, Recent and the slow double Check; Recent fills when the first problem opens (learn-double-1440.webm 0.75 s). The bottom-aligned talk does move the conversation's own lines on Next one while it is short (N9, minor), which U5's sidebar/input measure does not cover."
+      "evidence": "frameTop 0 and input in view in all 42 rows; no jump of the sidebar or input after Next one or Hint in the recordings (learn-double-1440.webm 3.25-4.0 s; learn-help-390.webm 6.75-7.25 s). The conversation's own lines still shift up on Next one while the talk is short (N9, founder decision), which U5's measure does not cover."
     },
     {
       "id": "A1",
       "status": "needs-decision",
-      "evidence": "Then met at both widths: 3 clicks from '/' (redirect asserted) to a checked answer, one primary on each screen, first screen 0 coach words, first problem 39 coach words (<=40), one opening line 'Mental addition is planted. First, two-digit addition.', Recent and Skills once (learn-double-1440.webm 0.75 s). The one observed gap is a wording/product question for the founder: Back lands on the garden with primary 0 (log A1 'back to the garden' both widths) where the stress asks one primary to continue (N4). Not exercised, so not verified even with a yes on N4: double-click and slow network on the start action, reload on the first problem. At 390 the opening line is visible for one frame before the page jumps to the example (N11, minor)."
+      "evidence": "Unchanged at f1eb6f8 (no web change): 3 clicks from '/' to a checked answer, one primary on each screen, first screen 0 coach words, first problem 39 (<=40), one opening line, Recent and Skills once. Needs the founder's decision N4 (Back lands on the garden with primary 0, log A1 'back to the garden' both widths, test allows <=1) and, for the start screen, F14. Not exercised: double-click and slow network on the start action, reload on the first problem. N11 (minor) unchanged: at 390 the opening line fades in and the page then moves to the example (learn-double-390.webm 0.6-1.0 s)."
     },
     {
       "id": "A2",
       "status": "passed",
-      "evidence": "Log A2 both widths: choices, Check and input in view, 2 actions (Give me a hint, Skip this one), 0 coach words, no help panel, one primary after a pick, band 0 (asserted <=64). Spacing from the native 390 frame (ld390-1.5.png, learn-double-390.webm 1.5 s): choice rows 515-562 and 571-618 px, so 9 px apart; Check 639-684, 21 px below the last choice; both within the scenario. 1440 spacing not measured (recording scaled) and no test asserts spacing (N10). A/B/A toggle and slow-network Check on screen not exercised."
+      "evidence": "Log A2 at f1eb6f8 unchanged at both widths: choices, Check and input in view, 2 actions, 0 coach words, no help panel, one primary after a pick, band 0. Spacing measured by hand at 390 in the last follow-up (9 px between choices, Check 21 px below) and unchanged in learn-double-390.webm 4.25-4.5 s; still asserted in no test (N10). A/B/A toggle and slow-network Check not exercised."
     },
     {
       "id": "A3",
       "status": "passed",
-      "evidence": "Log A3 hint 1/2/3: 12/26/16 words, actions 2/2/1, Check and input in view, band 0, frameTop 0 at both widths. Fast double press moved one step ('Walk me through it' to 'Show me the answer', learn-double-390.webm 2.25-2.5 s). Fold toggling and Back or reload after a step not exercised."
+      "evidence": "Log A3 hint 1/2/3 unchanged: 12/26/16 words, actions 2/2/1, Check and input in view, band 0, frameTop 0 at both widths. Fast double press moved one step (learn-double-390.webm 2.5 s). Fold toggling and Back or reload after a step not exercised."
     },
     {
       "id": "A4",
       "status": "needs-decision",
-      "evidence": "N2 fixed: after Start me off then Show me one first the example shows only 'Tens: 20 + 40 = 60. / Ones: 8 + 8 = 16. / Together: 60 + 16 = 76.' (learn-help-390.webm 9.5-10.5 s; learn-help-1440.webm 10.5-13.25 s side column), and the A4 test now reads help cards for repeats. One menu, applies at once, one notice that the next change replaces, 8 words logged, same after reload and Back (390 11.25-14.25 s). Open: (1) wording decision N6: two captions plus one notice remain after the founder's sequence ('Here's the key idea to start from.', 'Here's one like it, worked out.', 'The next one comes with a worked example too.', 1440 11.75-13.25 s) where A4 says one line; (2) slow-network stress 'after quick changes ... end on the last level picked' not run and likely to fail from code (N7, SupportSetting.tsx 'if (busy) return'). Double-click on a level not exercised."
+      "evidence": "Open problem unchanged and holding: one menu, applies at once, one notice that the next change replaces, key idea not repeated in the example (learn-help-390.webm 7.5-11.0 s), 8 words logged, same after reload and Back. After a solve now also one line (N8 fixed, learn-help-390.webm 2.75-6.5 s, learn-help-1440.webm 2.7-7.25 s). Needs the founder's decision N6: captions plus one notice remain ('Here's the key idea to start from.', 'Here's one like it, worked out.', 'The next one comes with no help. Finish or skip this one.') where A4 says one line. Slow-network stress (last pick wins) not run and likely to fail from code (N7)."
     },
     {
       "id": "A5",
       "status": "passed",
-      "evidence": "Log A5 both widths: one primary, 1 other action (Stop here), 23 words, no scheduling note; after Next one frameTop 0, choices and Check in view, band 0. Video: '44 Solved with help' then 'You'll see one more worked out before the next.' (learn-double-1440.webm 3.0 s, 390 3.0 s), no restated headline (N1 fixed); working folded behind 'See how'; Next one double-clicked opened one problem (390 3.25-3.5 s). The logged band after Check (-342 at 390, -201 at 1440) is a measurement artefact, not an overlap (N10). Reload on the feedback and slow Next one not exercised."
+      "evidence": "Log A5 both widths: one primary, 1 other action (Stop here), 23 words, no scheduling note; after Next one choices and Check in view. Video at f1eb6f8: clean solve after the example '77 Solved on your own' / 'Right after the example, too.' / 'The next one comes with no help. You can still ask for it.' (learn-help-390.webm 2.25 s); helped solve '52 Solved with help' / 'The next one comes with a worked example.' (learn-double-390.webm 3.0 s; 1440 3.25 s): the headline is not restated and the plan is said once. Next one double-clicked opened one problem (390 3.5-4.0 s). Regressions checked: none that block A5; the plan line now stays above the problem Next one opens on every helped solve (N3, minor) and 'Right after the example, too.' only reads with the headline (N12, minor). 390 'after Next one' band -38 is unasserted (N10). Reload on the feedback and slow Next one not exercised."
     },
     {
       "id": "A6",
       "status": "needs-decision",
-      "evidence": "'Not yet. Check whether you carried a ten from the ones place.' inside the problem card, wrong choice struck, Check in view, page steady (learn-double-390.webm 2.0-2.75 s); log A6 9 words, band -8 (390) and -13 (1440), i.e. the card's bottom padding sits under the input's edge while Check stays in view. The only gap is F9: primary 0 after Check where the scenario says exactly one; the design keeps Check unhighlighted until a new pick. Wording for the founder, not a defect I can confirm."
+      "evidence": "Wrong-answer reply inside the problem card, wrong choice struck, Check in view, page steady (learn-double-1440.webm 3.25 s: 'Not yet. Count the tens again and check whether you added an extra one.'); log A6 14 words, band -9/-12 (card padding). The solve-reply change does not touch this path (served.outcome 'not-yet' and wrong tries are handled before the notice branch). Needs the founder's decision F9: primary 0 after Check where A6 says exactly one."
     },
     {
       "id": "A7",
       "status": "passed",
-      "evidence": "CI log only (no recording): A7 'after the missed check' at both widths 24 words, 1 primary, 1 other action, no help panel, input in view, band 24 (<=64); the spec asserts no 'The next one' line. Stress cases not exercised."
+      "evidence": "CI log only (no recording): 'after the missed check' 24 words, 1 primary, 1 other action, no help panel, input in view, band 24 at both widths; the spec asserts no 'The next one' line there, and it passed at f1eb6f8, so the solve-notice change did not leak into checks. Stress cases not exercised."
     },
     {
       "id": "A8",
       "status": "passed",
-      "evidence": "Log A8 at both widths: 'problem open' and 'back from Recent' frameTop 0, input and Check in view, band 0; Recent lists the concept when the first problem opens (learn-double-1440.webm 0.75 s) and once (asserted at 1440); back from Recent shows 'Walk me through it' where it was left. At 390 the return is 2 presses (menu, Recent). Two concepts toggled, Back/Forward, reload, double-click and slow network not exercised."
+      "evidence": "Log A8 unchanged at both widths: 'problem open' and 'back from Recent' frameTop 0, input and Check in view, band 0; Recent lists the concept from the first problem (learn-double-1440.webm 3.25 s). Two concepts toggled, Back/Forward, reload, double-click and slow network not exercised."
     }
   ],
   "dispositions": [
     {
       "id": "F1",
       "status": "fixed",
-      "evidence": "First problem 39 coach words at both widths (log A1 'first problem', A8 'problem open'), asserted <=40; the 39 is the true count now that the opening line is counted (F6), after the line was shortened to 'Mental addition is planted. First, two-digit addition.' (learn-double-1440.webm 0.75 s). One word of margin: any longer example title breaks the budget."
+      "evidence": "First problem 39 coach words at both widths (log A1 'first problem', A8 'problem open'), asserted <=40; the 39 is the true count now that the opening line is counted (F6), after the line was shortened to 'Mental addition is planted. First, two-digit addition.' (learn-double-1440.webm 0.75 s). One word of margin: any longer example title breaks the budget. Unchanged at f1eb6f8 (39 words, log A1/A8)."
     },
     {
       "id": "F2",
       "status": "fixed",
-      "evidence": "Help changes on an open problem still leave one replaced notice plus one caption per help that arrived; nothing in the thread repeats, and the key idea is no longer repeated in the example (learn-help-390.webm 6.75-11.0 s; learn-help-1440.webm 7.25-13.25 s); holds over reload and Back (390 11.25-14.25 s). After a solve see N8."
+      "evidence": "Holds and now extends after a solve: help changes leave one replaced notice (learn-help-390.webm 2.75-6.5 s), and on an open problem one notice plus one caption per help that arrived, key idea not repeated (7.5-11.0 s); same over reload and Back (11.8-14.0 s). N8 closed."
     },
     {
       "id": "F3",
       "status": "fixed",
-      "evidence": "Unchanged and still holding: pages-390.webm 0.5-1.0 s, one-line 'Your first session', one primary 'Plant Read sheet music'. N5 still open."
+      "evidence": "Unchanged and still holding: pages-390.webm 0.5-1.0 s, one-line 'Your first session', one primary 'Plant Read sheet music'. N5 still open. Unchanged at f1eb6f8."
     },
     {
       "id": "F4",
       "status": "fixed",
-      "evidence": "ux-budget A1 at both widths goes Back to '/' and Forward to the problem; passed in CI at b05eb1f."
+      "evidence": "ux-budget A1 at both widths goes Back to '/' and Forward to the problem; passed in CI at b05eb1f. Passed again in CI at f1eb6f8."
     },
     {
       "id": "F5",
       "status": "fixed",
-      "evidence": "Slow-network test still passes at both widths ('after a slow double Check' primary 1, steady). Remaining stress gaps are listed under U2 and A1-A8."
+      "evidence": "Slow-network test still passes at both widths ('after a slow double Check' primary 1, steady). Remaining stress gaps are listed under U2 and A1-A8. Passed again at f1eb6f8 ('after a slow double Check' primary 1)."
     },
     {
       "id": "F6",
@@ -113,42 +113,42 @@
     {
       "id": "F7",
       "status": "fixed",
-      "evidence": "Options still read 'Worked example / Show me one first', 'Key idea / Start me off', 'No help / On my own' (learn-help-390.webm 2.75 s)."
+      "evidence": "Options still read 'Worked example / Show me one first', 'Key idea / Start me off', 'No help / On my own' (learn-help-390.webm 2.75 s). Unchanged at f1eb6f8 (learn-help-1440.webm 3.2 s)."
     },
     {
       "id": "F8",
       "status": "not-fixed",
-      "evidence": "Unchanged by design: Check sits in the problem card, Next one in the row above the input (learn-double-1440.webm 1.25 vs 3.0 s)."
+      "evidence": "Unchanged by design: Check sits in the problem card, Next one in the row above the input (learn-double-1440.webm 1.25 vs 3.0 s). Unchanged at f1eb6f8."
     },
     {
       "id": "F9",
       "status": "not-fixed",
-      "evidence": "Unchanged: log A6 'after Check' primary 0 at both widths. A question of acceptance wording for the founder: either A6 allows no highlighted button until a new pick, or Check stays primary after a wrong answer."
+      "evidence": "Unchanged: log A6 'after Check' primary 0 at both widths. A question of acceptance wording for the founder: either A6 allows no highlighted button until a new pick, or Check stays primary after a wrong answer. Unchanged at f1eb6f8 (log A6 primary 0). Founder decision."
     },
     {
       "id": "F10",
       "status": "fixed",
-      "evidence": "'Split 36 into 3 tens and 6 ones.' (learn-double-390.webm 2.5 s)."
+      "evidence": "'Split 36 into 3 tens and 6 ones.' (learn-double-390.webm 2.5 s). Wrong-answer line at f1eb6f8: 'Not yet. Check the sum of the ones digits.' (learn-double-390.webm 2.75 s)."
     },
     {
       "id": "F11",
       "status": "fixed",
-      "evidence": "Band between the newest turn and the input is 0 with a problem open at both widths (log A1, A2, A3, A4, A8; asserted <=64 in A1, A2, A6) and about 10 px after a solve (learn-double-390.webm 3.0 s; learn-help-1440.webm 4.75 s). The empty space now sits under the page heading instead (about 120 CSS px at 1440 on the first problem, learn-double-1440.webm 0.75 s; most of the screen after a solve at 390, learn-help-390.webm 2.25-6.25 s) with the stem running through it; whether that is the wanted look is part of N9's decision."
+      "evidence": "Band between the newest turn and the input is 0 with a problem open at both widths (log A1, A2, A3, A4, A8; asserted <=64 in A1, A2, A6) and about 10 px after a solve (learn-double-390.webm 3.0 s; learn-help-1440.webm 4.75 s). The empty space now sits under the page heading instead (about 120 CSS px at 1440 on the first problem, learn-double-1440.webm 0.75 s; most of the screen after a solve at 390, learn-help-390.webm 2.25-6.25 s) with the stem running through it; whether that is the wanted look is part of N9's decision. Unchanged at f1eb6f8; see N9 for the band under the heading."
     },
     {
       "id": "F12",
       "status": "not-fixed",
-      "evidence": "Unchanged: the plant card sits at the top of the side column after Check and drops below the worked example after Next one (learn-double-1440.webm 3.0-3.5 s)."
+      "evidence": "Unchanged: the plant card sits at the top of the side column after Check and drops below the worked example after Next one (learn-double-1440.webm 3.0-3.5 s). Unchanged at f1eb6f8 (learn-double-1440.webm 3.25-3.6 s)."
     },
     {
       "id": "F13",
       "status": "not-fixed",
-      "evidence": "Unchanged: 'Opening your conversation...' on reload (learn-help-390.webm 11.25 s, learn-help-1440.webm 12.75 s)."
+      "evidence": "Unchanged: 'Opening your conversation...' on reload (learn-help-390.webm 11.25 s, learn-help-1440.webm 12.75 s). Unchanged at f1eb6f8 ('Opening your conversation...' on reload, learn-double-390.webm 4.0 s; also flashes before the first screen, 0.6 s)."
     },
     {
       "id": "F14",
       "status": "not-fixed",
-      "evidence": "Unchanged: the redirect from '/' is asserted in ux-budget A1 but in no recording; the J1 clash stays the founder's call (design-system.md)."
+      "evidence": "Unchanged: the redirect from '/' is asserted in ux-budget A1 but in no recording; the J1 clash stays the founder's call (design-system.md). Unchanged at f1eb6f8. Founder decision."
     }
   ],
   "newFindings": [
@@ -181,7 +181,7 @@
       "title": "A 'The next one ...' notice stays above the problem it was about",
       "steps": "After a solved problem change help, then press Next one.",
       "learner_sees": "'The next one comes with no help. You can still ask for it.' above the problem that is now open, so 'next one' reads as a later problem.",
-      "evidence": "learn-help-390.webm 6.5-7.0 s; learn-help-1440.webm 8.0 s. | At 3506a4a: Unchanged: 'The next one comes with no help. You can still ask for it.' stays above the problem Next one opened (learn-help-390.webm 6.5 s; learn-help-1440.webm 7.0 s).",
+      "evidence": "learn-help-390.webm 6.5-7.0 s; learn-help-1440.webm 8.0 s. | At 3506a4a: Unchanged: 'The next one comes with no help. You can still ask for it.' stays above the problem Next one opened (learn-help-390.webm 6.5 s; learn-help-1440.webm 7.0 s). | At fe8dc39 (f1eb6f8): Widened, still minor. Every helped or example-led solve now ends with a 'The next one ...' notice, so it stands above the problem Next one opens without any help change: 'The next one comes with a worked example.' directly above 27 + 28 (learn-double-1440.webm 3.6-4.0 s), 'The next one comes with no help. You can still ask for it.' above 44 + 48 (learn-help-390.webm 7.0 s). Read as 'this one' it is right, so the harm is small; the first help change on the open problem deletes it (390 7.5 s: 'Right after the example, too.' then 'Here's the key idea to start from.'), which moves the lines above the problem without a fold.",
       "guard": "Fold or drop notices when Next one opens the problem they describe; a ux-budget row after Next one with NOTICE count 0.",
       "raised": "4980ef9"
     },
@@ -192,7 +192,7 @@
       "title": "Back from the first problem lands on a garden with no way on, and the test was relaxed",
       "steps": "New visitor from '/', start a skill, answer, press Back.",
       "learner_sees": "The garden with no primary (heading allows 'You're caught up'), while the conversation just offered Next one. A1 asks one primary to continue.",
-      "evidence": "log A1 'back to the garden' primary 0 at 390 and 1440; ux-budget.spec.ts A1 expects <=1 (8d4b7f8). Back with the problem still open is not tested. | At 3506a4a: Unchanged: log A1 'back to the garden' primary 0 at both widths; test expects <=1. Founder decides whether Back to the garden needs a 'continue' primary; then A1 and the test say the same.",
+      "evidence": "log A1 'back to the garden' primary 0 at 390 and 1440; ux-budget.spec.ts A1 expects <=1 (8d4b7f8). Back with the problem still open is not tested. | At 3506a4a: Unchanged: log A1 'back to the garden' primary 0 at both widths; test expects <=1. Founder decides whether Back to the garden needs a 'continue' primary; then A1 and the test say the same. | At fe8dc39 (f1eb6f8): Unchanged (no change to the code involved). Founder decision.",
       "guard": "Lead or founder decides; then acceptance A1 and the test say the same thing.",
       "raised": "4980ef9"
     },
@@ -203,7 +203,7 @@
       "title": "Plant on Home still needs a second press to reach the first problem",
       "steps": "New learner on '/' (for example via Your garden before starting) presses Plant Read sheet music.",
       "learner_sees": "An 'Up next' card with Start practice, so 4 clicks to a checked answer from Home against 3 from /learn.",
-      "evidence": "SkillTreeHome.tsx plant(); e2e/workbench.spec.ts 285-296; U4 asks one primary that plants and opens the first problem. | At 3506a4a: Unchanged: SkillTreeHome.tsx not in the diff; Plant on Home still leads to 'Up next' / Start practice.",
+      "evidence": "SkillTreeHome.tsx plant(); e2e/workbench.spec.ts 285-296; U4 asks one primary that plants and opens the first problem. | At 3506a4a: Unchanged: SkillTreeHome.tsx not in the diff; Plant on Home still leads to 'Up next' / Start practice. | At fe8dc39 (f1eb6f8): Unchanged (no change to the code involved).",
       "guard": "A ux-budget row for '/' as a new learner: primary 1, one press to the first problem.",
       "raised": "4980ef9"
     },
@@ -214,7 +214,7 @@
       "title": "Help captions stay, which the A4 wording does not allow",
       "steps": "Change help six times on an open problem.",
       "learner_sees": "Three short help lines: two captions and one notice. Sensible, but A4 says one line, earlier lines replaced.",
-      "evidence": "learn-help-1440.webm 13-19 s; design-system.md 'help that arrives with the open problem gets one caption'. | At 3506a4a: Unchanged by design: two captions and one notice after the founder's sequence (learn-help-1440.webm 11.75-13.25 s). Founder decides between A4's 'one line' and the design spec's 'one caption per help that arrived'.",
+      "evidence": "learn-help-1440.webm 13-19 s; design-system.md 'help that arrives with the open problem gets one caption'. | At 3506a4a: Unchanged by design: two captions and one notice after the founder's sequence (learn-help-1440.webm 11.75-13.25 s). Founder decides between A4's 'one line' and the design spec's 'one caption per help that arrived'. | At fe8dc39 (f1eb6f8): Unchanged (no change to the code involved). Founder decision.",
       "guard": "Lead or founder decides; acceptance A4 and the design spec say the same thing.",
       "raised": "4980ef9"
     },
@@ -225,18 +225,18 @@
       "title": "A quick second help change on a slow network is dropped, so the first pick wins (from code, not run)",
       "steps": "With a 2 s delay pick No help, reopen the menu and pick Worked example before the reply.",
       "learner_sees": "Probably options that do nothing while saving and a level they did not pick last. A4's slow-network stress asks the last pick to win. Doubt: I could not run a browser.",
-      "evidence": "SupportSetting.tsx option onClick 'if (busy) return'; Coach.tsx send() inFlight guard; the slow-network test makes one change only. | At 3506a4a: Unchanged in code (SupportSetting.tsx 'if (busy) return'); still not run in a browser.",
+      "evidence": "SupportSetting.tsx option onClick 'if (busy) return'; Coach.tsx send() inFlight guard; the slow-network test makes one change only. | At 3506a4a: Unchanged in code (SupportSetting.tsx 'if (busy) return'); still not run in a browser. | At fe8dc39 (f1eb6f8): Unchanged (no change to the code involved).",
       "guard": "Slow-network step in ux-budget: two quick changes end on the last pick, menu and notice agree.",
       "raised": "4980ef9"
     },
     {
       "id": "N8",
       "severity": "major",
-      "status": "open",
+      "status": "fixed",
       "title": "After a solve, changing help and landing back on the announced level says the plan twice",
       "steps": "Solve a problem (the reply ends 'Try the next one on your own.'), open the help menu, pick Show me one first, then Start me off, then On my own.",
       "learner_sees": "'Try the next one on your own.' and directly under it 'The next one comes with no help. You can still ask for it.': the same plan in two lines, after exactly the back-and-forth of escape E-1. The same happens for the other levels ('The next one starts with the key idea.' reply plus the same notice). Doubt: the words differ, the meaning repeats; I hold it Major under the breaker rule because it is the founder's E-1 scenario, the lead may argue Minor.",
-      "evidence": "learn-help-390.webm 6.0-6.75 s; learn-help-1440.webm 6.25-7.25 s; coach.py set_support(): with no open problem every changed level adds a notice, even one equal to the level the reply announced. This was the second example in N1's learner_sees at 4980ef9; the N1 fix did not touch it.",
+      "evidence": "learn-help-390.webm 6.0-6.75 s; learn-help-1440.webm 6.25-7.25 s; coach.py set_support(): with no open problem every changed level adds a notice, even one equal to the level the reply announced. This was the second example in N1's learner_sees at 4980ef9; the N1 fix did not touch it. | At fe8dc39 (f1eb6f8): Fixed. After a solve the plan is a notice (coach.py _after_practice: with-help solve gives only notice(coming); after the example 'Right after the example, too.' plus notice(coming); after the answer 'You've now seen how this one goes from start to finish.' plus notice(coming)), so set_support's notice replaces it. learn-help-390.webm 2.25-6.5 s: after 'Right after the example, too.' each of the five changes shows exactly one 'The next one ...' line, ending on 'The next one comes with no help. You can still ask for it.'; learn-help-1440.webm 6.5-7.25 s the same, the old line fading out and the new one in. pytest test_a_help_change_after_a_solve_replaces_the_plan_it_announced passes locally (240 passed). Guard gap: no ux-budget or break step asserts it in a browser after Check (only the sequences rule 'one notice at the tail').",
       "guard": "When the new level is the one the last reply announced, clear the notice (notice(None)); a pytest that solve -> SHOWN -> ALONE leaves no 'The next one ...' notice; a ux-budget step after Check that toggles help and ends on the starting level.",
       "raised": "3506a4a"
     },
@@ -247,7 +247,7 @@
       "title": "Bottom-aligned talk: earlier lines snap upward with no transition when something new arrives, and a stem runs through an empty band under the heading",
       "steps": "At 1440, solve a problem so the talk is short, then press Next one (or open the first problem).",
       "learner_sees": "The lines they were reading ('Straight after the example, too. ...') jump up about 160 CSS px in one frame as the problem fades in below; before b05eb1f they stayed put and the problem appeared under them. While the talk is short, the heading sits alone at the top with an empty stem below it and the plant card and worked example top-aligned in the side column, far from the line they belong to.",
-      "evidence": "learn-help-1440.webm 6.88-6.94 s (16 fps, lh1440-next-01.png); learn-double-1440.webm 3.25-3.5 s and 0.75 s; coach.css '.coach-talk > :first-child { margin-top: auto; }'. At 390 the same shift happens when the talk is short (learn-help-390.webm 6.25-6.5 s).",
+      "evidence": "learn-help-1440.webm 6.88-6.94 s (16 fps, lh1440-next-01.png); learn-double-1440.webm 3.25-3.5 s and 0.75 s; coach.css '.coach-talk > :first-child { margin-top: auto; }'. At 390 the same shift happens when the talk is short (learn-help-390.webm 6.25-6.5 s). | At fe8dc39 (f1eb6f8): Unchanged (no change to the code involved). Founder decision.",
       "guard": "Founder decides bottom-aligned (messaging apps) versus top-aligned with a smaller band. If bottom-aligned stays: animate the shift (FLIP) or scroll instead of reflowing, and add a ux-budget measure that the last reply's top does not move on Next one, or record the move as intended in the design spec.",
       "raised": "3506a4a"
     },
@@ -258,7 +258,7 @@
       "title": "The band measure counts folded earlier turns, and negative values pass; choice spacing is still not asserted",
       "steps": "Read ux-budget-after.txt A5 'after Check' and the slow-network row next to the recordings.",
       "learner_sees": "Nothing directly. The log says the newest content ends 342 px (390) and 201 px (1440) below the input's top after Check, and 517/346 px in the slow test, while the recordings show the reply right above Next one (learn-double-390.webm 3.0 s).",
-      "evidence": "ux-budget.spec.ts band: queries every [id^=turn-] in .coach-talk with height > 0, including turns inside the closed 'Show earlier' details, unlike newTurns, which skips details:not([open]). Likely cause (inferred, not run): Chromium still lays out closed-details content, so those boxes sit below the summary, now near the foot. Assertions are only <=64, so a real overlap or artefact passes. A2's 8-12 px choice gap and <=24 px to Check are still in no test (measured by hand at 390: 9 and 21 px).",
+      "evidence": "ux-budget.spec.ts band: queries every [id^=turn-] in .coach-talk with height > 0, including turns inside the closed 'Show earlier' details, unlike newTurns, which skips details:not([open]). Likely cause (inferred, not run): Chromium still lays out closed-details content, so those boxes sit below the summary, now near the foot. Assertions are only <=64, so a real overlap or artefact passes. A2's 8-12 px choice gap and <=24 px to Check are still in no test (measured by hand at 390: 9 and 21 px). | At fe8dc39 (f1eb6f8): Unchanged code. A5 390 'after Next one' band is now -38 (was 0), unasserted in that row; in the video Check sits half under the action row while the next problem fades in (learn-double-390.webm 3.75 s) and fully above it after the reload (4.25-4.5 s). So probably measured mid-reveal or a folded-turn artefact; doubt stated, not a learner defect I can show.",
       "guard": "Skip turns inside details:not([open]), assert band between 0 (or a small negative for card padding) and 64 wherever recorded, and measure choice gap and Check distance in A2.",
       "raised": "3506a4a"
     },
@@ -269,9 +269,20 @@
       "title": "On phones the first problem shows its opening line for one frame, then jumps to the example",
       "steps": "At 390, as a new guest, choose Mental addition.",
       "learner_sees": "The heading and 'Mental addition is planted. First, two-digit addition.' fade in, then the page jumps about 180 px to the worked example; the line is gone before it can be read. Present at 4980ef9 too (frames-followup/ld390-a.png 0.375-0.5 s); I missed it then.",
-      "evidence": "learn-double-390.webm 0.75 s line in view, 0.81 s jumped, 0.875 s settled (ld390-open-01.png); Coach.tsx settle() 'opening' scrolls to the example after the reveal has started.",
+      "evidence": "learn-double-390.webm 0.75 s line in view, 0.81 s jumped, 0.875 s settled (ld390-open-01.png); Coach.tsx settle() 'opening' scrolls to the example after the reveal has started. | At fe8dc39 (f1eb6f8): Unchanged (no change to the code involved).",
       "guard": "Scroll before the reveal (or reveal from the settled position); a break-journey frame check that nothing moves after the first frame of the first problem.",
       "raised": "3506a4a"
+    },
+    {
+      "id": "N12",
+      "severity": "minor",
+      "status": "open",
+      "title": "Plan and praise lines that only read with their neighbours, and two wordings for the same plan",
+      "steps": "Solve a problem right after a worked example, scroll or change help; separately, solve with help at the worked-example level, then change help away and back to Show me one first.",
+      "learner_sees": "(1) 'Right after the example, too.' is a fragment: it completes the headline 'Solved on your own'; once the headline scrolls off (learn-help-390.webm 8.5-9.5 s it heads the screen alone) it no longer says what was right. (2) The same plan is worded 'The next one comes with a worked example.' after a solve and 'The next one comes with an example worked out first.' after a help change, and 'a worked example too' on an open problem. (3) With the menu open, its reason line 'You solved one after the example, so the next comes without one.' sits over 'Right after the example, too.' and 'The next one comes with no help.' (learn-help-1440.webm 3.2 s): the plan three times in view. It adds the why, so I hold (3) as a wording note, not a repeat finding. Wording, not a defect; the lead may close it as a preference.",
+      "evidence": "coach.py _after_practice coming[SHOWN] vs set_support served-None notice[SHOWN] and the open-problem 'with a worked example too'; frames lh390-open.png, lh1440-key.png in /home/claude/frames-followup3/.",
+      "guard": "One wording per plan in coach.py (a shared tuple used by _after_practice and set_support), and a self-contained praise line, e.g. 'Solved right after the example.' only if the headline does not already say it; a test_coach check that both paths give the same notice text for the same level.",
+      "raised": "fe8dc39"
     }
   ],
   "beforeAfter": [
@@ -307,22 +318,22 @@
       "flow": "Change help level",
       "measure": "clicks / lines added / primary / actions / coach words / Check in view / empty band",
       "before": "2 per change (menu, level) / a new line per click (E-1) / not measured",
-      "after390": "2 per change / open problem: one replaced notice + one caption per help kind, key idea once (N6 decision); after a solve: notice can repeat the reply (N8) / 0 / 2 / 8 / yes / 0",
+      "after390": "2 per change / open problem: one replaced notice + one caption per help kind, key idea once (N6 decision); after a solve: one replaced notice, plan said once (N8 fixed) / 0 / 2 / 8 / yes / 0",
       "after1440": "same / 0 / 2 / 8 / yes / 0"
     },
     {
       "flow": "Wrong answer",
       "measure": "primary / actions / coach words / Check in view / empty band",
       "before": "not measured",
-      "after390": "0 (F9 decision) / 2 / 9 / yes / -8 (card padding under the input edge)",
-      "after1440": "0 / 2 / 9 / yes / -13"
+      "after390": "0 (F9 decision) / 2 / 14 (longer line this run; 9 before) / yes / -9 (card padding under the input edge)",
+      "after1440": "0 / 2 / 14 / yes / -12"
     },
     {
       "flow": "Right answer and Next",
       "measure": "clicks / primary / actions / coach words / page jump / Check in view after Next / empty band",
       "before": "1 / 1 / 3 + 3 help levels / 40 with a scheduling note / 54 px jump / no / 54 px band at the top",
-      "after390": "1 / 1 / 1 / 23, headline not restated / 0 px frame; lines shift up while short (N9) / yes / logged -342 (artefact, N10), about 10 px in video",
-      "after1440": "1 / 1 / 1 / 23 / 0 px frame; lines snap up about 160 px (N9) / yes / logged -201 (artefact)"
+      "after390": "1 / 1 / 1 / 23, headline not restated, plan said once / 0 px frame; lines shift up while short (N9); plan line stays above the next problem (N3) / yes / logged -392 after Check (artefact, N10), about 10 px in video; -38 after Next one (unasserted, N10)",
+      "after1440": "1 / 1 / 1 / 23 / 0 px frame; lines snap up about 160 px (N9); plan line stays above the next problem (N3) / yes / logged -250 (artefact)"
     },
     {
       "flow": "Missed check",
@@ -339,5 +350,5 @@
       "after1440": "1 from the garden / 0 until a pick / 2 / 0 / yes / 0"
     }
   ],
-  "dispositionsNote": "Dispositions cover the original review's F1-F14. N1-N7, raised at 4980ef9, carry their current status in newFindings (status fixed or open, with the 3506a4a evidence appended); N8-N11 are new at 3506a4a."
+  "dispositionsNote": "Dispositions cover the original review's F1-F14. N1-N11 carry their current status in newFindings (fixed or open, evidence appended per revision: 3506a4a, then fe8dc39); N8 is fixed at fe8dc39; N12 is new at fe8dc39."
 }
