@@ -86,7 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Sidebar path={path} folded={folded} onFold={fold} onClose={close} />
       </aside>
       <div className="app-scrim" data-open={open || undefined} aria-hidden="true" onClick={close} />
-      <div id="content" tabIndex={-1} className="app-main outline-none">
+      <div id="content" className="app-main">
         {children}
       </div>
     </div>

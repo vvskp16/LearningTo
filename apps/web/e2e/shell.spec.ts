@@ -20,7 +20,7 @@ test("the sidebar is on every page, marks where you are, and folds to a rail tha
   }
   await fold.click();
   await expect(side.getByText("Recent")).toBeHidden();
-  expect((await side.boundingBox())!.width).toBeLessThan(80);
+  await expect.poll(async () => (await side.boundingBox())!.width).toBeLessThan(80);
   await page.reload();
   await expect(side.getByRole("button", { name: "Open the sidebar" })).toBeVisible();
   await side.getByRole("button", { name: "Open the sidebar" }).click();
