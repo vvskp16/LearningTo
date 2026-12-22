@@ -746,18 +746,21 @@ class Talk:
         onward = _move(f"Move on to {self.title(new)}", "go", conceptId=new) if new else None
         if served.outcome != "alone":
             onward = None  # one helped solve is no reason to leave
+        # What comes next is a notice, so a help change after this replaces it rather than saying the plan a
+        # second time (review N8).
         coming = (
-            "You'll see one more worked out before the next.",
+            "The next one comes with a worked example.",
             "The next one starts with the key idea.",
-            "Try the next one on your own.",
+            "The next one comes with no help. You can still ask for it.",
         )[state["level"]]
         if served.outcome == "not-yet":
             self.tell("Ruling out the others found it, but that doesn't show you know it. Read how it works.")
         elif served.help_rung == len(HINT_LABELS):
-            self.tell(f"You've now seen how this one goes from start to finish. {coming}")
+            self.tell("You've now seen how this one goes from start to finish.")
+            self.notice(coming)
         elif served.outcome == "with-help":
             # The result above already says "Solved with help"; the reply says what comes next (review N1).
-            self.tell(coming)
+            self.notice(coming)
         elif state["alone"] >= ENOUGH_ALONE:
             self.tell("Two in a row on your own. Time is the next test, so try something else.")
             self.row.moves = [
@@ -767,7 +770,9 @@ class Talk:
             ]
             return
         else:
-            self.tell(f"Straight after the example, too. {coming}" if led else "Nice work.")
+            self.tell("Right after the example, too." if led else "Nice work.")
+            if led:
+                self.notice(coming)
         self.row.moves = [
             _move("Next one", "next", primary=True),
             *([onward] if onward else []),

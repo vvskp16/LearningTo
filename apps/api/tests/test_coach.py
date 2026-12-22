@@ -97,8 +97,8 @@ def test_new_concept_shows_an_example_then_a_different_problem(talk):
 
 def test_solving_after_the_example_fades_it_and_two_alone_moves_on(client, learner, talk):
     snap = solve(client, learner, talk)
-    task = snap["turns"][-2]
-    assert task["kind"] == "task" and task["outcome"] == "alone" and task["next_due_at"]
+    task = [t for t in snap["turns"] if t["kind"] == "task"][-1]
+    assert task["outcome"] == "alone" and task["next_due_at"]
     assert snap["support"]["level"] == ALONE and snap["live"] is None
     snap = move(client, learner, "next")
     assert sum(t["kind"] == "example" for t in snap["turns"]) == 1
@@ -155,6 +155,16 @@ def test_changing_help_back_and_forth_leaves_one_short_notice_and_says_nothing_t
     assert len(sentences) == len(set(sentences)), said
 
 
+def test_a_help_change_after_a_solve_replaces_the_plan_it_announced(client, learner, talk):
+    """Review N8: after "The next one comes with ...", changing help leaves one line about the next one."""
+    snap = solve(client, learner, move(client, learner, "hint"))
+    for level in (STARTED, ALONE, SHOWN, ALONE):
+        snap = send(client, learner, "support", level=level)
+    last = max(i for i, t in enumerate(snap["turns"]) if t["kind"] == "task")
+    said = [t["text"] for t in snap["turns"][last + 1 :] if t["kind"] == "text"]
+    assert sum(line.startswith("The next one") for line in said) == 1, said
+
+
 def test_an_example_is_solved_the_same_way_as_the_problem_below_it(client, learner):
     def form(prompt, figure):
         kind = "text" if "text" in figure else "staff"
@@ -188,7 +198,7 @@ def test_only_asking_for_the_answer_shows_it(client, learner, talk):
     snap = send(client, learner, "say", text="show me the answer")
     assert snap["turns"][-1]["rung"] == 3
     snap = solve(client, learner, snap)
-    assert "from start to finish" in snap["turns"][-1]["text"]
+    assert any("from start to finish" in t.get("text", "") for t in snap["turns"][-2:])
 
 
 def test_a_question_opens_one_step_then_admits_it_has_no_answer(client, learner, talk):
@@ -296,7 +306,7 @@ def test_choices_submit_through_the_same_surface_and_stale_ones_are_refused(clie
     }}
     key = uuid4().hex
     first = raw(client, learner, action, key)
-    assert first.json()["turns"][-2]["outcome"] == "alone"
+    assert [t for t in first.json()["turns"] if t["kind"] == "task"][-1]["outcome"] == "alone"
     assert raw(client, learner, action, key).json() == first.json()
     late = raw(client, learner, action)
     assert late.status_code == 409 and late.json()["code"] == "stale-problem"
