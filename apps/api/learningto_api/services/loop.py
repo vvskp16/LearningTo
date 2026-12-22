@@ -653,7 +653,7 @@ def answer_nudge(
                 else "You haven't recalled this after a break yet."
             )
             raise Conflict(
-                f"{so_far} People who stop after a single recall tend to remember less later. "
+                f"{so_far} People who drop a concept this early tend to remember it less well later. "
                 "Remove it anyway?",
                 "confirm-remove",
             )

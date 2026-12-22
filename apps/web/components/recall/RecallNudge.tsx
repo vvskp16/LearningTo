@@ -5,7 +5,7 @@
  * The rule that corrects the slip is not shown here: a check is unaided, and the answer screen explains it.
  */
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { api, ApiError } from "@/lib/api/client";
 import type { ApiConcept, ApiPlot, NudgeAction } from "@/lib/api/types";
 import { shortDate } from "@/lib/home/today";
@@ -15,6 +15,12 @@ export type NudgeDone = { plot: ApiPlot; action: NudgeAction; concept: ApiConcep
 
 /** "Last time you counted the lines and spaces from the top." */
 export const slipLine = (c: ApiConcept) => (c.slip ? `Last time you ${c.slip.did}.` : null);
+
+/** The warning before removing a concept held fewer than two checks (the API asks the same). */
+export function removeWarning(c: ApiConcept): string {
+  const soFar = (c.memory?.checks ?? 0) === 1 ? "You've recalled this once." : "You haven't recalled this after a break yet.";
+  return `${soFar} People who drop a concept this early tend to remember it less well later. Remove it anyway?`;
+}
 
 /** What happened, for the status line after a choice: "Note values is paused until Tue 29 Dec." */
 export function nudgeMessage(action: NudgeAction, concept: ApiConcept | undefined, title: string): string {
@@ -29,6 +35,7 @@ export function RecallNudge({
   primary,
   onDone,
   headingLevel = 3,
+  icon,
 }: {
   concept: ApiConcept;
   learnerId: string;
@@ -36,6 +43,8 @@ export function RecallNudge({
   primary: boolean;
   onDone: (done: NudgeDone) => void;
   headingLevel?: 2 | 3;
+  /** A plant or stage icon shown beside the name, so the row carries the concept's state. */
+  icon?: ReactNode;
 }) {
   const [busy, setBusy] = useState(false);
   const [warning, setWarning] = useState<string | null>(null);
@@ -45,6 +54,15 @@ export function RecallNudge({
   const slip = slipLine(concept);
   const H = headingLevel === 2 ? "h2" : "h3";
   const id = `nudge-${concept.id}`;
+
+  function askRemove() {
+    // The client knows when Remove needs a yes, so the warning shows without a refused request; the API
+    // still refuses an unconfirmed remove.
+    if (concept.remove_needs_confirm) {
+      setWarning(removeWarning(concept));
+      requestAnimationFrame(() => warningRef.current?.focus());
+    } else void answer("remove");
+  }
 
   async function answer(action: NudgeAction, confirm = false) {
     if (busy) return;
@@ -69,18 +87,20 @@ export function RecallNudge({
 
   return (
     <div role="group" aria-labelledby={`${id}-h`} className="recall-nudge">
-      <H id={`${id}-h`} className="font-semibold leading-snug">{concept.title}</H>
-      {slip && <p className="mt-0.5 text-sm text-ink-2">{slip} This recall asks about it.</p>}
+      <div className="flex items-start gap-2.5">
+        {icon && <span className="mt-0.5 shrink-0" aria-hidden="true">{icon}</span>}
+        <div className="min-w-0">
+          <H id={`${id}-h`} className="font-semibold leading-snug">{concept.title}</H>
+          {slip && <p className="mt-0.5 text-sm text-ink-2">{slip} This recall asks about it.</p>}
+        </div>
+      </div>
       {warning ? (
-        <div className="mt-2 rounded-md border border-attn/40 bg-sunk p-3">
+        <div className="mt-2 rounded-md bg-sunk p-3">
           <p ref={warningRef} tabIndex={-1} className="text-sm text-ink outline-none">{warning}</p>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <button type="button" className={`${btn.secondary} min-h-11`} disabled={busy} onClick={() => void answer("remove", true)}>
-              Remove anyway
-            </button>
             <button
               type="button"
-              className={`${btn.quiet} min-h-11`}
+              className={`${btn.secondary} min-h-11`}
               onClick={() => {
                 setWarning(null);
                 requestAnimationFrame(() => removeRef.current?.focus());
@@ -88,17 +108,20 @@ export function RecallNudge({
             >
               Keep it
             </button>
+            <button type="button" className={`${btn.quiet} min-h-11`} disabled={busy} onClick={() => void answer("remove", true)}>
+              Remove anyway
+            </button>
           </div>
         </div>
       ) : (
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <Link href={`/check?concept=${concept.id}`} className={`${primary ? btn.primary : btn.secondary} min-h-11`}>
+        <div className={`mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 ${icon ? "pl-[calc(1.25rem+0.625rem)]" : ""}`}>
+          <Link href={`/check?concept=${concept.id}`} className={`${primary ? btn.primary : btn.quiet} min-h-11`}>
             Recall<span className="sr-only"> {concept.title}</span>
           </Link>
           <button type="button" className={`${btn.quiet} min-h-11`} disabled={busy} onClick={() => void answer("pause")}>
             Pause<span className="sr-only"> {concept.title}</span> a week
           </button>
-          <button ref={removeRef} type="button" className={`${btn.quiet} min-h-11`} disabled={busy} onClick={() => void answer("remove")}>
+          <button ref={removeRef} type="button" className={`${btn.quiet} min-h-11`} disabled={busy} onClick={askRemove}>
             Remove<span className="sr-only"> {concept.title} from recall</span>
           </button>
         </div>
@@ -157,42 +180,73 @@ export function ResumeRecall({
 }
 
 /**
- * Home's list of concepts ready for recall, each a nudge. "Start N checks" on the Today card keeps the
- * page's one primary action, so every Recall here is secondary.
+ * Today's checks, each a nudge: a row per concept ready for recall with its plant, its last slip and Recall,
+ * Pause a week or Remove. It sits inside the Today card, under "Start N checks", which stays the page's one
+ * primary action. After a choice, a status line says what changed, with Undo.
  */
-export function ReadyForRecall({
+export function RecallList({
   concepts,
   learnerId,
-  onDone,
+  icon,
+  onChanged,
 }: {
   concepts: ApiConcept[];
   learnerId: string;
-  onDone: (done: NudgeDone) => void;
+  icon: (c: ApiConcept) => ReactNode;
+  onChanged: () => Promise<void> | void;
 }) {
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useState<{ message: string; conceptId: string; undo: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
   if (concepts.length === 0 && !said) return null;
   return (
-    <section aria-labelledby="ready-recall-h" className="card">
-      <h2 id="ready-recall-h" className="font-display text-lg font-bold">Ready for recall</h2>
-      <p className="mt-1 text-sm text-ink-2">Recall each one now, pause it for a week, or take it out of recall.</p>
+    <div className="mt-4 border-t border-rule pt-3">
       {concepts.length > 0 && (
-        <ul className="mt-2 divide-y divide-rule">
-          {concepts.map((c) => (
-            <li key={c.id} className="py-3 first:pt-1 last:pb-0">
-              <RecallNudge
-                concept={c}
-                learnerId={learnerId}
-                primary={false}
-                onDone={(done) => {
-                  setSaid(done.message);
-                  onDone(done);
-                }}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <p className="text-sm text-ink-2">Or choose for each one:</p>
+          <ul className="mt-1 divide-y divide-rule">
+            {concepts.map((c) => (
+              <li key={c.id} className="py-2.5">
+                <RecallNudge
+                  concept={c}
+                  learnerId={learnerId}
+                  primary={false}
+                  icon={icon(c)}
+                  onDone={(done) => {
+                    setSaid({ message: done.message, conceptId: c.id, undo: done.action !== "resume" });
+                    void onChanged();
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
-      <p role="status" className="mt-2 text-sm text-ink-2 empty:hidden">{said}</p>
-    </section>
+      <p role="status" className="mt-1 text-sm text-ink-2 empty:hidden">
+        {said && (
+          <>
+            {said.message}{" "}
+            {said.undo && (
+              <button
+                type="button"
+                className={btn.quiet}
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    await api.nudge(learnerId, said.conceptId, "resume");
+                    setSaid(null);
+                    await onChanged();
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                Undo
+              </button>
+            )}
+          </>
+        )}
+      </p>
+    </div>
   );
 }

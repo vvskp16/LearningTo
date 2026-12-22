@@ -36,20 +36,26 @@ test("a concept ready for recall can be paused, brought back and removed after a
   expect((await page.request.post(`/api/learners/${learner}/clock`, { data: { days: 14 } })).ok()).toBe(true);
 
   await page.goto("/");
-  const card = page.getByRole("region", { name: "Ready for recall" });
-  const nudge = card.getByRole("group", { name: "Two-digit addition" });
+  const nudge = page.getByRole("group", { name: "Two-digit addition" });
   await expect(nudge.getByText(/^Last time you /)).toBeVisible();
   await expect(nudge.getByRole("link", { name: "Recall Two-digit addition" })).toHaveAttribute("href", /\/check\?concept=/);
   await nudge.getByRole("button", { name: "Pause Two-digit addition a week" }).click();
-  await expect(card.getByRole("status")).toContainText("is paused until");
-  await expect(card.getByRole("group")).toHaveCount(0);
+  const said = page.getByRole("status").filter({ hasText: "is paused until" });
+  await expect(said).toBeVisible();
+  await expect(nudge).toHaveCount(0);
+  // Paused means not due: Next checks dates it from the end of the pause, never "Later today".
+  await expect(page.getByRole("region", { name: "Next checks" }).getByText("Later today")).toHaveCount(0);
+  await said.getByRole("button", { name: "Undo" }).click();
+  await expect(nudge).toBeVisible();
+  await nudge.getByRole("button", { name: "Pause Two-digit addition a week" }).click();
+  await expect(nudge).toHaveCount(0);
 
   await page.goto("/skills/mental-addition");
   await expect(page.getByText(/^Recall paused until/)).toBeVisible();
   await page.getByRole("button", { name: "Bring it back" }).click();
   const detail = page.getByRole("group", { name: "Two-digit addition" });
   await detail.getByRole("button", { name: /^Remove/ }).click();
-  await expect(detail.getByText(/single recall/)).toBeFocused();
+  await expect(detail.getByText(/remember it less well later/)).toBeFocused();
   await detail.getByRole("button", { name: "Keep it" }).click();
   await expect(detail.getByRole("button", { name: /^Remove/ })).toBeFocused();
   await detail.getByRole("button", { name: /^Remove/ }).click();

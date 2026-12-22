@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildTree, searchTree } from "@/lib/tree/catalog";
-import { FALLBACK_DOMAIN, checkIdle, normalizeGarden, skillForConcept } from "./garden";
+import { FALLBACK_DOMAIN, checkIdle, conceptCheckAt, normalizeGarden, skillForConcept } from "./garden";
 import type { ApiConcept, ApiGarden } from "./types";
 
 /** A garden as the API sent it before the skill tree: catalog entries without domain, areas or outline. */
@@ -93,5 +93,24 @@ describe("checkIdle", () => {
       { ...g.beds[0].concepts[1], memory: memory("2026-12-17T00:00:00Z") },
     ] as ApiConcept[];
     expect(checkIdle(g)).toEqual({ kind: "waiting", next: Date.parse("2026-12-17T00:00:00Z"), practice: null });
+  });
+});
+
+describe("conceptCheckAt", () => {
+  const memory = {
+    due_at: "2026-12-20T00:00:00Z",
+    last_review_at: "2026-12-10T00:00:00Z",
+    last_exposure_at: "2026-12-10T00:00:00Z",
+  };
+  const concept = (extra: Partial<ApiConcept>) => ({ id: "c", memory, ...extra }) as unknown as ApiConcept;
+
+  it("is the check's own date while recall runs as usual", () => {
+    expect(conceptCheckAt(concept({}))).toBe(Date.parse("2026-12-20T00:00:00Z"));
+  });
+
+  it("waits for a pause to end and is never set for a removed concept", () => {
+    expect(conceptCheckAt(concept({ paused_until: "2026-12-29T09:00:00Z" }))).toBe(Date.parse("2026-12-29T09:00:00Z"));
+    expect(conceptCheckAt(concept({ removed: true }))).toBeNull();
+    expect(conceptCheckAt({ id: "c", memory: null } as unknown as ApiConcept)).toBeNull();
   });
 });

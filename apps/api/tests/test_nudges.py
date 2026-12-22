@@ -65,7 +65,7 @@ def test_remove_warns_until_two_checks_have_held_and_keeps_the_evidence(client, 
     solve_then_wait(client, learner, clock)
     r = nudge(client, learner, "remove")
     assert r.status_code == 409 and r.json()["code"] == "confirm-remove"
-    assert "single recall" in r.json()["detail"]
+    assert "remember it less well later" in r.json()["detail"]
     assert due_ids(client, learner) == [CONCEPT]  # nothing changed
     r = nudge(client, learner, "remove", confirm=True)
     c = next(c for c in r.json()["concepts"] if c["id"] == CONCEPT)

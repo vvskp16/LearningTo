@@ -6,7 +6,7 @@
  * A fact the payload does not carry (such as why the learner was away) is
  * never guessed at.
  */
-import { checkOpensAt } from "@/lib/api/garden";
+import { checkOpensAt, conceptCheckAt } from "@/lib/api/garden";
 import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiConcept, ApiGarden, ApiPlot } from "@/lib/api/types";
 import type { PlantState } from "@/lib/plant/lifecycle";
@@ -188,8 +188,11 @@ export interface CheckDay {
  */
 export function nextCheckDays(garden: ApiGarden, now: number, days = 4): CheckDay[] {
   const upcoming = [...placeConcepts(garden, now).values()]
-    .filter((p) => p.concept.memory && !p.concept.due)
-    .map((p) => ({ p, at: checkOpensAt(p.concept.memory!) }))
+    .filter((p) => !p.concept.due)
+    .flatMap((p) => {
+      const at = conceptCheckAt(p.concept);
+      return at === null ? [] : [{ p, at }];
+    })
     .sort((a, b) => a.at - b.at || a.p.concept.title.localeCompare(b.p.concept.title));
   const out: CheckDay[] = [];
   for (const { p, at } of upcoming) {
@@ -211,8 +214,9 @@ export function nextCheckAt(garden: ApiGarden): number | null {
   let best: number | null = null;
   for (const bed of garden.beds)
     for (const c of bed.concepts) {
-      if (!c.memory || c.due) continue;
-      const at = checkOpensAt(c.memory);
+      if (c.due) continue;
+      const at = conceptCheckAt(c);
+      if (at === null) continue;
       if (best === null || at < best) best = at;
     }
   return best;

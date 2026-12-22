@@ -13,6 +13,7 @@ import { DemoClock } from "@/components/tree/DemoClock";
 import { KeepGarden } from "@/components/tree/KeepGarden";
 import { useReducedMotion } from "@/components/plant/look";
 import { api } from "@/lib/api/client";
+import { conceptCheckAt } from "@/lib/api/garden";
 import { isMissingLearner, localZone, useLearner } from "@/lib/api/learner";
 import { plantFor, whenDue } from "@/lib/api/plant";
 import type { ApiGarden } from "@/lib/api/types";
@@ -23,7 +24,7 @@ import { checksReady, FIRST_SESSION_ID, startChecks } from "@/lib/home/mission";
 import { nextCheckDays } from "@/lib/home/today";
 import { FirstSession } from "@/components/home/FirstSession";
 import { NextChecks } from "@/components/home/SidePanels";
-import { ReadyForRecall } from "@/components/recall/RecallNudge";
+import { RecallList } from "@/components/recall/RecallNudge";
 import { statusPhrase } from "@/lib/plant/status";
 import { buildTree, countLine, KIND_LABEL, pathTo, progressByConcept, ROOT_ID } from "@/lib/tree/catalog";
 import { leafStatus, type LeafStatus } from "@/lib/tree/leaf";
@@ -520,17 +521,10 @@ export function SkillTreeHome() {
             <FirstSession skills={garden.catalog.filter((s) => !s.planted && s.id !== shownSkillId)} busy={busy} onPlant={plant} />
           </div>
         ) : (
-          <TodayCard garden={garden} now={now} />
+          <TodayCard garden={garden} now={now} learnerId={learnerId} onChanged={() => (learnerId ? load(learnerId) : undefined)} />
         )}
 
         <div className="tree-side flex min-w-0 flex-col gap-4">
-          {learnerId && garden.beds.length > 0 && (
-            <ReadyForRecall
-              concepts={garden.due.flatMap((d) => garden.beds.find((b) => b.skill.id === d.skill_id)?.concepts.find((c) => c.id === d.concept_id) ?? [])}
-              learnerId={learnerId}
-              onDone={() => void load(learnerId)}
-            />
-          )}
           <div className={view === "list" || leafNode ? "hidden lg:block" : ""}>
             <GroupPanel
               tree={tree}
@@ -560,15 +554,27 @@ export function SkillTreeHome() {
  * It sits beside the tree on wide screens and above it on phones, and shows
  * the plant it is about, so the action reads as part of the garden.
  */
-function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
+function TodayCard({
+  garden,
+  now,
+  learnerId,
+  onChanged,
+}: {
+  garden: ApiGarden;
+  now: number;
+  learnerId: string | null;
+  onChanged: () => Promise<void> | void;
+}) {
   const due = garden.due.length;
   const all = garden.beds.flatMap((b) => b.concepts);
   const suggested = garden.beds.map((b) => b.concepts.find((c) => c.suggested)).find((c) => c !== undefined);
   const nextDue = all
-    .map((c) => c.memory?.due_at)
-    .filter((d): d is string => !!d)
-    .map(Date.parse)
+    .map(conceptCheckAt)
+    .filter((d): d is number => d !== null)
     .sort((a, b) => a - b)[0];
+  const dueConcepts = garden.due.flatMap(
+    (d) => garden.beds.find((b) => b.skill.id === d.skill_id)?.concepts.find((c) => c.id === d.concept_id) ?? [],
+  );
   // "Faded" only describes a concept that had held a check (Blossom or beyond) and is now due.
   const faintest = all
     .filter((c) => c.due)
@@ -584,7 +590,8 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
   if (due > 0) {
     title = checksReady(due);
     body = "See what you can still recall on your own, without help.";
-    if (faintest) {
+    // With the nudges below, each due concept shows its own plant, so the single "Most faded" line is left out.
+    if (faintest && !learnerId) {
       subject = {
         stage: faintest.s.stage,
         health: faintest.s.health,
@@ -628,6 +635,17 @@ function TodayCard({ garden, now }: { garden: ApiGarden; now: number }) {
         </div>
       )}
       {cta && <div className="mt-4">{cta}</div>}
+      {learnerId && (
+        <RecallList
+          concepts={dueConcepts}
+          learnerId={learnerId}
+          onChanged={onChanged}
+          icon={(c) => {
+            const s = plantFor(c, now, garden.desired_retention);
+            return <StageIcon stage={s.stage} health={s.health} size={20} />;
+          }}
+        />
+      )}
     </section>
   );
 }
