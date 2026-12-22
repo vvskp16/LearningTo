@@ -86,6 +86,8 @@ jobs:
     name: UI screenshots for review
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # to push the screens to the ui-shots/pr-<number> branch (founder's yes, 2026-12-22)
     steps:
       - uses: actions/checkout@v4
         with:
@@ -130,6 +132,22 @@ jobs:
           path: .ui-shots
           include-hidden-files: true # .ui-shots starts with a dot, which upload-artifact skips by default
           retention-days: 14
+      # Cloud agent sessions can fetch git but not artifact downloads, so the screens also go to a branch of their
+      # own, one commit replaced on each run: git fetch --depth 1 origin ui-shots/pr-<number>
+      - if: steps.ui.outputs.changed == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+        name: Publish the screens to a branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd .ui-shots
+          git init -q -b shots
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "UI screens for PR #$PR at $SHA"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "HEAD:refs/heads/ui-shots/pr-$PR"
+          echo "Screens: git fetch --depth 1 origin ui-shots/pr-$PR"
 
   # Review records live in .reviews/<task>/ and are committed with the change (docs/architecture/development-agents.md).
   # A pull request that changes learner-facing UI needs a record that passes the checker, or a stated reason to skip.
