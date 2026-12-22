@@ -1,0 +1,5 @@
+{
+  "revision": "9e2f71a",
+  "leadEvidence": "Lead checks on 9e2f71a: API pytest (incl. tests/test_nudges.py) and ruff pass; web typecheck and vitest pass (lib/api/garden.test.ts covers conceptCheckAt); CI run 51072660992 passed web, API and browser tests including e2e/recall.spec.ts; lead opened the CI screens in ui-shots/pr-22 (home ~recall-paused at 1440, skill page ~due-concept-nudge). After the follow-up, one docs-only line in docs/design/design-system.md was corrected (N-1: Recall is a quiet link on home); no code changed.",
+  "results": []
+}
