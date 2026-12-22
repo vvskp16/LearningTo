@@ -7,6 +7,8 @@
 - **Lead and delegate in parallel.** For substantive goals, use the [agent-workflow skill](.agents/skills/agent-workflow/SKILL.md). Load the shared domain skills, start scoped specialists early when their work is independent, and continue the lead task until you need their results.
 - **Own and review the outcome.** Follow the [review-work skill](.agents/skills/review-work/SKILL.md) for every user task. The lead verifies the result and owns one review cycle, including any delegated outputs. Review costly assumptions before building.
 - **Maintain the route.** Update the document's summary and its index entry when its scope, status, decisions, or path change.
+- **Code goes through a pull request.** Push code, agent instructions, skills, scripts and CI changes to a branch and open a pull request; the founder decides when it merges. Docs-only changes (`docs/`) may go straight to main. Commit the task's `.reviews/<task>/` record with the change.
+- **Production changes wait for a merge.** Apply a database migration to production only after its pull request has merged, with the founder's yes.
 
 ## Which source to use
 

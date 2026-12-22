@@ -29,7 +29,7 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
       - name: Verify agent workflow and review checks
         working-directory: .
-        run: node --test scripts/agent-workflow.test.mjs scripts/review-check.test.mjs scripts/ui-review-check.test.mjs
+        run: node --test scripts/agent-workflow.test.mjs scripts/review-check.test.mjs scripts/ui-review-check.test.mjs scripts/check-pr-records.test.mjs
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -78,3 +78,103 @@ jobs:
             apps/web/test-results
             apps/web/playwright-report
           retention-days: 7
+
+  # Real-browser screenshots of the main routes for every pull request that changes the UI, so a reviewer
+  # without a local browser (cloud sessions block browser downloads) still judges the rendered app.
+  # See .claude/agents/visual-reviewer.md#getting-a-real-browser.
+  screens:
+    name: UI screenshots for review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Did the UI change?
+        id: ui
+        run: |
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^(apps/web/(app|components|lib)/|design/samples/)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No UI files changed; nothing to capture."
+          fi
+      - if: steps.ui.outputs.changed == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - if: steps.ui.outputs.changed == 'true'
+        uses: astral-sh/setup-uv@v6
+      - if: steps.ui.outputs.changed == 'true'
+        run: (cd apps/web && npm ci && npx playwright install --with-deps chromium) && (cd apps/api && uv sync --locked)
+      - if: steps.ui.outputs.changed == 'true'
+        name: Serve the seeded review stack
+        run: |
+          bash scripts/review-stack.sh --prod > review-stack.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:3100 > /dev/null && break; sleep 2; done
+          curl -sf http://localhost:3100 > /dev/null || (tail -50 review-stack.log; exit 1)
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - if: steps.ui.outputs.changed == 'true'
+        name: Capture the main routes
+        # The browser job enforces the audits; here problems are reported in report@<seed>.md, not failed.
+        run: |
+          routes="/ /learn /skills/read-sheet-music /garden /check"
+          node scripts/ui-shot.mjs $routes --seed=growing --widths=390,1440 --label=growing || echo "ui-shot reported problems for growing; see the report in the artifact."
+          node scripts/ui-shot.mjs $routes --seed=new --widths=390,1440 --label=new || echo "ui-shot reported problems for new; see the report in the artifact."
+      - if: steps.ui.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-shots
+          path: .ui-shots
+          retention-days: 14
+
+  # Review records live in .reviews/<task>/ and are committed with the change (docs/architecture/development-agents.md).
+  # A pull request that changes learner-facing UI needs a record that passes the checker, or a stated reason to skip.
+  records:
+    name: Workflow and review records
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check records changed in this pull request
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/check-pr-records.mjs "origin/${{ github.base_ref }}"
+
+  # Code reaches main through a pull request. Docs-only commits may go straight to main (founder's rule, 2026-12-22).
+  # Branch protection is not available on this GitHub plan, so this job flags a direct push after the fact.
+  main-via-pr:
+    name: Code on main came through a pull request
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Flag direct pushes that change code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          bad=0
+          for sha in $(git rev-list "$BEFORE..$AFTER" 2>/dev/null || echo "$AFTER"); do
+            prs=$(gh api "repos/${{ github.repository }}/commits/$sha/pulls" --jq 'length')
+            [ "$prs" -gt 0 ] && continue
+            code=$(git show --name-only --format= "$sha" | grep -vE '^(docs/|design/calibration/|design/reference/|README\.md$)' || true)
+            if [ -n "$code" ]; then
+              echo "::error::$sha reached main without a pull request and changes: $(echo $code | tr '\n' ' ')"
+              bad=1
+            fi
+          done
+          exit $bad

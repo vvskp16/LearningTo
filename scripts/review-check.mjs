@@ -5,6 +5,33 @@ import { pathToFileURL } from "node:url";
 
 const text = (value) => typeof value === "string" && value.trim().length > 0;
 
+// Design score for UI reviews (docs/design/review-checklist.md#design-score).
+// Design quality and originality weigh more than craft and function, as in Anthropic's harness-design grading.
+export const DESIGN_WEIGHTS = { quality: 0.35, originality: 0.25, craft: 0.2, function: 0.2 };
+export const DESIGN_FLOOR = 3; // no criterion below 3 of 5
+export const DESIGN_BAR = 3.5; // weighted score of at least 3.5 of 5
+
+export function checkDesign(design) {
+  const problems = [];
+  if (!design || typeof design !== "object") return ["A full UI review needs a design score (quality, originality, craft, function)."];
+  let total = 0;
+  for (const [name, weight] of Object.entries(DESIGN_WEIGHTS)) {
+    const entry = design[name];
+    if (!Number.isInteger(entry?.score) || entry.score < 1 || entry.score > 5) {
+      problems.push(`Design ${name} needs a whole-number score from 1 to 5.`);
+      continue;
+    }
+    if (!text(entry.why)) problems.push(`Design ${name} needs a reason.`);
+    if (entry.score < DESIGN_FLOOR) problems.push(`Design ${name} scored ${entry.score}, below the floor of ${DESIGN_FLOOR}.`);
+    total += entry.score * weight;
+  }
+  if (!problems.some((p) => p.includes("whole-number")) && total < DESIGN_BAR) {
+    problems.push(`Weighted design score ${total.toFixed(2)} is below the bar of ${DESIGN_BAR}.`);
+  }
+  if (!text(design.calibration)) problems.push("Name the calibration examples read before scoring (design/calibration/examples.json).");
+  return problems;
+}
+
 export function checkReview(review, followup) {
   const problems = [];
   if (!Array.isArray(review?.findings)) return ["Review must contain a findings array."];
@@ -23,6 +50,11 @@ export function checkReview(review, followup) {
   if (latestCheck?.status !== "passed" || !text(latestCheck.evidence)) {
     problems.push("The primary outcome still needs passing verification with evidence.");
   }
+
+  // A full visual review (a walkthrough by the visual reviewer) must also clear the design bar.
+  const fullUiReview = review.reviewer?.role === "visual-reviewer" && review.walkthrough !== undefined;
+  const latestDesign = followup?.design ?? review.design;
+  if (fullUiReview || latestDesign !== undefined) problems.push(...checkDesign(latestDesign));
 
   const dispositions = new Map();
   for (const entry of followup?.dispositions ?? []) {
@@ -69,7 +101,7 @@ export function main(command = "review-check.mjs") {
       console.error(problems.join("\n"));
       process.exitCode = 1;
     } else {
-      console.log("Review record complete. Verification passed and serious findings have dispositions.");
+      console.log("Review record complete. Verification passed, serious findings have dispositions and any design score clears the bar.");
     }
   } catch (error) {
     console.error(error.message);

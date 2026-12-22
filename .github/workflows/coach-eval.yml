@@ -1,0 +1,39 @@
+# Weekly live eval of the coach model (apps/api/evals). It calls the real model a few dozen times, so it runs
+# only when the repository has an OPENAI_API_KEY secret; without one it says so and passes.
+name: Coach eval
+
+on:
+  schedule:
+    - cron: "30 12 * * 0" # Sundays 12:30 UTC (6 PM in India), before the weekly agent setup review
+  workflow_dispatch:
+
+jobs:
+  coach:
+    name: Coach model against the eval cases
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is a model key set?
+        id: key
+        env:
+          KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -n "$KEY" ]; then echo "set=true" >> "$GITHUB_OUTPUT"; else echo "No OPENAI_API_KEY secret: skipping the live eval."; fi
+      - if: steps.key.outputs.set == 'true'
+        uses: astral-sh/setup-uv@v6
+      - if: steps.key.outputs.set == 'true'
+        run: uv sync --locked
+      - if: steps.key.outputs.set == 'true'
+        run: uv run --locked pytest evals -rf
+        env:
+          LEARNINGTO_LIVE_EVAL: "1"
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      - if: always() && steps.key.outputs.set == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coach-eval
+          path: apps/api/evals/out
+          retention-days: 30
