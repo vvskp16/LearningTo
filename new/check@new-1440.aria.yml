@@ -1,0 +1,18 @@
+- banner:
+  - link "Skip to the check":
+    - /url: "#task-h"
+  - link "LearningTo":
+    - /url: /
+  - navigation "Main":
+    - link "Learn":
+      - /url: /learn
+    - link "Your garden":
+      - /url: /
+    - link "How skills grow":
+      - /url: /garden
+- main:
+  - heading "You haven't planted a skill yet" [level=1]
+  - paragraph: A check asks you to recall something you've practised, with no help. Choose a skill and practise its first concept.
+  - link "Choose a skill":
+    - /url: /#first-h
+- alert

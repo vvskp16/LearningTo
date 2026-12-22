@@ -1,0 +1,38 @@
+- banner:
+  - link "Skip to the check":
+    - /url: "#task-h"
+  - link "LearningTo":
+    - /url: /
+  - navigation "Main":
+    - link "Learn":
+      - /url: /learn
+    - link "Your garden":
+      - /url: /
+    - link "How skills grow":
+      - /url: /garden
+- main:
+  - paragraph: Check 1 of 3 · Two-digit addition · no help
+  - heading "What is the sum?" [level=1]
+  - paragraph: 15 + 46
+  - group "Choose one answer. Keys A to D pick a choice.":
+    - text: Choose one answer. Keys A to D pick a choice.
+    - radio "62"
+    - text: "62"
+    - radio "61"
+    - text: "61"
+    - radio "71"
+    - text: "71"
+    - radio "51"
+    - text: "51"
+  - button "Submit" [disabled]
+  - button "I don't know yet"
+  - text: One answer. That's what makes it count.
+  - complementary:
+    - region "Two-digit addition plant":
+      - 'img "Two-digit addition: Sapling — solved alone, no check held yet."'
+      - paragraph: This concept
+      - paragraph: Sapling — solved alone
+      - paragraph: No check held yet
+      - paragraph: "To reach Blossom: recall it on your own at least a day after you last practised it."
+    - paragraph: Checks use a problem you haven't seen for this concept, so a remembered answer can't pass for understanding.
+- alert

@@ -1,0 +1,24 @@
+- banner:
+  - link "Skip to where you are":
+    - /url: "#coach-now"
+  - link "LearningTo":
+    - /url: /
+  - navigation "Main":
+    - link "Learn":
+      - /url: /learn
+    - link "Your garden":
+      - /url: /
+    - link "How skills grow":
+      - /url: /garden
+- main:
+  - heading "Learn" [level=1]
+  - log "Conversation":
+    - paragraph: 3 checks are ready. A check is one new question with no help, to see what you can still do on your own.
+  - button "Start 3 checks Two-digit addition, Note values and Bass clef notes"
+  - button "Practise instead Intervals"
+  - text: Write to the coach
+  - textbox "Write to the coach":
+    - /placeholder: Ask, or say what's next
+  - button "Send" [disabled]
+  - complementary "Help and progress"
+- alert
