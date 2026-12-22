@@ -375,15 +375,15 @@ function Bed({
         type="button"
         aria-expanded={open}
         onClick={() => onToggle(block.id)}
-        className="relative z-20 flex min-h-11 w-full items-center gap-2 rounded-xl px-3 pt-2 text-left"
+        className="relative z-20 flex min-h-11 w-full flex-wrap items-center gap-x-2 rounded-xl px-3 pt-2 text-left"
       >
         <span aria-hidden="true" className={`text-ink-3 transition-transform ${open ? "rotate-90" : ""}`}>›</span>
-        <span className="min-w-0 flex-1">
+        <span className="min-w-40 flex-1">
           <span className="block font-medium leading-tight">{block.title}</span>
           <span className="block text-caption text-ink-3">{detail}</span>
         </span>
         {!open && (
-          <span aria-hidden="true" className="flex shrink-0 items-end gap-1 pb-1">
+          <span aria-hidden="true" className="ml-auto flex shrink-0 items-end gap-1 pb-1">
             {ids.map((c, i) => (
               <span key={c} data-plant={c} className={`map-sway relative inline-flex ${bare(c) ? "rounded-full outline-dashed outline-1 outline-attn" : ""}`} style={{ animationDelay: `${-i * 0.9}s` }}>
                 <PlantFace concept={byId.get(c)} now={now} mineMap={mineMap} size={26} />
@@ -393,11 +393,12 @@ function Bed({
         )}
       </button>
       {open && (
-        <ul className="flex flex-wrap justify-around gap-x-1 gap-y-2 px-1 pb-2 pt-7">
+        <ul className="flex flex-wrap justify-around gap-x-1 gap-y-3 px-1 pb-2 pt-10">
           {ids.map((c, i) => (
             <li key={c} className="w-[4.25rem]">
               <button
                 type="button"
+                data-plant={c}
                 aria-pressed={focus === c}
                 onClick={() => onPick(c)}
                 className={`relative z-20 flex w-full flex-col items-center gap-0.5 rounded-lg px-0.5 pb-1 pt-1 text-center text-caption leading-tight ${
@@ -405,7 +406,6 @@ function Bed({
                 } ${bare(c) ? "text-ink-2" : "text-ink"}`}
               >
                 <span
-                  data-plant={c}
                   className={`map-sway relative inline-flex ${bare(c) ? "rounded-full outline-dashed outline-2 outline-offset-1 outline-attn" : ""}`}
                   style={{ animationDelay: `${-i * 1.3}s` }}
                 >

@@ -98,7 +98,7 @@ export function vine(from: Box, to: Box): string {
   const sameRow = Math.abs(from.y - to.y) < Math.min(from.h, to.h) / 2;
   if (sameRow) {
     const top = Math.min(from.y, to.y) + 2;
-    const lift = 14 + Math.min(26, Math.abs(tx - fx) * 0.18);
+    const lift = 10 + Math.min(30, Math.abs(tx - fx) * 0.12);
     return `M${fx},${top} C${fx},${top - lift} ${tx},${top - lift} ${tx},${top}`;
   }
   const down = to.y > from.y;
