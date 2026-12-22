@@ -14,6 +14,18 @@ export const STATES = {
     { name: "search", steps: [{ role: "combobox", name: "Search skills", do: "fill", value: "note" }] },
     { name: "list-view", steps: [{ role: "button", name: "List" }] },
     { name: "keyboard-focus", steps: [{ press: "Tab", times: 6 }] },
+    // Recall nudges: Remove on a concept held fewer than two checks asks first (no change until confirmed).
+    {
+      name: "recall-remove-warning",
+      seeds: ["growing", "lapsed"],
+      steps: [{ css: '[aria-labelledby="ready-recall-h"] li:first-child button:has-text("Remove")', wait: 600 }],
+    },
+    {
+      name: "recall-paused",
+      mutates: true,
+      seeds: ["growing", "lapsed"],
+      steps: [{ css: '[aria-labelledby="ready-recall-h"] li:first-child button:has-text("Pause")', wait: 800 }],
+    },
   ],
   // The conversation. Every state here records something for the learner (a served problem, a hint, a message).
   "/learn": [
@@ -55,6 +67,11 @@ export const STATES = {
       name: "concept-with-checks",
       seeds: ["growing", "lapsed"],
       steps: [{ css: 'button[aria-pressed]:visible:has-text("Lines and spaces")', wait: 400 }],
+    },
+    {
+      name: "due-concept-nudge",
+      seeds: ["growing"],
+      steps: [{ css: 'button[aria-pressed]:visible:has-text("Note values")', wait: 400 }],
     },
     {
       name: "selected-focus",
