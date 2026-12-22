@@ -1,0 +1,298 @@
+# UI review shots: new
+
+Base http://localhost:3100, learner "new", widths 390, 1440, dpr 1.
+
+## / @ 390px
+
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-390-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-390-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-390~menu-open-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-390~menu-open-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-390~search-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-390~search-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-390~list-view-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-390~list-view-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-390~keyboard-focus-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-390~keyboard-focus-full.png
+
+**Failures:** none
+
+- Text under 13px: 0
+- Contrast below AA: 0
+- Targets under 24px: 0
+- Images without alt: 0
+- Headings:
+
+```
+h1 Your garden
+  h2 All skills
+  h2 Your first session
+```
+- Tab order (11 stops): button "Open the menu" → a "LearningTo" → a "Learn" → input "Search skills and concepts" → button "Map" → button "☰ List" → button "Music 1 skill · 3 topics · 12 " → button "Math 1 skill · 1 concept ›" → a "What the plants mean" → button "Plant Read sheet music" → button "Plant Mental addition"
+- Accessibility tree: /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-390.aria.yml
+
+## / @ 1440px
+
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-1440-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-1440-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-1440~sidebar-folded-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-1440~sidebar-folded-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-1440~search-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-1440~search-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-1440~list-view-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-1440~list-view-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-1440~keyboard-focus-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-1440~keyboard-focus-full.png
+
+**Failures:** none
+
+- Text under 13px: 0
+- Contrast below AA: 0
+- Targets under 24px: 0
+- Images without alt: 0
+- Headings:
+
+```
+  h2 Recent
+h1 Your garden
+  h2 Your first session
+  h2 Browse all skills
+```
+- Tab order (21 stops): a "LearningTo" → button "Fold the sidebar" → a "Learn" → a "Your garden" → a "How skills grow" → button "G Guest Kept in this browser" → input "Search skills and concepts" → button "Map" → button "☰ List" → svg "A map of your garden with 4 to" → button "Zoom in" → button "Zoom out" …
+- Accessibility tree: /home/runner/work/LearningTo/LearningTo/.ui-shots/new/home@new-1440.aria.yml
+
+## /learn @ 390px
+
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/learn@new-390-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/learn@new-390-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/learn@new-390~started-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/learn@new-390~started-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/learn@new-390~hint-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/learn@new-390~hint-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/learn@new-390~keyboard-focus-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/learn@new-390~keyboard-focus-full.png
+
+**Failures:** none
+
+- Text under 13px: 0
+- Contrast below AA: 0
+- Targets under 24px: 0
+- Images without alt: 0
+- Headings:
+
+```
+h1 What would you like to be able to do?
+```
+- Tab order (6 stops): button "Open the menu" → a "LearningTo" → a "Learn" → input "Say what you'd like to learn" → button "Read sheet music Name notes on" → button "Mental addition Add two-digit "
+- Accessibility tree: /home/runner/work/LearningTo/LearningTo/.ui-shots/new/learn@new-390.aria.yml
+
+## /learn @ 1440px
+
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/learn@new-1440-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/learn@new-1440-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/learn@new-1440~keyboard-focus-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/learn@new-1440~keyboard-focus-full.png
+
+**Failures:** none
+
+- Text under 13px: 0
+- Contrast below AA: 0
+- Targets under 24px: 0
+- Images without alt: 0
+- Headings:
+
+```
+  h2 Recent
+  h2 Skills
+h1 Lines and spaces
+  h2 Which line or space is one step below th
+  h2 Help with each problem
+```
+- Tab order (15 stops): a "LearningTo" → button "Fold the sidebar" → a "Learn" → a "Your garden" → a "How skills grow" → a "Read sheet music" → button "G Guest Kept in this browser" → a "Read sheet music" → input "INPUT" → button "Show me the answer" → button "Skip this one" → input "Answer, or ask about it" …
+- Accessibility tree: /home/runner/work/LearningTo/LearningTo/.ui-shots/new/learn@new-1440.aria.yml
+
+## /skills/read-sheet-music @ 390px
+
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/skills-read-sheet-music@new-390-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/skills-read-sheet-music@new-390-full.png
+
+**Failures:** none
+
+- Text under 13px: 0
+- Contrast below AA: 0
+- Targets under 24px: 0
+- Images without alt: 0
+- Headings:
+
+```
+h1 Read sheet music
+  h2 The staff
+  h2 Sharps and keys
+  h2 Rhythm
+  h2 Lines and spaces
+```
+- Tab order (18 stops): button "Open the menu" → a "LearningTo" → a "Learn" → a "← Your garden" → a "See it on the map" → button "Lines and spaces Start here" → button "Treble clef notes Builds on Li" → button "Bass clef notes Builds on Line" → button "Ledger lines Builds on Treble " → button "Sharps, flats, naturals Builds" → button "Intervals Builds on Treble cle" → button "Key signatures Builds on Sharp" …
+- Accessibility tree: /home/runner/work/LearningTo/LearningTo/.ui-shots/new/skills-read-sheet-music@new-390.aria.yml
+
+## /skills/read-sheet-music @ 1440px
+
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/skills-read-sheet-music@new-1440-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/skills-read-sheet-music@new-1440-full.png
+
+**Failures:** none
+
+- Text under 13px: 0
+- Contrast below AA: 0
+- Targets under 24px: 0
+- Images without alt: 0
+- Headings:
+
+```
+  h2 Recent
+  h2 Skills
+h1 Read sheet music
+  h2 The staff
+  h2 Sharps and keys
+  h2 Rhythm
+  h2 Lines and spaces
+```
+- Tab order (22 stops): a "LearningTo" → button "Fold the sidebar" → a "Learn" → a "Your garden" → a "How skills grow" → a "Read sheet music" → button "G Guest Kept in this browser" → a "← Your garden" → a "See it on the map" → button "Lines and spaces Start here" → button "Treble clef notes Builds on Li" → button "Bass clef notes Builds on Line" …
+- Accessibility tree: /home/runner/work/LearningTo/LearningTo/.ui-shots/new/skills-read-sheet-music@new-1440.aria.yml
+
+## /garden @ 390px
+
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/garden@new-390-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/garden@new-390-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/garden@new-390~sandbox-grown-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/garden@new-390~sandbox-grown-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/garden@new-390~keyboard-focus-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/garden@new-390~keyboard-focus-full.png
+
+**Failures:** none
+
+- Text under 13px: 0
+- Contrast below AA: 0
+- Targets under 24px: 0
+- Images without alt: 0
+- Headings:
+
+```
+h1 How skills grow
+  h2 From seed to ripe fruit
+    h3 Seed — planted
+    h3 Sprout — tried
+    h3 Seedling — solved with help
+    h3 Sapling — solved alone
+    h3 Blossom — recalled
+    h3 Green fruit — held a week
+    h3 Ripe fruit — held a month
+  h2 When recall fades, the plant shows it
+    h3 Lush
+    h3 Thirsty
+    h3 Wilting
+    h3 Withering
+    h3 Dormant
+    h3 One check later
+  h2 What each part means
+    h3 Earned, never lost
+    h3 Recall today
+    h3 Long-term memory
+    h3 What you do
+  h2 Grow one yourself
+    h3 Seed — planted
+    h3 What happened
+```
+- Tab order (17 stops): button "Open the menu" → a "LearningTo" → a "Learn" → a "Seed to fruit" → a "When recall fades" → a "What each part means" → a "Grow one yourself" → ol "The seven growth stages" → ol "Fading over time, then one che" → button "Try it" → button "Solve with help" → button "Solve alone" …
+- Accessibility tree: /home/runner/work/LearningTo/LearningTo/.ui-shots/new/garden@new-390.aria.yml
+
+## /garden @ 1440px
+
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/garden@new-1440-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/garden@new-1440-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/garden@new-1440~sandbox-grown-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/garden@new-1440~sandbox-grown-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/garden@new-1440~keyboard-focus-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/garden@new-1440~keyboard-focus-full.png
+
+**Failures:** none
+
+- Text under 13px: 0
+- Contrast below AA: 0
+- Targets under 24px: 0
+- Images without alt: 0
+- Headings:
+
+```
+  h2 Recent
+  h2 Skills
+h1 How skills grow
+  h2 From seed to ripe fruit
+    h3 Seed — planted
+    h3 Sprout — tried
+    h3 Seedling — solved with help
+    h3 Sapling — solved alone
+    h3 Blossom — recalled
+    h3 Green fruit — held a week
+    h3 Ripe fruit — held a month
+  h2 When recall fades, the plant shows it
+    h3 Lush
+    h3 Thirsty
+    h3 Wilting
+    h3 Withering
+    h3 Dormant
+    h3 One check later
+  h2 What each part means
+    h3 Earned, never lost
+    h3 Recall today
+    h3 Long-term memory
+    h3 What you do
+  h2 Grow one yourself
+    h3 Seed — planted
+    h3 What happened
+```
+- Tab order (21 stops): a "LearningTo" → button "Fold the sidebar" → a "Learn" → a "Your garden" → a "How skills grow" → a "Read sheet music" → button "G Guest Kept in this browser" → a "Seed to fruit" → a "When recall fades" → a "What each part means" → a "Grow one yourself" → ol "The seven growth stages" …
+- Accessibility tree: /home/runner/work/LearningTo/LearningTo/.ui-shots/new/garden@new-1440.aria.yml
+
+## /check @ 390px
+
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/check@new-390-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/check@new-390-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/check@new-390~keyboard-focus-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/check@new-390~keyboard-focus-full.png
+
+**Failures:** none
+
+- Text under 13px: 0
+- Contrast below AA: 0
+- Targets under 24px: 0
+- Images without alt: 0
+- Headings:
+
+```
+h1 Nothing to check yet
+```
+- Tab order (5 stops): button "Open the menu" → a "LearningTo" → a "Learn" → a "Practise Lines and spaces" → a "Back to your garden"
+- Accessibility tree: /home/runner/work/LearningTo/LearningTo/.ui-shots/new/check@new-390.aria.yml
+
+## /check @ 1440px
+
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/check@new-1440-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/check@new-1440-full.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/check@new-1440~keyboard-focus-view.png
+- /home/runner/work/LearningTo/LearningTo/.ui-shots/new/check@new-1440~keyboard-focus-full.png
+
+**Failures:** none
+
+- Text under 13px: 0
+- Contrast below AA: 0
+- Targets under 24px: 0
+- Images without alt: 0
+- Headings:
+
+```
+  h2 Recent
+  h2 Skills
+h1 Nothing to check yet
+```
+- Tab order (9 stops): a "LearningTo" → button "Fold the sidebar" → a "Learn" → a "Your garden" → a "How skills grow" → a "Read sheet music" → button "G Guest Kept in this browser" → a "Practise Lines and spaces" → a "Back to your garden"
+- Accessibility tree: /home/runner/work/LearningTo/LearningTo/.ui-shots/new/check@new-1440.aria.yml

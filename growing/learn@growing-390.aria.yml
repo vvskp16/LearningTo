@@ -1,0 +1,19 @@
+- link "Skip to where you are":
+  - /url: "#coach-now"
+- banner:
+  - button "Open the menu"
+  - link "LearningTo":
+    - /url: /
+  - link "Learn":
+    - /url: /learn
+- main:
+  - heading "Learn" [level=1]
+  - log "Conversation":
+    - paragraph: One check is ready. A check is one new question with no help, to see what you can still do on your own.
+  - button "Start the check Two-digit addition"
+  - button "Practise instead Intervals"
+  - text: Write to the coach
+  - textbox "Write to the coach":
+    - /placeholder: Ask, or say what's next
+  - button "Send" [disabled]
+- alert
