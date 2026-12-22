@@ -36,6 +36,33 @@
       "verdict": "fail",
       "founderWords": "Paraphrased in the design spec's decision table: the dark header and home dominated the UI and the colours; asked for a cleaner, calmer, more creative look.",
       "lesson": "Chrome that is louder than the content fails, however consistent it is. The plants and the one primary action should lead."
+    },
+    {
+      "id": "CAL-5",
+      "date": "2026-12-22",
+      "screen": "/learn after switching the help level back and forth (PR 22 build). No image kept: the problem only shows across clicks.",
+      "image": null,
+      "verdict": "fail",
+      "founderWords": "when I clicked on help button back and forth, it repeated text.",
+      "lesson": "A screen that looks right once can fail on the second click. Judge interaction from a live run or video with the stress set (twice, toggle back, Back, reload, double-click); text said twice in the conversation is at least a Major. Escape E-1."
+    },
+    {
+      "id": "CAL-6",
+      "date": "2026-12-22",
+      "screen": "Moving between Home, /learn and the garden (PR 22 build). No image kept: a cut cannot be seen in a still.",
+      "image": null,
+      "verdict": "fail",
+      "founderWords": "no transitions whatsoever between screens, direct sharp openings of the pages",
+      "lesson": "A hard cut between pages reads as unfinished, however good each page looks. Watch the recorded journeys for a short transition on every main navigation, instant under reduced motion. Escape E-2."
+    },
+    {
+      "id": "CAL-7",
+      "date": "2026-12-22",
+      "screen": "/learn and the app frame before the app shell (PR 22 build): tabs across the top, no list of sessions, the input flush at the foot or mid-page.",
+      "image": null,
+      "verdict": "fail",
+      "founderWords": "lets have layout like chatgpt, claude, gemini where left side bar there are chat sessions, different tabs, profile section etc ... the input text boxes are slightly elevated but we have put it at the bottom of the screen and some locations middle of the screen",
+      "lesson": "A conversation product that ignores the shell learners know from ChatGPT, Claude and Gemini fails before its look is judged. Check each surface against docs/design/conventions.md; a departure needs a written reason in the spec. Escape E-3."
     }
   ]
 }

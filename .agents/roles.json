@@ -53,5 +53,26 @@
     "optionalSkills": [
       ".agents/skills/documentation-maintenance/SKILL.md"
     ]
+  },
+  "breaker": {
+    "kind": "reviewer",
+    "scope": "Tries to break the live app the way learners do: repeats, toggles, double-clicks, reloads, Back and Forward, slow network; judges video and traces, never stills alone",
+    "skills": [
+      ".agents/skills/review-work/SKILL.md",
+      ".agents/skills/product-design/SKILL.md"
+    ],
+    "optionalSkills": [
+      ".agents/skills/quality-loop/SKILL.md"
+    ]
+  },
+  "acceptance-writer": {
+    "kind": "acceptance",
+    "scope": "Turns the founder's goal into Given/When/Then acceptance scenarios with a stress set, before the build, in a file the builder does not edit",
+    "skills": [
+      ".agents/skills/quality-loop/SKILL.md"
+    ],
+    "optionalSkills": [
+      ".agents/skills/product-design/SKILL.md"
+    ]
   }
 }

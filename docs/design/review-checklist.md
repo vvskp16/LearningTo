@@ -4,7 +4,8 @@ Status: active. Used by the visual-reviewer agent and by anyone reviewing a Lear
 
 ## At a glance
 
-- **Review what rendered.** Judge screenshots and interactions captured with `scripts/ui-shot.mjs`, never the implementer's description or the code alone.
+- **Review what rendered, live.** Judge screenshots and interactions captured with `scripts/ui-shot.mjs` and the recorded journeys from `scripts/ui-break.mjs`, never the implementer's description or the code alone. A full review records `live.source` and `live.evidence`; without a live run or video it is blocked, not passed.
+- **Follow conventions learners know.** Each surface works like the products in [conventions.md](conventions.md) unless the spec says why not (heuristic 4).
 - **Machines check the measurable.** `ui-shot.mjs` reports page errors, failed requests, stuck loading, sideways overflow, unnamed controls, missing focus indicators, small text, low contrast and small targets. A clean report does not mean the design is good.
 - **People judge the rest.** Usability, hierarchy, consistency, craft and interaction quality need a reviewer's eyes, using the questions below and the ten heuristics, which every screen must pass.
 - **Report by severity.** Surface the task outcome and serious findings first. Give each issue one ID, reproducible evidence, learner impact and a concrete next action.
@@ -74,7 +75,8 @@ Either below its bar is a Blocker. Report the number in the verdict line, for ex
 **Interaction quality**
 - Hover, focus, pressed, selected and disabled states are distinct and look intentional. Disabled controls do not look active.
 - Feedback arrives where the learner is looking, and says what changed.
-- Motion explains a change, respects reduced motion, and never delays the task.
+- Motion explains a change, respects reduced motion, and never delays the task. Each main navigation and panel change shows a short transition: a hard cut between pages is a finding. Judge motion from video (the CI break recordings or your own), never from stills.
+- Every control survives the stress set: pressed twice, toggled back, double-clicked, after Back and after a reload, nothing is said or shown twice and nothing is lost ([quality loop](../../.agents/skills/quality-loop/SKILL.md#the-stress-set)).
 
 **Learning integrity** (LearningTo-specific)
 - Progress shown is earned and honest: practice with help never looks like unaided proof.
@@ -127,7 +129,7 @@ Machines cannot judge whether a screen explains itself. Before a screen is calle
 | 1 | Visibility of system status | The learner can see what just happened and where each concept stands, from the plant. | A save or answer with no visible result. |
 | 2 | Match with the real world | Growth reads as a plant: seed, sprout, sapling, blossom, fruit. No invented terms. | "Roots", "stability", "recall %" shown as numbers or jargon. |
 | 3 | User control and freedom | Every flow has a clear way back and out. | A practice or check screen with no exit. |
-| 4 | Consistency and standards | One name, one look and one place for each thing on every page. | The same stage called two names; two button styles for one job. |
+| 4 | Consistency and standards | Inside LearningTo: one name, one look and one place for each thing on every page. Outside it: follow platform and industry conventions, so each surface works like the products learners already use ([conventions](conventions.md)); a departure needs a written reason in the spec. | The same stage called two names; two button styles for one job; a chat whose input or history is not where ChatGPT, Claude and Gemini put it, with no reason in the spec. |
 | 5 | Error prevention | Hard-to-undo steps are confirmed; wrong taps are hard to make. | Adjacent answer buttons that submit on touch. |
 | 6 | Recognition rather than recall | Options and state are visible, not remembered. | A rule explained once in text and needed later. |
 | 7 | Flexibility and efficiency | The common path is short; returning learners reach today's task in one tap. | Three screens before the first problem. |

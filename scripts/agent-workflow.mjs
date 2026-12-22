@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { checkReview } from "./review-check.mjs";
+import { checkReview, isLegacy } from "./review-check.mjs";
 
 const roles = JSON.parse(readFileSync(new URL("../.agents/roles.json", import.meta.url), "utf8"));
 const present = (value) => typeof value === "string" && value.trim().length > 0;
@@ -75,6 +75,40 @@ export function checkPlan(plan) {
   return problems;
 }
 
+// Acceptance scenarios (.reviews/<task>/acceptance.json) are written before the build by someone other than the lead,
+// and carry the stress set for anything a learner can press, toggle or revisit (.agents/skills/quality-loop/SKILL.md).
+export { LEGACY_FOLDERS, isLegacy } from "./review-check.mjs";
+
+export const STRESS = ["twice", "toggle-back", "back", "reload", "double-click", "slow-network"];
+
+export function checkAcceptance(acceptance, plan) {
+  const problems = [];
+  if (!acceptance || typeof acceptance !== "object") return ["Add acceptance.json, written by the acceptance writer before the build."];
+  if (acceptance.author?.role !== "acceptance-writer" || !present(acceptance.author?.id)) {
+    problems.push("acceptance.json needs an author with role acceptance-writer.");
+  } else if (acceptance.author.id === plan?.lead?.id) {
+    problems.push("The lead cannot write its own acceptance scenarios.");
+  }
+  const scenarios = Array.isArray(acceptance.scenarios) ? acceptance.scenarios : [];
+  if (!scenarios.length) problems.push("acceptance.json needs at least one scenario.");
+  const ids = new Set();
+  for (const s of scenarios) {
+    if (!present(s?.id) || ids.has(s.id) || !present(s.given) || !present(s.when) || !present(s.then)) {
+      problems.push("Each scenario needs a unique ID and given, when and then.");
+      continue;
+    }
+    ids.add(s.id);
+    for (const key of STRESS) {
+      const entry = s.stress?.[key];
+      if (!present(entry)) problems.push(`${s.id} needs a stress entry for ${key} (what must hold, or "n/a: <reason>").`);
+      else if (/^(n\/a|not applicable)\b/i.test(entry.trim()) && !/^(n\/a|not applicable)\s*[:-]\s*\S.{2,}/i.test(entry.trim())) {
+        problems.push(`${s.id}: ${key} is n/a without a reason.`);
+      }
+    }
+  }
+  return problems;
+}
+
 function reviewerMatches(reviewer, plan, authors = []) {
   return present(reviewer?.id) && reviewer.role === plan.reviewRole
     && reviewer.id !== plan.lead.id && !authors.includes(reviewer.id);
@@ -89,7 +123,7 @@ export function checkBuild(plan, early) {
   return [];
 }
 
-export function checkHandoff(plan, { handoff, review, followup }) {
+export function checkHandoff(plan, { handoff, review, followup, acceptance }, { legacy = false } = {}) {
   const problems = [];
   if (!present(handoff?.revision) || !present(handoff.leadEvidence)) {
     problems.push("Record the deliverable revision and lead's verification evidence.");
@@ -133,12 +167,16 @@ export function checkHandoff(plan, { handoff, review, followup }) {
   for (const record of [review, followup]) {
     for (const r of Array.isArray(record?.behaviours) ? record.behaviours : []) if (present(r?.id)) checked.set(r.id, r);
   }
-  for (const b of Array.isArray(plan.behaviours) ? plan.behaviours : []) {
+  const scenarios = Array.isArray(acceptance?.scenarios) ? acceptance.scenarios : [];
+  for (const b of [...(Array.isArray(plan.behaviours) ? plan.behaviours : []), ...scenarios]) {
     const r = checked.get(b.id);
     if (!r) problems.push(`The review has no result for behaviour ${b.id}.`);
     else if (r.status !== "passed" || !present(r.evidence)) problems.push(`Behaviour ${b.id} needs a passing result with evidence.`);
   }
-  return [...problems, ...checkReview(review, followup)];
+  if (acceptance?.author?.id && [review?.reviewer?.id, followup?.reviewer?.id].includes(acceptance.author.id)) {
+    problems.push("The acceptance writer cannot also be the reviewer who passes its scenarios.");
+  }
+  return [...problems, ...checkReview(review, followup, { legacy })];
 }
 
 function main() {
@@ -158,13 +196,16 @@ function main() {
 
     const plan = read("plan.json");
     const problems = checkPlan(plan);
+    const acceptance = read("acceptance.json", true);
+    if (acceptance) problems.push(...checkAcceptance(acceptance, plan));
     if (!problems.length && stage !== "plan") problems.push(...checkBuild(plan, read("early.json", true)));
     if (!problems.length && stage === "handoff") {
       problems.push(...checkHandoff(plan, {
         handoff: read("handoff.json"),
         review: read("review.json"),
         followup: read("followup.json", true),
-      }));
+        acceptance: read("acceptance.json", true),
+      }, { legacy: isLegacy(directory) }));
     }
     if (problems.length) throw new Error(problems.join("\n"));
     console.log(`Workflow ${stage} record complete.`);

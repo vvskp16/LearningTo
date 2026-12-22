@@ -1,0 +1,16 @@
+{
+  "depth": "substantive",
+  "goal": "Add the nine changes from the review doc so the agents catch interaction, motion and convention problems before the founder does.",
+  "success": "Each of the nine changes exists in the repository with a check that runs in CI or a rule an agent must follow, and CI passes.",
+  "lead": { "id": "lead", "skills": [".agents/skills/review-work/SKILL.md", ".agents/skills/documentation-maintenance/SKILL.md", ".agents/skills/web-engineering/SKILL.md"] },
+  "reviewRole": "independent-reviewer",
+  "behaviours": [
+    { "id": "Q1", "check": "node scripts/check-escapes.mjs passes on docs/quality/escapes.md and fails on a row with no guard or a missing guard file (scripts/check-escapes.test.mjs)." },
+    { "id": "Q2", "check": "check-pr-records fails a new UI task folder without acceptance.json, with acceptance written by the lead, or committed after the first apps/ commit; and passes when it is right (scripts/check-pr-records.test.mjs)." },
+    { "id": "Q3", "check": "apps/web/e2e/sequences.spec.ts runs in CI's browser job and passes on the fixed coach." },
+    { "id": "Q4", "check": "The screens job records the break journeys and pushes videos and report.md to ui-shots/pr-<n>/break; review-check rejects a passed breaker or full visual review with no live evidence." },
+    { "id": "Q5", "check": "Heuristic 4 names platform and industry conventions, docs/design/conventions.md exists, calibration has CAL-5 to CAL-7 and agreement.md has the three rows, the weekly walkthrough doc exists, the Krug checks are in the breaker role, and the quality-loop skill is linked from AGENTS.md and the index with every relative link resolving." }
+  ],
+  "branches": [],
+  "noParallelWorkReason": "Every change touches the same checker scripts and docs index, so one writer makes them; the separate reviewer checks the whole."
+}

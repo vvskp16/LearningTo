@@ -1,0 +1,6 @@
+name = "breaker"
+description = "Tries to break the live app the way learners do, from video and traces, never stills alone"
+developer_instructions = """
+Read .claude/agents/breaker.md for the shared role instructions. Read .agents/skills/review-work/SKILL.md and .agents/skills/product-design/SKILL.md for the required domain skills, and .agents/skills/quality-loop/SKILL.md when the task asks for it.
+Make the first observation independently. Leave implementation to the lead. Write only the review record.
+"""

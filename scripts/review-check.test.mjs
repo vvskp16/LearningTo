@@ -39,6 +39,7 @@ test("a full visual review needs a design score", () => {
   const review = {
     reviewer: { id: "rev", role: "visual-reviewer" },
     walkthrough: { status: "passed", evidence: "review.md" },
+    live: { source: "ci-recording", evidence: "break/learn-help-1440.webm" },
     findings: [],
   };
   assert.match(checkReview(review).join("\n"), /needs a design score/);
@@ -52,6 +53,7 @@ test("design below the floor or the weighted bar fails, and a passing follow-up 
   const review = {
     reviewer: { id: "rev", role: "visual-reviewer" },
     walkthrough: { status: "passed", evidence: "review.md" },
+    live: { source: "local-browser", evidence: "trace.zip" },
     findings: [],
     design: score(3, 3, 3, 3),
   };
@@ -67,4 +69,26 @@ test("scores must be whole numbers with reasons and named calibration examples",
   const problems = checkDesign(design).join("\n");
   assert.match(problems, /craft needs a whole-number score/);
   assert.match(problems, /calibration examples/);
+});
+
+test("a review of the running UI from stills alone is blocked, not passed", () => {
+  const review = {
+    reviewer: { id: "rev", role: "visual-reviewer" },
+    walkthrough: { status: "passed", evidence: "review.md" },
+    findings: [],
+    design: score(4, 4, 4, 4),
+  };
+  assert.match(checkReview(review).join("\n"), /live browser run or recorded video/);
+  assert.deepEqual(checkReview({ ...review, walkthrough: { status: "blocked", evidence: "no browser" } }).filter((p) => /live/.test(p)), []);
+  assert.match(checkReview({ ...review, live: { source: "screenshots", evidence: "a.png" } }).join("\n"), /live browser run/);
+  assert.deepEqual(checkReview({ ...review, live: { source: "preview", evidence: "trace.zip" } }), []);
+});
+
+test("a Major raised in a follow-up stays open until it records a fix with evidence", () => {
+  const review = { verification: { status: "passed", evidence: "log" }, findings: [] };
+  const followup = { verification: { status: "passed", evidence: "log" }, dispositions: [], newFindings: [{ id: "QL-8", severity: "major" }] };
+  assert.match(checkReview(review, followup).join("\n"), /QL-8 \(major, raised in the follow-up\)/);
+  followup.newFindings[0] = { id: "QL-8", severity: "major", status: "fixed", evidence: "test.log" };
+  assert.deepEqual(checkReview(review, followup), []);
+  assert.deepEqual(checkReview(review, { ...followup, newFindings: [{ id: "QL-9", severity: "minor" }] }), []);
 });

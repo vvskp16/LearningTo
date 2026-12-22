@@ -32,7 +32,33 @@ export function checkDesign(design) {
   return problems;
 }
 
-export function checkReview(review, followup) {
+// Task folders planned before the quality loop (2026-12-22) keep their old rules: no acceptance file and no
+// live-evidence requirement. Named, not dated, so a rebase or squash can't change who is exempt and any change to the
+// list shows in the diff. Do not add to this list: every new folder follows the current rules.
+export const LEGACY_FOLDERS = [".reviews/recall-nudges", ".reviews/skill-maps", ".reviews/app-shell"];
+export const isLegacy = (path) => {
+  const parts = String(path).split("/").filter(Boolean);
+  const at = parts.lastIndexOf(".reviews");
+  return at !== -1 && LEGACY_FOLDERS.includes(`.reviews/${parts[at + 1]}`);
+};
+
+// A review of the running UI must come from a live run (.claude/agents/breaker.md): the reviewer's own browser, the
+// CI recordings of the break journeys, or the preview. Stills cannot show text piling up or a page with no transition.
+export const LIVE_SOURCES = ["local-browser", "ci-recording", "preview"];
+
+export function checkLive(review, followup) {
+  const role = review?.reviewer?.role;
+  const needs = role === "breaker" || (role === "visual-reviewer" && review.walkthrough !== undefined);
+  if (!needs) return [];
+  const latest = followup?.live ?? review.live;
+  const check = followup?.verification ?? followup?.walkthrough ?? review.verification ?? review.walkthrough;
+  if (check?.status === "passed" && (!LIVE_SOURCES.includes(latest?.source) || !text(latest?.evidence))) {
+    return [`A review without a live browser run or recorded video is blocked, not passed: record live.source (${LIVE_SOURCES.join(", ")}) and live.evidence.`];
+  }
+  return [];
+}
+
+export function checkReview(review, followup, { legacy = false } = {}) {
   const problems = [];
   if (!Array.isArray(review?.findings)) return ["Review must contain a findings array."];
   if (followup !== undefined && !Array.isArray(followup?.dispositions)) {
@@ -55,6 +81,8 @@ export function checkReview(review, followup) {
   const fullUiReview = review.reviewer?.role === "visual-reviewer" && review.walkthrough !== undefined;
   const latestDesign = followup?.design ?? review.design;
   if (fullUiReview || latestDesign !== undefined) problems.push(...checkDesign(latestDesign));
+
+  if (!legacy) problems.push(...checkLive(review, followup));
 
   const dispositions = new Map();
   for (const entry of followup?.dispositions ?? []) {
@@ -87,6 +115,14 @@ export function checkReview(review, followup) {
   for (const id of dispositions.keys()) {
     if (!ids.has(id)) problems.push(`${id} is not an ID in the original review.`);
   }
+  // A follow-up can raise new findings. A new Blocker or Major stays open until the entry itself records a fix or
+  // a confirmed withdrawal with evidence.
+  for (const finding of Array.isArray(followup?.newFindings) ? followup.newFindings : []) {
+    if (!["blocker", "major"].includes(finding?.severity)) continue;
+    if (!["fixed", "withdrawn"].includes(finding.status) || !text(finding.evidence)) {
+      problems.push(`${finding.id ?? "A new finding"} (${finding.severity}, raised in the follow-up) needs a verified fix or a confirmed withdrawal with evidence.`);
+    }
+  }
   return problems;
 }
 
@@ -95,7 +131,7 @@ export function main(command = "review-check.mjs") {
     const [reviewPath, followupPath, ...extra] = process.argv.slice(2);
     if (!reviewPath || extra.length) throw new Error(`Usage: node scripts/${command} REVIEW.json [FOLLOWUP.json]`);
     const read = (path) => JSON.parse(readFileSync(path, "utf8"));
-    const problems = checkReview(read(reviewPath), followupPath ? read(followupPath) : undefined);
+    const problems = checkReview(read(reviewPath), followupPath ? read(followupPath) : undefined, { legacy: isLegacy(reviewPath) });
 
     if (problems.length) {
       console.error(problems.join("\n"));

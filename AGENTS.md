@@ -24,11 +24,13 @@
 - State the user's goal, one observable success condition and, for substantive work, the testable behaviours that make it done, before choosing how to build. Specialists read and advise by default; the lead edits. Load the skills that apply, including any skill explicitly required by the workflow.
 - Keep one lead responsible for the result. Give a separate reviewer a short brief with the outcome, constraints, artifact and expected evidence. Use a specialist reviewer when the domain has one. Keep detailed evidence in linked artifacts and make serious findings explicit before handoff.
 - Anything a learner can press, toggle or revisit gets an acceptance test that does it repeatedly (twice, back and forth, after a reload) and finds nothing said or shown twice; a bug report gets a failing test before the fix ([testing](docs/architecture/testing.md)).
+- **Quality loop.** Follow the [quality-loop skill](.agents/skills/quality-loop/SKILL.md): a separate acceptance writer agrees done before the build, the breaker reviewer judges the live app or its video, and every problem the founder finds first goes in the [escape log](docs/quality/escapes.md) with the guard its fix added. The escape rate, not the number of practices in place, is how this setup is scored.
 - Run the primary task from a fresh starting state. Fix and recheck what fails. When feedback challenges a decision, reproduce the reported issue, compare the evidence and either correct the work or explain why the decision still holds.
 
 ## Design and UI work
 
 - **Process.** For any change in `apps/web` or `design/samples`, follow the [UI design loop skill](.claude/skills/ui-design-loop/SKILL.md). The lead applies it inline and runs the primary user task. Use the visual reviewer for the independent pass. Ask for the full UI walkthrough on redesigns or changes to the main task. A report with unresolved Blocker or Major findings cannot receive a ready verdict.
+- **Conventions.** Each surface works like the products learners already use ([conventions](docs/design/conventions.md)) unless the design spec gives a written reason to depart.
 - **Targets.** A picture the screen must look like is saved in [`design/reference/`](design/reference/README.md) and listed in its `targets.json` before work starts. Build to the file, never to a description of it. `node scripts/ui-target-check.mjs` scores the build, and a screen with a target is not done below its minimum. No screen has one now: the tree targets were retired on 2026-12-18.
 - **Priority when design guidance conflicts.**
   1. The user's request for this task.
