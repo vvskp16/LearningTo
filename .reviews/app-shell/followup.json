@@ -1,0 +1,192 @@
+{
+  "reviewer": {
+    "id": "visual-reviewer-pr25-followup",
+    "role": "visual-reviewer"
+  },
+  "revision": "41fe8f4",
+  "verdict": "Needs changes, one Major left: UX-1 and DS-1 are fixed (design 3.55: quality 4, originality 3, craft 3, function 4), but UX-2 is still open because the CI 'hint' state fails at both widths and 'started' fails at 1440, so /learn stays red in report@new.md. All six behaviours pass. Browser tests pass on 41fe8f4.",
+  "browser": "No local browser (node scripts/find-browser.mjs found none). Used the CI screens: first the set for 2f48963 unpacked at .ui-shots/ci, then the set the screens job pushed for 41fe8f4 itself (branch ui-shots/pr-25, commit 'UI screens for PR #25 at 41fe8f42d2e7...', unpacked to a scratch folder). Their reports match line for line except for a randomly drawn problem. Widths 390 and 1440 only. No target image for these screens; no before shots compared.",
+  "limits": "This follow-up judged CI stills, the CI keyboard tour, the diff 255c59f..41fe8f4 and the CI test results. It did not use a live browser or video, so motion (page fade, drawer slide, fold) and repeated interaction were not watched; they are judged from code and e2e/shell.spec.ts. No screens exist at 1024 to 1279 px, for the lapsed learner, or for /practice.",
+  "imagesOpened": [
+    ".ui-shots/ci/new/learn@new-390-view.png",
+    ".ui-shots/ci/new/learn@new-390~started-view.png",
+    ".ui-shots/ci/new/learn@new-390~started-full.png",
+    ".ui-shots/ci/new/learn@new-390~keyboard-focus-view.png",
+    ".ui-shots/ci/new/learn@new-1440-view.png",
+    ".ui-shots/ci/new/home@new-390~menu-open-view.png",
+    ".ui-shots/ci/new/home@new-1440~sidebar-folded-view.png",
+    ".ui-shots/ci/growing/learn@growing-390-view.png",
+    ".ui-shots/ci/growing/learn@growing-390~keyboard-focus-view.png",
+    ".ui-shots/ci/growing/learn@growing-1440-view.png",
+    ".ui-shots/ci/growing/home@growing-1440-view.png",
+    ".ui-shots/ci/growing/home@growing-1440~sidebar-folded-view.png",
+    ".ui-shots/ci/growing/home@growing-390~menu-open-view.png",
+    ".ui-shots/ci/growing/check@growing-1440-view.png",
+    ".ui-shots/ci/tour/learn@growing-1440-primary.png",
+    "41fe8f4 set: new/learn@new-1440-view.png",
+    "41fe8f4 set: growing/learn@growing-390-view.png",
+    "design/calibration/2026-12-17-painted-tree.webp",
+    "design/calibration/2026-12-18-island-focused.webp",
+    "design/calibration/2026-12-18-daybreak-skill-page.webp"
+  ],
+  "reportsRead": [
+    ".ui-shots/ci/new/report@new.md",
+    ".ui-shots/ci/growing/report@growing.md",
+    ".ui-shots/ci/tour/home@growing-1440.md, home@growing-390.md, learn@growing-1440.md, learn@growing-390.md, skills-read-sheet-music@growing-1440.md, skills-read-sheet-music@growing-390.md",
+    ".ui-shots/ci/growing/learn@growing-390.aria.yml",
+    "41fe8f4 set: new/report@new.md, growing/report@growing.md (same failures as 2f48963)"
+  ],
+  "walkthrough": {
+    "status": "passed",
+    "evidence": "Same brief as the first review: move between the app's places and start learning, as a new and a growing learner, at 1440 and 390. New learner, empty Learn at 390: a sprout, one question, the input centred, the two skills under it, each with its seed (new/learn@new-390-view.png). After picking a skill at 390 the input is docked at the foot, raised and rounded, with the help line and Walk me through it / Skip this one above it, and the worked example scrolls under it (new/learn@new-390~started-view.png). At 1440 with a problem open the input sits at the foot (about 12 px gap) and the problem scrolls under its fade (new/learn@new-1440-view.png, in both the 2f48963 and 41fe8f4 sets). Growing learner, short started conversation: the input now rests at the foot at 390 (y about 772 to 832 of 844) and at 1440 (about 828 to 888 of 900), with Start the check and Practise instead directly above it (growing/learn@growing-390-view.png, growing/learn@growing-1440-view.png). The keyboard tour reaches Start the check on Tab 5 at 390 and Tab 16 at 1440 (tour/learn@growing-*.md). The phone drawer opens over a scrim with only a Close button (home@growing-390~menu-open-view.png); the folded rail keeps the avatar at the foot (home@growing-1440~sidebar-folded-view.png). The places can be reached and learning started at both widths and by keyboard, and the input is now placed the same way every time."
+  },
+  "dispositions": [
+    {
+      "id": "UX-1",
+      "status": "fixed",
+      "evidence": "Diff: .coach is now at least a screen tall (min-height: calc(100dvh - var(--page-top) - var(--bar-h)), rows auto 1fr), .coach-talk is a flex column and .coach-dock has margin-top: auto, so the dock rests at the foot before the page overflows; --bar-h is 3.75rem below 1024 and 0 above. Screens: growing/learn@growing-390-view.png (input bottom about 12 px above the viewport foot, short conversation) and growing/learn@growing-1440-view.png (same at 1440), in both the 2f48963 and 41fe8f4 sets; new/learn@new-390~started-view.png and new/learn@new-1440-view.png with a problem open. New test in e2e/shell.spec.ts asserts the input is in the upper three quarters when empty and the dock's gap to the foot is at most 24 px after starting, at 390 and 1440; Browser tests passed on 41fe8f4."
+    },
+    {
+      "id": "UX-2",
+      "status": "open",
+      "evidence": "Half fixed. scripts/ui-states.mjs now clicks '.coach-starts > button' and limits 'started' and 'hint' to the new learner, so 'started' captures at 390 (new/learn@new-390~started-view.png), and the docked input now has screen evidence at both widths (learn@new-1440-view.png shows it with a problem open, and both growing /learn screens show it). Still failing in report@new.md for 2f48963 and again for 41fe8f4: at 390 'hint' fails (locator.click timeout), because its second step looks for a button named 'Give me a hint', which does not exist in the app (at the 'Show me one first' level the moves are 'Walk me through it' and 'Skip this one', see the started screen); at 1440 'started' and 'hint' both fail because the shared new learner already has a problem open from the 390 run, so there is no '.coach-starts' to click. /learn is therefore red in every new-learner run. Next action: point the hint step at a move that exists (or set the support level first), and either give each width a fresh seed or limit the two mutating /learn states to 390 (maxWidth), then re-run the screens."
+    },
+    {
+      "id": "DS-1",
+      "status": "fixed",
+      "evidence": "Re-scored on this revision after reading CAL-1 to CAL-4: quality 4, originality 3, craft 3, function 4, weighted 3.55 (0.35x4 + 0.25x3 + 0.2x3 + 0.2x4), none below 3, so it clears the 3.5 bar, narrowly. Reasons under design. Images: new/learn@new-390-view.png, new/learn@new-390~started-view.png, growing/learn@growing-390-view.png, growing/learn@growing-1440-view.png, growing/home@growing-1440-view.png, growing/home@growing-1440~sidebar-folded-view.png, growing/home@growing-390~menu-open-view.png."
+    },
+    {
+      "id": "UX-3",
+      "status": "fixed",
+      "evidence": "Profile row has mt-auto; the folded rail shows the avatar at the foot (G at y about 870) in growing/home@growing-1440~sidebar-folded-view.png and new/home@new-1440~sidebar-folded-view.png. On the rail each place has data-label and a :focus-visible::after label (world.css); this keyboard label is not shown in any CI screen, judged from code only."
+    },
+    {
+      "id": "UX-4",
+      "status": "fixed",
+      "evidence": "'.app-icon-button.app-fold { display: none }' now outranks the icon-button rule below 1024; the drawer shows only the Close X (growing/home@growing-390~menu-open-view.png, new/home@new-390~menu-open-view.png). e2e/shell.spec.ts asserts the fold button is hidden in the open drawer; Browser tests passed on 41fe8f4."
+    },
+    {
+      "id": "UX-5",
+      "status": "fixed",
+      "evidence": "TreeSearch placeholder is now 'Search skills and concepts' (growing/home@growing-1440-view.png, new/home@new-1440~sidebar-folded-view.png; report Tab order names the input 'Search skills and concepts'). Learn keeps the only 'what would you like' question."
+    },
+    {
+      "id": "UX-6",
+      "status": "fixed",
+      "evidence": "useGarden returns loaded; the empty Recent line renders only once the garden has loaded (AppShell.tsx). Not observable in stills; new/home@new-390~menu-open-view.png shows the line correctly for a learner with no attempts."
+    },
+    {
+      "id": "UX-7",
+      "status": "open",
+      "evidence": "Partly fixed: Learn is now marked on /learn, /check and /practice (regex in AppShell.tsx; growing/check@growing-1440-view.png shows Learn raised). Still open: no Recent row carries aria-current for the open concept (no 'current' in growing/check@growing-1440.aria.yml), the phone bar's Learn link is not marked (growing/learn@growing-390.aria.yml), and a new learner working on Lines and spaces sees 'The concepts you work on show here.' under Recent (new/learn@new-1440-view.png)."
+    },
+    {
+      "id": "UX-8",
+      "status": "open",
+      "evidence": "Partly fixed: the skill line under each Recent row is hidden when all rows share one skill. The growing learner has two skills, so 'Read sheet music' still repeats five times (growing/home@growing-1440-view.png); Skills rows still share one generic branch glyph."
+    },
+    {
+      "id": "UX-9",
+      "status": "open",
+      "evidence": "No change in the diff: the profile panel still has no 'Copy your garden link', and home still has the 'Keep this garden' card (report@growing.md headings: 'h2 Keep this garden')."
+    },
+    {
+      "id": "UX-10",
+      "status": "fixed",
+      "evidence": "Open on a phone the aside gets role='dialog' aria-modal='true', #content, the phone bar and the skip link are inert, Tab and Shift+Tab wrap inside the drawer, and focus returns to the menu after close (AppShell.tsx). e2e/shell.spec.ts presses Tab 12 times and checks focus stays in #app-side, and finds the drawer as a dialog; Browser tests passed on 41fe8f4. The 1440 tab count (primary not reached in 25 Tabs on home, tour/home@growing-1440.md) is unchanged; the skip link at Tab 1 still covers it."
+    },
+    {
+      "id": "UX-11",
+      "status": "fixed",
+      "evidence": "The phone bar is now opaque canvas with a rule under it (world.css). Every 390 section of report@new.md and report@growing.md now shows 'Contrast below AA: 0'."
+    },
+    {
+      "id": "UX-12",
+      "status": "fixed",
+      "evidence": "From 1024 to 1279 px the sidebar is a rail by default (matchMedia in AppShell.tsx), which returns about 200 px to the page, and e2e/layout.spec.ts now runs at 1024 (sidebar beside the page, page clear and centred); Browser tests passed on 41fe8f4. Not seen on screen: the CI screens are still 390 and 1440 only, and the two-column check, practice and coach layouts still switch on the viewport rather than the content column."
+    },
+    {
+      "id": "UX-13",
+      "status": "fixed",
+      "evidence": "The empty Learn page now has a sprout above the question and a seed on each skill choice (new/learn@new-390-view.png). Still calm, and the picture now says 'nothing planted yet'."
+    },
+    {
+      "id": "UX-14",
+      "status": "open",
+      "evidence": "No motion change in the diff: labels still switch to display: none while the column width animates, and pages that load on the client still swap their loading state with no motion. Not watched: no video in this follow-up."
+    }
+  ],
+  "newFindings": [
+    {
+      "id": "UX-15",
+      "severity": "minor",
+      "heuristic": "8 Aesthetic and minimalist design; craft",
+      "title": "On a short started conversation the stem runs through empty page between the coach line and its choices",
+      "observation": "Now that the dock rests at the foot, a short conversation leaves the coach's one line at the top, the choices at the foot, and the green stem running through 400 to 600 px of empty page between them (growing/learn@growing-390-view.png, growing/learn@growing-1440-view.png). The offer ('One check is ready') is far from the buttons that answer it.",
+      "evidence": ".ui-shots/ci/growing/learn@growing-390-view.png, .ui-shots/ci/growing/learn@growing-1440-view.png",
+      "nextAction": "End the stem at the last line of the thread instead of the dock, or let a short thread sit just above the dock (justify-content: flex-end on .coach-talk)."
+    }
+  ],
+  "design": {
+    "quality": {
+      "score": 4,
+      "why": "The input now follows one rule everywhere (middle when empty, foot once started), home no longer asks the composer's question, the empty Learn page has a sprout and seeds, and the quiet sidebar lets the planet lead (unlike CAL-4). Held back from 5 by the long empty stem between the coach's line and its choices on a short conversation (UX-15)."
+    },
+    "originality": {
+      "score": 3,
+      "why": "Following ChatGPT, Claude and Gemini is deliberate, and the product's own touches are the plants in Recent, the sprout and seeds on empty Learn and the stem into the dock. Skills still uses one generic glyph and the started Learn page is otherwise a stock chat layout."
+    },
+    "craft": {
+      "score": 3,
+      "why": "Fixed: avatar at the foot of the rail, no dead fold button, opaque bar, shared edges and focus rings at 390 and 1440. Still slipping: the stem dangles through empty space, 'Read sheet music' repeats five times under Recent, Recent says nothing is being worked on while a concept is open, and 1024 to 1279 is unseen on screen."
+    },
+    "function": {
+      "score": 4,
+      "why": "The founder's named complaint is gone at both widths and tested in CI; the drawer is a real modal; Start the check is Tab 5 at 390. Not 5 because the open concept is not marked in Recent or the phone bar and the CI 'hint' state still fails."
+    },
+    "weighted": 3.55,
+    "calibration": "CAL-1, CAL-2, CAL-3, CAL-4",
+    "founderPrediction": "Pass, probably with a remark: the input now sits where it does in Claude and the sidebar keeps the plants, which answers what he named (unlike CAL-1's patchwork, chrome stays quieter than the planet, unlike CAL-4); he may point at the long empty line between the coach's sentence and the buttons on a short Learn page."
+  },
+  "behaviours": [
+    {
+      "id": "S1",
+      "status": "passed",
+      "evidence": "growing/home@growing-1440-view.png and growing/check@growing-1440-view.png: sidebar beside the page with the current place raised (Your garden; Learn on /check). e2e/layout.spec.ts now covers 390, 768, 1024, 1440 and 1920 (rail below 1280, open at 1440) and passed on 41fe8f4. Open concept not marked in Recent (UX-7)."
+    },
+    {
+      "id": "S2",
+      "status": "passed",
+      "evidence": "growing/home@growing-1440~sidebar-folded-view.png and new/home@new-1440~sidebar-folded-view.png: a rail of icons with the avatar at the foot; names on hover (title) and on keyboard focus (data-label ::after, code only). e2e/shell.spec.ts fold, reload and three-fold tests passed on 41fe8f4."
+    },
+    {
+      "id": "S3",
+      "status": "passed",
+      "evidence": "growing/home@growing-390~menu-open-view.png and new/home@new-390~menu-open-view.png: drawer over a scrim with only Close. e2e/shell.spec.ts on 41fe8f4 (passed): the open drawer is a dialog, Escape closes it and focus returns to the menu three times, a link closes it, Tab stays inside it for 12 presses, and no fold button shows. The slide itself was not watched."
+    },
+    {
+      "id": "S4",
+      "status": "passed",
+      "evidence": "growing/home@growing-1440-view.png: six Recent rows, each with its stage plant; links go to /learn?concept=<id> (aria trees); e2e/shell.spec.ts Recent test passed on 41fe8f4. Newest-first is still only checked with one item."
+    },
+    {
+      "id": "S5",
+      "status": "passed",
+      "evidence": "Centred: new/learn@new-390-view.png (sprout, one question, input centred, choices with seeds under it); at 1440 the CI set has no empty-state still because the 390 run mutated the shared learner, so the centred half at 1440 rests on the e2e test (input bottom in the upper 75% of a 1440 x 900 viewport) and the unchanged centred layout seen at 255c59f. Docked: new/learn@new-390~started-view.png and new/learn@new-1440-view.png with a problem open, growing/learn@growing-390-view.png and growing/learn@growing-1440-view.png on a short conversation; e2e/shell.spec.ts asserts a gap of at most 24 px under the dock at 390 and 1440, passed on 41fe8f4."
+    },
+    {
+      "id": "S6",
+      "status": "passed",
+      "evidence": "Judged from code and e2e, not seen: the motion code (template.tsx page-enter, .reveal, coach-unfold, drawer slide, reduced-motion overrides) is unchanged since the first review, and e2e/shell.spec.ts's fade and reduced-motion test passed on 41fe8f4. Caveats in UX-14."
+    }
+  ],
+  "ci": "Check runs on 41fe8f4: Browser tests (layout, design audit, learning flows) success; Web types, unit tests, design lint and build success; UI screenshots for review success; API lint and tests success; Vercel Preview Comments success; Workflow and review records failure (it read only review.json and also asks for the lead's handoff fields: deliverable revision, lead's verification, results array, final review revision). On 2f48963 the browser tests had failed.",
+  "notVerified": [
+    "No live browser or video; motion and repeated interaction not watched.",
+    "No CI still of the empty centred Learn page at 1440 on this revision (the shared seeded learner is mutated by the 390 run).",
+    "No screens between 390 and 1440, for the lapsed learner, or for /practice.",
+    "The rail's keyboard-focus label and the drawer's focus wrap are judged from code and e2e, not seen.",
+    "Full-page stitched captures (learn@new-390~started-full.png) show the sticky dock and phone bar mid-page; this is a capture artefact of sticky elements, not seen in the view shots."
+  ]
+}

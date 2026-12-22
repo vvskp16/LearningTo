@@ -33,15 +33,13 @@ export const STATES = {
   ],
   // The conversation. Every state here records something for the learner (a served problem, a hint, a message).
   "/learn": [
-    // The new learner picks the first skill (the input then docks at the foot). The growing learner is left as it
-    // is, so its screens show the docked input over a conversation instead of a check started at 390.
-    { name: "started", mutates: true, seeds: ["new"], steps: [{ css: ".coach-starts > button", wait: 900 }] },
-    {
-      name: "hint",
-      mutates: true,
-      seeds: ["new"],
-      steps: [{ css: ".coach-starts > button", wait: 900 }, { role: "button", name: "Give me a hint", wait: 900 }],
-    },
+    // The new learner picks the first skill (the input then docks at the foot), then asks for the first help step.
+    // Both run at phone width only: 390 runs first and changes the shared seeded learner, so at 1440 the plain
+    // capture already shows the docked input with that problem open. The growing learner is left as it is, so its
+    // screens show the docked input under a short conversation.
+    { name: "started", mutates: true, seeds: ["new"], maxWidth: 1023, steps: [{ css: ".coach-starts > button", wait: 900 }] },
+    // A new learner starts at "Show me one first", so the first help offered after the example is "Walk me through it".
+    { name: "hint", mutates: true, seeds: ["new"], maxWidth: 1023, steps: [{ role: "button", name: "Walk me through it", wait: 900 }] },
     { name: "keyboard-focus", steps: [{ press: "Tab", times: 6 }] },
   ],
   // The seeded new learner hasn't planted Read sheet music, so practice asks first and /check has nothing to answer.
