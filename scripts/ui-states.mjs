@@ -4,13 +4,16 @@
 // A step with only { press, times } presses keys on the page, e.g. Tab to show keyboard focus.
 // States marked `mutates` change the seeded learner (an answer is recorded); ui-shot runs them only
 // with --mutating. Restart scripts/review-stack.sh to get the original seed back. `seeds` limits a state to
-// the --seed learners it applies to.
+// the --seed learners it applies to; `minWidth` and `maxWidth` limit it to the widths where its control shows.
 // Add a state here when a screen gains one that a reviewer should see.
 const focusRing = { name: "keyboard-focus", steps: [{ press: "Tab", times: 4 }] };
 
 export const STATES = {
   // Your garden (the island planet). Search, the list view, and keyboard focus past the skip link and the header.
   "/": [
+    // The app shell: the phone menu slides the sidebar in; from 1024px the sidebar folds to a rail.
+    { name: "menu-open", maxWidth: 1023, steps: [{ role: "button", name: "Open the menu", wait: 400 }] },
+    { name: "sidebar-folded", minWidth: 1024, steps: [{ role: "button", name: "Fold the sidebar", wait: 400 }] },
     { name: "search", steps: [{ role: "combobox", name: "Search skills", do: "fill", value: "note" }] },
     { name: "list-view", steps: [{ role: "button", name: "List" }] },
     { name: "keyboard-focus", steps: [{ press: "Tab", times: 6 }] },
@@ -30,13 +33,13 @@ export const STATES = {
   ],
   // The conversation. Every state here records something for the learner (a served problem, a hint, a message).
   "/learn": [
-    { name: "started", mutates: true, steps: [{ css: ".coach-dock button", wait: 900 }] },
-    {
-      name: "hint",
-      mutates: true,
-      seeds: ["growing", "new"],
-      steps: [{ css: ".coach-dock button", wait: 900 }, { role: "button", name: "Give me a hint", wait: 900 }],
-    },
+    // The new learner picks the first skill (the input then docks at the foot), then asks for the first help step.
+    // Both run at phone width only: 390 runs first and changes the shared seeded learner, so at 1440 the plain
+    // capture already shows the docked input with that problem open. The growing learner is left as it is, so its
+    // screens show the docked input under a short conversation.
+    { name: "started", mutates: true, seeds: ["new"], maxWidth: 1023, steps: [{ css: ".coach-starts > button", wait: 900 }] },
+    // A new learner starts at "Show me one first", so the first help offered after the example is "Walk me through it".
+    { name: "hint", mutates: true, seeds: ["new"], maxWidth: 1023, steps: [{ role: "button", name: "Walk me through it", wait: 900 }] },
     { name: "keyboard-focus", steps: [{ press: "Tab", times: 6 }] },
   ],
   // The seeded new learner hasn't planted Read sheet music, so practice asks first and /check has nothing to answer.

@@ -195,6 +195,8 @@ for (const size of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) 
     await page.getByRole("button", { name: "Skip this one" }).click();
     await page.reload();
     await expect(page.getByRole("button", { name: "Check answer" })).toBeVisible();
+    // Measure where things settle, after the page and the problem have finished arriving.
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity));
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const card = (await page.locator(".coach-live").boundingBox())!;
     const dock = (await page.locator(".coach-dock").boundingBox())!;

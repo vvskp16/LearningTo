@@ -37,8 +37,13 @@ const slug = (route) => (route.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, ""
 function describeFocus() {
   const el = document.activeElement;
   if (!el || el === document.body) return null;
-  const s = getComputedStyle(el);
-  const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== "none";
+  const drawn = (node) => {
+    const s = getComputedStyle(node);
+    return (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== "none";
+  };
+  // A field inside a box that rings itself with :focus-within (the Learn composer) shows its ring on the box.
+  const ringed = el.parentElement?.closest(":focus-within");
+  const ring = drawn(el) || Boolean(ringed && ringed.matches("form, label, [role='group'], [role='search']") && drawn(ringed));
   const byId = (el.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
   const label = el.labels?.[0]?.textContent ?? "";
   const name = (el.getAttribute("aria-label") || byId.trim() || label || el.textContent || el.getAttribute("placeholder") || el.getAttribute("title") || "")
