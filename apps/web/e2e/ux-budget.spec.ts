@@ -217,7 +217,7 @@ for (const size of SIZES) {
       expect(m.actions.length, m.actions.join(", ")).toBeLessThanOrEqual(2);
       expect(m.words).toBeLessThanOrEqual(40);
       expect(m.long).toEqual([]);
-      await expect(page.getByText(/^Next check opens/)).toBeHidden();
+      await expect(page.getByText(/^Next check opens/).locator("visible=true")).toHaveCount(0);
       steady(m, before);
       await next.click();
       await expect(live(page).getByRole("heading", { level: 2 })).toBeVisible();
@@ -238,6 +238,8 @@ for (const size of SIZES) {
       expect(m.long).toEqual([]);
       expect(m.actions.length, m.actions.join(", ")).toBeLessThanOrEqual(3);
       expect(m.primary).toBeLessThanOrEqual(1);
+      expect(m.choicesInView).toBe(true);
+      expect(m.checkInView, "Check stays in view to try again").toBe(true);
       steady(m, before);
     });
 

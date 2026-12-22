@@ -293,7 +293,9 @@ function settle({ first, before, next, typed, opening }: {
     }
     const foot = document.documentElement.scrollHeight - window.innerHeight;
     if (wrong && !newProblem) {
-      const box = target?.getBoundingClientRect();
+      // Keep the reply and the answer button under it in view, so trying again is one pick and one press.
+      const answer = target?.closest("form")?.querySelector('button[type="submit"]') ?? target;
+      const box = answer?.getBoundingClientRect();
       const dock = document.querySelector(".coach-dock")?.getBoundingClientRect().top ?? window.innerHeight;
       if (box && box.bottom > dock - 12) window.scrollBy({ top: box.bottom - dock + 12, behavior: reducedMotion() ? "auto" : "smooth" });
       return;
