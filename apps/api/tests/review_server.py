@@ -73,7 +73,11 @@ def seed(session, loop, Learner, scenario: dict, now: datetime) -> str:
         served = loop._load(session, learner, item["id"])
         answer = loop._rebuild(served).answer_id
         if how == "tried":
-            wrong = next(c["id"] for c in item["choices"] if c["id"] != answer)
+            # A wrong choice with feedback when there is one, so the slip shows on a recall nudge.
+            choices = loop._rebuild(served).choices
+            wrong = next((c.id for c in choices if c.id != answer and c.why), None) or next(
+                c.id for c in choices if c.id != answer
+            )
             loop.submit_answer(session, learner, item["id"], wrong, t)
         loop.submit_answer(session, learner, item["id"], answer, t + timedelta(minutes=2))
     session.commit()

@@ -39,6 +39,8 @@ export type StatusTone = "due" | "start" | "quiet" | "plain";
 
 /** One short status for a concept's tile in the skill bed; empty when the picture already says it. */
 export function plantStatus(c: ApiConcept, s: PlantState): { text: string; tone: StatusTone } {
+  if (c.removed) return { text: "Out of recall", tone: "quiet" };
+  if (c.paused_until) return { text: "Recall paused", tone: "quiet" };
   if (c.due) return { text: "Check ready", tone: "due" };
   if (!c.memory) {
     if (c.attempts.length) return { text: "Not solved yet", tone: "quiet" };

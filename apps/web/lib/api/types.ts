@@ -39,7 +39,24 @@ export interface ApiConcept {
   due: boolean;
   ready: boolean;
   suggested: boolean;
+  /** The learner's answer to a recall nudge: paused until this time (never due until then). */
+  paused_until?: string | null;
+  /** Taken out of recall by the learner: never due until they bring it back. Evidence is kept. */
+  removed?: boolean;
+  /** Removing asks first while the concept has held fewer than two checks. */
+  remove_needs_confirm?: boolean;
+  /** The learner's last named mistake since their last held check: what the next recall aims at. */
+  slip?: ApiSlip | null;
 }
+
+/** A named mistake (apps/api content/slips.py). `did` finishes "Last time you ..."; `rule` corrects it. */
+export interface ApiSlip {
+  id: string;
+  did: string;
+  rule: string;
+}
+
+export type NudgeAction = "pause" | "remove" | "resume";
 
 /** A part of a skill's bed: concepts that belong together. */
 export interface ApiArea {

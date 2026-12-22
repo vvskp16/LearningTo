@@ -6,7 +6,7 @@ import logging
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from ag_ui.core import (
     CustomEvent,
@@ -101,6 +101,12 @@ class HelpBody(BaseModel):
 
 class AnswerBody(BaseModel):
     choice_id: str = Field(min_length=1, max_length=16)
+
+
+class NudgeBody(BaseModel):
+    action: Literal["pause", "remove", "resume"]
+    # Remove asks first while the concept has held fewer than two checks; the second request confirms.
+    confirm: bool = False
 
 
 class ClockBody(BaseModel):
@@ -220,6 +226,19 @@ def check(learner_id: str, body: CheckBody, session: SessionDep, now: NowDep) ->
     item = loop.start_check(session, learner, body.concept_id, loop.learner_now(learner, now))
     session.commit()
     return item
+
+
+@app.post("/api/learners/{learner_id}/concepts/{concept_id}/nudge")
+def nudge(
+    learner_id: str, concept_id: str, body: NudgeBody, session: SessionDep, now: NowDep
+) -> dict[str, Any]:
+    """Answer a recall nudge with Pause, Remove or bring it back. Recall itself starts a check."""
+    learner = lock_learner(session, learner_id)
+    plot = loop.answer_nudge(
+        session, learner, concept_id, body.action, loop.learner_now(learner, now), confirm=body.confirm
+    )
+    session.commit()
+    return plot
 
 
 @app.get("/api/learners/{learner_id}/items/{item_id}")

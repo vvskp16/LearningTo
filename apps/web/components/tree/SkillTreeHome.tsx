@@ -23,6 +23,7 @@ import { checksReady, FIRST_SESSION_ID, startChecks } from "@/lib/home/mission";
 import { nextCheckDays } from "@/lib/home/today";
 import { FirstSession } from "@/components/home/FirstSession";
 import { NextChecks } from "@/components/home/SidePanels";
+import { ReadyForRecall } from "@/components/recall/RecallNudge";
 import { statusPhrase } from "@/lib/plant/status";
 import { buildTree, countLine, KIND_LABEL, pathTo, progressByConcept, ROOT_ID } from "@/lib/tree/catalog";
 import { leafStatus, type LeafStatus } from "@/lib/tree/leaf";
@@ -523,6 +524,13 @@ export function SkillTreeHome() {
         )}
 
         <div className="tree-side flex min-w-0 flex-col gap-4">
+          {learnerId && garden.beds.length > 0 && (
+            <ReadyForRecall
+              concepts={garden.due.flatMap((d) => garden.beds.find((b) => b.skill.id === d.skill_id)?.concepts.find((c) => c.id === d.concept_id) ?? [])}
+              learnerId={learnerId}
+              onDone={() => void load(learnerId)}
+            />
+          )}
           <div className={view === "list" || leafNode ? "hidden lg:block" : ""}>
             <GroupPanel
               tree={tree}

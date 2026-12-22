@@ -1,0 +1,54 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Recall nudges (docs/design/design-system.md, "Agreed product decisions (2026-12-22)"): a concept ready for
+// recall offers Recall, Pause and Remove, names the last slip, and warns before removing one held at most once.
+
+const live = (page: Page) => page.locator("#coach-now");
+
+async function answer(page: Page) {
+  const figure = await live(page).getByText(/^\d+ \+ \d+$/).innerText();
+  return String(figure.split(" + ").map(Number).reduce((a, b) => a + b, 0));
+}
+
+async function pick(page: Page, wanted: (label: string, right: string) => boolean) {
+  const right = await answer(page);
+  for (const label of await live(page).locator("fieldset label:has(input:enabled)").all()) {
+    if (wanted(await label.locator("span").first().innerText(), right)) {
+      await label.click();
+      await page.getByRole("button", { name: "Check answer" }).click();
+      return;
+    }
+  }
+  throw new Error("No such choice");
+}
+
+test("a concept ready for recall can be paused, brought back and removed after a warning", async ({ page }) => {
+  await page.goto("/learn");
+  await page.getByRole("button", { name: /^Mental addition/ }).click();
+  await expect(live(page).getByRole("heading", { level: 2 })).toBeVisible();
+  await pick(page, (label, right) => label !== right);
+  await pick(page, (label, right) => label === right);
+  const learner = await page.evaluate(() => localStorage.getItem("learningto.learner"));
+  expect((await page.request.post(`/api/learners/${learner}/clock`, { data: { days: 14 } })).ok()).toBe(true);
+
+  await page.goto("/");
+  const card = page.getByRole("region", { name: "Ready for recall" });
+  const nudge = card.getByRole("group", { name: "Two-digit addition" });
+  await expect(nudge.getByText(/^Last time you /)).toBeVisible();
+  await expect(nudge.getByRole("link", { name: "Recall Two-digit addition" })).toHaveAttribute("href", /\/check\?concept=/);
+  await nudge.getByRole("button", { name: "Pause Two-digit addition a week" }).click();
+  await expect(card.getByRole("status")).toContainText("is paused until");
+  await expect(card.getByRole("group")).toHaveCount(0);
+
+  await page.goto("/skills/mental-addition");
+  await expect(page.getByText(/^Recall paused until/)).toBeVisible();
+  await page.getByRole("button", { name: "Bring it back" }).click();
+  const detail = page.getByRole("group", { name: "Two-digit addition" });
+  await detail.getByRole("button", { name: /^Remove/ }).click();
+  await expect(detail.getByText(/single recall/)).toBeFocused();
+  await detail.getByRole("button", { name: "Keep it" }).click();
+  await expect(detail.getByRole("button", { name: /^Remove/ })).toBeFocused();
+  await detail.getByRole("button", { name: /^Remove/ }).click();
+  await detail.getByRole("button", { name: "Remove anyway" }).click();
+  await expect(page.getByText(/^Out of recall: no checks will ask about this/)).toBeVisible();
+});
