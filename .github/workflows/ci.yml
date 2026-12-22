@@ -128,6 +128,7 @@ jobs:
         with:
           name: ui-shots
           path: .ui-shots
+          include-hidden-files: true # .ui-shots starts with a dot, which upload-artifact skips by default
           retention-days: 14
 
   # Review records live in .reviews/<task>/ and are committed with the change (docs/architecture/development-agents.md).
