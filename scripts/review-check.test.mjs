@@ -83,3 +83,12 @@ test("a review of the running UI from stills alone is blocked, not passed", () =
   assert.match(checkReview({ ...review, live: { source: "screenshots", evidence: "a.png" } }).join("\n"), /live browser run/);
   assert.deepEqual(checkReview({ ...review, live: { source: "preview", evidence: "trace.zip" } }), []);
 });
+
+test("a Major raised in a follow-up stays open until it records a fix with evidence", () => {
+  const review = { verification: { status: "passed", evidence: "log" }, findings: [] };
+  const followup = { verification: { status: "passed", evidence: "log" }, dispositions: [], newFindings: [{ id: "QL-8", severity: "major" }] };
+  assert.match(checkReview(review, followup).join("\n"), /QL-8 \(major, raised in the follow-up\)/);
+  followup.newFindings[0] = { id: "QL-8", severity: "major", status: "fixed", evidence: "test.log" };
+  assert.deepEqual(checkReview(review, followup), []);
+  assert.deepEqual(checkReview(review, { ...followup, newFindings: [{ id: "QL-9", severity: "minor" }] }), []);
+});

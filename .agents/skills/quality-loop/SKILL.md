@@ -31,6 +31,10 @@ description: Catch problems before the founder does. Use on any task that change
 4. **When the founder finds something: log it.** Add a row to the escape log the same day: what he found, the first layer that should have caught it, why it slipped, and the guard the fix added. Add his verdict as a calibration example if a reviewer passed the screen. The fix is not done until the guard exists and the row names it.
 5. **Every week: walk the whole app** with the [weekly walkthrough](../../../docs/quality/weekly-walkthrough.md), count the week's escapes, and lead the scorecard with the escape rate.
 
+## What the checks can and can't do
+
+The records checks catch honest mistakes: scenarios written after the code, by the lead, or without the stress set; a review passed from stills. Someone who rewrites history or edits a record by hand can get past them, so the reviewer still reads the folder. Folders planned before these rules are named in `LEGACY_FOLDERS` (`scripts/review-check.mjs`); a change to that list shows in the diff and needs a reason in the pull request.
+
 ## The stress set
 
 For each thing a person can press, toggle or revisit, say what must hold when they:

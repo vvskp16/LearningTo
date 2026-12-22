@@ -33,10 +33,29 @@ async function lines(page: Page) {
   );
 }
 
-/** Wait until the coach has answered: no request in flight and no "Reading that…" line. */
+const commandUrl = /\/api\/learners\/[a-f\d]+\/coach\/commands$/;
+
+/**
+ * Wait until the coach has answered. networkidle alone returns at once on a loaded page, so it can't see a coach
+ * request still in flight: wait for no "Reading that…" line and no control marked busy (the coach marks its buttons
+ * aria-disabled while a request is out).
+ */
 async function settle(page: Page) {
   await expect(thread(page).getByText("Reading that…")).toHaveCount(0);
+  await expect(page.locator('#coach-now [aria-disabled="true"], .coach-dock [aria-disabled="true"], [role="group"] [aria-disabled="true"]')).toHaveCount(0);
   await page.waitForLoadState("networkidle");
+}
+
+/** Press a control that sends a coach command, and wait for the coach's answer to it. */
+async function pressAndWait(page: Page, press: () => Promise<unknown>) {
+  await Promise.all([page.waitForResponse((r) => commandUrl.test(r.url()) && r.request().method() === "POST"), press()]);
+  await settle(page);
+}
+
+/** In a replayed sequence every step must find its control; in a random one a missing control is a no-op. */
+function needs(found: number, required: boolean, what: string) {
+  if (!found && required) throw new Error(`The replay needs ${what}, and it is not on the page`);
+  return found > 0;
 }
 
 async function holdsTheRules(page: Page, model: Model, before: number | null = null) {
@@ -57,15 +76,16 @@ async function holdsTheRules(page: Page, model: Model, before: number | null = n
 }
 
 class SetHelp implements fc.AsyncCommand<Model, Real> {
-  constructor(readonly level: (typeof LEVELS)[number]) {}
+  constructor(readonly level: (typeof LEVELS)[number], readonly required = false) {}
   check = () => true;
   async run(model: Model, { page }: Real) {
     const setting = page.getByRole("group", { name: "Help with each problem" });
     const button = setting.getByRole("button", { name: this.level });
     // Checks are unaided, so the setting is not shown during one: nothing to press.
-    if (!(await button.isVisible())) return holdsTheRules(page, model);
+    if (!needs(Number(await button.isVisible()), this.required, `the help level "${this.level}"`)) return holdsTheRules(page, model);
     const before = (await lines(page)).length;
-    await button.click();
+    if ((await button.getAttribute("aria-pressed")) === "true") await button.click(); // already chosen: no request
+    else await pressAndWait(page, () => button.click());
     await expect(button).toHaveAttribute("aria-pressed", "true");
     await holdsTheRules(page, model, before);
   }
@@ -73,29 +93,29 @@ class SetHelp implements fc.AsyncCommand<Model, Real> {
 }
 
 class AskHint implements fc.AsyncCommand<Model, Real> {
+  constructor(readonly required = false) {}
   check = () => true;
   async run(model: Model, { page }: Real) {
     const hint = page.getByRole("button", { name: /^(Give me a hint|Walk me through it|Show me the answer)$/ });
-    if (await hint.count()) await hint.first().click();
+    if (needs(await hint.count(), this.required, "a hint button")) await pressAndWait(page, () => hint.first().click());
     await holdsTheRules(page, model);
   }
   toString = () => "AskHint";
 }
 
 class Answer implements fc.AsyncCommand<Model, Real> {
-  constructor(readonly right: boolean, readonly twice: boolean) {}
+  constructor(readonly right: boolean, readonly twice: boolean, readonly required = false) {}
   check = () => true;
   async run(model: Model, { page }: Real) {
     const figure = live(page).getByText(/^\d+ \+ \d+$/);
-    if (await figure.count()) {
+    if (needs(await figure.count(), this.required, "an open problem")) {
       const sum = String((await figure.first().innerText()).split(" + ").map(Number).reduce((a, b) => a + b, 0));
       for (const label of await live(page).locator("fieldset label:has(input:enabled)").all()) {
         const text = await label.locator("span").first().innerText();
         if ((text === sum) === this.right) {
           await label.click();
           const check = page.getByRole("button", { name: "Check answer" });
-          if (this.twice) await check.dblclick();
-          else await check.click();
+          await pressAndWait(page, () => (this.twice ? check.dblclick() : check.click()));
           break;
         }
       }
@@ -106,10 +126,11 @@ class Answer implements fc.AsyncCommand<Model, Real> {
 }
 
 class NextOne implements fc.AsyncCommand<Model, Real> {
+  constructor(readonly required = false) {}
   check = () => true;
   async run(model: Model, { page }: Real) {
     const next = page.getByRole("button", { name: "Next one" });
-    if (await next.count()) await next.first().click();
+    if (needs(await next.count(), this.required, "Next one")) await pressAndWait(page, () => next.first().click());
     await holdsTheRules(page, model);
   }
   toString = () => "NextOne";
@@ -157,10 +178,10 @@ test("the founder's sequence: solve one, then change help back and forth, then r
   page.on("pageerror", (error) => errors.push(error.message));
   await freshSitting(page);
   const steps = [
-    new Answer(true, false),
-    ...(["Show me one first", "Start me off", "Show me one first", "Start me off", "On my own"] as const).map((l) => new SetHelp(l)),
-    new NextOne(),
-    ...(["Start me off", "On my own", "Show me one first", "On my own"] as const).map((l) => new SetHelp(l)),
+    new Answer(true, false, true),
+    ...(["Show me one first", "Start me off", "Show me one first", "Start me off", "On my own"] as const).map((l) => new SetHelp(l, true)),
+    new NextOne(true),
+    ...(["Start me off", "On my own", "Show me one first", "On my own"] as const).map((l) => new SetHelp(l, true)),
     new Reload("reload"),
     new Reload("back"),
   ];
@@ -172,12 +193,16 @@ test("the founder's sequence: solve one, then change help back and forth, then r
 test("found by the sequence test: wrong answers, a hint, then leaving and coming Back show the same conversation", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await freshSitting(page);
+  test.setTimeout(240_000);
   const steps = [
-    new SetHelp("On my own"), new Reload("back"), new Answer(false, true), new AskHint(), new NextOne(),
-    new Answer(false, true), new Answer(false, false), new Reload("back"),
+    new SetHelp("On my own", true), new Reload("back"), new Answer(false, true, true), new AskHint(true), new NextOne(),
+    new Answer(false, true, true), new Answer(false, false, true), new Reload("back"),
   ];
-  for (const step of steps) await step.run({ errors }, { page });
+  // Run it several times: the first failure looked timing-dependent, and one pass would prove little.
+  for (let round = 0; round < 5; round += 1) {
+    await freshSitting(page);
+    for (const step of steps) await step.run({ errors }, { page });
+  }
 });
 
 test("random sequences on /learn never repeat a line, stack notices or change on reload", async ({ page }) => {

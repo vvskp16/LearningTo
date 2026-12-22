@@ -1,6 +1,6 @@
 # Weekly whole-app walkthrough
 
-Status: active from 2026-12-27, run on Sundays with the agent setup re-score. Owner: the session the founder's scheduled weekly review starts.
+Status: active from 2026-12-27. Run by the founder's Sunday scheduled task for the agent setup re-review, set up from the main channel; that task's prompt should name this file. Owner: the session that task starts.
 
 ## At a glance
 

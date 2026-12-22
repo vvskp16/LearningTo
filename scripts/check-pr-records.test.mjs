@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkPullRequest, recordFolders } from "./check-pr-records.mjs";
+import { isLegacy } from "./review-check.mjs";
 
 const passingReview = { verification: { status: "passed", evidence: "checks.log" }, findings: [] };
 const reader = (records) => (folder, name) => records[`${folder}/${name}`];
@@ -77,13 +78,23 @@ test("a breaker review with no live run is not a pass", () => {
   assert.match(checkPullRequest(ui, "", reader(records({ acceptance, review: stills })), history(0)).join("\n"), /live browser run or recorded video/);
 });
 
-test("a task planned before the quality loop keeps its old rules: no acceptance file, no live evidence", () => {
-  const old = { ...history(-1), plannedOn: () => "2026-12-22" };
+test("folders named as planned before the quality loop keep their old rules; every other folder gets the new ones", () => {
   const stills = { ...done.review, live: undefined };
-  assert.deepEqual(checkPullRequest(ui, "", reader(records({ review: stills })), old), []);
-  const fresh = { ...history(-1), plannedOn: () => "2026-12-23" };
-  const problems = checkPullRequest(ui, "", reader(records({ review: stills })), fresh).join("\n");
-  assert.match(problems, /Add acceptance\.json/);
+  const at = (folder) => {
+    const recs = Object.fromEntries(Object.entries(records({ review: stills })).map(([k, v]) => [k.replace(".reviews/t", folder), v]));
+    const files = ["apps/web/components/coach/Coach.tsx", `${folder}/plan.json`];
+    return checkPullRequest(files, "", reader(recs), { added: new Set([`${folder}/plan.json`]), firstCommit: () => 0 });
+  };
+  assert.deepEqual(at(".reviews/app-shell"), []);
+  const fresh = at(".reviews/new-task").join("\n");
+  assert.match(fresh, /Add acceptance\.json/);
+});
+
+test("the standalone review check applies the same list by path", () => {
+  assert.equal(isLegacy(".reviews/app-shell/review.json"), true);
+  assert.equal(isLegacy("/repo/.reviews/recall-nudges/"), true);
+  assert.equal(isLegacy(".reviews/quality-loop/review.json"), false);
+  assert.equal(isLegacy("review.json"), false);
 });
 
 test("n/a needs a reason in words", () => {

@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { checkReview } from "./review-check.mjs";
+import { checkReview, isLegacy } from "./review-check.mjs";
 
 const roles = JSON.parse(readFileSync(new URL("../.agents/roles.json", import.meta.url), "utf8"));
 const present = (value) => typeof value === "string" && value.trim().length > 0;
@@ -77,6 +77,8 @@ export function checkPlan(plan) {
 
 // Acceptance scenarios (.reviews/<task>/acceptance.json) are written before the build by someone other than the lead,
 // and carry the stress set for anything a learner can press, toggle or revisit (.agents/skills/quality-loop/SKILL.md).
+export { LEGACY_FOLDERS, isLegacy } from "./review-check.mjs";
+
 export const STRESS = ["twice", "toggle-back", "back", "reload", "double-click", "slow-network"];
 
 export function checkAcceptance(acceptance, plan) {
@@ -203,7 +205,7 @@ function main() {
         review: read("review.json"),
         followup: read("followup.json", true),
         acceptance: read("acceptance.json", true),
-      }));
+      }, { legacy: isLegacy(directory) }));
     }
     if (problems.length) throw new Error(problems.join("\n"));
     console.log(`Workflow ${stage} record complete.`);

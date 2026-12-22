@@ -1,0 +1,98 @@
+{
+  "reviewer": { "id": "independent-reviewer-pr26", "role": "independent-reviewer" },
+  "revision": "15a4bae",
+  "verification": {
+    "status": "passed",
+    "evidence": "At 15a4bae (commits 1165f9e, 365f82a, 15a4bae after 77bb9ea): `node --test scripts/*.test.mjs` 38/38 pass; `node scripts/check-escapes.mjs` prints 'Escape log OK: 5 escape(s), each with a guard.' CI check-runs on 15a4bae: API, web unit/build, Browser tests (75 passed, 3.2m) and UI screenshots success; Workflow and review records failure (expected until this follow-up and the lead's handoff exist). `npx playwright test --list` shows sequences.spec.ts:155 (founder's sequence), :172 (seed 703990092 replay) and :183 (random). ui-shots/pr-26 commit message 'UI screens for PR #26 at 15a4bae7b166...' names HEAD; break/report.md reports 10 problems, all 'the page changed with no transition' on the pages journey at 390 and 1440 (Learn, Garden, Back, Back, Forward), learn-help and learn-double all ok on the fixed coach. Merge simulation: main + this PR, then merged origin/claude/app-shell: `node scripts/check-pr-records.mjs <main+26>` prints 'Records OK (1 record folder(s) checked)'. The Majors from the first review are fixed; two new Majors (QL-8 date exemption, QL-9 sequence-test settle race) are open below."
+  },
+  "dispositions": [
+    {
+      "id": "QL-1",
+      "status": "fixed",
+      "evidence": "QUALITY_LOOP_FROM = 2026-12-23 and plannedOn (first add date of plan.json or review.json) in scripts/check-pr-records.mjs; legacy skips the acceptance requirement and checkLive; test 'a task planned before the quality loop keeps its old rules' passes and the same record dated 2026-12-23 fails with 'Add acceptance.json'. My merge simulation (detached worktree: origin/main merged with 15a4bae, then origin/claude/app-shell merged in, base = that main): records check prints 'Records OK (1 record folder(s) checked)'. skill-maps (PR 23) still fails, but with the identical three lines (design score 3.20 below 3.5, UX-5 open, no passing record) that it already fails with on origin/main without this PR, and its CI 'Workflow and review records' is already failure at e4bf91d; nothing PR 26 adds. CI uses fetch-depth 0, so the dates are available. Fixed for the CI path. How the exemption is decided is weak; see new finding QL-8."
+    },
+    {
+      "id": "QL-2",
+      "status": "fixed",
+      "evidence": "stackedNotices in scripts/ui-journeys.mjs counts trailing notices matching the coach's notice openings; the unit test feeds the pre-fix coach's own strings (confirmed against `git show 5bcba28^:apps/api/learningto_api/services/coach.py` set_support: 'The next one comes with an example worked out first.' / 'starts with the key idea.' / 'comes with no help...'), shows repeatedLines finds nothing and stackedNotices reports 5. Toggles with no problem open now cap adds at 1. ui-break.mjs counts animationstart on main/#content or a direct child plus startViewTransition, and the break report at 15a4bae flags every page step at both widths with 'no transition'. PR 25 puts its fade on a Template div (.page-enter) that renders as the direct child of #content, so the check should go green there; I did not run it on PR 25. Two small gaps left for PR 25's breaker: on PR 25 the regex /Your garden|How skills grow/ with .first() picks 'Your garden' (/), not the garden page the step names; the learn-help journey was not run in a browser against the pre-fix coach (unit-level proof only)."
+    },
+    {
+      "id": "QL-3",
+      "status": "fixed",
+      "evidence": "sequences.spec.ts:155 replays the founder's order every run (solve, five help changes with no problem open, Next, four with one open, reload, Back), so the case my simulation detected only 16-18% of the time is now deterministic: with the pre-fix coach those five changes leave five 'The next one…' lines and rule 2 (trailing notices <= 1) fails. setHelp is listed twice (about 2x weight), maxCommands 20, SetHelp returns early when the setting is hidden, CI seed fixed at 20261222. Not run against the pre-fix coach in a browser as asked; the argument above is by construction. The replay can pass without toggling anything (see QL-9), and the seed 703990092 failure is unexplained (QL-9)."
+    },
+    {
+      "id": "QL-4",
+      "status": "fixed",
+      "evidence": "docs/quality/escapes.md E-5 Fix now reads 'Open until the weekly re-score on 2026-12-27 puts the escape rate at the top of the scorecard (walkthrough step 7)'; guard is docs/quality/weekly-walkthrough.md, whose step 7 says 'Put the escape rate at the top of the scorecard, before the process rows.' A new bullet requires each guard to be shown failing on the pre-fix code. The PR description still says 'the escape rate heads the scorecard' (QL-10)."
+    },
+    {
+      "id": "QL-5",
+      "status": "open",
+      "evidence": "Partly fixed. 'n/a: no page to leave' now passes, 'not applicable' and 'n/a -' fail (new test). An empty log with its header passes, no table fails (new test; my probe agrees). Still open (minor): my probe shows a directory guard (`apps/`) and a missing anchor (`docs/quality/escapes.md#nope`) still pass check-escapes; the lead rule still compares ids only; the skill does not say that author identity and live evidence are honour-system."
+    },
+    {
+      "id": "QL-6",
+      "status": "fixed",
+      "evidence": "conventions.md: 'Last checked 2026-12-22 from the founder's screenshots ... not in a browser', Gemini's account at top right, PR 25 rows read 'Follows once PR 25 (app shell) merges'. breaker.md step 5 links design-system.md#illustration-and-motion (heading at line 345 exists). Krug lists match (first action, scanning, recovery, familiar patterns) in the skill and breaker. E-1 says 'a new line for every click (six in his screenshot)'. testing.md: '30 tests ... CI runs about 75'; CI at 15a4bae ran 75. A per-row source column was not added; the dated status line covers it."
+    },
+    {
+      "id": "QL-7",
+      "status": "open",
+      "evidence": "Motion half addressed by QL-2's transition check. docs/quality/weekly-walkthrough.md is unchanged: it still names its owner as 'the session the founder's scheduled weekly review starts', not the routine by name; the PR body says only 'The Sunday routine itself is set from the main chat.' Minor; the lead can name it once set."
+    }
+  ],
+  "behaviours": [
+    {
+      "id": "Q1",
+      "status": "passed",
+      "evidence": "node scripts/check-escapes.mjs: 'Escape log OK: 5 escape(s), each with a guard.' check-escapes.test.mjs passes, including the new empty-log case. Directory and anchor guards still pass (QL-5, minor)."
+    },
+    {
+      "id": "Q2",
+      "status": "passed",
+      "evidence": "check-pr-records.test.mjs passes: missing acceptance, lead-authored, committed after product all fail; a correct record passes; a 2026-12-22 folder keeps the old rules and a 2026-12-23 one gets the new ones. Merge simulation with PR 25 passes the records check. Caveats in QL-8."
+    },
+    {
+      "id": "Q3",
+      "status": "passed",
+      "evidence": "CI 'Browser tests' at 15a4bae: 75 passed (3.2m), including the three sequences.spec.ts tests. At 365f82a the random test failed (run 51110330445, seed 703990092, path 4, Reload.run line 130: an extra 'Start with the place values' hint line after LeaveAndComeBack). Passing here does not establish the test is stable (QL-9)."
+    },
+    {
+      "id": "Q4",
+      "status": "passed",
+      "evidence": "ui-shots/pr-26 at 15a4bae: break/report.md present, 'no transition' on every page step of the pages journey at both widths, which is right for this branch (no page fade before PR 25). review-check.test.mjs still rejects a passed breaker or full visual review with no live block."
+    },
+    {
+      "id": "Q5",
+      "status": "passed",
+      "evidence": "Unchanged items from the first review hold; the changed docs (conventions.md, escapes.md, breaker.md, SKILL.md, testing.md) were re-read and their links resolve (design-system.md#illustration-and-motion exists)."
+    }
+  ],
+  "newFindings": [
+    {
+      "id": "QL-8",
+      "severity": "major",
+      "observation": "The legacy exemption is decided by the committer date of the first commit that added plan.json or review.json. A rebase, a cherry-pick, or a squash merge rewrites that date, and anyone can set GIT_COMMITTER_DATE. The cutoff is also a fixed date (2026-12-23), not when this PR merges, so every folder started on 2026-12-22, including this PR's own .reviews/quality-loop, runs under the old rules.",
+      "impact": "The exemption is lost on ordinary git operations: rebasing PR 25 onto main after 2026-12-23 brings back 'Add acceptance.json', which QL-1 was about. A follow-up PR that touches a squash-merged folder fails the same way. In the other direction, a backdated commit gets the old rules. For a single-founder repo, deliberate gaming by the founder is not the risk. The risk is an agent that rebases or sets a date to get past a red check, and a date leaves nothing in the diff for a reviewer to see. The standalone CLIs (`node scripts/agent-workflow.mjs handoff`, `node scripts/review-check.mjs`), which docs/architecture/development-agents.md gives as the done contract, never pass legacy. So on the merged app-shell record they print 'A review without a live browser run or recorded video is blocked', while CI passes the same record.",
+      "evidence": "Worktree: origin/claude/app-shell rebased onto main+15a4bae with GIT_COMMITTER_DATE=2026-12-24 (author date stays 2026-12-22): check-pr-records prints '.reviews/app-shell: Add acceptance.json...' and exits 1. Without the rebase it passes. `git log --diff-filter=A --format='%as %cs' -- .reviews/quality-loop/plan.json` gives 2026-12-22, so this PR's own folder is legacy. On the merged worktree, `node scripts/agent-workflow.mjs handoff .reviews/app-shell` and `node scripts/review-check.mjs .reviews/app-shell/review.json .reviews/app-shell/followup.json` both exit 1 on the live rule.",
+      "nextAction": "Replace the date with an explicit list of folders under the old rules, e.g. LEGACY_FOLDERS in check-pr-records.mjs holding the folders on main plus app-shell, skill-maps and recall-nudges (quality-loop too, if intended). It is auditable, it survives rebases and squashes, and any change to it shows in a diff. Or keep a field in each old plan.json. Thread the same legacy decision into the agent-workflow and review-check CLIs, or have them say the folder is legacy. Add a test that a rebased (re-dated) legacy folder still passes."
+    },
+    {
+      "id": "QL-9",
+      "severity": "major",
+      "observation": "The seed 703990092 failure is closed with a passing replay and a note that it is timing-dependent. That is not a disposition. Either the product shows a different conversation after Back, or the sequence test checks its rules before the coach has answered. The code points to the test: settle() waits for 'Reading that…' to go and for waitForLoadState('networkidle'). The first only appears for typed messages. The second returns at once when the page already reached that state after load, so it does not wait for a coach request in flight. AskHint, NextOne and Answer also do nothing, silently, when their control is absent or busy. Clicks while a request is in flight are dropped by Coach.send's inFlight guard. So a run can move through several steps in milliseconds, record 'before' while the hint response is still on its way, and then see the hint after Back. The same weakness means rule checks after a hint or answer can pass before the reply renders. SetHelp's new early return (isVisible, no wait) can also make the founder's replay toggle nothing and still pass.",
+      "impact": "With the seed fixed, CI is still intermittently red or green on the same commit, depending on timing. A red run will read as noise, and the guard for E-1 and E-2's 'same after Back' rule loses trust. If the cause turns out to be in the product, a learner's hint disappears until reload, which is an escape-class bug. A replay that passed once proves neither.",
+      "evidence": "CI run 51110330445 (365f82a): 'Property failed after 5 tests { seed: 703990092, path: \"4\" }', counterexample [SetHelp(On my own), LeaveAndComeBack, Answer(wrong, double-click), AskHint, NextOne, Answer(wrong, double-click), Answer(wrong), LeaveAndComeBack], Reload.run line 130: Received has one extra line 'Start with the place values Split 24 into 2 tens and 4 ones...'. NextOne looks for 'Next one', but an unsolved problem offers 'Skip this one', so it was a no-op there. apps/web/components/coach/Coach.tsx send(): `if (inFlight.current) return;`. Composer: `onClick={() => !busy && onMove(move)}`. I could not open that run's trace: the artifact host is not reachable from this session.",
+      "nextAction": "Make settle() wait for the coach to be idle: wait for the response of each click (page.waitForResponse on the coach endpoint around the click), or for the busy state to clear, or count in-flight coach requests from page.on('request'/'requestfinished'). Make step methods fail when a control the founder's replay needs is missing (assert visibility there, and keep the skip only in the random run when the model says a check is open). Then run FC_SEED=703990092 FC_PATH=4 and the founder replay 10+ times in CI (repeatEach) and record that they are stable. Open the 51110330445 trace and record whether the hint was on screen before leaving. If it was not and the click was not dropped, log it as a product bug or escape. Consider rotating the random seed on a nightly job so CI's fixed seed does not end the exploration."
+    },
+    {
+      "id": "QL-10",
+      "severity": "minor",
+      "observation": "The PR 26 description is stale, and review-check ignores new findings in a follow-up.",
+      "impact": "The description still says 'the escape rate heads the scorecard' (QL-4 changed that to open until 2026-12-27), '34 passing' (now 38), and does not say how PRs 23 and 25 pass under the new rules (QL-1's nextAction). Separately, scripts/review-check.mjs only checks dispositions of the original review's findings: a Major raised in a follow-up's newFindings (QL-8, QL-9 here) does not stop the record from passing.",
+      "evidence": "`gh api repos/vvskp16/LearningTo/pulls/26 --jq .body`. `grep -rn newFindings scripts` finds nothing.",
+      "nextAction": "Update the PR description. Have review-check treat serious newFindings in the latest follow-up as open until a later follow-up disposes of them (or require a second review round), with a test."
+    }
+  ]
+}
