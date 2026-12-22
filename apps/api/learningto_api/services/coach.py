@@ -267,6 +267,23 @@ class Talk:
     def tell(self, text: str, source: str = "authored") -> None:
         self.add("text", {"text": text, "source": source})
 
+    def notice(self, text: str) -> None:
+        """Say what a setting change means. A new notice replaces any earlier one since the learner last
+        answered or wrote, so toggling a setting back and forth leaves one line, for the latest choice."""
+        recent = self.session.scalars(
+            select(CoachTurn)
+            .where(CoachTurn.session_id == self.row.id)
+            .order_by(CoachTurn.id.desc())
+            .limit(40)
+        ).all()
+        for turn in recent:
+            if turn.role == "learner" or turn.kind in ("task", "check"):
+                break
+            if turn.kind == "text" and turn.body.get("notice"):
+                self.session.delete(turn)
+        self.session.flush()
+        self.add("text", {"text": text, "source": "authored", "notice": True})
+
     # -------------------------------------------------------------- opening and moving
 
     def open(self, concept_id: str | None, fresh: bool) -> None:
@@ -445,6 +462,10 @@ class Talk:
             },
         )
 
+    def _example_shown(self, served: ServedItem) -> bool:
+        """A worked example already sits above this open problem: choosing it again adds no second one."""
+        return self.support().get("example_for") == served.id
+
     def _led(self, served: ServedItem) -> bool:
         """An example above this problem already gave the key idea, so its first help step would repeat it."""
         return served.help_rung == 0 and self.support().get("led") == served.id
@@ -582,30 +603,34 @@ class Talk:
         if not changed:
             return
         if served is None:
-            self.tell(
+            self.notice(
                 (
                     "The next one comes with an example worked out first.",
                     "The next one starts with the key idea.",
                     "The next one comes with no help. You can still ask for it.",
                 )[level]
             )
+        elif level == SHOWN and self._example_shown(served):
+            self.notice("The worked example is above. Yours is still open below.")
         elif level == SHOWN:
             self.tell("Here's one like it, worked out. Yours is still open below.")
             self._example()
+            state = {**state, "example_for": served.id}
             if served.help_rung == 0:
-                self._keep({**state, "led": served.id})
+                state["led"] = served.id
+            self._keep(state)
         elif level == STARTED and self._next_help(served) == 0:
             self.tell("Here's the key idea to start from. The next ones begin this way too.")
             self._open_rung(given=True)
             self._keep({**state, "given": 1})
         elif level == STARTED:
-            self.tell("From the next one, you start with the key idea.")
+            self.notice("From the next one, you start with the key idea.")
         elif served.help_rung or self._led(served):
-            self.tell(
+            self.notice(
                 "From the next one, no help unless you ask. Finish this one, or skip it to start now."
             )
         else:
-            self.tell("No help from here unless you ask.")
+            self.notice("No help from here unless you ask.")
         if served is not None:
             self._practice_moves()
 

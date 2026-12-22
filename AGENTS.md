@@ -23,6 +23,7 @@
 
 - State the user's goal, one observable success condition and, for substantive work, the testable behaviours that make it done, before choosing how to build. Specialists read and advise by default; the lead edits. Load the skills that apply, including any skill explicitly required by the workflow.
 - Keep one lead responsible for the result. Give a separate reviewer a short brief with the outcome, constraints, artifact and expected evidence. Use a specialist reviewer when the domain has one. Keep detailed evidence in linked artifacts and make serious findings explicit before handoff.
+- Anything a learner can press, toggle or revisit gets an acceptance test that does it repeatedly (twice, back and forth, after a reload) and finds nothing said or shown twice; a bug report gets a failing test before the fix ([testing](docs/architecture/testing.md)).
 - Run the primary task from a fresh starting state. Fix and recheck what fails. When feedback challenges a decision, reproduce the reported issue, compare the evidence and either correct the work or explain why the decision still holds.
 
 ## Design and UI work

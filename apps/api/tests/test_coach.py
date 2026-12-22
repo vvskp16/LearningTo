@@ -471,3 +471,31 @@ def test_a_model_misreading_cannot_reveal_or_end_a_problem(client, learner, mode
         snap = send(client, learner, "say", text="hmm where do the ones go in this kind of sum?")
         assert snap["live"]["state"]["item"]["id"] == talk["live"]["state"]["item"]["id"]
         assert max(t.get("rung", 0) for t in snap["turns"]) < 3
+
+
+def _said_since(snap, after_id):
+    return [t["text"] for t in snap["turns"] if t["id"] > after_id and t["kind"] == "text"]
+
+
+def test_toggling_help_back_and_forth_between_problems_says_it_once(client, learner, talk):
+    """Founder's report (2026-12-22): toggling the help setting repeated 'The next one ...' lines."""
+    snap = solve(client, learner, talk)
+    assert snap["live"] is None
+    mark = snap["turns"][-1]["id"]
+    for level in (SHOWN, STARTED, SHOWN, STARTED, ALONE):
+        snap = send(client, learner, "support", level=level)
+    said = _said_since(snap, mark)
+    assert said == ["The next one comes with no help. You can still ask for it."]
+
+
+def test_toggling_help_on_an_open_problem_never_stacks_notices_or_examples(client, learner, talk):
+    mark = talk["turns"][-1]["id"]
+    for level in (ALONE, STARTED, ALONE, STARTED, ALONE):
+        snap = send(client, learner, "support", level=level)
+    notices = [t for t in _said_since(snap, mark) if "next one" in t or "No help" in t]
+    assert len(notices) == 1, notices
+    for level in (SHOWN, ALONE, SHOWN):
+        snap = send(client, learner, "support", level=level)
+    examples = [t for t in snap["turns"] if t["id"] > mark and t["kind"] == "example"]
+    assert len(examples) == 1
+    assert snap["live"]["state"]["item"]["id"] == talk["live"]["state"]["item"]["id"]

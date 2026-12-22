@@ -73,6 +73,34 @@ test("a goal in plain words starts the skill, and a question never costs the ope
   await expect(live(page).getByRole("heading", { level: 2 })).toHaveText(problem);
 });
 
+test("changing help back and forth leaves one line for the latest choice (founder's report, 2026-12-22)", async ({ page }) => {
+  await start(page);
+  await pick(page, (label, right) => label === right);
+  await expect(thread(page).getByText("Solved on your own")).toBeVisible();
+  const setting = page.getByRole("group", { name: "Help with each problem" });
+  for (const name of ["Show me one first", "Start me off", "Show me one first", "Start me off", "On my own"]) {
+    await setting.getByRole("button", { name }).click();
+    await expect(setting.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
+  }
+  await expect(thread(page).getByText(/^The next one /)).toHaveCount(1);
+  await expect(thread(page).getByText("The next one comes with no help. You can still ask for it.")).toBeVisible();
+
+  // On an open problem too: one notice, and choosing "Show me one first" again adds no second example.
+  await page.getByRole("button", { name: "Next one" }).click();
+  await expect(live(page).getByRole("heading", { level: 2 })).toBeVisible();
+  const examples = await thread(page).getByRole("region", { name: "Worked example" }).count();
+  for (const name of ["Start me off", "On my own", "Start me off", "On my own", "Show me one first", "On my own", "Show me one first"]) {
+    await setting.getByRole("button", { name }).click();
+    await expect(setting.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
+  }
+  await expect(thread(page).getByRole("region", { name: "Worked example" })).toHaveCount(examples + 1);
+  await expect(thread(page).getByText(/^(From the next one|No help from here|The worked example is above)/)).toHaveCount(1);
+  // A reload shows the same conversation, with nothing added.
+  const lines = await thread(page).locator(":scope > div").count();
+  await page.reload();
+  await expect(thread(page).locator(":scope > div")).toHaveCount(lines);
+});
+
 test("on a phone, picking an answer brings its button into view, and help can be changed by the input", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await start(page);

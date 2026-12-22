@@ -148,6 +148,13 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           cd .ui-shots
+          # Vercel deploys every pushed branch, twice (web and API). A screens branch has nothing to deploy, and these
+          # previews used up the free plan's 100 deployments a day (2026-12-22). Vercel reads vercel.json from the
+          # pushed commit at each project's root directory, so the screens commit carries its own "don't deploy".
+          for app in web api; do
+            mkdir -p "apps/$app"
+            printf '{ "git": { "deploymentEnabled": false } }\n' > "apps/$app/vercel.json"
+          done
           git init -q -b shots
           git add -A
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "UI screens for PR #$PR at $SHA"

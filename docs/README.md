@@ -74,6 +74,7 @@
 | Topic and takeaway | File |
 | --- | --- |
 | Development agent architecture. See shared role registration, parallel dispatch, review gates and host enforcement limits. | [`architecture/development-agents.md`](architecture/development-agents.md) |
+| Tests. What exists in each layer, what it covers, and the rule that anything a learner can press gets a repeat-and-reload acceptance test. | [`architecture/testing.md`](architecture/testing.md) |
 | Lead workflow. Read the dispatch, integration and handoff steps for substantive goals. | [`agent-workflow/SKILL.md`](../.agents/skills/agent-workflow/SKILL.md) |
 | Role catalog and workflow checker. Map each role to required and optional skills and verify each recorded stage. | [`roles.json`](../.agents/roles.json), [`agent-workflow.mjs`](../scripts/agent-workflow.mjs) |
 | Repository instructions. Own the outcome and use separate review for every task. Follow the relevant domain skills and maintain the index. | [`AGENTS.md`](../AGENTS.md) |
