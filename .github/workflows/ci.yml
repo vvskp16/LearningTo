@@ -157,6 +157,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           cd .ui-shots
+          rm -f break/*-trace.zip # traces run to tens of MB; they stay in the ui-shots artifact
           git init -q -b shots
           git add -A
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "UI screens for PR #$PR at $SHA"

@@ -75,7 +75,8 @@ export const JOURNEYS = [
       { name: "Start mental addition", run: startLearning },
       { name: "Wrong answer, Check double-clicked", adds: 1, run: (ctx) => answer(ctx, false, { double: true }) },
       { name: "Hint, pressed twice fast", adds: 2, run: ({ page }) => page.getByRole("button", { name: /^(Give me a hint|Walk me through it)$/ }).first().dblclick() },
-      { name: "Right answer, Check double-clicked", adds: 1, run: (ctx) => answer(ctx, true, { double: true }) },
+      // A solved problem adds its result card and one coach line; a second submit would add more.
+      { name: "Right answer, Check double-clicked", adds: 2, run: (ctx) => answer(ctx, true, { double: true }) },
       { name: "Next one, double-clicked", adds: 2, run: ({ page }) => page.getByRole("button", { name: "Next one" }).dblclick() },
       { name: "Reload", same: true, run: ({ page }) => page.reload() },
     ],
