@@ -1,0 +1,97 @@
+- banner:
+  - link "Skip to today's task":
+    - /url: "#today-h"
+  - link "LearningTo":
+    - /url: /
+  - navigation "Main":
+    - link "Learn":
+      - /url: /learn
+    - link "Your garden":
+      - /url: /
+    - link "How skills grow":
+      - /url: /garden
+- main:
+  - status
+  - heading "Your garden" [level=1]
+  - paragraph: Explore what you can learn and pick up where you left off.
+  - text: Search skills
+  - combobox "Search skills"
+  - status
+  - region "Skill browser":
+    - navigation "Breadcrumb":
+      - list:
+        - listitem: All skills
+    - paragraph: 35% grown in All skills
+    - group "View":
+      - button "Map" [pressed]
+      - button "List"
+    - application "A map of your garden with 4 topics, one island each. 13 of 13 concepts planted. Arrow keys turn it; the topic buttons below fly to each one.": Sharps and keys
+    - group "Zoom":
+      - button "Zoom in": +
+      - button "Zoom out": −
+      - button "Show the whole garden" [disabled]
+    - navigation "Topics":
+      - button "The staff, in Read sheet music, 64 percent grown": The staff
+      - button "Sharps and keys, in Read sheet music, 14 percent grown": Sharps and keys
+      - button "Rhythm, in Read sheet music, 20 percent grown, 1 check ready": Rhythm
+      - button "Mental addition, 57 percent grown, 1 check ready": Mental addition
+    - link "What the plants mean":
+      - /url: /garden
+  - region "2 checks ready":
+    - heading "2 checks ready" [level=2]
+    - paragraph: See what you can still recall on your own, without help.
+    - link "Start 2 checks":
+      - /url: /check
+    - paragraph: "Or choose for each one:"
+    - list:
+      - listitem:
+        - group "Two-digit addition":
+          - heading "Two-digit addition" [level=3]
+          - link "Recall Two-digit addition":
+            - /url: /check?concept=add-two-digit-numbers
+          - button "Pause Two-digit addition a week"
+          - button "Remove Two-digit addition from recall"
+      - listitem:
+        - group "Note values":
+          - heading "Note values" [level=3]
+          - paragraph: Last time you mixed up two note shapes. This recall asks about it.
+          - link "Recall Note values":
+            - /url: /check?concept=note-values
+          - button "Pause Note values a week"
+          - button "Remove Note values from recall"
+  - region "Browse all skills":
+    - heading "Browse all skills" [level=2]
+    - paragraph: 2 areas and 13 concepts
+    - list "What is inside":
+      - listitem: 2 skills
+      - listitem: 3 topics
+      - listitem: 13 concepts
+    - list:
+      - listitem:
+        - button "Music 1 skill · 3 topics · 12 concepts"
+      - listitem:
+        - button "Math 1 skill · 1 concept"
+  - region "Next checks":
+    - heading "Next checks" [level=2]
+    - paragraph: Nothing to do for these until the day comes.
+    - list:
+      - listitem:
+        - paragraph: Tomorrow Wed 23 Dec
+        - list:
+          - listitem: Ledger lines Solved alone, no check held yet
+      - listitem:
+        - paragraph: Next Tuesday Tue 29 Dec
+        - list:
+          - listitem: Treble clef notes Recalled, holding well
+          - listitem: Bass clef notes Solved alone, no check held yet
+      - listitem:
+        - paragraph: Next Friday Fri 1 Jan
+        - list:
+          - listitem: Lines and spaces Recalled, holding well
+  - region "Keep this garden":
+    - heading "Keep this garden" [level=2]
+    - paragraph: "It lives in this browser only. Your private garden link opens it on another device. Keep the link to yourself: anyone who has it can use your garden."
+    - button "Copy your garden link"
+    - status
+  - group: Demo clock
+- alert
