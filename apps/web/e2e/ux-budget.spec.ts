@@ -347,12 +347,16 @@ for (const size of SIZES) {
       await expect(menu).toHaveAttribute("aria-busy", "true");
       await expect(menu).not.toHaveAttribute("aria-busy", "true", { timeout: 10_000 });
 
-      const solved = await conversation.getByText(/^Solved/).count();
+      // Count the answers sent, not lines on screen (earlier turns fold away as the conversation grows).
+      const answers: string[] = [];
+      page.on("request", (request) => {
+        if (request.method() === "POST" && /coach\/commands$/.test(request.url()) && /"operation":"action"/.test(request.postData() ?? "")) answers.push(request.url());
+      });
       await pick(page, true);
       await page.getByRole("button", { name: "Check answer" }).dblclick();
-      await expect(conversation.getByText(/^Solved/)).toHaveCount(solved + 1, { timeout: 10_000 });
+      await expect(page.getByRole("button", { name: /^(Next one|One more of these)$/ })).toBeVisible({ timeout: 10_000 });
       await page.waitForLoadState("networkidle");
-      await expect(conversation.getByText(/^Solved/)).toHaveCount(solved + 1);
+      expect(answers, "a second press sent a second answer").toHaveLength(1);
       const m = await record(page, "after a slow double Check");
       expect(m.primary).toBe(1);
       steady(m, m);
