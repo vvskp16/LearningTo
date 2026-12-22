@@ -6,11 +6,11 @@
   "revision": "deb94c8",
   "walkthrough": {
     "status": "failed",
-    "evidence": "Watched all six CI break recordings frame by frame (frames under /home/claude/frames-review/) and read ux-budget-after.log and the specs that print it; ran apps/api tests/test_repeats.py and test_coach.py locally (83 passed). Core gains hold: 3 clicks from first screen to a checked answer, one help menu in the input, one escalating hint, Check and input in view, no page jump, Recent fills at once. Fails: help lines still pile up on an open problem (F2), 61 coach words on the first problem (F1), Home for a new learner unchanged (F3), Back after the first problem likely leaves the app (F4), slow-network and several stress cases untested (F5), and the measurement has blind spots (F6). Krug: obvious first action yes on /learn, no on Home (F3); scanning weakened by help lines and a 45-word worked example above the problem on phones (F1, F2); recovery fine for wrong answers (problem kept, Check stays) but Back exits (F4); familiar patterns mostly followed (menu by the input like ChatGPT/Claude, one escalating hint like Khan) with departures F7 and F8."
+    "evidence": "Watched all six CI break recordings frame by frame (frames under /home/claude/frames-review/) and read ux-budget-after.txt and the specs that print it; ran apps/api tests/test_repeats.py and test_coach.py locally (83 passed). Core gains hold: 3 clicks from first screen to a checked answer, one help menu in the input, one escalating hint, Check and input in view, no page jump, Recent fills at once. Fails: help lines still pile up on an open problem (F2), 61 coach words on the first problem (F1), Home for a new learner unchanged (F3), Back after the first problem likely leaves the app (F4), slow-network and several stress cases untested (F5), and the measurement has blind spots (F6). Krug: obvious first action yes on /learn, no on Home (F3); scanning weakened by help lines and a 45-word worked example above the problem on phones (F1, F2); recovery fine for wrong answers (problem kept, Check stays) but Back exits (F4); familiar patterns mostly followed (menu by the input like ChatGPT/Claude, one escalating hint like Khan) with departures F7 and F8."
   },
   "live": {
     "source": "ci-recording",
-    "evidence": "ui-shots/pr-28 at deb94c8: break/learn-double-390.webm 0-5.4 s, break/learn-double-1440.webm 0-7.2 s, break/learn-help-390.webm 0-15.1 s, break/learn-help-1440.webm 0-20.2 s, break/pages-390.webm 0-5.7 s, break/pages-1440.webm 0-6.0 s (1440 runs use a 1440x900 viewport recorded at 1280x800); frames /home/claude/frames-review/*-sheet-*.png, ld1440-1.5.png; plus .reviews/ux-pass/ux-budget-after.log from CI's browser tests at deb94c8."
+    "evidence": "ui-shots/pr-28 at deb94c8: break/learn-double-390.webm 0-5.4 s, break/learn-double-1440.webm 0-7.2 s, break/learn-help-390.webm 0-15.1 s, break/learn-help-1440.webm 0-20.2 s, break/pages-390.webm 0-5.7 s, break/pages-1440.webm 0-6.0 s (1440 runs use a 1440x900 viewport recorded at 1280x800); frames /home/claude/frames-review/*-sheet-*.png, ld1440-1.5.png; plus .reviews/ux-pass/ux-budget-after.txt from CI's browser tests at deb94c8."
   },
   "behaviours": [
     {
@@ -86,7 +86,7 @@
       "title": "The first problem carries 61 coach words (target 40)",
       "steps": "New guest on /learn; press Mental addition.",
       "learner_sees": "Three coach lines plus a 45-word worked example before the first problem; at 390 the example fills the top half of the screen and the heading scrolls away.",
-      "evidence": "ux-budget-after.log A1 'first problem' and A8 'problem open': words 61 at both widths; learn-double-390.webm 1.0-1.5 s; learn-double-1440.webm 1.0-1.5 s; ld1440-1.5.png.",
+      "evidence": "ux-budget-after.txt A1 'first problem' and A8 'problem open': words 61 at both widths; learn-double-390.webm 1.0-1.5 s; learn-double-1440.webm 1.0-1.5 s; ld1440-1.5.png.",
       "guard": "Assert words <= 40 for A1 'first problem' and A8 'problem open' in apps/web/e2e/ux-budget.spec.ts (recorded today but not asserted), or fold the example behind one tap on phones."
     },
     {
@@ -129,7 +129,7 @@
       "id": "F6",
       "severity": "major",
       "title": "The measurement (U1) has blind spots, so 'measured, not judged' does not yet hold",
-      "steps": "Compare ux-budget-after.log with the recordings.",
+      "steps": "Compare ux-budget-after.txt with the recordings.",
       "learner_sees": "Nothing directly; the numbers can pass while the screen does not (A6 logs 0 words with 14 words on screen; A4 logs 0 words while lines pile up).",
       "evidence": "measure() filters out anything inside #coach-now; log lines carry no width; no measure.json; screens job does not measure; scripts/ui-measure.mjs absent.",
       "guard": "Count #coach-now feedback and new help lines, print the size in each [ux-budget] line, and write a measure.json artifact from CI."
