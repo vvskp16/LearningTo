@@ -21,7 +21,7 @@ description: Catch problems before the founder does. Use on any task that change
 - Spec-driven development puts the spec first, "about user journeys, experiences, and what success looks like" ([GitHub, Spec Kit](https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/)).
 - Model-based testing runs random command sequences against the real system and shrinks a failure to the shortest sequence that breaks it ([fast-check, model-based testing](https://fast-check.dev/docs/advanced/model-based-testing/)). Playwright's test agents explore a live app, write a test plan and generate tests from it ([Playwright test agents](https://playwright.dev/docs/test-agents)).
 - "Follow platform and industry conventions" is half of Nielsen's fourth heuristic ([NN/g, 10 usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/)); "users prefer your site to work the same way as all the other sites they already know" ([Laws of UX, Jakob's law](https://lawsofux.com/jakobs-law/)).
-- Krug's checks for a first look: an obvious first action, pages built for scanning, easy recovery from mistakes, and testing early with real use (Steve Krug, *Don't Make Me Think, Revisited*, 2014).
+- Krug's checks, used by the breaker: an obvious first action, pages built for scanning, easy recovery from mistakes, and familiar patterns ("conventions are your friends") (Steve Krug, *Don't Make Me Think, Revisited*, 2014).
 
 ## The loop
 

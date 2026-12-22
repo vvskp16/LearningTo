@@ -99,7 +99,7 @@ export function checkAcceptance(acceptance, plan) {
     for (const key of STRESS) {
       const entry = s.stress?.[key];
       if (!present(entry)) problems.push(`${s.id} needs a stress entry for ${key} (what must hold, or "n/a: <reason>").`);
-      else if (/^n\/a\b/i.test(entry.trim()) && !/^n\/a\s*[:-]\s*\S{3,}/i.test(entry.trim())) {
+      else if (/^(n\/a|not applicable)\b/i.test(entry.trim()) && !/^(n\/a|not applicable)\s*[:-]\s*\S.{2,}/i.test(entry.trim())) {
         problems.push(`${s.id}: ${key} is n/a without a reason.`);
       }
     }
@@ -121,7 +121,7 @@ export function checkBuild(plan, early) {
   return [];
 }
 
-export function checkHandoff(plan, { handoff, review, followup, acceptance }) {
+export function checkHandoff(plan, { handoff, review, followup, acceptance }, { legacy = false } = {}) {
   const problems = [];
   if (!present(handoff?.revision) || !present(handoff.leadEvidence)) {
     problems.push("Record the deliverable revision and lead's verification evidence.");
@@ -174,7 +174,7 @@ export function checkHandoff(plan, { handoff, review, followup, acceptance }) {
   if (acceptance?.author?.id && [review?.reviewer?.id, followup?.reviewer?.id].includes(acceptance.author.id)) {
     problems.push("The acceptance writer cannot also be the reviewer who passes its scenarios.");
   }
-  return [...problems, ...checkReview(review, followup)];
+  return [...problems, ...checkReview(review, followup, { legacy })];
 }
 
 function main() {

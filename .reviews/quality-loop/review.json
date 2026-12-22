@@ -1,0 +1,96 @@
+{
+  "reviewer": {
+    "id": "independent-reviewer-pr26",
+    "role": "independent-reviewer"
+  },
+  "revision": "77bb9ea",
+  "verification": {
+    "status": "passed",
+    "evidence": "At 77bb9ea: node --test of the six checker suites gives 34/34 pass; node scripts/check-escapes.mjs prints 'Escape log OK: 5 escape(s)'. CI check-runs on 77bb9ea all success (API, web unit/build, Browser tests 73 passed in 2.8m including sequences.spec.ts:142 per `npx playwright test --list`, UI screenshots, Workflow and review records). ui-shots/pr-26 commit message names 77bb9ea4c053; break/report.md and six webm videos present. All relative links and anchors in the 13 changed Markdown files resolve; git diff --check clean. Anthropic harness quotes checked at the source ('Out of the box, Claude is a poor QA agent'; Playwright MCP clicking through the running app; contract before code; reading where its judgment diverged). Each of the nine is present in the repo. Serious findings below remain open."
+  },
+  "findings": [
+    {
+      "id": "QL-1",
+      "severity": "major",
+      "observation": "The new acceptance requirement and live-evidence rule fail the open UI pull requests 23 (skill-maps) and 25 (app-shell) as soon as these scripts reach their base, and PR 22's merged record no longer passes either.",
+      "impact": "CI's records job checks out the merge ref, so after this lands on main both PRs go red with 'Add acceptance.json'. They cannot comply without rewriting history, because acceptance.json must be committed before the first apps/ commit and their product commits already exist. A failing record fails the PR even with a 'Review: skip' line. Any later PR that touches .reviews/recall-nudges also fails on the live rule.",
+      "evidence": "Worktrees at origin/claude/app-shell and origin/claude/skill-maps with this PR's agent-workflow.mjs, review-check.mjs and check-pr-records.mjs copied in: `node scripts/check-pr-records.mjs origin/main` prints '.reviews/app-shell: Add acceptance.json, written by the acceptance writer before the build.' and the same for skill-maps. review-check on both PRs' records and on .reviews/recall-nudges (and `node scripts/agent-workflow.mjs handoff .reviews/recall-nudges`) fails with 'A review without a live browser run or recorded video is blocked'.",
+      "nextAction": "Only require acceptance.json for task folders started after the rule, for example plan.json first committed after this PR's merge commit, or an explicit plan field such as `\"acceptance\": \"n/a: planned before the quality loop (2026-12-22)\"` that the checker accepts. Say in PR 26 how PRs 23 and 25 will pass, either by adding live evidence to their follow-ups or by a stated exemption. Add a test showing a pre-existing folder is not failed."
+    },
+    {
+      "id": "QL-2",
+      "severity": "major",
+      "observation": "The recorded break journeys report 'Nothing found' for the two escapes they were written for. The learn-help journey's checks (identical adjacent lines, adds<=2 per toggle, same on reload) would also pass on the pre-fix coach. The pages journey has no transition check and passed on this build, which still hard-cuts between pages.",
+      "impact": "The escape log names scripts/ui-journeys.mjs as a guard for E-1 and E-2 ('a file ... that would catch it now'), but mechanically it catches neither. A breaker using the ci-recording path reads an all-ok report about the founder's own bugs. Item 4's evidence is only as good as a person scrubbing the video.",
+      "evidence": "Pre-fix set_support (git show 5bcba28^:apps/api/learningto_api/services/coach.py) appends one tell() per change with alternating texts. Traced through the learn-help steps, each toggle adds 1-2 lines, none adjacent-identical, so every step reports ok. ui-shots/pr-26 break/report.md shows every pages step ok. Frames from break/pages-1440.webm at 1.3-2.1 s (ffmpeg fps=10) show 'Your garden' then 'Learn' with no in-between frame, a hard cut. This branch has no page transition (PR 25 adds it).",
+      "nextAction": "In ui-break.mjs, add the sequence spec's stacked-notice rule (at most one trailing help notice) and cap help toggles when no problem is open at adds: 1. For page steps, sample frames or computed opacity mid-navigation and flag a cut unless reduced motion is on. Prove it once by running the journeys against the pre-fix coach (5bcba28^), and record the failing report in the PR."
+    },
+    {
+      "id": "QL-3",
+      "severity": "major",
+      "observation": "sequences.spec.ts tests what its header claims. Rule 2 (one trailing notice) is the rule that would catch E-1, but only when a random run happens to make two help changes with no hint, answer or next between them. Nobody has run it against the original bug.",
+      "impact": "As a guard for E-1 it is probabilistic. Most CI runs on the original code would pass. The docs say 'up to 14 random steps', but fast-check's size bias gives about 5 commands per run on average.",
+      "evidence": "Simulation with the spec's own arbitraries (fast-check 5.0.1, fc.commands maxCommands 14, numRuns 6, 1,500 seeds per starting level) and a simplified model of the pre-fix coach. A notice is added per change with no problem open; a hint, answer or next resets the trailing count. The old bug is detected in 15.8-17.7% of CI runs, mean 5.0 commands per run (/tmp/rv/sim2.mjs). This is a model, not a browser run: no local browser here.",
+      "nextAction": "Add fc.assert `examples` with the founder's sequence (SetHelp Show, Start, Show, Start, On my own), weight SetHelp higher (fc.oneof with weights), and raise the size (e.g. size: 'max' or more runs). Then run the spec once against the pre-fix coach and record that it fails, as was done for test_repeats.py. Also guard SetHelp when the setting is hidden (support is null once a 'plant' move shows), so a run that reaches it does not hang to the 240 s timeout."
+    },
+    {
+      "id": "QL-4",
+      "severity": "major",
+      "observation": "Item 1's 'the scorecard's headline becomes the escape rate' is not done. Escape E-5 claims it is ('Fix: The scorecard now leads with the escape rate'), and its guard is the escape log itself.",
+      "impact": "The repository records a fix that did not happen. The founder's scorecard still opens with 'Score: about 60 of 100' and process rows. The check-escapes guard for E-5 is circular, so CI cannot notice.",
+      "evidence": "No scorecard file is tracked in the repo (git ls-files | grep -i scorecard is empty). The scorecard the founder reads, learningto/agent-setup-scorecard.md in the project folder, has 'Score: about 60 of 100' as its first At a glance bullet and no mention of escapes. docs/quality/escapes.md E-5 row; Guard = `docs/quality/escapes.md`.",
+      "nextAction": "Either put the escape rate at the top of the scorecard now (the lead's job, outside this repo) or change E-5's Fix to 'on the first weekly re-score, 2026-12-27' and keep it open. Give E-5 a guard other than the log itself, for example the weekly-walkthrough step 7, or a check that the scorecard's first bullet names the escape rate if the scorecard moves into the repo."
+    },
+    {
+      "id": "QL-5",
+      "severity": "minor",
+      "observation": "Checker edge cases (grouped).",
+      "impact": "False failures and easy bypasses in the new gates.",
+      "evidence": "checkAcceptance rejects reasonable reasons whose first word is under three characters: 'n/a: no page to leave' and 'n/a: it is a modal' both fail 'back is n/a without a reason'. 'not applicable' passes with no reason. The lead rule only compares author.id with plan.lead.id: id 'lead-2' with role acceptance-writer passes. checkEscapes fails an empty log ('no table under ## Log'), which contradicts the skill's portability step 'empty the log' plus 'run check-escapes in CI'. Guard anchors and directory guards pass unchecked (`docs/quality/escapes.md#no-such-anchor`, `apps/`). A '|' inside a cell shifts columns. The live rule keys on reviewer role only: an independent-reviewer or a short visual review of UI passes with no live block, and live.evidence is free text.",
+      "nextAction": "Accept 'n/a' followed by ':' or '-' and any non-empty reason. Treat 'not applicable' or 'na' like n/a. Let an empty log with only the header pass. Reject directory guards. Note in the skill that author identity and live evidence are honour-system until the host can attest them."
+    },
+    {
+      "id": "QL-6",
+      "severity": "minor",
+      "observation": "Documentation claims that cannot be checked or are not true on this branch (grouped).",
+      "impact": "Reviewers are told to hold screens to these rows, so an inaccurate row turns into wrong findings.",
+      "evidence": "docs/design/conventions.md: 'the account at the bottom left' is stated as shared by ChatGPT, Claude and Gemini, but Gemini on the web shows the account avatar top right. The 'as last checked' patterns have no date or source. Conversation and App frame rows say 'Follows from PR 25', which is not merged and not in this branch's base, so on this branch the app does not follow them (the pages video shows the old top-tab frame). breaker.md step 5 links 'design spec, motion', but design-system.md on this branch has no motion section (PR 25 adds it). The quality-loop skill lists Krug's four checks as first action, scanning, recovery and testing early; breaker.md lists first action, scanning, recovery and familiar patterns. E-1 says 'six lines for six clicks', which the relayed founder words do not state. testing.md's '29 tests' counts test() declarations; Playwright runs 73.",
+      "nextAction": "Add a 'checked on <date>' column (and a screenshot or source per row) to conventions.md and fix the Gemini account placement. Mark the PR 25 rows 'after PR 25 merges' until it does. Make the Krug lists agree. Keep the founder's words verbatim in E-1. Say '29 tests (73 runs)'."
+    },
+    {
+      "id": "QL-7",
+      "severity": "minor",
+      "observation": "Item 5 (motion) in this PR is reasonable but not mechanical. Item 8 (weekly walkthrough) is a document with no schedule in the repo.",
+      "impact": "Motion depends on PR 25's fade test and on a breaker watching video (see QL-2). The walkthrough depends on the founder's Sunday routine remembering the doc.",
+      "evidence": "The checklist interaction-quality line, CAL-6, breaker step 5 and E-2 are the PR 26 parts; there is no transition assertion in this branch. weekly-walkthrough.md says 'Owner: the session the founder's scheduled weekly review starts'.",
+      "nextAction": "Fine to leave for PR 25 if QL-2's transition check lands. Name the weekly routine that runs the walkthrough in the doc."
+    }
+  ],
+  "behaviours": [
+    {
+      "id": "Q1",
+      "status": "passed",
+      "evidence": "node scripts/check-escapes.mjs: 'Escape log OK: 5 escape(s), each with a guard.' check-escapes.test.mjs passes (no-guard and missing-file rows fail). My own probes: a guard in the Fix column only gives 'has no guard'. Caveats in QL-5 (empty log fails; anchors and directories unchecked)."
+    },
+    {
+      "id": "Q2",
+      "status": "passed",
+      "evidence": "check-pr-records.test.mjs passes: missing acceptance, lead-authored, and committed after product all fail, and a correct one passes. My probes: missing stress keys are each named and bare 'n/a' fails. Over-strict n/a reasons (QL-5) and in-flight PR breakage (QL-1) are open."
+    },
+    {
+      "id": "Q3",
+      "status": "passed",
+      "evidence": "CI 'Browser tests' on 77bb9ea: 73 passed (2.8m); `npx playwright test --list` includes sequences.spec.ts:142. Its power against the original bug is weak (QL-3)."
+    },
+    {
+      "id": "Q4",
+      "status": "passed",
+      "evidence": "ui-shots/pr-26 at 77bb9ea4c053 has break/report.md and six webm videos (learn-help, learn-double, pages at 390 and 1440). Traces are removed before the push, as designed. review-check rejects a passed breaker review with no live block, and a full visual review with source 'screenshots' (my probes and review-check.test.mjs). The report misses both escapes it targets (QL-2)."
+    },
+    {
+      "id": "Q5",
+      "status": "passed",
+      "evidence": "Heuristic 4 row names 'platform and industry conventions' with conventions.md. conventions.md exists with At a glance. examples.json has CAL-5..CAL-7. agreement.md has three 'Missed' rows (PR 22 a5e7da2 confirmed as the recall-nudges merge). weekly-walkthrough.md exists. breaker.md step 4 carries the Krug checks. The quality-loop skill is linked from AGENTS.md and the docs/README index. Every relative link and anchor in the changed Markdown resolves."
+    }
+  ]
+}

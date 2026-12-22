@@ -20,8 +20,10 @@ export function logRows(markdown) {
 
 export function checkEscapes(markdown, exists = (path) => existsSync(resolve(root, path))) {
   const problems = [];
-  const rows = logRows(markdown);
-  if (!rows.length) return ["The escape log has no table under ## Log."];
+  if (!/^## Log\s*$/m.test(markdown) || !/\|\s*ID\s*\|/.test(markdown.split(/^## Log\s*$/m)[1] ?? "")) {
+    return ["The escape log has no table under ## Log."];
+  }
+  const rows = logRows(markdown); // an empty log (a new project) is fine
   const ids = new Set();
   for (const row of rows) {
     const id = row.ID ?? "";

@@ -48,7 +48,7 @@ export function checkLive(review, followup) {
   return [];
 }
 
-export function checkReview(review, followup) {
+export function checkReview(review, followup, { legacy = false } = {}) {
   const problems = [];
   if (!Array.isArray(review?.findings)) return ["Review must contain a findings array."];
   if (followup !== undefined && !Array.isArray(followup?.dispositions)) {
@@ -72,7 +72,7 @@ export function checkReview(review, followup) {
   const latestDesign = followup?.design ?? review.design;
   if (fullUiReview || latestDesign !== undefined) problems.push(...checkDesign(latestDesign));
 
-  problems.push(...checkLive(review, followup));
+  if (!legacy) problems.push(...checkLive(review, followup));
 
   const dispositions = new Map();
   for (const entry of followup?.dispositions ?? []) {

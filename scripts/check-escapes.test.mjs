@@ -29,3 +29,8 @@ test("a guard can point inside a file", () => {
   const md = log("| E-2 | 2026-12-22 | x | unit | y | `apps/api/tests/test_coach.py::test_toggle` | PR |");
   assert.deepEqual(checkEscapes(md, (p) => p === "apps/api/tests/test_coach.py"), []);
 });
+
+test("an empty log is fine; a missing table is not", () => {
+  assert.deepEqual(checkEscapes(log("").replace(/\n\n$/, "\n"), all), []);
+  assert.match(checkEscapes("# Escape log\n\n## Log\n\nNothing yet.\n", all).join("\n"), /no table/);
+});

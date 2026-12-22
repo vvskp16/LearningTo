@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { JOURNEYS, repeatedLines } from "./ui-journeys.mjs";
+import { JOURNEYS, repeatedLines, stackedNotices } from "./ui-journeys.mjs";
 
 test("a line said twice in a row is found, once per repeat", () => {
   assert.deepEqual(repeatedLines(["a", "b", "c"]), []);
@@ -18,4 +18,19 @@ test("every journey has a unique id, a reason and named steps", () => {
     assert.ok(journey.title && journey.why, journey.id);
     for (const step of journey.steps) assert.ok(step.name && typeof step.run === "function", `${journey.id}: ${step.name}`);
   }
+});
+
+test("notices piling up are found even when each says something different (escape E-1)", () => {
+  // What the coach said before the fix, after five help changes with no problem open.
+  const before = [
+    "Solved on your own",
+    "The next one comes with an example worked out first.",
+    "The next one starts with the key idea.",
+    "The next one comes with an example worked out first.",
+    "The next one starts with the key idea.",
+    "The next one comes with no help. You can still ask for it.",
+  ];
+  assert.deepEqual(repeatedLines(before), []);
+  assert.match(stackedNotices(before)[0], /^5 help notices/);
+  assert.deepEqual(stackedNotices(["Solved on your own", "The next one comes with no help. You can still ask for it."]), []);
 });

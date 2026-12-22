@@ -6,7 +6,7 @@ import * as fc from "fast-check";
  * a sitting and then does what people actually do, in a random order: change help back and forth, ask for hints,
  * answer right and wrong, move on, leave and come Back, reload, double-click. After every step the conversation
  * must hold these rules. fast-check shrinks a failure to the shortest sequence that breaks one, and prints a seed:
- * rerun it with FC_SEED=<seed> FC_PATH=<path>.
+ * rerun it with FC_SEED=<seed> FC_PATH=<path>. The founder's own sequence also runs on its own, every time.
  *
  * 1. No two lines in a row say the same thing.
  * 2. Since the learner last acted on a problem, at most one help notice stands ("The next one…", "From the next
@@ -62,6 +62,8 @@ class SetHelp implements fc.AsyncCommand<Model, Real> {
   async run(model: Model, { page }: Real) {
     const setting = page.getByRole("group", { name: "Help with each problem" });
     const button = setting.getByRole("button", { name: this.level });
+    // Checks are unaided, so the setting is not shown during one: nothing to press.
+    if (!(await button.isVisible())) return holdsTheRules(page, model);
     const before = (await lines(page)).length;
     await button.click();
     await expect(button).toHaveAttribute("aria-pressed", "true");
@@ -131,13 +133,39 @@ class Reload implements fc.AsyncCommand<Model, Real> {
   toString = () => (this.how === "reload" ? "Reload" : "LeaveAndComeBack");
 }
 
+const setHelp = fc.constantFrom(...LEVELS).map((level) => new SetHelp(level));
+// Help changes are listed twice so they come up about twice as often: they are where the founder found E-1.
 const commands = [
-  fc.constantFrom(...LEVELS).map((level) => new SetHelp(level)),
+  setHelp,
+  setHelp,
   fc.constant(new AskHint()),
   fc.tuple(fc.boolean(), fc.boolean()).map(([right, twice]) => new Answer(right, twice)),
   fc.constant(new NextOne()),
   fc.constantFrom("reload" as const, "back" as const).map((how) => new Reload(how)),
 ];
+
+async function freshSitting(page: Page) {
+  await page.goto("/learn");
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("/learn");
+  await page.getByRole("button", { name: /^Mental addition/ }).click();
+  await expect(live(page).getByRole("heading", { level: 2 })).toBeVisible();
+}
+
+test("the founder's sequence: solve one, then change help back and forth, then reload (escape E-1)", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await freshSitting(page);
+  const steps = [
+    new Answer(true, false),
+    ...(["Show me one first", "Start me off", "Show me one first", "Start me off", "On my own"] as const).map((l) => new SetHelp(l)),
+    new NextOne(),
+    ...(["Start me off", "On my own", "Show me one first", "On my own"] as const).map((l) => new SetHelp(l)),
+    new Reload("reload"),
+    new Reload("back"),
+  ];
+  for (const step of steps) await step.run({ errors }, { page });
+});
 
 test("random sequences on /learn never repeat a line, stack notices or change on reload", async ({ page }) => {
   test.setTimeout(240_000);
@@ -145,13 +173,9 @@ test("random sequences on /learn never repeat a line, stack notices or change on
   page.on("pageerror", (error) => errors.push(error.message));
   const seed = process.env.FC_SEED ? Number(process.env.FC_SEED) : undefined;
   await fc.assert(
-    fc.asyncProperty(fc.commands(commands, { maxCommands: 14 }), async (cmds) => {
+    fc.asyncProperty(fc.commands(commands, { maxCommands: 20 }), async (cmds) => {
       errors.length = 0;
-      await page.goto("/learn");
-      await page.evaluate(() => localStorage.clear());
-      await page.goto("/learn");
-      await page.getByRole("button", { name: /^Mental addition/ }).click();
-      await expect(live(page).getByRole("heading", { level: 2 })).toBeVisible();
+      await freshSitting(page);
       await fc.asyncModelRun(() => ({ model: { errors }, real: { page } }), cmds);
     }),
     { numRuns: Number(process.env.FC_RUNS ?? 6), seed, path: process.env.FC_PATH, endOnFailure: true },

@@ -30,7 +30,7 @@ Use the [review-work skill](../../.agents/skills/review-work/SKILL.md) for depth
    - **Scanning**: a learner skimming finds what they need from headings, the one primary action and the plant pictures, without reading paragraphs.
    - **Recovery**: every mistake (wrong tap, wrong answer, wrong page) has a visible, one-step way back.
    - **Familiar patterns**: the screen works like the apps learners already use, per [conventions](../../docs/design/conventions.md). A departure needs a written reason in the design spec; without one it is a finding.
-5. **Watch motion on video.** Each main navigation and panel change should show a short transition that explains the change, and none should loop or delay the task ([design spec, motion](../../docs/design/design-system.md)). With reduced motion the change is instant.
+5. **Watch motion on video.** Each main navigation and panel change should show a short transition that explains the change, and none should loop or delay the task ([design spec, illustration and motion](../../docs/design/design-system.md#illustration-and-motion)). With reduced motion the change is instant.
 
 ## Report
 

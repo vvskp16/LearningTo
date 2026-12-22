@@ -1,7 +1,8 @@
 // The journeys scripts/ui-break.mjs records, done the way people actually do them: twice, back and forth,
 // double-clicked, reloaded, left and come Back to. Add a journey when a screen gains something a learner can press,
 // toggle or revisit, and when the escape log (docs/quality/escapes.md) records a problem a journey would have shown.
-// A step's `same: true` means the conversation must read the same after it; `adds: n` caps the lines it may add.
+// A step's `same: true` means the conversation must read the same after it; `adds: n` caps the lines it may add;
+// `moves: true` means it changes page, and a transition must run (an animation or a view transition starts).
 
 /** Adjacent lines of the conversation that say the same thing, as "line N repeats line N-1: text". */
 export function repeatedLines(lines) {
@@ -28,6 +29,14 @@ async function setHelp({ page }, level) {
   await page.waitForLoadState("networkidle");
 }
 
+/** Click a link in the page's navigation, as a learner does, so client-side transitions run. */
+async function follow({ page }, name) {
+  const menu = page.getByRole("button", { name: "Open the menu" });
+  if (await menu.isVisible().catch(() => false)) await menu.click();
+  await page.getByRole("link", { name }).first().click();
+  await page.waitForLoadState("networkidle");
+}
+
 async function answer({ page }, right, { double = false } = {}) {
   const figure = page.locator("#coach-now").getByText(/^\d+ \+ \d+$/);
   const sum = String((await figure.first().innerText()).split(" + ").map(Number).reduce((a, b) => a + b, 0));
@@ -41,8 +50,21 @@ async function answer({ page }, right, { double = false } = {}) {
   throw new Error(`No ${right ? "right" : "wrong"} choice left`);
 }
 
-const toggles = (levels) =>
-  levels.map((level) => ({ name: `Help: ${level}`, adds: 2, run: (ctx) => setHelp(ctx, level) }));
+/**
+ * Help notices standing together at the end of the conversation: "The next one…", "From the next one…", "No help
+ * from here…", "The worked example is above…". A help change replaces its own notice, so more than one in a row
+ * means they are piling up (escape E-1: the old coach added a different notice per click, so no two were equal).
+ */
+export const NOTICE = /^(The next one |From the next one|No help from here|The worked example is above)/;
+export function stackedNotices(lines) {
+  let run = 0;
+  for (let i = lines.length - 1; i >= 0 && NOTICE.test(lines[i]); i -= 1) run += 1;
+  return run > 1 ? [`${run} help notices stand together at the end; a help change should replace its own`] : [];
+}
+
+// With no problem open, a help change says one thing. With one open, it may also show the example or key idea.
+const toggles = (levels, { open }) =>
+  levels.map((level) => ({ name: `Help: ${level}`, adds: open ? 2 : 1, run: (ctx) => setHelp(ctx, level) }));
 
 export const JOURNEYS = [
   {
@@ -52,9 +74,9 @@ export const JOURNEYS = [
     steps: [
       { name: "Start mental addition", run: startLearning },
       { name: "Answer right", run: (ctx) => answer(ctx, true) },
-      ...toggles(["Show me one first", "Start me off", "Show me one first", "Start me off", "On my own"]),
+      ...toggles(["Show me one first", "Start me off", "Show me one first", "Start me off", "On my own"], { open: false }),
       { name: "Next one", run: ({ page }) => page.getByRole("button", { name: "Next one" }).click() },
-      ...toggles(["Start me off", "On my own", "Start me off", "Show me one first", "On my own", "Show me one first"]),
+      ...toggles(["Start me off", "On my own", "Start me off", "Show me one first", "On my own", "Show me one first"], { open: true }),
       { name: "Reload", same: true, run: ({ page }) => page.reload() },
       {
         name: "Leave for the garden, then Back",
@@ -87,11 +109,11 @@ export const JOURNEYS = [
     why: "Every page change should show a transition and land where the learner left off (escape E-2).",
     steps: [
       { name: "Home", run: ({ page, base }) => page.goto(`${base}/`) },
-      { name: "Learn", run: ({ page, base }) => page.goto(`${base}/learn`) },
-      { name: "Garden", run: ({ page, base }) => page.goto(`${base}/garden`) },
-      { name: "Back", run: ({ page }) => page.goBack() },
-      { name: "Back", run: ({ page }) => page.goBack() },
-      { name: "Forward", run: ({ page }) => page.goForward() },
+      { name: "Learn, from the menu", moves: true, run: (ctx) => follow(ctx, "Learn") },
+      { name: "Garden, from the menu", moves: true, run: (ctx) => follow(ctx, /Your garden|How skills grow/) },
+      { name: "Back", moves: true, run: ({ page }) => page.goBack() },
+      { name: "Back", moves: true, run: ({ page }) => page.goBack() },
+      { name: "Forward", moves: true, run: ({ page }) => page.goForward() },
       { name: "Reload", same: true, run: ({ page }) => page.reload() },
     ],
   },

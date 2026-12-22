@@ -5,7 +5,7 @@
 //
 // Each journey starts a fresh learner and repeats, toggles, double-clicks, reloads and goes Back and Forward
 // (scripts/ui-journeys.mjs). After every step it checks what any learner would notice: a line said twice in a row,
-// a page error, a failed request, a page that changed on reload. Writes <journey>-<width>.webm, a trace zip and
+// help notices piling up, a page change with no transition, a page error, a failed request, a page that changed on reload. Writes <journey>-<width>.webm, a trace zip and
 // report.md with the time of each step in the video, so a reviewer can pull the frames around a step:
 //   ffmpeg -ss <seconds> -i <journey>-<width>.webm -frames:v 6 -vf fps=10 step-%02d.png
 // Problems are reported in report.md and the exit code, so CI can show them without the screens job failing.
@@ -14,7 +14,7 @@ import { createRequire } from "node:module";
 import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { JOURNEYS, repeatedLines } from "./ui-journeys.mjs";
+import { JOURNEYS, repeatedLines, stackedNotices } from "./ui-journeys.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(join(root, "apps/web/package.json"));
@@ -51,6 +51,15 @@ for (const journey of journeys) {
       recordVideo: { dir: join(out, "raw"), size: { width: Math.min(width, 1280), height: width < 600 ? 844 : 800 } },
     });
     await context.tracing.start({ screenshots: true, snapshots: true });
+    // Count transitions of the page itself (an animation on main, #content or their direct child, or a view
+    // transition), so a page change with no transition can be told apart. Plants swaying inside the page don't count.
+    await context.addInitScript(() => {
+      window.__motion = 0;
+      const page = (el) => el instanceof Element && (el.matches("main, #content") || Boolean(el.parentElement?.matches("main, #content")));
+      addEventListener("animationstart", (e) => page(e.target) && (window.__motion += 1), true);
+      const start = document.startViewTransition?.bind(document);
+      if (start) document.startViewTransition = (...a) => ((window.__motion += 1), start(...a));
+    });
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(`page error: ${e.message}`));
@@ -63,11 +72,15 @@ for (const journey of journeys) {
       const found = [];
       try {
         const before = await conversation(page);
+        if (step.moves) await page.evaluate(() => (window.__motion = 0)).catch(() => {});
         await step.run(ctx);
         await page.waitForLoadState("networkidle").catch(() => {});
         await page.waitForTimeout(400); // let motion finish so the video shows the end state
         const after = await conversation(page);
-        found.push(...repeatedLines(after));
+        found.push(...repeatedLines(after), ...stackedNotices(after));
+        if (step.moves && !(await page.evaluate(() => window.__motion ?? 0).catch(() => 0))) {
+          found.push("the page changed with no transition (no animation or view transition started)");
+        }
         if (step.same && JSON.stringify(after) !== JSON.stringify(before)) found.push("the conversation changed, and this step should leave it as it was");
         if (step.adds !== undefined && after.length - before.length > step.adds) {
           found.push(`added ${after.length - before.length} lines; at most ${step.adds} expected`);

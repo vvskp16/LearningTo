@@ -76,3 +76,20 @@ test("a breaker review with no live run is not a pass", () => {
   const stills = { ...done.review, live: undefined };
   assert.match(checkPullRequest(ui, "", reader(records({ acceptance, review: stills })), history(0)).join("\n"), /live browser run or recorded video/);
 });
+
+test("a task planned before the quality loop keeps its old rules: no acceptance file, no live evidence", () => {
+  const old = { ...history(-1), plannedOn: () => "2026-12-22" };
+  const stills = { ...done.review, live: undefined };
+  assert.deepEqual(checkPullRequest(ui, "", reader(records({ review: stills })), old), []);
+  const fresh = { ...history(-1), plannedOn: () => "2026-12-23" };
+  const problems = checkPullRequest(ui, "", reader(records({ review: stills })), fresh).join("\n");
+  assert.match(problems, /Add acceptance\.json/);
+});
+
+test("n/a needs a reason in words", () => {
+  const with_ = (reload) => ({ ...acceptance, scenarios: [{ ...acceptance.scenarios[0], stress: { ...stress, reload } }] });
+  const check = (reload) => checkPullRequest(ui, "", reader(records({ acceptance: with_(reload) })), history(0)).join("\n");
+  assert.equal(check("n/a: no page to leave"), "");
+  assert.match(check("not applicable"), /reload is n\/a without a reason/);
+  assert.match(check("n/a -"), /reload is n\/a without a reason/);
+});

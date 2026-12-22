@@ -14,13 +14,16 @@ import { checkReview } from "./review-check.mjs";
 
 export const UI_PATHS = /^(apps\/web\/(app|components)\/|design\/samples\/)/;
 export const PRODUCT_PATHS = /^apps\//;
+// Task folders planned before the quality loop (2026-12-23) keep the rules they were planned under: no acceptance
+// file and no live-evidence requirement. Folders planned from this date on get both.
+export const QUALITY_LOOP_FROM = "2026-12-23";
 export const SKIP_LINE = /^\s*Review:\s*skip\s*[-:–]\s*\S.{3,}/im;
 
 export function recordFolders(files) {
   return [...new Set(files.filter((f) => f.startsWith(".reviews/")).map((f) => f.split("/").slice(0, 2).join("/")))];
 }
 
-export function checkFolder(read, { needsAcceptance = false } = {}) {
+export function checkFolder(read, { needsAcceptance = false, legacy = false } = {}) {
   const plan = read("plan.json");
   if (plan) {
     const acceptance = read("acceptance.json");
@@ -29,17 +32,18 @@ export function checkFolder(read, { needsAcceptance = false } = {}) {
     if (problems.length) return problems;
     problems.push(...checkBuild(plan, read("early.json")));
     if (problems.length) return problems;
-    return checkHandoff(plan, { handoff: read("handoff.json"), review: read("review.json"), followup: read("followup.json"), acceptance });
+    return checkHandoff(plan, { handoff: read("handoff.json"), review: read("review.json"), followup: read("followup.json"), acceptance }, { legacy });
   }
   const review = read("review.json");
-  if (review) return checkReview(review, read("followup.json"));
+  if (review) return checkReview(review, read("followup.json"), { legacy });
   return ["Needs plan.json (workflow record) or review.json (review record)."];
 }
 
 /**
  * history (optional): { added: Set of files the pull request adds, firstCommit(pathOrRegExp) => index of the first
- * commit in the pull request that touches it, or -1 }. Used to require acceptance scenarios on new task folders
- * and to check they came before the product code.
+ * commit in the pull request that touches it, or -1, plannedOn(folder) => the date (YYYY-MM-DD) its plan.json or
+ * review.json was first committed }. Used to require acceptance scenarios on new task folders, to check they came
+ * before the product code, and to leave folders planned before QUALITY_LOOP_FROM under their old rules.
  */
 export function checkPullRequest(files, body, readIn, history) {
   const problems = [];
@@ -48,8 +52,10 @@ export function checkPullRequest(files, body, readIn, history) {
   let passing = 0;
   for (const folder of folders) {
     const newTask = history?.added?.has(`${folder}/plan.json`) ?? false;
-    const found = checkFolder((name) => readIn(folder, name), { needsAcceptance: uiChanged && newTask });
-    if (history && readIn(folder, "acceptance.json")) {
+    const planned = history?.plannedOn?.(folder);
+    const legacy = !history || (planned !== undefined && planned < QUALITY_LOOP_FROM);
+    const found = checkFolder((name) => readIn(folder, name), { needsAcceptance: uiChanged && newTask && !legacy, legacy });
+    if (history && !legacy && readIn(folder, "acceptance.json")) {
       const scenarios = history.firstCommit(`${folder}/acceptance.json`);
       const product = history.firstCommit(PRODUCT_PATHS);
       if (product !== -1 && (scenarios === -1 || scenarios >= product)) {
@@ -86,7 +92,14 @@ function main() {
     }
     return -1;
   };
-  const problems = checkPullRequest(files, process.env.PR_BODY, readIn, { added, firstCommit });
+  const plannedOn = (folder) => {
+    for (const name of ["plan.json", "review.json"]) {
+      const dates = git("log", "--diff-filter=A", "--format=%cs", "--", `${folder}/${name}`);
+      if (dates.length) return dates.at(-1);
+    }
+    return undefined; // not committed yet: new, so the current rules apply
+  };
+  const problems = checkPullRequest(files, process.env.PR_BODY, readIn, { added, firstCommit, plannedOn });
   if (problems.length) {
     console.error(problems.join("\n"));
     process.exitCode = 1;
