@@ -178,7 +178,9 @@ for (const size of SIZES) {
       await page.goBack();
       await expect(page).toHaveURL(/\/$/);
       const home = await record(page, "back to the garden");
-      expect(home.primary, "one way on from the garden").toBe(1);
+      // One way on, or none when the only concept is done for today ("You're caught up").
+      expect(home.primary, "one way on from the garden").toBeLessThanOrEqual(1);
+      await expect(page.getByRole("heading", { level: 2, name: /^(Up next|You.re caught up|\d+ checks? (is |are )?ready)/ })).toBeVisible();
       await page.goForward();
       await expect(page).toHaveURL(/\/learn$/);
       await expect(page.getByText("Solved on your own")).toHaveCount(1);
@@ -339,7 +341,9 @@ for (const size of SIZES) {
 
       const menu = page.getByRole("button", { name: /^Help with each problem/ });
       await menu.click();
-      await page.getByRole("group", { name: "Help with each problem" }).getByRole("button", { name: /On my own/ }).click();
+      // Change to a level other than the current one, so a request goes out.
+      const other = /No help/.test((await menu.getAttribute("aria-label")) ?? (await menu.innerText())) ? /Start me off/ : /On my own/;
+      await page.getByRole("group", { name: "Help with each problem" }).getByRole("button", { name: other }).click();
       await expect(menu).toHaveAttribute("aria-busy", "true");
       await expect(menu).not.toHaveAttribute("aria-busy", "true", { timeout: 10_000 });
 

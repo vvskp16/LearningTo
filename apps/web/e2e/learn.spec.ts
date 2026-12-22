@@ -114,7 +114,7 @@ test("on a phone, picking an answer brings its button into view, and help can be
   }).toBe(true);
   const figure = await live(page).getByText(/^\d+ \+ \d+$/).innerText();
   await setHelp(page, "On my own");
-  await expect(thread(page).getByText(/^From the next one, no help/)).toBeVisible();
+  await expect(thread(page).getByText(/^(The next one comes with no help|No help from here)/)).toBeVisible();
   await expect(live(page).getByText(figure)).toBeVisible();
 });
 
