@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { AppShell } from "@/components/app/AppShell";
 import "./globals.css";
 import "./world.css";
 // Every stylesheet loads here, once, so a page looks the same however you reach it.
@@ -19,7 +20,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
-      <body className="world-shell world">{children}</body>
+      <body className="world-shell world">
+        <AppShell>{children}</AppShell>
+      </body>
     </html>
   );
 }

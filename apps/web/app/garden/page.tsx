@@ -1,4 +1,3 @@
-import { AppHeader } from "@/components/app/AppHeader";
 import { GardenLab } from "@/components/garden/GardenLab";
 import { RecallGauge } from "@/components/garden/Gauges";
 import { Plant } from "@/components/plant/Plant";
@@ -51,7 +50,6 @@ export default function GardenExplainer() {
 
   return (
     <div className="tree-shell">
-      <AppHeader current="garden" />
       <main className="page page-main space-y-6">
         <header>
           <h1 className="page-title">How skills grow</h1>

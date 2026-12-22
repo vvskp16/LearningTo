@@ -95,7 +95,7 @@ export function RecallNudge({
         </div>
       </div>
       {warning ? (
-        <div className="mt-2 rounded-md bg-sunk p-3">
+        <div className="reveal mt-2 rounded-md bg-sunk p-3">
           <p ref={warningRef} tabIndex={-1} className="text-sm text-ink outline-none">{warning}</p>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
             <button

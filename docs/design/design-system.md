@@ -206,10 +206,21 @@ What the tests refuse:
   - 1024 px and up: main plus side column.
   - Reading text never wider than about 70 characters.
 
+## App shell and motion (decision, founder's request, 2026-12-22)
+
+*Decision.* The founder asked for a layout like ChatGPT, Claude and Gemini, and for no screen to snap open. Code: `components/app/AppShell.tsx`, `app/template.tsx`, `app/world.css`, `components/coach/Composer.tsx`. Acceptance tests: `e2e/shell.spec.ts`.
+
+- **Sidebar on every page.** From 1024 px a sidebar stays open on the left: the mark, the three places (Learn, Your garden, How skills grow), Recent (the concepts worked on lately, each with its own plant, opening where it was left), Skills (the planted skills) and the learner at the foot. It folds to a rail of icons (names show on hover and on keyboard focus) and the learner's choice survives a reload; with no choice made it is a rail from 1024 to 1279 px, where the page needs the room, and open from 1280 px. Below 1024 px a slim opaque bar holds a menu button that slides the sidebar in over the page as a modal dialog: the page behind is inert, Tab goes round the drawer, and Escape, the scrim or a link closes it, with focus back on the button. The sidebar sits in the root layout, so it stays still while pages change. It replaces the header line (`AppHeader`).
+- **One composer, placed the same way every time.** The input belongs to Learn. With nothing tried yet, the page is a sprout, one question, the input in the middle and the first choices under it, each with its seed. Once the conversation starts, the input docks at the foot of the screen, even while the talk is short, raised on a soft shadow with rounded corners, so the talk scrolls beneath it. No other page has a text box in its middle except search, which is a search, not a composer.
+- **Motion.** Every change of screen or state moves briefly so the eye can follow it: a page fades up 6 px over 260 ms as it arrives; panels, warnings, new lines in the conversation and a new problem unfold over 200 to 240 ms; the sidebar slides or folds over 220 to 240 ms. Easing decelerates (`cubic-bezier(0.2, 0.8, 0.2, 1)`). Nothing loops. Under reduced motion all of it is skipped.
+- **Why these three apps look alike, and why we follow them.** Learners spend most of their time in other apps and expect ours to work the same way, so copying a settled convention costs them nothing to learn ([Jakob's law](https://lawsofux.com/jakobs-law/), [Nielsen, "End of Web Design"](https://www.nngroup.com/articles/end-of-web-design/)). The three converged because a conversation app has the same jobs: a persistent list of past conversations and places (the sidebar) so nothing is lost between visits; one obvious first action on an empty screen (the centred input), because a blank page with one control is the shortest path to starting; and, once talking, the input next to the newest message at the foot, where reading ends and where a thumb reaches on a phone. The raised input marks it as the one control that stays while everything else scrolls.
+- **Why motion this short.** Transitions of about 200 to 300 ms show what changed without making anyone wait, and decelerating easing reads as arriving ([Material Design 3, easing and duration](https://m3.material.io/styles/motion/easing-and-duration)). Motion from an interaction must be possible to switch off ([WCAG 2.2, 2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)), so `prefers-reduced-motion` removes it.
+- **Rules this changes.** The layout standard's "one page container for the header and every `<main>`" now holds for the phone bar below 1024 px; from 1024 px the sidebar sits beside the page and the page is centred in the space left (`e2e/layout.spec.ts`). The approved `AppHeader` component is retired. "Motion explains a change" and "no looping" in Illustration and motion still hold.
+
 ## Navigation and components
 
 **Approved components.**
-- `AppHeader`: a quiet line on the page paper, no band: sprout mark, "LearningTo" in Fraunces, Home and How skills grow as plain links with a small green dot under the current one (`.app-bar` in app/world.css). Every page uses the Daybreak tokens in `.world`; plants use the journal look everywhere. The night look and the Day/Night switch were retired on 2026-12-18.
+- `AppShell`: the sidebar and phone bar on every page (see "App shell and motion"). It replaced `AppHeader` on 2026-12-22. Every page uses the Daybreak tokens in `.world`; plants use the journal look everywhere. The night look and the Day/Night switch were retired on 2026-12-18.
 - Breadcrumbs.
 - `lib/ui.ts` buttons:
   - `primary`: leaf green in the Daybreak look (`--color-action`), one per screen. The saffron value in `globals.css` is the retired default that `.world` overrides.
@@ -348,7 +359,7 @@ Feedback on an answer appears at the choices, not in a toast. Announcements use 
 - Illustration shows state: stage, health and due.
 - Plants are drawn in code, not from stock imagery or photos. Exception: `/tree` uses a painted art kit made for the app (see the [tree screen spec](tree-screen-spec.md)).
 - During a task, the only illustration is the concept's own plant beside the problem.
-- Motion explains a change (growth after an earned stage, a panel opening) and is skipped under reduced motion.
+- Motion explains a change (growth after an earned stage, a panel opening, a page arriving) and is skipped under reduced motion. Durations and easing are under "App shell and motion".
 - No looping or ambient animation.
 
 ## Checks
@@ -397,6 +408,7 @@ A new page needs nothing extra: the audit finds it. A page with a `[param]` need
 
 | Date | Decision | Status | Rationale |
 | --- | --- | --- | --- |
+| 2026-12-22 | App shell like ChatGPT, Claude and Gemini: a sidebar on every page (places, Recent, Skills, the learner), a drawer on phones, the Learn input centred on an empty conversation and docked and raised once it starts, and short transitions between pages and states. See [App shell and motion](#app-shell-and-motion-decision-founders-request-2026-12-22) | Implemented for review | Founder: "lets have layout like chatgpt, claude, gemini" and "no transitions whatsoever between screens". |
 | 2026-12-22 | Spec brought in line with the shipped app: At a glance, Home and references describe the island planet and Daybreak; Today, the 3D tree, saffron and the old visual baselines are marked superseded | Approved (founder asked for the fix) | The summary still called the retired Today page approved, and agents are told approved rules bind, so they were being held to a design the founder dropped. |
 | 2026-12-22 | Recall nudges built: Recall, Pause a week or Remove on each concept ready for recall (home and skill page), a warning before removing a concept with fewer than two held checks, and a recall aimed at the learner's last named slip. See [Agreed product decisions](#agreed-product-decisions-2026-12-22) | Implemented for review | Founder asked to implement the agreed decisions. |
 | 2026-12-22 | Learner map and recall nudges: nudge never force (Recall, Pause, Remove), a gauge by default with the two maps on tap, a layered AI map of 3 to 5 top blocks, guided map building, and recall aimed at the misconception. See [Agreed product decisions](#agreed-product-decisions-2026-12-22) | Approved (founder), not built | Founder review of the [two-map research](https://claude.ai/artifact/5ucdU1xj99yAdM8KX6Yq7Q). |

@@ -20,7 +20,7 @@ export function SupportSetting({ compact, ...props }: SettingProps & { compact?:
         <span className="font-medium text-link">{open ? "Close" : "Change"}</span>
       </button>
       {open && (
-        <div id={`${id}-panel`} className="grid gap-2 pb-1">
+        <div id={`${id}-panel`} className="reveal grid gap-2 pb-1">
           <Levels id={id} {...props} onChange={(level) => { setOpen(false); props.onChange(level); }} />
         </div>
       )}

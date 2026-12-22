@@ -12,6 +12,7 @@ import { sendToCoach, type CoachCommand, type CoachSnapshot, type SupportLevel }
 import { isMissingLearner, useLearner } from "@/lib/api/learner";
 import type { ApiConcept } from "@/lib/api/types";
 import { btn } from "@/lib/ui";
+import { StageIcon } from "@/components/tree/StageGlyph";
 import { Composer } from "./Composer";
 import { SupportSetting } from "./SupportSetting";
 import { Thread } from "./Thread";
@@ -152,6 +153,27 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
     busy,
     onChange: (level: SupportLevel) => void send(learnerId, { operation: "support", level }),
   };
+  // Before anything has been tried, the page is one question with the input in the middle (design-system "App shell").
+  const empty = !live && !snap.turns.some((t) => t.role === "learner" || t.kind === "task") && snap.moves.some((m) => m.command.move === "plant");
+  if (empty) {
+    const greeting = snap.turns.find((t) => t.kind === "text" && t.role === "coach");
+    const words = greeting?.kind === "text" ? greeting.text : "What would you like to be able to do?";
+    const cut = words.indexOf("? ");
+    return (
+      <Shell>
+        <div className="coach-empty">
+          <span className="mx-auto mb-4"><StageIcon stage="sprout" health={null} size={64} /></span>
+          <h1 className="page-title">{cut > 0 ? words.slice(0, cut + 1) : words}</h1>
+          {cut > 0 && <p className="page-lede">{words.slice(cut + 2)} Or say it in your own words.</p>}
+          <div id="coach-now" tabIndex={-1} className="mt-8 outline-none">
+            <Composer centred notice={failed} support={null} moves={snap.moves} solving={false} busy={busy} draft={draft} inputRef={input} onDraft={setDraft}
+              onSay={(text) => send(learnerId, { operation: "say", text })} onMove={(move) => send(learnerId, move.command)} />
+          </div>
+        </div>
+      </Shell>
+    );
+  }
+
   return (
     <Shell>
       <div className="coach">
