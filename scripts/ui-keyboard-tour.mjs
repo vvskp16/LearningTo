@@ -39,7 +39,9 @@ function describeFocus() {
   if (!el || el === document.body) return null;
   const s = getComputedStyle(el);
   const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== "none";
-  const name = (el.getAttribute("aria-label") || el.textContent || el.getAttribute("placeholder") || el.getAttribute("title") || "")
+  const byId = (el.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
+  const label = el.labels?.[0]?.textContent ?? "";
+  const name = (el.getAttribute("aria-label") || byId.trim() || label || el.textContent || el.getAttribute("placeholder") || el.getAttribute("title") || "")
     .trim().replace(/\s+/g, " ").slice(0, 60);
   const role = el.getAttribute("role") || el.tagName.toLowerCase();
   const box = el.getBoundingClientRect();
