@@ -28,21 +28,40 @@ function skipFor(path: string): { href: string; label: string } {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname() ?? "/";
-  const [folded, setFolded] = useState(false);
+  // The learner's own choice wins; without one the sidebar is a rail between 1024 and 1279 px, where the page
+  // needs the room, and open from 1280 px.
+  const [pref, setPref] = useState<"fold" | "open" | null>(null);
+  const [narrow, setNarrow] = useState(false);
+  const folded = pref ? pref === "fold" : narrow;
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLButtonElement>(null);
   const side = useRef<HTMLElement>(null);
   const skip = skipFor(path);
 
-  useEffect(() => setFolded(localStorage.getItem(FOLDED) === "1"), []);
+  useEffect(() => {
+    const saved = localStorage.getItem(FOLDED);
+    setPref(saved === "1" ? "fold" : saved === "0" ? "open" : null);
+    const media = window.matchMedia("(max-width: 1279px)");
+    const update = () => setNarrow(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   const fold = (next: boolean) => {
-    setFolded(next);
+    setPref(next ? "fold" : "open");
     localStorage.setItem(FOLDED, next ? "1" : "0");
   };
+  // Focus goes back to the menu button once the drawer is closed and the page is no longer inert.
+  const refocus = useRef(false);
   const close = useCallback(() => {
+    refocus.current = true;
     setOpen(false);
-    menu.current?.focus();
   }, []);
+  useEffect(() => {
+    if (open || !refocus.current) return;
+    refocus.current = false;
+    menu.current?.focus();
+  }, [open]);
 
   // A page change closes the drawer on phones.
   useEffect(() => setOpen(false), [path]);
@@ -50,7 +69,21 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!open) return;
     side.current?.querySelector<HTMLElement>("a, button")?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return close();
+      if (e.key !== "Tab" || !side.current) return;
+      // Tab and Shift+Tab go round the drawer's own controls, as in any dialog.
+      const all = Array.from(side.current.querySelectorAll<HTMLElement>("a[href], button")).filter((el) => el.getClientRects().length > 0);
+      const first = all[0];
+      const last = all[all.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, close]);
@@ -59,11 +92,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="app-shell" data-folded={folded || undefined}>
       <a
         href={skip.href}
+        inert={open || undefined}
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-md focus:bg-surface focus:px-4 focus:font-medium focus:text-ink"
       >
         {skip.label}
       </a>
-      <header className="app-bar">
+      <header className="app-bar" inert={open || undefined}>
         <div className="page flex items-center gap-2 py-2">
           <button
             ref={menu}
@@ -82,11 +116,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         </div>
       </header>
-      <aside id="app-side" ref={side} className="app-side" data-open={open || undefined} aria-label="LearningTo">
+      <aside
+        id="app-side"
+        ref={side}
+        className="app-side"
+        data-open={open || undefined}
+        aria-label="LearningTo"
+        {...(open ? { role: "dialog", "aria-modal": true } : {})}
+      >
         <Sidebar path={path} folded={folded} onFold={fold} onClose={close} />
       </aside>
       <div className="app-scrim" data-open={open || undefined} aria-hidden="true" onClick={close} />
-      <div id="content" className="app-main">
+      <div id="content" className="app-main" inert={open || undefined}>
         {children}
       </div>
     </div>
@@ -103,19 +144,21 @@ function Brand() {
 }
 
 /** The garden kept in this browser, read without creating one: a first visit shows the sidebar empty. */
-function useGarden(path: string): ApiGarden | null {
+function useGarden(path: string): { garden: ApiGarden | null; loaded: boolean } {
   const [garden, setGarden] = useState<ApiGarden | null>(null);
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     let live = true;
     void startingLearner()
       .then((id) => (id ? api.garden(id) : null))
       .then((g) => live && setGarden(g))
-      .catch(() => { /* The sidebar's lists are a convenience; the places above them always work. */ });
+      .catch(() => { /* The sidebar's lists are a convenience; the places above them always work. */ })
+      .finally(() => live && setLoaded(true));
     return () => {
       live = false;
     };
   }, [path]);
-  return garden;
+  return { garden, loaded };
 }
 
 /** Concepts worked on, newest first. */
@@ -132,14 +175,15 @@ function recent(garden: ApiGarden | null): { concept: ApiConcept; skill: string;
 }
 
 function Sidebar({ path, folded, onFold, onClose }: { path: string; folded: boolean; onFold: (f: boolean) => void; onClose: () => void }) {
-  const garden = useGarden(path);
+  const { garden, loaded } = useGarden(path);
   const now = garden ? Date.parse(garden.now) : 0;
   const lately = recent(garden);
+  const severalSkills = new Set(lately.map((r) => r.skill)).size > 1;
   const skills = garden?.beds.filter((b) => b.planted) ?? [];
   const id = useId();
   const place = (href: string, label: string, icon: ReactNode, current: boolean) => (
     <li>
-      <Link href={href} aria-current={current ? "page" : undefined} className="app-side-link" title={folded ? label : undefined}>
+      <Link href={href} aria-current={current ? "page" : undefined} className="app-side-link" title={folded ? label : undefined} data-label={label}>
         {icon}
         <span className="app-side-label">{label}</span>
       </Link>
@@ -163,7 +207,7 @@ function Sidebar({ path, folded, onFold, onClose }: { path: string; folded: bool
       </div>
       <nav aria-label="Main" className="px-2 pt-2">
         <ul className="grid gap-0.5">
-          {place("/learn", "Learn", <ChatIcon />, path.startsWith("/learn"))}
+          {place("/learn", "Learn", <ChatIcon />, /^\/(learn|check|practice)/.test(path))}
           {place("/", "Your garden", <SproutIcon />, path === "/")}
           {place("/garden", "How skills grow", <BookIcon />, path.startsWith("/garden"))}
         </ul>
@@ -172,7 +216,7 @@ function Sidebar({ path, folded, onFold, onClose }: { path: string; folded: bool
         <section aria-labelledby={`${id}-recent`} className="mt-5">
           <h2 id={`${id}-recent`} className="app-side-heading">Recent</h2>
           {lately.length === 0 ? (
-            <p className="px-3 text-caption text-ink-3">The concepts you work on show here.</p>
+            loaded && <p className="px-3 text-caption text-ink-3">The concepts you work on show here.</p>
           ) : (
             <ul className="grid gap-0.5">
               {lately.map(({ concept, skill }) => {
@@ -183,7 +227,7 @@ function Sidebar({ path, folded, onFold, onClose }: { path: string; folded: bool
                       <StageIcon stage={plant.stage} health={plant.health} size={22} />
                       <span className="min-w-0">
                         <span className="block truncate">{concept.title}</span>
-                        <span className="block truncate text-caption text-ink-3">{skill}</span>
+                        {severalSkills && <span className="block truncate text-caption text-ink-3">{skill}</span>}
                       </span>
                     </Link>
                   </li>
@@ -219,7 +263,7 @@ function Profile({ garden, folded }: { garden: ApiGarden | null; folded: boolean
   const id = useId();
   const name = garden?.learner.name?.trim() || "Guest";
   return (
-    <div className="relative border-t border-rule px-2 py-2">
+    <div className="relative mt-auto border-t border-rule px-2 py-2">
       {open && (
         <div id={`${id}-about`} className="reveal mb-2 rounded-lg bg-surface p-3 text-caption text-ink-2 shadow-(--shadow-pop)">
           <p>Your garden is kept in this browser. There are no accounts yet, so clearing this site&apos;s data starts a new garden.</p>

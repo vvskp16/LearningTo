@@ -3,7 +3,12 @@
  * concept's plant beside it from 1024px. The page itself scrolls; only the input is fixed to the foot.
  */
 /* The input sits on the page's foot, so the page's own bottom margin goes. */
-.coach { margin-bottom: calc(-1 * var(--page-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; --stem-x: 0.6rem; --stem-gap: 2rem; }
+.coach { margin-bottom: calc(-1 * var(--page-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 1.25rem; --stem-x: 0.6rem; --stem-gap: 2rem;
+  /* At least a screen tall, so the input sits at the foot even while the conversation is short. */
+  min-height: calc(100dvh - var(--page-top) - var(--bar-h)); }
+.coach-talk { display: flex; flex-direction: column; }
+.coach-talk > .coach-dock { margin-top: auto; }
+.coach-talk > .coach-thread, .coach-talk > #coach-now { flex: none; }
 .coach-support { display: grid; gap: 0.5rem; }
 .coach-support-levels {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px;
@@ -20,7 +25,7 @@
 #task-h:focus-visible, #coach-now:focus-visible, #coach-feedback:focus-visible, .coach-thread > div:focus-visible { outline: none; }
 
 /* The stem runs the length of the talk and into the live problem. */
-.coach-talk { position: relative; align-self: start; padding-left: var(--stem-gap); }
+.coach-talk { position: relative; padding-left: var(--stem-gap); }
 .coach-talk::before {
   content: ""; position: absolute; left: calc(var(--stem-x) - 1px); top: 0.5rem; bottom: 1.5rem; width: 2px;
   border-radius: 2px; background: var(--stem); opacity: 0.55;
@@ -68,7 +73,9 @@
 .coach-say input::placeholder { color: var(--color-ink-3); }
 
 @media (min-width: 640px) { .coach-starts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.world { --bar-h: 3.75rem; }
 @media (min-width: 1024px) {
+  .world { --bar-h: 0px; }
   .coach { grid-template-columns: minmax(0, 1fr) 20rem; column-gap: 3rem; }
   .coach-title { grid-column: 1 / -1; }
   .coach-support-levels { grid-template-columns: minmax(0, 1fr); }

@@ -12,6 +12,7 @@ import { sendToCoach, type CoachCommand, type CoachSnapshot, type SupportLevel }
 import { isMissingLearner, useLearner } from "@/lib/api/learner";
 import type { ApiConcept } from "@/lib/api/types";
 import { btn } from "@/lib/ui";
+import { StageIcon } from "@/components/tree/StageGlyph";
 import { Composer } from "./Composer";
 import { SupportSetting } from "./SupportSetting";
 import { Thread } from "./Thread";
@@ -161,6 +162,7 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
     return (
       <Shell>
         <div className="coach-empty">
+          <span className="mx-auto mb-4"><StageIcon stage="sprout" health={null} size={64} /></span>
           <h1 className="page-title">{cut > 0 ? words.slice(0, cut + 1) : words}</h1>
           {cut > 0 && <p className="page-lede">{words.slice(cut + 2)} Or say it in your own words.</p>}
           <div id="coach-now" tabIndex={-1} className="mt-8 outline-none">

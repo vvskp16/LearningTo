@@ -16,7 +16,7 @@ const HEADINGS: Record<string, string> = {
   "/skills/[skillId]": "Read sheet music",
 };
 const pages = ROUTES.filter((r) => !r.redirects).map((r) => ({ path: r.path, heading: HEADINGS[r.pattern] ?? null }));
-const widths = [390, 768, 1440, 1920];
+const widths = [390, 768, 1024, 1440, 1920];
 
 async function edges(page: Page) {
   return page.evaluate(() => {
@@ -55,8 +55,9 @@ for (const { path, heading } of pages) {
         expect(Math.abs(header!.left - main!.left), "left edges").toBeLessThanOrEqual(1);
         expect(Math.abs(header!.right - main!.right), "right edges").toBeLessThanOrEqual(1);
       } else {
-        // The sidebar stays open beside the page, never over it, and the page is centred in the space left.
-        expect(side.width, "sidebar open").toBeGreaterThan(200);
+        // The sidebar (a rail of icons below 1280px) stays beside the page, never over it, and the page is
+        // centred in the space left.
+        expect(side.width, "sidebar shown").toBeGreaterThan(width < 1280 ? 40 : 200);
         expect(mainBox.left, "page clear of the sidebar").toBeGreaterThanOrEqual(side.right - 0.5);
         expect(Math.abs(mainBox.left - column.left - (column.right - mainBox.right)), "page centred").toBeLessThanOrEqual(1);
       }

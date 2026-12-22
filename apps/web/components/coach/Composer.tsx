@@ -1,6 +1,7 @@
 "use client";
 import type { ReactNode, RefObject } from "react";
 import type { CoachMove } from "@/lib/api/coach";
+import { StageIcon } from "@/components/tree/StageGlyph";
 import { btn } from "@/lib/ui";
 
 const LIMIT = 500;
@@ -33,6 +34,7 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
       {moves.map((move) => (
         <button key={move.label} type="button" aria-disabled={busy || undefined} onClick={() => !busy && onMove(move)}
           className={`${move.primary ? btn.primary : move.command.move === "hint" ? btn.help : btn.secondary} min-h-11 text-left text-ui`}>
+          {centred && move.command.move === "plant" && <StageIcon stage="seed" health={null} size={40} />}
           {move.label}
           {move.detail && <span className="text-ui font-normal">{move.detail}</span>}
         </button>

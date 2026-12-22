@@ -33,12 +33,14 @@ export const STATES = {
   ],
   // The conversation. Every state here records something for the learner (a served problem, a hint, a message).
   "/learn": [
-    { name: "started", mutates: true, steps: [{ css: ".coach-dock button", wait: 900 }] },
+    // The new learner picks the first skill (the input then docks at the foot). The growing learner is left as it
+    // is, so its screens show the docked input over a conversation instead of a check started at 390.
+    { name: "started", mutates: true, seeds: ["new"], steps: [{ css: ".coach-starts > button", wait: 900 }] },
     {
       name: "hint",
       mutates: true,
-      seeds: ["growing", "new"],
-      steps: [{ css: ".coach-dock button", wait: 900 }, { role: "button", name: "Give me a hint", wait: 900 }],
+      seeds: ["new"],
+      steps: [{ css: ".coach-starts > button", wait: 900 }, { role: "button", name: "Give me a hint", wait: 900 }],
     },
     { name: "keyboard-focus", steps: [{ press: "Tab", times: 6 }] },
   ],

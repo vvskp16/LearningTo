@@ -62,6 +62,35 @@ test("on a phone the menu opens the sidebar over the page, and closes the same w
   await expect(page.getByRole("heading", { level: 1, name: "How skills grow" })).toHaveCount(1);
 });
 
+for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  test(`the Learn input is centred on an empty conversation and at the foot once it starts, at ${size.width}px`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto("/learn");
+    const input = page.getByRole("textbox", { name: "Write to the coach" });
+    const middle = (await input.boundingBox())!;
+    expect(middle.y + middle.height).toBeLessThan(size.height * 0.75);
+    await page.getByRole("button", { name: /^Mental addition/ }).click();
+    await expect(page.locator("#coach-now").getByRole("heading", { level: 2 })).toBeVisible();
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const dock = (await page.locator(".coach-dock").boundingBox())!;
+    expect(size.height - (dock.y + dock.height), "gap under the input").toBeLessThanOrEqual(24);
+  });
+}
+
+test("on a phone the drawer has no fold button, and the page behind it can't be reached", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/garden");
+  await page.getByRole("button", { name: "Open the menu" }).click();
+  const drawer = page.getByRole("dialog", { name: "LearningTo" });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole("button", { name: /Fold the sidebar|Open the sidebar/ })).toBeHidden();
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !!document.activeElement?.closest("#app-side"))).toBe(true);
+  }
+});
+
 test("pages fade in when you move between them, and arrive at once under reduced motion", async ({ page }) => {
   await page.goto("/garden");
   const enter = () => page.locator(".page-enter").first().evaluate((el) => getComputedStyle(el).animationName);
