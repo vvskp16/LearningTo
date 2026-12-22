@@ -1,4 +1,3 @@
-import { AppHeader } from "@/components/app/AppHeader";
 import { SkillBed } from "@/components/skill/SkillBed";
 
 export default async function SkillPage({
@@ -9,10 +8,5 @@ export default async function SkillPage({
   searchParams: Promise<{ c?: string }>;
 }) {
   const [{ skillId }, { c }] = await Promise.all([params, searchParams]);
-  return (
-    <>
-      <AppHeader />
-      <SkillBed skillId={skillId} initial={c ?? null} />
-    </>
-  );
+  return <SkillBed skillId={skillId} initial={c ?? null} />;
 }

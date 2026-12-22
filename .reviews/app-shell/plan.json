@@ -1,0 +1,23 @@
+{
+  "depth": "substantive",
+  "goal": "Give LearningTo the app shell the founder asked for on 2026-12-22 (a sidebar like ChatGPT, Claude and Gemini, with places, recent sessions and a profile), place the Learn input the way those apps do, and stop screens snapping open.",
+  "success": "On every page at 1440 px a sidebar shows Learn, Your garden, How skills grow, Recent, Skills and the learner, and folds to a rail; at 390 px a menu button slides it in and Escape closes it; a new learner's Learn page is one question with the input in the middle, and once a problem is open the input is docked and raised at the foot; pages fade in and panels unfold, and none of it moves under reduced motion.",
+  "lead": {
+    "id": "lead",
+    "skills": [
+      ".agents/skills/web-engineering/SKILL.md",
+      ".agents/skills/product-design/SKILL.md"
+    ]
+  },
+  "reviewRole": "visual-reviewer",
+  "behaviours": [
+    { "id": "S1", "check": "At 1024 px and up the sidebar stays open beside every page, never over it, with the current place marked (aria-current), and the page is centred in the space left (e2e/layout.spec.ts, e2e/shell.spec.ts)." },
+    { "id": "S2", "check": "Fold the sidebar shrinks it to a rail of icons with names on hover, the fold survives a reload, and folding back and forth three times leaves one sidebar (e2e/shell.spec.ts)." },
+    { "id": "S3", "check": "Below 1024 px 'Open the menu' slides the sidebar in with a scrim; Escape, the scrim or a link closes it and focus returns to the menu button, the same on every open (e2e/shell.spec.ts)." },
+    { "id": "S4", "check": "Recent lists the concepts worked on, newest first, each with its plant, and opens /learn?concept=<id> (e2e/shell.spec.ts)." },
+    { "id": "S5", "check": "A new learner's /learn is one question with the input centred and the skill choices under it; after the first problem is open the input is docked at the foot, rounded and raised (CI screens, e2e/learn.spec.ts)." },
+    { "id": "S6", "check": "Pages fade up as they arrive, and the help panel, the recall warning, new lines in the conversation and a new problem unfold; under reduced motion the page arrives with no animation (e2e/shell.spec.ts)." }
+  ],
+  "branches": [],
+  "noParallelWorkReason": "The shell, the composer placement and the motion rules touch the same layout and stylesheets, so one lead writes them; the visual reviewer judges the result on the CI screens."
+}

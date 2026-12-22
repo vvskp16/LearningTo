@@ -239,7 +239,7 @@ for (const route of routes.length ? routes : ["/"]) {
     }
     // A state can name the seeds it applies to: a new learner's /practice and /check show no problem to act on.
     const states = flag("states")
-      ? (STATES[route.replace(/\?.*$/, "")] ?? []).filter((s) => (!s.mutates || flag("mutating")) && (!s.seeds || s.seeds.includes(seed)))
+      ? (STATES[route.replace(/\?.*$/, "")] ?? []).filter((s) => (!s.mutates || flag("mutating")) && (!s.seeds || s.seeds.includes(seed)) && (!s.minWidth || width >= s.minWidth) && (!s.maxWidth || width <= s.maxWidth))
       : [];
     for (const state of states) {
       const fresh = await open(route, width);

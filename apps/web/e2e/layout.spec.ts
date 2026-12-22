@@ -3,7 +3,8 @@ import { ROUTES } from "./routes";
 
 // The layout standard (docs/design/design-system.md, "Layout standard"), measured in a real browser.
 // lib/layout.test.ts checks the same rules on the source; this checks what a person actually sees:
-//  - the header and the page share one left and right edge, on every page and at every width,
+//  - below 1024px the phone bar and the page share one left and right edge; from 1024px the sidebar stays beside
+//    the page and never covers it, and the page is centred in the space left,
 //  - no page scrolls sideways,
 //  - every card keeps its content at least 16px from its edge,
 //  - no text is cut off by its own box.
@@ -25,7 +26,15 @@ async function edges(page: Page) {
       const s = getComputedStyle(el);
       return { left: r.left + parseFloat(s.paddingLeft), right: r.right - parseFloat(s.paddingRight) };
     };
-    return { header: box(document.querySelector("header.app-bar .page")), main: box(document.querySelector("main.page")) };
+    const side = document.querySelector("#app-side")!.getBoundingClientRect();
+    const column = document.querySelector("#content")!.getBoundingClientRect();
+    return {
+      header: box(document.querySelector("header.app-bar .page")),
+      main: box(document.querySelector("main.page")),
+      mainBox: document.querySelector("main.page")!.getBoundingClientRect().toJSON() as DOMRect,
+      side: side.toJSON() as DOMRect,
+      column: column.toJSON() as DOMRect,
+    };
   });
 }
 
@@ -38,12 +47,19 @@ for (const { path, heading } of pages) {
       await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
       await page.waitForTimeout(300);
 
-      // One container: the header's content and the page's content start and end at the same x.
-      const { header, main } = await edges(page);
-      expect(header, "header uses .page").not.toBeNull();
+      const { header, main, mainBox, side, column } = await edges(page);
       expect(main, "main uses .page").not.toBeNull();
-      expect(Math.abs(header!.left - main!.left), "left edges").toBeLessThanOrEqual(1);
-      expect(Math.abs(header!.right - main!.right), "right edges").toBeLessThanOrEqual(1);
+      if (width < 1024) {
+        // One container: the phone bar's content and the page's content start and end at the same x.
+        expect(header, "phone bar uses .page").not.toBeNull();
+        expect(Math.abs(header!.left - main!.left), "left edges").toBeLessThanOrEqual(1);
+        expect(Math.abs(header!.right - main!.right), "right edges").toBeLessThanOrEqual(1);
+      } else {
+        // The sidebar stays open beside the page, never over it, and the page is centred in the space left.
+        expect(side.width, "sidebar open").toBeGreaterThan(200);
+        expect(mainBox.left, "page clear of the sidebar").toBeGreaterThanOrEqual(side.right - 0.5);
+        expect(Math.abs(mainBox.left - column.left - (column.right - mainBox.right)), "page centred").toBeLessThanOrEqual(1);
+      }
 
       // Nothing scrolls sideways.
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -93,15 +109,16 @@ for (const { path, heading } of pages) {
   }
 }
 
-// The header must not move between pages: a short page (no scrollbar) and a long one draw it at the same x.
+// The shell must not move between pages: a short page (no scrollbar) and a long one draw the mark at the same x.
 for (const width of [1440, 390]) {
-  test(`header sits at the same place on every page at ${width}px`, async ({ page }) => {
+  test(`the mark sits at the same place on every page at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const xs: Record<string, number> = {};
+    const mark = width < 1024 ? "header.app-bar .page a[href='/']" : "#app-side a[href='/']";
     for (const { path } of pages) {
       await page.goto(path);
       await page.waitForTimeout(300);
-      xs[path] = await page.evaluate(() => document.querySelector("header.app-bar .page > a")!.getBoundingClientRect().left);
+      xs[path] = await page.evaluate((sel) => document.querySelector(sel)!.getBoundingClientRect().left, mark);
     }
     const values = Object.values(xs);
     expect(Math.max(...values) - Math.min(...values), JSON.stringify(xs)).toBeLessThanOrEqual(0.5);

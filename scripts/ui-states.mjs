@@ -4,13 +4,16 @@
 // A step with only { press, times } presses keys on the page, e.g. Tab to show keyboard focus.
 // States marked `mutates` change the seeded learner (an answer is recorded); ui-shot runs them only
 // with --mutating. Restart scripts/review-stack.sh to get the original seed back. `seeds` limits a state to
-// the --seed learners it applies to.
+// the --seed learners it applies to; `minWidth` and `maxWidth` limit it to the widths where its control shows.
 // Add a state here when a screen gains one that a reviewer should see.
 const focusRing = { name: "keyboard-focus", steps: [{ press: "Tab", times: 4 }] };
 
 export const STATES = {
   // Your garden (the island planet). Search, the list view, and keyboard focus past the skip link and the header.
   "/": [
+    // The app shell: the phone menu slides the sidebar in; from 1024px the sidebar folds to a rail.
+    { name: "menu-open", maxWidth: 1023, steps: [{ role: "button", name: "Open the menu", wait: 400 }] },
+    { name: "sidebar-folded", minWidth: 1024, steps: [{ role: "button", name: "Fold the sidebar", wait: 400 }] },
     { name: "search", steps: [{ role: "combobox", name: "Search skills", do: "fill", value: "note" }] },
     { name: "list-view", steps: [{ role: "button", name: "List" }] },
     { name: "keyboard-focus", steps: [{ press: "Tab", times: 6 }] },
