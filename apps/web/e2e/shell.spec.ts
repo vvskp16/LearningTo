@@ -45,11 +45,12 @@ test("on a phone the menu opens the sidebar over the page, and closes the same w
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const menu = page.getByRole("button", { name: "Open the menu" });
-  const side = page.getByRole("complementary", { name: "LearningTo" });
+  // Closed, the sidebar is a landmark; open on a phone, it is a modal dialog over the page.
+  const side = page.locator("#app-side");
   await expect(side).toBeHidden();
   for (let i = 0; i < 3; i++) {
     await menu.click();
-    await expect(side).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "LearningTo" })).toBeVisible();
     await expect(menu).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Escape");
     await expect(side).toBeHidden();
