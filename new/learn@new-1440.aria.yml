@@ -1,0 +1,67 @@
+- banner:
+  - link "Skip to where you are":
+    - /url: "#coach-now"
+  - link "LearningTo":
+    - /url: /
+  - navigation "Main":
+    - link "Learn":
+      - /url: /learn
+    - link "Your garden":
+      - /url: /
+    - link "How skills grow":
+      - /url: /garden
+- main:
+  - heading "Lines and spaces" [level=1]
+  - paragraph:
+    - link "Read sheet music":
+      - /url: /skills/read-sheet-music?c=lines-spaces
+  - log "Conversation":
+    - paragraph: What would you like to be able to do? Pick one and I'll show you the first piece of it.
+    - paragraph: Read sheet music is planted in your garden.
+    - paragraph: Let's work on lines and spaces. Find any spot on the five-line staff.
+    - region "Worked example":
+      - paragraph: Here is one worked out
+      - paragraph: Which note is on line 3?
+      - img "Music notation for this example"
+      - paragraph: Five lines, four spaces
+      - list:
+        - listitem: The staff has five lines with four spaces between them.
+        - listitem: "Count from the bottom: the lowest line is line 1, the space just above it is space 1."
+        - listitem: "Going up: Line 1, Space 1, Line 2, Space 2, Line 3."
+        - listitem: The fourth note is on line 3.
+      - paragraph:
+        - text: "Answer:"
+        - strong: Fourth note
+  - heading "Which note is on line 5?" [level=2]
+  - img "Music notation for this problem"
+  - group "Choose one answer. Keys A to D pick a choice.":
+    - text: Choose one answer. Keys A to D pick a choice.
+    - radio "First note"
+    - text: First note
+    - radio "Second note"
+    - text: Second note
+    - radio "Third note"
+    - text: Third note
+    - radio "Fourth note"
+    - text: Fourth note
+  - button "Check answer" [disabled]
+  - button "Walk me through it"
+  - button "Skip this one"
+  - text: Type your answer or ask a question
+  - textbox "Type your answer or ask a question":
+    - /placeholder: Answer, or ask about it
+  - button "Send" [disabled]
+  - complementary "Help and progress":
+    - region "Help with each problem":
+      - heading "Help with each problem" [level=2]
+      - group "Help with each problem":
+        - button "Show me one first" [pressed]
+        - button "Start me off"
+        - button "On my own"
+      - status: This is new to you, so you see one worked out first.
+    - region "Lines and spaces plant":
+      - 'img "Lines and spaces: Seed — planted, not solved yet."'
+      - paragraph: This concept
+      - paragraph: Seed — planted
+      - paragraph: "To reach Sprout: try a problem."
+- alert

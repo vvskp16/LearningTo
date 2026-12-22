@@ -1,0 +1,50 @@
+- banner:
+  - link "Skip to today's task":
+    - /url: "#today-h"
+  - link "LearningTo":
+    - /url: /
+  - navigation "Main":
+    - link "Learn":
+      - /url: /learn
+    - link "Your garden":
+      - /url: /
+    - link "How skills grow":
+      - /url: /garden
+- main:
+  - status
+  - heading "Your garden" [level=1]
+  - paragraph: Explore what you can learn and pick up where you left off.
+  - text: Search skills
+  - combobox "Search skills"
+  - status
+  - region "Skill browser":
+    - navigation "Breadcrumb":
+      - list:
+        - listitem: All skills
+    - group "View":
+      - button "Map"
+      - button "List" [pressed]
+    - heading "All skills" [level=2]
+    - paragraph: 2 skills · 3 topics · 13 concepts
+    - list:
+      - listitem:
+        - button "Music 1 skill · 3 topics · 12 concepts"
+      - listitem:
+        - button "Math 1 skill · 1 concept"
+    - link "What the plants mean":
+      - /url: /garden
+  - region "Your first session":
+    - heading "Your first session" [level=2]
+    - list:
+      - listitem: "Step 1: Plant a skill Each skill is a handful of small ideas, called concepts, that you grow one at a time."
+      - listitem: "Step 2: Try its first concept, with help Hints are free. Nothing is marked against you."
+      - listitem: "Step 3: Come back the next day for a check One question, no help."
+    - list "Skills you can plant":
+      - listitem:
+        - text: Read sheet music Music Name notes on the staff, read rhythms and key signatures. 3 topics, 12 concepts.
+        - button "Plant Read sheet music"
+      - listitem:
+        - text: Mental addition Math Add two-digit numbers by grouping tens and ones. 1 concept.
+        - button "Plant Mental addition"
+    - paragraph: You can add more skills later.
+- alert

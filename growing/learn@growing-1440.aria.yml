@@ -1,0 +1,32 @@
+- banner:
+  - link "Skip to where you are":
+    - /url: "#coach-now"
+  - link "LearningTo":
+    - /url: /
+  - navigation "Main":
+    - link "Learn":
+      - /url: /learn
+    - link "Your garden":
+      - /url: /
+    - link "How skills grow":
+      - /url: /garden
+- main:
+  - paragraph: The conversation is folded away, so nothing in it can answer this for you.
+  - button "Not now, go back"
+  - paragraph: Check · Two-digit addition · no help
+  - heading "What is the sum?" [level=1]
+  - paragraph: 33 + 39
+  - group "Choose one answer. Keys A to D pick a choice.":
+    - text: Choose one answer. Keys A to D pick a choice.
+    - radio "73"
+    - text: "73"
+    - radio "62"
+    - text: "62"
+    - radio "82"
+    - text: "82"
+    - radio "72"
+    - text: "72"
+  - button "Submit" [disabled]
+  - button "I don't know yet"
+  - text: One answer. That's what makes it count.
+- alert
