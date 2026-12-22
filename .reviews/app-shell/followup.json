@@ -3,42 +3,30 @@
     "id": "visual-reviewer-pr25-followup",
     "role": "visual-reviewer"
   },
-  "revision": "41fe8f4",
-  "verdict": "Needs changes, one Major left: UX-1 and DS-1 are fixed (design 3.55: quality 4, originality 3, craft 3, function 4), but UX-2 is still open because the CI 'hint' state fails at both widths and 'started' fails at 1440, so /learn stays red in report@new.md. All six behaviours pass. Browser tests pass on 41fe8f4.",
-  "browser": "No local browser (node scripts/find-browser.mjs found none). Used the CI screens: first the set for 2f48963 unpacked at .ui-shots/ci, then the set the screens job pushed for 41fe8f4 itself (branch ui-shots/pr-25, commit 'UI screens for PR #25 at 41fe8f42d2e7...', unpacked to a scratch folder). Their reports match line for line except for a randomly drawn problem. Widths 390 and 1440 only. No target image for these screens; no before shots compared.",
-  "limits": "This follow-up judged CI stills, the CI keyboard tour, the diff 255c59f..41fe8f4 and the CI test results. It did not use a live browser or video, so motion (page fade, drawer slide, fold) and repeated interaction were not watched; they are judged from code and e2e/shell.spec.ts. No screens exist at 1024 to 1279 px, for the lapsed learner, or for /practice.",
+  "revision": "2fbb811",
+  "verdict": "No Blocker or Major left: UX-1, DS-1 and now UX-2 are fixed (design 3.55: quality 4, originality 3, craft 3, function 4). On 2fbb811 every route in report@new.md and report@growing.md reads 'Failures: none', including /learn's 'started' and 'hint' at 390. All six behaviours pass. Minor findings remain (UX-7, UX-8, UX-9, UX-14, UX-15, and new UX-16 on the focus check). Workflow and review records is still red on 2fbb811 for the lead's handoff fields, which this record does not cover.",
+  "browser": "No local browser (node scripts/find-browser.mjs found none). Used the CI screens the screens job pushed for 2fbb811 (branch ui-shots/pr-25, commit 'UI screens for PR #25 at 2fbb81101db4...', unpacked at .ui-shots/ci). Widths 390 and 1440 only. No target image for these screens; no before shots compared.",
+  "limits": "This follow-up judged CI stills, the CI keyboard tour, the diffs 255c59f..41fe8f4 and 41fe8f4..2fbb811 (2fbb811 changes only scripts/ui-states.mjs, scripts/ui-shot.mjs, scripts/ui-keyboard-tour.mjs and this record; no file under apps/ or design/ changed, so the product UI is the one reviewed at 41fe8f4) and the CI check runs on 2fbb811. It did not use a live browser or video, so motion and repeated interaction were not watched. The composer's :focus-within ring is judged from apps/web/app/coach.css, not seen: no CI still has the Learn input focused. No screens exist at 1024 to 1279 px, for the lapsed learner, for /practice, or for the empty centred Learn page at 1440 (the 390 run still mutates the shared new learner, and the 1440 plain capture shows the problem with the walk-through open).",
   "imagesOpened": [
-    ".ui-shots/ci/new/learn@new-390-view.png",
-    ".ui-shots/ci/new/learn@new-390~started-view.png",
-    ".ui-shots/ci/new/learn@new-390~started-full.png",
-    ".ui-shots/ci/new/learn@new-390~keyboard-focus-view.png",
-    ".ui-shots/ci/new/learn@new-1440-view.png",
-    ".ui-shots/ci/new/home@new-390~menu-open-view.png",
-    ".ui-shots/ci/new/home@new-1440~sidebar-folded-view.png",
-    ".ui-shots/ci/growing/learn@growing-390-view.png",
-    ".ui-shots/ci/growing/learn@growing-390~keyboard-focus-view.png",
-    ".ui-shots/ci/growing/learn@growing-1440-view.png",
-    ".ui-shots/ci/growing/home@growing-1440-view.png",
-    ".ui-shots/ci/growing/home@growing-1440~sidebar-folded-view.png",
-    ".ui-shots/ci/growing/home@growing-390~menu-open-view.png",
-    ".ui-shots/ci/growing/check@growing-1440-view.png",
-    ".ui-shots/ci/tour/learn@growing-1440-primary.png",
-    "41fe8f4 set: new/learn@new-1440-view.png",
-    "41fe8f4 set: growing/learn@growing-390-view.png",
+    ".ui-shots/ci/new/learn@new-390~started-view.png (2fbb811)",
+    ".ui-shots/ci/new/learn@new-390~hint-view.png (2fbb811)",
+    ".ui-shots/ci/new/learn@new-1440-view.png (2fbb811)",
+    ".ui-shots/ci/growing/learn@growing-1440-view.png (2fbb811)",
+    ".ui-shots/ci/growing/learn@growing-390~keyboard-focus-view.png (2fbb811)",
+    "41fe8f4 and 2f48963 sets: new/learn@new-390-view.png, new/learn@new-390~started-view.png, new/learn@new-390~started-full.png, new/learn@new-390~keyboard-focus-view.png, new/learn@new-1440-view.png, new/home@new-390~menu-open-view.png, new/home@new-1440~sidebar-folded-view.png, growing/learn@growing-390-view.png, growing/learn@growing-390~keyboard-focus-view.png, growing/learn@growing-1440-view.png, growing/home@growing-1440-view.png, growing/home@growing-1440~sidebar-folded-view.png, growing/home@growing-390~menu-open-view.png, growing/check@growing-1440-view.png, tour/learn@growing-1440-primary.png",
     "design/calibration/2026-12-17-painted-tree.webp",
     "design/calibration/2026-12-18-island-focused.webp",
     "design/calibration/2026-12-18-daybreak-skill-page.webp"
   ],
   "reportsRead": [
-    ".ui-shots/ci/new/report@new.md",
-    ".ui-shots/ci/growing/report@growing.md",
-    ".ui-shots/ci/tour/home@growing-1440.md, home@growing-390.md, learn@growing-1440.md, learn@growing-390.md, skills-read-sheet-music@growing-1440.md, skills-read-sheet-music@growing-390.md",
-    ".ui-shots/ci/growing/learn@growing-390.aria.yml",
-    "41fe8f4 set: new/report@new.md, growing/report@growing.md (same failures as 2f48963)"
+    "2fbb811 set: .ui-shots/ci/new/report@new.md and .ui-shots/ci/growing/report@growing.md (header 'Base http://localhost:3100'; all 20 route sections, every Failures line 'none')",
+    "2fbb811 set: .ui-shots/ci/tour/learn@growing-390.md and learn@growing-1440.md (input 'Write to the coach' now 'Focus ring: yes'; Start the check on Tab 5 and Tab 16)",
+    "2fbb811 set: .ui-shots/ci/new/learn@new-1440.aria.yml (the tab-order entry input \"INPUT\" is the first answer radio, named 'Space 2' in the tree; a report naming artefact, not an unnamed control)",
+    "41fe8f4 and 2f48963 sets: report@new.md, report@growing.md, tour/*.md, growing/learn@growing-390.aria.yml"
   ],
   "walkthrough": {
     "status": "passed",
-    "evidence": "Same brief as the first review: move between the app's places and start learning, as a new and a growing learner, at 1440 and 390. New learner, empty Learn at 390: a sprout, one question, the input centred, the two skills under it, each with its seed (new/learn@new-390-view.png). After picking a skill at 390 the input is docked at the foot, raised and rounded, with the help line and Walk me through it / Skip this one above it, and the worked example scrolls under it (new/learn@new-390~started-view.png). At 1440 with a problem open the input sits at the foot (about 12 px gap) and the problem scrolls under its fade (new/learn@new-1440-view.png, in both the 2f48963 and 41fe8f4 sets). Growing learner, short started conversation: the input now rests at the foot at 390 (y about 772 to 832 of 844) and at 1440 (about 828 to 888 of 900), with Start the check and Practise instead directly above it (growing/learn@growing-390-view.png, growing/learn@growing-1440-view.png). The keyboard tour reaches Start the check on Tab 5 at 390 and Tab 16 at 1440 (tour/learn@growing-*.md). The phone drawer opens over a scrim with only a Close button (home@growing-390~menu-open-view.png); the folded rail keeps the avatar at the foot (home@growing-1440~sidebar-folded-view.png). The places can be reached and learning started at both widths and by keyboard, and the input is now placed the same way every time."
+    "evidence": "Same brief as the first review: move between the app's places and start learning, as a new and a growing learner, at 1440 and 390. New learner, empty Learn at 390: a sprout, one question, the input centred, the two skills under it, each with its seed (new/learn@new-390-view.png). After picking a skill at 390 the input is docked at the foot, raised and rounded, with the help line and Walk me through it / Skip this one above it, and the worked example scrolls under it (new/learn@new-390~started-view.png). At 1440 with a problem open the input sits at the foot (about 12 px gap) and the problem scrolls under its fade (new/learn@new-1440-view.png, in both the 2f48963 and 41fe8f4 sets). Growing learner, short started conversation: the input now rests at the foot at 390 (y about 772 to 832 of 844) and at 1440 (about 828 to 888 of 900), with Start the check and Practise instead directly above it (growing/learn@growing-390-view.png, growing/learn@growing-1440-view.png). The keyboard tour reaches Start the check on Tab 5 at 390 and Tab 16 at 1440 (tour/learn@growing-*.md). The phone drawer opens over a scrim with only a Close button (home@growing-390~menu-open-view.png); the folded rail keeps the avatar at the foot (home@growing-1440~sidebar-folded-view.png). The places can be reached and learning started at both widths and by keyboard, and the input is now placed the same way every time. Re-checked on 2fbb811 (no product UI change): new learner at 390 after picking the first skill shows the worked example with the input docked and 'Walk me through it' / 'Skip this one' above it (new/learn@new-390~started-view.png); after 'Walk me through it' a 'Walk up from the bottom' step appears above the problem and the next move offered is 'Show me the answer' (new/learn@new-390~hint-view.png; the same step is visible at 1440 in new/learn@new-1440-view.png). Growing learner at 1440 unchanged (growing/learn@growing-1440-view.png)."
   },
   "dispositions": [
     {
@@ -48,8 +36,8 @@
     },
     {
       "id": "UX-2",
-      "status": "open",
-      "evidence": "Half fixed. scripts/ui-states.mjs now clicks '.coach-starts > button' and limits 'started' and 'hint' to the new learner, so 'started' captures at 390 (new/learn@new-390~started-view.png), and the docked input now has screen evidence at both widths (learn@new-1440-view.png shows it with a problem open, and both growing /learn screens show it). Still failing in report@new.md for 2f48963 and again for 41fe8f4: at 390 'hint' fails (locator.click timeout), because its second step looks for a button named 'Give me a hint', which does not exist in the app (at the 'Show me one first' level the moves are 'Walk me through it' and 'Skip this one', see the started screen); at 1440 'started' and 'hint' both fail because the shared new learner already has a problem open from the 390 run, so there is no '.coach-starts' to click. /learn is therefore red in every new-learner run. Next action: point the hint step at a move that exists (or set the support level first), and either give each width a fresh seed or limit the two mutating /learn states to 390 (maxWidth), then re-run the screens."
+      "status": "fixed",
+      "evidence": "Fixed on 2fbb811. Diff 41fe8f4..2fbb811: scripts/ui-states.mjs gives the /learn 'started' and 'hint' states maxWidth 1023 (phone width only) and the 'hint' step now presses 'Walk me through it', a move that exists at the new learner's 'Show me one first' level (seen as a button in new/learn@new-390~started-view.png). CI screens for 2fbb811 (commit 'UI screens for PR #25 at 2fbb81101db4...'): report@new.md '/learn @ 390px' lists the started and hint shots and reads 'Failures: none'; '/learn @ 1440px' reads 'Failures: none'; every other section of report@new.md and report@growing.md also reads 'Failures: none'. new/learn@new-390~started-view.png shows the docked input with the worked example; new/learn@new-390~hint-view.png shows the 'Walk up from the bottom' step and the next move 'Show me the answer', so the state captures what it is named for. Check runs on 2fbb811: UI screenshots for review success, Browser tests success. Caveats: 'hint' no longer picks a skill itself, so it relies on 'started' having run first on the same shared learner (if 'started' breaks, 'hint' fails with it); and the empty centred Learn page at 1440 is still not captured. The focus-check change in the same push is fair for the composer (UX-16 records why it cannot catch a regression)."
     },
     {
       "id": "DS-1",
@@ -126,6 +114,15 @@
       "observation": "Now that the dock rests at the foot, a short conversation leaves the coach's one line at the top, the choices at the foot, and the green stem running through 400 to 600 px of empty page between them (growing/learn@growing-390-view.png, growing/learn@growing-1440-view.png). The offer ('One check is ready') is far from the buttons that answer it.",
       "evidence": ".ui-shots/ci/growing/learn@growing-390-view.png, .ui-shots/ci/growing/learn@growing-1440-view.png",
       "nextAction": "End the stem at the last line of the thread instead of the dock, or let a short thread sit just above the dock (justify-content: flex-end on .coach-talk)."
+    },
+    {
+      "id": "UX-16",
+      "severity": "minor",
+      "heuristic": "Accessibility (WCAG 2.4.7 Focus Visible); review tooling",
+      "title": "The new focus check passes the Learn input because its form always has a shadow, not because the focus ring is drawn",
+      "observation": "2fbb811 counts a focused field as ringed when its nearest :focus-within form, label, group or search box has an outline or any box-shadow (scripts/ui-shot.mjs keyboardWalk, scripts/ui-keyboard-tour.mjs describeFocus). For the composer the correction is right today: .coach-say:focus-within draws a 3px var(--color-grow) outline (apps/web/app/coach.css line 71) and the input sets outline: none (line 72), so the ring is on the form. But .coach-say also has a resting box-shadow (coach.css line 61, the raised look), so drawn(box) is true whether or not the focus outline exists: deleting line 71 would still report 'Focus ring: yes'. The same holds for any field inside any form or label with a resting shadow, and for the element check itself on controls with a resting shadow. No CI still shows the composer focused, so the ring has not been seen.",
+      "evidence": "apps/web/app/coach.css lines 58-61 and 71-72; git diff 41fe8f4 2fbb811 -- scripts/ui-shot.mjs scripts/ui-keyboard-tour.mjs; .ui-shots/ci/tour/learn@growing-390.md (Tab 7 input 'Write to the coach', ring yes)",
+      "nextAction": "Count the ring only if it changes with focus: read the element's and the box's outline and box-shadow, blur, read again, and call it ringed only when an outline appears or the shadow differs; and add a keyboard-focus still with the Learn input focused (Tab 7 at 390 for the growing learner)."
     }
   ],
   "design": {
@@ -143,7 +140,7 @@
     },
     "function": {
       "score": 4,
-      "why": "The founder's named complaint is gone at both widths and tested in CI; the drawer is a real modal; Start the check is Tab 5 at 390. Not 5 because the open concept is not marked in Recent or the phone bar and the CI 'hint' state still fails."
+      "why": "The founder's named complaint is gone at both widths and tested in CI; the drawer is a real modal; Start the check is Tab 5 at 390; the CI Learn states now capture the start and the first help step. Not 5 because the open concept is not marked in Recent or the phone bar (UX-7)."
     },
     "weighted": 3.55,
     "calibration": "CAL-1, CAL-2, CAL-3, CAL-4",
@@ -173,7 +170,7 @@
     {
       "id": "S5",
       "status": "passed",
-      "evidence": "Centred: new/learn@new-390-view.png (sprout, one question, input centred, choices with seeds under it); at 1440 the CI set has no empty-state still because the 390 run mutated the shared learner, so the centred half at 1440 rests on the e2e test (input bottom in the upper 75% of a 1440 x 900 viewport) and the unchanged centred layout seen at 255c59f. Docked: new/learn@new-390~started-view.png and new/learn@new-1440-view.png with a problem open, growing/learn@growing-390-view.png and growing/learn@growing-1440-view.png on a short conversation; e2e/shell.spec.ts asserts a gap of at most 24 px under the dock at 390 and 1440, passed on 41fe8f4."
+      "evidence": "Centred: new/learn@new-390-view.png (sprout, one question, input centred, choices with seeds under it); at 1440 the CI set has no empty-state still because the 390 run mutated the shared learner, so the centred half at 1440 rests on the e2e test (input bottom in the upper 75% of a 1440 x 900 viewport) and the unchanged centred layout seen at 255c59f. Docked: new/learn@new-390~started-view.png and new/learn@new-1440-view.png with a problem open, growing/learn@growing-390-view.png and growing/learn@growing-1440-view.png on a short conversation; e2e/shell.spec.ts asserts a gap of at most 24 px under the dock at 390 and 1440, passed on 41fe8f4. On 2fbb811 the docked input is also seen after the first help step (new/learn@new-390~hint-view.png) and with the walk-through open at 1440 (new/learn@new-1440-view.png)."
     },
     {
       "id": "S6",
@@ -181,10 +178,11 @@
       "evidence": "Judged from code and e2e, not seen: the motion code (template.tsx page-enter, .reveal, coach-unfold, drawer slide, reduced-motion overrides) is unchanged since the first review, and e2e/shell.spec.ts's fade and reduced-motion test passed on 41fe8f4. Caveats in UX-14."
     }
   ],
-  "ci": "Check runs on 41fe8f4: Browser tests (layout, design audit, learning flows) success; Web types, unit tests, design lint and build success; UI screenshots for review success; API lint and tests success; Vercel Preview Comments success; Workflow and review records failure (it read only review.json and also asks for the lead's handoff fields: deliverable revision, lead's verification, results array, final review revision). On 2f48963 the browser tests had failed.",
+  "ci": "Check runs on 2fbb811: Browser tests (layout, design audit, learning flows) success; Web types, unit tests, design lint and build success; UI screenshots for review success; API lint and tests success; Vercel Preview Comments success; Code on main came through a pull request skipped; Workflow and review records failure (scripts/check-pr-records.mjs: the lead's handoff fields are missing (deliverable revision and lead's verification evidence, results array, final review revision), and UX-2 was still open in the record at 41fe8f4; this follow-up closes UX-2 but not the lead's fields).",
   "notVerified": [
     "No live browser or video; motion and repeated interaction not watched.",
-    "No CI still of the empty centred Learn page at 1440 on this revision (the shared seeded learner is mutated by the 390 run).",
+    "No CI still of the empty centred Learn page at 1440 (the 390 run still mutates the shared new learner).",
+    "No CI still of the Learn input focused; its :focus-within ring is judged from coach.css (UX-16).",
     "No screens between 390 and 1440, for the lapsed learner, or for /practice.",
     "The rail's keyboard-focus label and the drawer's focus wrap are judged from code and e2e, not seen.",
     "Full-page stitched captures (learn@new-390~started-full.png) show the sticky dock and phone bar mid-page; this is a capture artefact of sticky elements, not seen in the view shots."
