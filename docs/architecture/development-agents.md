@@ -5,7 +5,8 @@
 - **One lead with parallel specialists.** The lead uses the same domain skills as its specialists. Send scoped work as soon as it can progress independently.
 - **One role catalog across hosts.** Codex and Claude Code use the same role bodies and skills. The host loads its own registration format.
 - **Separate verification.** A reviewer who did not build the deliverable checks it against the original goal. Costly assumptions get an earlier review.
-- **Enforcement boundary.** Records in `.reviews/<task>/` are committed with the change. CI's `records` job runs the checkers on every pull request, and a pull request that changes learner-facing UI needs a passing record or a stated reason to skip. The host still controls dispatch and execution.
+- **Done is agreed before the build, by someone else.** For learner-facing work an acceptance writer records the scenarios and their stress set before the first product commit, and a breaker reviewer tries to break the running app, from a live browser or recorded video ([quality loop](../../.agents/skills/quality-loop/SKILL.md)).
+- **Enforcement boundary.** Records in `.reviews/<task>/` are committed with the change. CI's `records` job runs the checkers on every pull request, and a pull request that changes learner-facing UI needs a passing record or a stated reason to skip. A new task folder in such a pull request also needs `acceptance.json` committed before the first change under `apps/`. The host still controls dispatch and execution.
 - **Code reaches main through a pull request.** Docs-only changes may go straight to main. CI's `main-via-pr` job flags a direct push that changes code, because branch protection is not available on this GitHub plan.
 
 ## Roles and skills
@@ -21,6 +22,8 @@ The [role catalog](../../.agents/roles.json) maps each role to its required `ski
 | [Backend engineer](../../.claude/agents/backend-engineer.md) | [api-engineering](../../.agents/skills/api-engineering/SKILL.md) | API contract, migration or owned implementation with test evidence |
 | [Learning researcher](../../.claude/agents/learning-researcher.md) | [science-grounding](../../.claude/skills/science-grounding/SKILL.md); optional: [documentation-maintenance](../../.agents/skills/documentation-maintenance/SKILL.md) | Evidence and limits for a learning claim |
 | [Visual reviewer](../../.claude/agents/visual-reviewer.md) | [product-design](../../.agents/skills/product-design/SKILL.md), [review-work](../../.agents/skills/review-work/SKILL.md) | Independent check of the rendered learner task |
+| [Breaker](../../.claude/agents/breaker.md) | [review-work](../../.agents/skills/review-work/SKILL.md), [product-design](../../.agents/skills/product-design/SKILL.md); optional: [quality-loop](../../.agents/skills/quality-loop/SKILL.md) | A review of the live app or its recorded video, done twice, back and forth, after Back and reload; blocked without a live run |
+| [Acceptance writer](../../.claude/agents/acceptance-writer.md) | [quality-loop](../../.agents/skills/quality-loop/SKILL.md); optional: [product-design](../../.agents/skills/product-design/SKILL.md) | `acceptance.json`: Given/When/Then scenarios with the stress set, committed before the build; never the lead |
 | [Independent reviewer](../../.claude/agents/independent-reviewer.md) | [review-work](../../.agents/skills/review-work/SKILL.md); optional: [documentation-maintenance](../../.agents/skills/documentation-maintenance/SKILL.md) | Independent check of an assumption, source, test, or deliverable |
 
 Host documentation describes [Codex project subagents](https://developers.openai.com/codex/subagents) and [Claude Code subagents](https://code.claude.com/docs/en/sub-agents).
@@ -37,9 +40,9 @@ Keep one folder per substantive task under `.reviews/` and commit it with the ch
 
 | Command | Input and required result |
 | --- | --- |
-| `node scripts/agent-workflow.mjs plan <folder>` | A goal, success condition, the testable behaviours that make it done, lead, reviewer role and scoped branch assignments in `plan.json`. Give a reason if no branch can run independently. |
+| `node scripts/agent-workflow.mjs plan <folder>` | A goal, success condition, the testable behaviours that make it done, lead, reviewer role and scoped branch assignments in `plan.json`. Give a reason if no branch can run independently. If `acceptance.json` is present, it is checked too: written by the acceptance writer, not the lead, with the stress set on every scenario. |
 | `node scripts/agent-workflow.mjs build <folder>` | The plan is valid. For consequential work, a separate reviewer records that the riskiest assumption was reviewed and work can proceed in `early.json`. Run before committing to that approach. |
-| `node scripts/agent-workflow.mjs handoff <folder>` | The plan and early review pass, every planned specialist returned evidence, the lead verified the result, and an independent reviewer checked the same final revision, passed every planned behaviour with evidence, and left no unresolved serious finding. |
+| `node scripts/agent-workflow.mjs handoff <folder>` | The plan and early review pass, every planned specialist returned evidence, the lead verified the result, and an independent reviewer checked the same final revision, passed every planned behaviour with evidence, and left no unresolved serious finding. Every acceptance scenario needs a passing result too, and a review of the running UI needs `live` evidence. |
 
 A substantive plan can start like this:
 

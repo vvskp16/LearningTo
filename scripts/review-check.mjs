@@ -32,6 +32,22 @@ export function checkDesign(design) {
   return problems;
 }
 
+// A review of the running UI must come from a live run (.claude/agents/breaker.md): the reviewer's own browser, the
+// CI recordings of the break journeys, or the preview. Stills cannot show text piling up or a page with no transition.
+export const LIVE_SOURCES = ["local-browser", "ci-recording", "preview"];
+
+export function checkLive(review, followup) {
+  const role = review?.reviewer?.role;
+  const needs = role === "breaker" || (role === "visual-reviewer" && review.walkthrough !== undefined);
+  if (!needs) return [];
+  const latest = followup?.live ?? review.live;
+  const check = followup?.verification ?? followup?.walkthrough ?? review.verification ?? review.walkthrough;
+  if (check?.status === "passed" && (!LIVE_SOURCES.includes(latest?.source) || !text(latest?.evidence))) {
+    return [`A review without a live browser run or recorded video is blocked, not passed: record live.source (${LIVE_SOURCES.join(", ")}) and live.evidence.`];
+  }
+  return [];
+}
+
 export function checkReview(review, followup) {
   const problems = [];
   if (!Array.isArray(review?.findings)) return ["Review must contain a findings array."];
@@ -55,6 +71,8 @@ export function checkReview(review, followup) {
   const fullUiReview = review.reviewer?.role === "visual-reviewer" && review.walkthrough !== undefined;
   const latestDesign = followup?.design ?? review.design;
   if (fullUiReview || latestDesign !== undefined) problems.push(...checkDesign(latestDesign));
+
+  problems.push(...checkLive(review, followup));
 
   const dispositions = new Map();
   for (const entry of followup?.dispositions ?? []) {

@@ -39,6 +39,7 @@ test("a full visual review needs a design score", () => {
   const review = {
     reviewer: { id: "rev", role: "visual-reviewer" },
     walkthrough: { status: "passed", evidence: "review.md" },
+    live: { source: "ci-recording", evidence: "break/learn-help-1440.webm" },
     findings: [],
   };
   assert.match(checkReview(review).join("\n"), /needs a design score/);
@@ -52,6 +53,7 @@ test("design below the floor or the weighted bar fails, and a passing follow-up 
   const review = {
     reviewer: { id: "rev", role: "visual-reviewer" },
     walkthrough: { status: "passed", evidence: "review.md" },
+    live: { source: "local-browser", evidence: "trace.zip" },
     findings: [],
     design: score(3, 3, 3, 3),
   };
@@ -67,4 +69,17 @@ test("scores must be whole numbers with reasons and named calibration examples",
   const problems = checkDesign(design).join("\n");
   assert.match(problems, /craft needs a whole-number score/);
   assert.match(problems, /calibration examples/);
+});
+
+test("a review of the running UI from stills alone is blocked, not passed", () => {
+  const review = {
+    reviewer: { id: "rev", role: "visual-reviewer" },
+    walkthrough: { status: "passed", evidence: "review.md" },
+    findings: [],
+    design: score(4, 4, 4, 4),
+  };
+  assert.match(checkReview(review).join("\n"), /live browser run or recorded video/);
+  assert.deepEqual(checkReview({ ...review, walkthrough: { status: "blocked", evidence: "no browser" } }).filter((p) => /live/.test(p)), []);
+  assert.match(checkReview({ ...review, live: { source: "screenshots", evidence: "a.png" } }).join("\n"), /live browser run/);
+  assert.deepEqual(checkReview({ ...review, live: { source: "preview", evidence: "trace.zip" } }), []);
 });
