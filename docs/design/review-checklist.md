@@ -10,6 +10,7 @@ Status: active. Used by the visual-reviewer agent and by anyone reviewing a Lear
 - **Report by severity.** Surface the task outcome and serious findings first. Give each issue one ID, reproducible evidence, learner impact and a concrete next action.
 - **Close the review.** Keep the reviewer's findings in the review record. A failed walkthrough or an unresolved Blocker or Major keeps the result open.
 - **A screen with a target image must match it.** Below the target's minimum score, or below an 85% estimate by eye, is a Blocker.
+- **Score the design, calibrated to the founder.** A full review scores design quality, originality, craft and function from 1 to 5 after reading the [calibration examples](../../design/calibration/README.md). Below 3 on any one, or below 3.5 weighted, is not ready. See [Design score](#design-score).
 
 ## How to run a review
 
@@ -83,6 +84,40 @@ Either below its bar is a Blocker. Report the number in the verdict line, for ex
 **Generic patterns to question** (from the frontend-design skill)
 - Middle-dot meta strings, ALL-CAPS monospace eyebrow labels, arrows appended to buttons, identical rounded cards for everything, gradient washes as decoration. Keep one only if the spec gives it a job.
 
+## Design score
+
+A clean checklist can still describe a dull or generic screen. For a full review (a redesign, or a change to the learner's main task), score the rendered screens on four criteria after the walkthrough and the heuristics.
+
+**Why.** Anthropic's harness-design work found that a separate evaluator grading named criteria, with design quality and originality weighted above craft and function, pushed generated interfaces away from generic defaults, and that hard thresholds made "done" mean something ([Harness design for long-running apps](https://www.anthropic.com/engineering/harness-design-long-running-apps)). Their frontend skill post names the defaults to avoid ([Improving frontend design through Skills](https://claude.com/blog/improving-frontend-design-through-skills)).
+
+1. **Read the calibration first.** Open every image in [`design/calibration/examples.json`](../../design/calibration/examples.json) with the founder's verdict and lesson. Name the examples you read in `design.calibration`.
+2. **Score each criterion 1 to 5 with one reason.**
+
+| Criterion | Weight | 5 looks like | 1 looks like |
+| --- | --- | --- | --- |
+| `quality`: one coherent whole with its own mood | 35% | The screen feels like one place; the plants and the one action lead; it feels alive where the spec calls for life. | Pieces fitted one by one (CAL-1), or chrome louder than the content (CAL-4). |
+| `originality`: deliberate choices, not defaults | 25% | Choices you can only explain by this product's idea of growth and earned progress. | A template layout, identical rounded cards for everything, the generic patterns listed above. |
+| `craft`: type, spacing, colour, alignment | 20% | Shared edges, the type scale, tokens, contrast and states all hold at every width. | Misaligned edges, arbitrary sizes, cramped or floating labels. |
+| `function`: the learner understands and finishes the task | 20% | The first action is found in five seconds, the task finishes at 390 px and by keyboard, words never restate the picture. | The walkthrough fails, or the words mislead about progress (CAL-3's Majors). |
+
+3. **Apply the bar.** Weighted score = 0.35 × quality + 0.25 × originality + 0.2 × craft + 0.2 × function. Any criterion below 3, or a weighted score below 3.5, is a Major and the verdict cannot be Ready. Say the numbers in the verdict line, for example "Needs changes: design 3.2 (quality 3, originality 2)".
+4. **Predict the founder.** Add one line: would the founder pass this screen, judging by the calibration examples, and why. After his verdict, log both in [`agreement.md`](../../design/calibration/agreement.md).
+
+Record the score in `review.json` (and a new one in `followup.json` after fixes):
+
+```json
+"design": {
+  "quality": { "score": 4, "why": "One paper world; the planet is the one rich thing." },
+  "originality": { "score": 4, "why": "Growth stages carry the progress; no generic cards." },
+  "craft": { "score": 3, "why": "Card edges drift 8 px from the header at 1440." },
+  "function": { "score": 4, "why": "Found Plant in two seconds; finished at 390 px." },
+  "calibration": "CAL-1, CAL-2, CAL-3, CAL-4",
+  "founderPrediction": "Pass: calm and alive like CAL-2, no chrome competing like CAL-4."
+}
+```
+
+`node scripts/review-check.mjs` rejects a full visual review (reviewer role `visual-reviewer` with a `walkthrough`) without a score, with a criterion below 3, or with a weighted score below 3.5.
+
 ## Heuristic review (Nielsen's 10, required for every screen)
 
 Machines cannot judge whether a screen explains itself. Before a screen is called done, the reviewer walks it at 1440 and 390 px against these ten heuristics and lists every breach in the report format below. The plant life cycle is the product's shared language, so most of these come down to one rule: **let the picture carry the meaning, and say each fact once.**
@@ -104,14 +139,14 @@ Severity: **Blocker** stops the main task or misleads about progress. **Major** 
 
 ## Report format
 
-Use the [review brief](../../.claude/skills/ui-design-loop/SKILL.md#review-brief) for the starting conditions. Return a short summary to the lead. Save the detailed work beside the captures in `.ui-shots/<task>/`. The lead should be able to act using the summary and open evidence only when needed.
+Use the [review brief](../../.claude/skills/ui-design-loop/SKILL.md#review-brief) for the starting conditions. Return a short summary to the lead. Keep screenshots in `.ui-shots/<task>/` (not committed) and save the brief, `review.md`, `review.json` and `followup.json` in `.reviews/<task>/`, which is committed with the change so CI and the next agent can check it. The lead should be able to act using the summary and open evidence only when needed.
 
 - Give the verdict, the observed first action, and the main task outcome.
 - List every Blocker and Major once. Group repeated symptoms and keep polish in a short separate note.
 - For each finding include the route, viewport, learner state, steps, impact, next action and evidence. Use the heuristic number where it applies.
 - Link the mechanical report, note any gaps, and include the two target match numbers when applicable.
 
-Record the walkthrough and findings in `review.json` before the lead changes the implementation. Use lower-case severity values. An empty findings list is valid for a passed walkthrough.
+Record the walkthrough, findings and design score in `review.json` before the lead changes the implementation. Include `reviewer` with `id` and `role`, and the `revision` inspected. Use lower-case severity values. An empty findings list is valid for a passed walkthrough.
 
 ```json
 {
@@ -152,4 +187,4 @@ The lead investigates each serious finding and owns the decision. After a fix, t
 }
 ```
 
-Run `node scripts/review-check.mjs .ui-shots/<task>/review.json .ui-shots/<task>/followup.json`. The equivalent `ui-review-check.mjs` command remains available. Omit the follow-up path when the first walkthrough passed and there are no serious findings. The check validates the written record and requires evidence for a passing walkthrough and every confirmed `fixed` or `withdrawn` disposition. The role of the check is to surface missing records. Read the linked evidence and run the product checks to establish what actually happened.
+Run `node scripts/review-check.mjs .reviews/<task>/review.json .reviews/<task>/followup.json`. The equivalent `ui-review-check.mjs` command remains available. Omit the follow-up path when the first walkthrough passed and there are no serious findings. The check validates the written record and requires evidence for a passing walkthrough and every confirmed `fixed` or `withdrawn` disposition. The role of the check is to surface missing records. Read the linked evidence and run the product checks to establish what actually happened.

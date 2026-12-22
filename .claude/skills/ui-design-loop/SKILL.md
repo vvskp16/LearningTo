@@ -13,6 +13,8 @@ description: Orchestrate any LearningTo UI work in apps/web or design/samples - 
 - **Use the skill and an independent reviewer.** The lead defines and tests the learner's task. A separate reviewer tests the rendered result for redesigns and changes to the learner's main task.
 - **Keep handoffs short.** Share the learner's goal, start state, success condition, routes and evidence. Record a disposition for each Blocker and Major before handing off.
 - **A target image is a file in the repo, and the build is scored against it.** Targets live in [`design/reference/`](../../../design/reference/README.md). A screen built to a target is not done below its minimum score in `scripts/ui-target-check.mjs`, whatever the checklist says.
+- **Score the design against the founder's taste.** The reviewer reads [`design/calibration/`](../../../design/calibration/README.md) and scores quality, originality, craft and function. A screen below the [design bar](../../../docs/design/review-checklist.md#design-score) is not ready, however clean the checklist is.
+- **Review in a real browser.** A static render is not a review. Where no local browser runs (cloud sessions), use the CI `screens` artifact or the preview, as the [visual reviewer](../../agents/visual-reviewer.md#getting-a-real-browser) explains.
 - **Use a separate reviewer in the current runtime.** Use the configured role where available. Pass its instructions to a separate reviewer when the runtime cannot load that role directly.
 
 ## Choose the track
@@ -27,7 +29,7 @@ Classify by learner impact. A change to discovery, the first action, task sequen
 
 ## Review brief
 
-Keep a short brief in the current task's review folder under `.ui-shots/`. Give the reviewer:
+Keep a short brief in the current task's review folder, `.reviews/<task>/` (committed with the change; screenshots stay in `.ui-shots/`, which is not). Give the reviewer:
 
 - The learner and the situation they are in.
 - Their task in their own words, the starting route and state, and the observable result they should reach.

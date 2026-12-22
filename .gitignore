@@ -224,4 +224,10 @@ __marimo__/
 
 # UI screenshots from scripts/ui-shot.mjs
 .ui-shots/
-.reviews/
+# Workflow and review records (.reviews/<task>/) are committed with the change so CI and other agents can check them.
+# Keep screenshots out of them: link .ui-shots/ or the CI screens artifact instead.
+.reviews/**/*.png
+.reviews/**/*.webp
+
+# Coach eval runs and exported conversations hold learner text: keep them out of git
+apps/api/evals/out/

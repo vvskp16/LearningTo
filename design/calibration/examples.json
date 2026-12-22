@@ -1,0 +1,41 @@
+{
+  "about": "Founder verdicts on real LearningTo screens. The visual reviewer reads these before scoring a screen, and predicts pass or fail the way the founder would. Labels are binary on purpose: a pass or fail with the founder's reason is easier to keep consistent than a score. Add an example each time the founder gives a verdict on a reviewed screen (see agreement.md).",
+  "examples": [
+    {
+      "id": "CAL-1",
+      "date": "2026-12-17",
+      "screen": "/tree, painted trunk (PR #15). Right half of the image; the left half is the mockup it was built to match.",
+      "image": "design/calibration/2026-12-17-painted-tree.webp",
+      "verdict": "fail",
+      "founderWords": "nope, I am not satisfied at all, this is like patch work, the main tree looks ugly and focus tree looks dead(still) no life in UX",
+      "lesson": "A screen can score 68 of 80 on pixel similarity and still fail. Pieces fitted one by one to raise a number read as patchwork. A still scene reads as dead: life and motion are part of design quality here."
+    },
+    {
+      "id": "CAL-2",
+      "date": "2026-12-18",
+      "screen": "Home, island planet, one island in focus (commit b858aec). Right half of the image is what shipped; the left half is the version before.",
+      "image": "design/calibration/2026-12-18-island-focused.webp",
+      "verdict": "pass",
+      "founderWords": "Merge and go live",
+      "lesson": "Passed after the founder's round of critique: plants in proportion to each other and the land, slow fish and birds, globe flights between islands instead of sudden switches, minimal text with the plant stage doing the work. One art style, alive, and the picture carries the meaning."
+    },
+    {
+      "id": "CAL-3",
+      "date": "2026-12-18",
+      "screen": "Skill page in the Daybreak look (/skills/read-sheet-music, 1440 px), before the wording fixes.",
+      "image": "design/calibration/2026-12-18-daybreak-skill-page.webp",
+      "verdict": "pass after fixes",
+      "founderWords": "\"Fix the Majors\", then, after the fixes: \"Push to main\"",
+      "lesson": "The calm paper look and topic cards passed. The heuristic review still found Majors in the words (\"Not ready yet\" for an unplanted skill, three taps to start). A good look does not excuse unclear words; score function separately."
+    },
+    {
+      "id": "CAL-4",
+      "date": "2026-12-18",
+      "screen": "Every page in the night look: deep-teal header band, dark home. No image kept.",
+      "image": null,
+      "verdict": "fail",
+      "founderWords": "Paraphrased in the design spec's decision table: the dark header and home dominated the UI and the colours; asked for a cleaner, calmer, more creative look.",
+      "lesson": "Chrome that is louder than the content fails, however consistent it is. The plants and the one primary action should lead."
+    }
+  ]
+}

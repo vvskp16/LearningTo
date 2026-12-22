@@ -5,7 +5,8 @@
 - **One lead with parallel specialists.** The lead uses the same domain skills as its specialists. Send scoped work as soon as it can progress independently.
 - **One role catalog across hosts.** Codex and Claude Code use the same role bodies and skills. The host loads its own registration format.
 - **Separate verification.** A reviewer who did not build the deliverable checks it against the original goal. Costly assumptions get an earlier review.
-- **Enforcement boundary.** The shared checker rejects incomplete records when invoked. The host controls actual dispatch and execution.
+- **Enforcement boundary.** Records in `.reviews/<task>/` are committed with the change. CI's `records` job runs the checkers on every pull request, and a pull request that changes learner-facing UI needs a passing record or a stated reason to skip. The host still controls dispatch and execution.
+- **Code reaches main through a pull request.** Docs-only changes may go straight to main. CI's `main-via-pr` job flags a direct push that changes code, because branch protection is not available on this GitHub plan.
 
 ## Roles and skills
 
@@ -32,7 +33,7 @@ The lead receives the recommendation, highest-impact findings, and evidence link
 
 ## Check the workflow record
 
-Keep one folder per substantive task under `.reviews/`. The lead uses three checks:
+Keep one folder per substantive task under `.reviews/` and commit it with the change, without screenshots (link `.ui-shots/` or the CI `screens` artifact). Committed records let CI check them and let an agent on another machine, Codex or Claude Code, see what was planned and reviewed. The lead uses three checks:
 
 | Command | Input and required result |
 | --- | --- |
@@ -94,7 +95,9 @@ Use the existing [review record](../../.agents/skills/review-work/SKILL.md#revie
 ## What the host enforces
 
 - **Repository instructions** define the default working path. Codex and Claude Code decide when and how to call their tools under the active host policies.
-- **The workflow checker** deterministically rejects incomplete or inconsistent records when called. CI tests its behavior. The checker consumes agent reports, so a passing exit is evidence of record completeness.
+- **The workflow checker** deterministically rejects incomplete or inconsistent records. CI tests its behavior and runs it on the records each pull request adds (`scripts/check-pr-records.mjs`). The checker consumes agent reports, so a passing exit is evidence of record completeness, not of quality.
+- **The Stop hook** (`scripts/hooks/ui-review-gate.sh`) asks a Claude Code session once for screenshots when UI files changed after the last capture.
+- **CI on main** flags code that reached main without a pull request (`main-via-pr`). It cannot stop the push; it makes it visible.
 - **Enforced orchestration** requires a host hook, CI check or runner that owns the relevant boundary. For control over dispatch, overlap and stage order, that runner must start the workers, keep execution events and gate the next stage or publication. This repository currently uses host delegation and local checks. It contains no LangGraph or equivalent multi-agent runtime.
 
 These instructions govern development work. The [in-app learning architecture](interactive-learning-architecture.md) covers the teacher, exercises, scoring, and progress separately.

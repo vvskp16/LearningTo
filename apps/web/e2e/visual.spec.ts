@@ -7,7 +7,8 @@ import { expect, test } from "@playwright/test";
 // Baselines are rendered by this Linux container's Chromium; another OS will render fonts differently.
 
 const screens: { name: string; path: string; heading: string }[] = [
-  // Every page moved to the night world on 2026-12-18; screens come back here once that design is approved.
+  // No approved baselines since the island planet and Daybreak look replaced the old screens on 2026-12-18.
+  // Add a screen back once the founder approves its look (docs/design/design-system.md, Approved references).
   // Example: { name: "check-empty", path: "/check", heading: "You haven't planted a skill yet" },
 ];
 const widths = [390, 1280];

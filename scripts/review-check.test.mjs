@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkReview } from "./review-check.mjs";
+import { checkDesign, checkReview } from "./review-check.mjs";
 
 test("accepts a verified non-UI deliverable with no serious findings", () => {
   const review = { verification: { status: "passed", evidence: "source-check.md" }, findings: [] };
@@ -25,4 +25,46 @@ test("does not accept conflicting verification fields", () => {
     findings: [],
   };
   assert.match(checkReview(review).join("\n"), /either verification or walkthrough/);
+});
+
+const score = (quality, originality, craft, fn) => ({
+  quality: { score: quality, why: "one mood across the page" },
+  originality: { score: originality, why: "not a template layout" },
+  craft: { score: craft, why: "aligned to the grid" },
+  function: { score: fn, why: "first action found in five seconds" },
+  calibration: "CAL-1, CAL-2, CAL-3",
+});
+
+test("a full visual review needs a design score", () => {
+  const review = {
+    reviewer: { id: "rev", role: "visual-reviewer" },
+    walkthrough: { status: "passed", evidence: "review.md" },
+    findings: [],
+  };
+  assert.match(checkReview(review).join("\n"), /needs a design score/);
+  review.design = score(4, 4, 4, 4);
+  assert.deepEqual(checkReview(review), []);
+});
+
+test("design below the floor or the weighted bar fails, and a passing follow-up score clears it", () => {
+  assert.match(checkDesign(score(4, 2, 5, 5)).join("\n"), /originality scored 2/);
+  assert.match(checkDesign(score(3, 3, 4, 4)).join("\n"), /below the bar of 3.5/);
+  const review = {
+    reviewer: { id: "rev", role: "visual-reviewer" },
+    walkthrough: { status: "passed", evidence: "review.md" },
+    findings: [],
+    design: score(3, 3, 3, 3),
+  };
+  assert.notDeepEqual(checkReview(review), []);
+  const followup = { walkthrough: { status: "passed", evidence: "retest.md" }, dispositions: [], design: score(4, 4, 3, 4) };
+  assert.deepEqual(checkReview(review, followup), []);
+});
+
+test("scores must be whole numbers with reasons and named calibration examples", () => {
+  const design = score(4, 4, 4, 4);
+  design.craft = { score: 4.5, why: "" };
+  delete design.calibration;
+  const problems = checkDesign(design).join("\n");
+  assert.match(problems, /craft needs a whole-number score/);
+  assert.match(problems, /calibration examples/);
 });

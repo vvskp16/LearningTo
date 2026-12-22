@@ -1,6 +1,6 @@
 # LearningTo design system
 
-Status: living specification, v0.1. Approved items describe what the app does today and should keep. Proposed items await the founder's approval. Date: 2026-12-14.
+Status: living specification, v0.1. Approved items describe what the app does today and should keep. Proposed items await the founder's approval. Date: 2026-12-14, brought in line with the shipped app on 2026-12-22 (island planet home, Daybreak look).
 
 ## At a glance
 
@@ -9,11 +9,12 @@ Status: living specification, v0.1. Approved items describe what the app does to
 - **Feel.** Calm, competent and honest. Progress is earned, a lapse is forgiven, and nothing pressures the learner to keep a streak.
 - **Keep.** Plant illustrations that encode real learning state, one primary action per screen (leaf green since the Daybreak look), a separate help colour, Fraunces for display with IBM Plex Sans, the focus ring, and reduced-motion support.
 - **Improve (proposed).** One page width and canvas colour, a fixed type scale with 16 px body text, three radii and three elevations, disabled states that do not rely on opacity, and retiring generic treatments (monospace caps eyebrows, middle-dot strings, arrow-suffixed buttons).
-- **Home is Today (approved).** One `AppHeader`, then today's mission beside the rotating 3D tree, which shows one earned stage per planted concept. The mission is the page's h1 and holds its only saffron action, chosen from the learner's state (`lib/home/mission.ts`); a concept whose last check missed is offered for relearning first. The hero holds the page's only tree, with a ring on markers whose check is ready. Progress (the action card, progress by area with a link to `/tree`, next checks) and skill beds follow. The catalog map and List view live at `/tree`. See [Home: Today](#home-today-approved-2026-12-14).
+- **Home is the island planet (approved 2026-12-18).** `/` is "Your garden": a globe of skill islands where plants show each concept's earned stage, with today's task and next checks beside it. `/tree` redirects there. The Today page, its 3D tree, the night look and the saffron action are retired: their sections below are kept for history and no longer bind. See [Home: the island planet](#home-the-island-planet-approved-2026-12-18).
+- **Daybreak look (approved 2026-12-18).** Warm paper pages, white cards, leaf green (`--color-action` in `app/world.css`) for the one primary action, Fraunces display type, a header with no band. Where an older rule below says saffron, read leaf green.
 - **Learn is the core screen (implemented for review).** One conversation holds problems, help and checks. Its rules are in [Learn: the adaptive conversation](2026-12-learn-chat.md).
 - **One stage vocabulary (approved).** Every screen takes stage words from `apps/web/lib/plant/stage-words.ts`: a picture name plus what it proves. See [Stage vocabulary](#stage-vocabulary-approved-2026-12-16).
-- **Known defects.** Several labels are 11–12 px. Fixed 2026-12-16: the skill tree (`/tree`) now uses the header's 72rem container and the app's one canvas colour.
-- **References.** For maintenance, the running app plus the approved baselines in `apps/web/e2e/visual.spec.ts-snapshots/`. Farm, orchard and valley studies are historical and are not design references.
+- **Known defects.** Several labels are 11–12 px.
+- **References.** For maintenance, the running app, captured in a real browser (`scripts/ui-shot.mjs`, or CI's `screens` artifact on a pull request). There are no approved visual baselines since 2026-12-18. The founder's verdicts on real screens are in [`design/calibration/`](../../design/calibration/README.md). Farm, orchard, valley and tree studies are historical and are not design references.
 
 ## How to use this spec
 
@@ -209,7 +210,7 @@ What the tests refuse:
 - `AppHeader`: a quiet line on the page paper, no band: sprout mark, "LearningTo" in Fraunces, Home and How skills grow as plain links with a small green dot under the current one (`.app-bar` in app/world.css). Every page uses the Daybreak tokens in `.world`; plants use the journal look everywhere. The night look and the Day/Night switch were retired on 2026-12-18.
 - Breadcrumbs.
 - `lib/ui.ts` buttons:
-  - `primary`: saffron, one per screen.
+  - `primary`: leaf green in the Daybreak look (`--color-action`), one per screen. The saffron value in `globals.css` is the retired default that `.world` overrides.
   - `secondary`.
   - `help`.
   - `quiet` (text).
@@ -228,7 +229,20 @@ What the tests refuse:
 **Proposed.**
 - **P9. Disabled controls stop using opacity alone.** They use `sunk` fill, `rule` border and `ink-3` text. "Check answer" at 45 % saffron still reads as an active button.
 
-## Home: Today (approved 2026-12-14)
+## Home: the island planet (approved 2026-12-18)
+
+The founder chose the island planet on 2026-12-17 and approved it with "Merge and go live" on 2026-12-18 (PR #16). One home followed the same day (PR #17). Code: `apps/web/app/page.tsx`, `components/tree/SkillTreeHome.tsx`, `components/planet/`, `lib/planet/`.
+
+- **One home.** `/` is the page; its h1 is "Your garden". `/tree` redirects to `/`, keeping `?at=`. The main nav is Learn, Your garden and How skills grow.
+- **The planet.** One island per area, sized by its concept count, on a globe that turns slowly and can be dragged. Selecting an island flies the globe to it; moves between islands go through the turning globe, never a sudden switch. A Map and list toggle offers the same places as a list.
+- **Plants carry the state.** Each concept is a plant on its island's footpath, drawn at its earned stage with the stage vocabulary below. Words stay minimal: names, plus a need bubble (water, grow, plant) where the plant alone cannot say it. Before the first planting, an example garden shows every stage and says so.
+- **Life, gently.** Plants sway in the breeze and draw themselves in when they grow; slow fish and birds appear near the focused island. Reduced motion stops all of it.
+- **Beside the planet.** A side pane holds the first session (Plant on each skill card) for a new learner, otherwise today's task (h2 "Up next", "You’re caught up" or checks ready, with one action) and next checks.
+- **Why.** The founder judged the painted tree "patch work" that looked "dead" (calibration example CAL-1) and asked for 10 to 15 areas; one tree could not hold that many without crowding, while islands scale and keep plants on open ground ([calibration examples](../../design/calibration/examples.json)).
+
+## Home: Today (superseded 2026-12-18)
+
+Kept for history. The island planet replaced this page on 2026-12-18; the rules in this section, the 3D tree and the `/tree` map rules no longer bind. Parts still in use say so in their own sections (stage vocabulary, checks, accessibility).
 
 The founder approved a mix of pilot directions B and C ([pilot directions](../../design/samples/pilot-home/README.md)). Code: `apps/web/components/home/`, helpers in `apps/web/lib/home/today.ts`.
 
@@ -366,7 +380,8 @@ A new page needs nothing extra: the audit finds it. A page with a `[param]` need
 ## Approved references
 
 - **The running app.** Capture it with `scripts/review-stack.sh` and `scripts/ui-shot.mjs --seed=growing`.
-- **Approved visual baselines.** `apps/web/e2e/visual.spec.ts-snapshots/` (Today and the tree for a new learner, the garden and the empty check, at 390 and 1280 px).
+- **Visual baselines.** None approved since 2026-12-18 (`apps/web/e2e/visual.spec.ts` lists no screens). Add screens back once the founder approves their look.
+- **Founder calibration.** [`design/calibration/examples.json`](../../design/calibration/examples.json): real screens with his pass or fail and reason, read by the visual reviewer before scoring.
 - **Recall-cycle flow.** [`design/samples/recall-cycle.html`](../../design/samples/recall-cycle.html) for the order of steps, not for visual style.
 - **Historical, not references.**
   - [`design/samples/field.html`](../../design/samples/field.html)
@@ -380,8 +395,10 @@ A new page needs nothing extra: the audit finds it. A page with a `[param]` need
 
 | Date | Decision | Status | Rationale |
 | --- | --- | --- | --- |
+| 2026-12-22 | Spec brought in line with the shipped app: At a glance, Home and references describe the island planet and Daybreak; Today, the 3D tree, saffron and the old visual baselines are marked superseded | Approved (founder asked for the fix) | The summary still called the retired Today page approved, and agents are told approved rules bind, so they were being held to a design the founder dropped. |
 | 2026-12-22 | Learner map and recall nudges: nudge never force (Recall, Pause, Remove), a gauge by default with the two maps on tap, a layered AI map of 3 to 5 top blocks, guided map building, and recall aimed at the misconception. See [Agreed product decisions](#agreed-product-decisions-2026-12-22) | Approved (founder), not built | Founder review of the [two-map research](https://claude.ai/artifact/5ucdU1xj99yAdM8KX6Yq7Q). |
 | 2026-12-21 | Learn: one conversation with the live problem held by the input, a visible and overridable help setting, folded checks and a stem that marks finished problems. The UI loop now lets a combined design-and-build request proceed without a separate approval stop | Implemented for review | Founder asked for research, design and build of the core chat, and to refactor rules that block good design. [Directions compared](2026-12-learn-chat.md#directions-compared) |
+| 2026-12-18 | Island planet home: one island per area on a turning globe, plants at their earned stage on each island, globe flights between islands, minimal words, an example garden before the first planting; `/` is "Your garden" and `/tree` redirects to it (One home, PR #17) | Approved (founder: "Merge and go live", PR #16) | The painted tree read as patchwork and lifeless (calibration example CAL-1) and could not hold 10 to 15 areas. The Today page and its 3D tree are superseded. |
 | 2026-12-18 | Layout standard: one 80rem page container and gutter for the header and every page, one card with one padding, and source and browser tests that fail when a page breaks them | Implemented for review | Founder review: tabs changed width, the header resized between pages, and card padding was missing in places; asked for a written standard and tests for these basics. |
 | 2026-12-18 | Daybreak: retire the night look. Warm paper pages (#f6f2ea), white cards with a hairline and soft shadow, leaf green for the one primary action, Fraunces display type, a header with no band, and the planet window without frames or stars so the blue globe is the one rich thing on the page | Implemented for review | Founder review: the dark header and home dominated the UI and the colours; asked for a cleaner, calmer, more creative look. |
 | 2026-12-16 | Tree look matched to the founder's target image (`design/samples/tree-look/`): on Today and `/tree`, a smooth warm-brown tapered tree with few opaque, muted leaves drawn behind the wood; stage plants as gradient art (`components/tree/PlantArt.tsx`) sized about 70 px at 1280; a white name plus one stage-coloured line ("Blossom · Recalled") beside each plant, going name-only or hidden rather than drifting; area names that yield to labels; a thin warm-to-cyan lit path from the trunk to the selected plant; a teal halo and ring on the selected plant; glass card, controls bar and (on `/tree`) a mini-map. On phones `/tree` opens a non-modal peek sheet that expands with More. This supersedes the bark fissures in the 2026-12-15 realistic-wood rule and the "no glow" note on the glyph set: a static glow on the path and halo is allowed, with no animation loops or particles | Approved (founder) | The founder judged the first build far from the target and asked to fix the look itself, then set leaf density: "keep only few leaves ... opaque, just stay in background giving full tree feeling". Our stage words, "Needs X first" (no padlocks) and "Faded" (not Wilted) stay; no %, Mastered or streaks. |
