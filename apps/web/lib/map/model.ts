@@ -7,8 +7,8 @@
  * - The learner's map is what they have grown (concepts with a memory) and the links they built themselves.
  * - The gap is what the skill's map has and theirs doesn't. It is the only thing highlighted.
  *
- * Layout is an arc diagram: blocks and opened concepts are rows; links are arcs beside them. A link whose end
- * sits in a closed block attaches to the block's row, so closing a layer never hides a link between blocks.
+ * Layout is a garden: each block is a bed of the concepts' own plants, and links are vines between plants. A closed
+ * bed shows its plants small, so closing a layer never hides a link between beds.
  */
 import type { ApiConcept, ApiPlot } from "@/lib/api/types";
 
@@ -68,44 +68,44 @@ export function showGuidance(concepts: ApiConcept[], mine: MapLink[]): boolean {
   return gauge(concepts).started < GUIDED_UNTIL && mine.length < GUIDED_UNTIL;
 }
 
-export type Row =
-  | { kind: "block"; id: string; block: Block; open: boolean }
-  | { kind: "concept"; id: string; blockId: string };
-
-export function rows(list: Block[], open: ReadonlySet<string>): Row[] {
-  return list.flatMap((b): Row[] => [
-    { kind: "block", id: b.id, block: b, open: open.has(b.id) },
-    ...(open.has(b.id) ? b.concepts.map((c): Row => ({ kind: "concept", id: c, blockId: b.id })) : []),
-  ]);
+/**
+ * Links drawn with some beds closed. A closed bed still shows its plants small, so a link between beds is always
+ * drawn, plant to plant; only a link inside one closed bed is part of the hidden layer and is left out.
+ */
+export function drawnLinks(links: MapLink[], where: Map<string, string>, open: ReadonlySet<string>): MapLink[] {
+  return links.filter((l) => {
+    const a = where.get(l.from);
+    const b = where.get(l.to);
+    return a !== b || (a !== undefined && open.has(a));
+  });
 }
 
-export interface Arc {
-  /** Row indexes: `from` is built on by `to`. */
-  from: number;
-  to: number;
-  links: MapLink[];
-  /** The link joins two blocks. */
-  cross: boolean;
+/** A plant's box on the map, in px from the map's top left. */
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 /**
- * Links drawn between visible rows. A link inside one closed block is part of the hidden layer and is left
- * out; every link between blocks stays, on the blocks' rows when they are closed.
+ * The vine from the plant something builds on to the plant that builds on it. Side by side in one bed it arches
+ * over the row; between rows it runs from the base of one to the top of the other in a soft S.
  */
-export function arcs(shown: Row[], links: MapLink[], where: Map<string, string>): Arc[] {
-  const index = new Map(shown.map((r, i) => [`${r.kind}:${r.id}`, i] as const));
-  const at = (concept: string) => index.get(`concept:${concept}`) ?? index.get(`block:${where.get(concept)}`);
-  const merged = new Map<string, Arc>();
-  for (const l of links) {
-    const from = at(l.from);
-    const to = at(l.to);
-    if (from === undefined || to === undefined || from === to) continue;
-    const key = `${from}>${to}`;
-    const arc = merged.get(key) ?? { from, to, links: [], cross: where.get(l.from) !== where.get(l.to) };
-    arc.links.push(l);
-    merged.set(key, arc);
+export function vine(from: Box, to: Box): string {
+  const fx = from.x + from.w / 2;
+  const tx = to.x + to.w / 2;
+  const sameRow = Math.abs(from.y - to.y) < Math.min(from.h, to.h) / 2;
+  if (sameRow) {
+    const top = Math.min(from.y, to.y) + 2;
+    const lift = 14 + Math.min(26, Math.abs(tx - fx) * 0.18);
+    return `M${fx},${top} C${fx},${top - lift} ${tx},${top - lift} ${tx},${top}`;
   }
-  return [...merged.values()];
+  const down = to.y > from.y;
+  const fy = down ? from.y + from.h : from.y;
+  const ty = down ? to.y : to.y + to.h;
+  const mid = (fy + ty) / 2;
+  return `M${fx},${fy} C${fx},${mid} ${tx},${mid} ${tx},${ty}`;
 }
 
 /**

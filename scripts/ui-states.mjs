@@ -91,7 +91,7 @@ export const STATES = {
       mutates: true,
       steps: [
         { role: "button", name: "Compare maps", wait: 300 },
-        { css: '[role="group"][aria-label="Build your links for a block"] button:has-text("The staff")', wait: 300 },
+        { css: '[role="group"][aria-label="Build your links for a bed"] button:has-text("The staff")', wait: 300 },
         { css: '[role="group"][aria-label="Treble clef notes builds on"] button:has-text("Lines and spaces")' },
         { css: '[role="group"][aria-label="Ledger lines builds on"] button:has-text("Lines and spaces")' },
         { role: "button", name: "Check my links", wait: 900 },

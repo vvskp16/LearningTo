@@ -17,7 +17,7 @@ test("the map opens from the gauge, layers open on click, and built links are ch
   await expect(skillMap.getByText("Treble clef notes", { exact: true })).toBeVisible();
   await expect(mine.getByRole("button", { name: /^The staff/ })).toHaveAttribute("aria-expanded", "true");
 
-  await section.getByRole("group", { name: "Build your links for a block" }).getByRole("button", { name: "The staff" }).click();
+  await section.getByRole("group", { name: "Build your links for a bed" }).getByRole("button", { name: "The staff" }).click();
   const builder = section.getByRole("region", { name: "Build your links: The staff" });
   // The answers are hidden while building: the skill's map and the page's "Builds on" lines.
   await expect(skillMap).toHaveCount(0);

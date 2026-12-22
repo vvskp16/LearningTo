@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ApiConcept } from "@/lib/api/types";
 import { DEMO_CATALOG } from "@/lib/tree/fixtures";
-import { arcs, blockFeedback, blockOf, blocks, compare, gauge, kit, rows, showGuidance, type MapLink } from "./model";
+import { blockFeedback, blockOf, blocks, compare, drawnLinks, gauge, kit, showGuidance, vine, type MapLink } from "./model";
 
 const music = DEMO_CATALOG[0];
 const EDGES: MapLink[] = [
@@ -37,29 +37,31 @@ describe("the skill's map", () => {
     expect(list.length).toBeLessThanOrEqual(5);
   });
 
-  it("keeps links between closed blocks visible and hides only links inside a closed block", () => {
-    const shown = rows(list, new Set());
-    expect(shown.map((r) => r.id)).toEqual(["staff", "pitch", "rhythm"]);
-    const drawn = arcs(shown, EDGES, where);
+  it("keeps links between closed beds visible and hides only links inside a closed bed", () => {
+    const drawn = drawnLinks(EDGES, where, new Set());
     // staff -> pitch (accidentals, intervals) and staff -> rhythm (note-values); nothing else crosses.
-    expect(drawn.map((a) => [shown[a.from].id, shown[a.to].id, a.links.length])).toEqual([
-      ["staff", "rhythm", 1],
-      ["staff", "pitch", 2],
+    expect(drawn.map((l) => `${l.from}>${l.to}`).sort()).toEqual([
+      "lines-spaces>note-values",
+      "treble-notes>accidentals",
+      "treble-notes>intervals",
     ]);
-    expect(drawn.every((a) => a.cross)).toBe(true);
   });
 
-  it("opens a block to its concepts and moves its links onto them", () => {
-    const shown = rows(list, new Set(["staff"]));
-    expect(shown.filter((r) => r.kind === "concept")).toHaveLength(4);
-    const drawn = arcs(shown, EDGES, where);
-    const names = drawn.map((a) => `${shown[a.from].id}>${shown[a.to].id}`);
+  it("opens a bed's own links and keeps every link between beds", () => {
+    const drawn = drawnLinks(EDGES, where, new Set(["staff"]));
+    const names = drawn.map((l) => `${l.from}>${l.to}`);
     expect(names).toContain("lines-spaces>treble-notes");
-    expect(names).toContain("treble-notes>pitch");
-    expect(names).toContain("lines-spaces>rhythm");
-    // Every cross-block link is still drawn somewhere.
+    expect(names).toContain("bass-notes>ledger-lines");
+    expect(names).not.toContain("note-values>rests");
     const crossing = EDGES.filter((l) => where.get(l.from) !== where.get(l.to)).length;
-    expect(drawn.filter((a) => a.cross).reduce((n, a) => n + a.links.length, 0)).toBe(crossing);
+    expect(drawn.filter((l) => where.get(l.from) !== where.get(l.to))).toHaveLength(crossing);
+  });
+
+  it("arches a vine over plants side by side and runs base to top between rows", () => {
+    const a = { x: 0, y: 100, w: 40, h: 40 };
+    expect(vine(a, { x: 100, y: 100, w: 40, h: 40 })).toMatch(/^M20,102 C20,\d+(\.\d+)? 120,\d+(\.\d+)? 120,102$/);
+    expect(vine(a, { x: 100, y: 300, w: 40, h: 40 })).toBe("M20,140 C20,220 120,220 120,300");
+    expect(vine({ x: 100, y: 300, w: 40, h: 40 }, a)).toBe("M120,300 C120,220 20,220 20,140");
   });
 });
 
