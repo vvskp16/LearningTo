@@ -4,8 +4,10 @@
  * - a progress gauge by default, following Honest health;
  * - "Compare maps" opens two small maps, the skill's and the learner's, that highlight only the gap;
  * - the skill's map is layered: 3 to 5 blocks, concepts on click, links between blocks always drawn;
- * - the learner builds their map by linking the skill map's own parts, then checks what matches.
- * Guidance lines fade once the learner has grown or linked a few parts.
+ * - the learner builds their map by linking the skill map's own parts, then checks what matches. While they
+ *   build, the skill's map is hidden so the answers are not on screen (Kit-Build hides the expert map too).
+ * A tap on a concept picks it out: its links stay bold and are said in words under the map, so the picture
+ * reads on a phone. A key under each map says what the lines and marks mean.
  */
 import { useId, useMemo, useState } from "react";
 import { StageIcon } from "@/components/tree/StageGlyph";
@@ -23,6 +25,7 @@ import {
   linkKey,
   rows,
   showGuidance,
+  type Arc,
   type Block,
   type MapLink,
   type Row,
@@ -30,17 +33,34 @@ import {
 import { btn } from "@/lib/ui";
 
 const BLOCK_H = 60;
-const CONCEPT_H = 40;
+const CONCEPT_H = 44;
 const ARC_W = 84;
 
-export function SkillMap({ plot, learnerId, onPlot }: { plot: ApiPlot; learnerId: string | null; onPlot: (p: ApiPlot) => void }) {
+export function SkillMap({
+  plot,
+  learnerId,
+  onPlot,
+  onBuilding,
+}: {
+  plot: ApiPlot;
+  learnerId: string | null;
+  onPlot: (p: ApiPlot) => void;
+  /** Building hides the answers: the page hides its own "Builds on" lines while this is true. */
+  onBuilding?: (building: boolean) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [openBlocks, setOpenBlocks] = useState<Set<string>>(new Set());
-  const [building, setBuilding] = useState<string | null>(null);
+  const [building, setBuildingState] = useState<string | null>(null);
+  const [focus, setFocus] = useState<string | null>(null);
   const list = useMemo(() => blocks(plot), [plot]);
   const mine: MapLink[] = plot.my_links ?? [];
+  const { matched, wrong, missing } = compare(plot.edges, mine);
   const guided = showGuidance(plot.concepts, mine);
   const id = useId();
+  const setBuilding = (b: string | null) => {
+    setBuildingState(b);
+    onBuilding?.(b !== null);
+  };
   const toggle = (b: string) =>
     setOpenBlocks((s) => {
       const next = new Set(s);
@@ -48,6 +68,7 @@ export function SkillMap({ plot, learnerId, onPlot }: { plot: ApiPlot; learnerId
       else next.add(b);
       return next;
     });
+  const pick = (c: string) => setFocus((f) => (f === c ? null : c));
 
   return (
     <section aria-labelledby={`${id}-h`} className="card">
@@ -58,7 +79,10 @@ export function SkillMap({ plot, learnerId, onPlot }: { plot: ApiPlot; learnerId
           className={`${btn.secondary} min-h-11`}
           aria-expanded={open}
           aria-controls={`${id}-maps`}
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => {
+            setOpen((o) => !o);
+            if (open) setBuilding(null);
+          }}
         >
           {open ? "Hide the maps" : "Compare maps"}
         </button>
@@ -67,29 +91,40 @@ export function SkillMap({ plot, learnerId, onPlot }: { plot: ApiPlot; learnerId
       <div id={`${id}-maps`} hidden={!open} className="mt-4">
         {open && (
           <>
-            {guided && (
+            {guided && !building && (
               <p className="mb-3 text-sm text-ink-2">
-                Dashed marks what your map doesn’t have yet. Open a block to see its concepts.
+                Open a block to see its concepts, and tap a concept to see its links. Your map marks what it doesn’t have yet.
               </p>
             )}
             <div className="grid gap-4 lg:grid-cols-2">
-              <ArcMap
-                title="The skill’s map"
-                plot={plot}
-                list={list}
-                links={plot.edges}
-                openBlocks={openBlocks}
-                onToggle={toggle}
-              />
-              <div>
+              {building ? (
+                <p className="self-start rounded-lg bg-sunk p-3 text-sm text-ink-2">
+                  The skill’s map is hidden while you build, so you can test yourself. It comes back when you close the builder.
+                </p>
+              ) : (
+                <ArcMap
+                  title="The skill’s map"
+                  plot={plot}
+                  list={list}
+                  links={plot.edges}
+                  openBlocks={openBlocks}
+                  onToggle={toggle}
+                  focus={focus}
+                  onPick={pick}
+                />
+              )}
+              <div className="min-w-0">
                 <ArcMap
                   title="Your map"
                   plot={plot}
                   list={list}
-                  links={mine}
-                  gap={compare(plot.edges, mine).missing}
+                  links={matched}
+                  wrong={wrong}
+                  gap={building ? [] : missing}
                   openBlocks={openBlocks}
                   onToggle={toggle}
+                  focus={focus}
+                  onPick={pick}
                 />
                 {learnerId && !building && (
                   <div className="mt-3">
@@ -122,9 +157,13 @@ function Gauge({ concepts, list }: { concepts: ApiConcept[]; list: Block[] }) {
   const g = gauge(concepts);
   const byId = new Map(concepts.map((c) => [c.id, c]));
   const ordered = list.flatMap((b) => b.concepts.flatMap((id) => byId.get(id) ?? []));
-  const words = `${g.started} of ${g.total} concepts started. ${
-    g.held === 0 ? "No check has held yet." : `${g.held} ${g.held === 1 ? "has" : "have"} held a check.`
-  }`;
+  // The page title already says how many are growing, so the sentence adds what the checks say.
+  const words =
+    g.started === 0
+      ? "Nothing started yet. Each segment below is one concept."
+      : g.held === 0
+        ? `No check has held yet on the ${g.started} you’ve started.`
+        : `${g.held} of the ${g.started} you’ve started ${g.held === 1 ? "has" : "have"} held a check.`;
   return (
     <div className="mt-3">
       <p className="text-ui text-ink-2">{words}</p>
@@ -160,27 +199,36 @@ function Key({ className, children }: { className: string; children: React.React
   );
 }
 
+type Tone = "plain" | "gap" | "wrong";
+
 /**
- * An arc diagram: rows of blocks (and opened concepts), with links as arcs on the right. In "Your map", `gap`
- * holds the skill's links missing from the learner's; those and concepts not started are the only dashed,
- * highlighted marks.
+ * An arc diagram: rows of blocks (and opened concepts), with links as arcs on the right; each arrow points at
+ * the concept that builds on another. In "Your map", `links` are the learner's links that match, `wrong` the
+ * ones the skill's map doesn't have (solid amber) and `gap` the skill's links they haven't built (dashed
+ * amber). Concepts not started are dashed too. Nothing else is highlighted.
  */
 function ArcMap({
   title,
   plot,
   list,
   links,
+  wrong,
   gap,
   openBlocks,
   onToggle,
+  focus,
+  onPick,
 }: {
   title: string;
   plot: ApiPlot;
   list: Block[];
   links: MapLink[];
+  wrong?: MapLink[];
   gap?: MapLink[];
   openBlocks: ReadonlySet<string>;
   onToggle: (blockId: string) => void;
+  focus: string | null;
+  onPick: (conceptId: string) => void;
 }) {
   const id = useId();
   const mineMap = gap !== undefined;
@@ -196,88 +244,156 @@ function ArcMap({
   }
   const height = y;
   const mid = (i: number) => tops[i] + (shown[i].kind === "block" ? BLOCK_H : CONCEPT_H) / 2;
-  const drawn = arcs(shown, links, where);
-  const ghost = gap ? arcs(shown, gap, where) : [];
+  const layers: { tone: Tone; arcs: Arc[] }[] = [
+    { tone: "gap", arcs: gap ? arcs(shown, gap, where) : [] },
+    { tone: "plain", arcs: arcs(shown, links, where) },
+    { tone: "wrong", arcs: wrong ? arcs(shown, wrong, where) : [] },
+  ];
+  const focusRow = focus ? shown.findIndex((r) => r.kind === "concept" && r.id === focus) : -1;
+  const touches = (a: Arc) => focusRow < 0 || a.from === focusRow || a.to === focusRow;
   const titleOf = (cid: string) => byId.get(cid)?.title ?? cid;
   const notStarted = (cid: string) => mineMap && !byId.get(cid)?.memory;
+  const missingIn = (b: Block) => (gap ?? []).filter((l) => b.concepts.includes(l.to)).length;
+  const all = [...links, ...(wrong ?? [])];
 
   return (
     <figure aria-labelledby={`${id}-h`} className="self-start rounded-lg bg-sunk p-3">
       <figcaption id={`${id}-h`} className="mb-2 font-semibold">{title}</figcaption>
       <div className="relative" style={{ height }}>
         <ul className="absolute inset-y-0 left-0" style={{ right: ARC_W }}>
-          {shown.map((r, i) => (
+          {shown.map((r) => (
             <li key={`${r.kind}:${r.id}`} style={{ height: r.kind === "block" ? BLOCK_H : CONCEPT_H }} className="flex items-center">
               {r.kind === "block" ? (
-                <BlockRow row={r} plot={plot} mineMap={mineMap} gapCount={mineMap ? blockGap(r.block, byId, gap ?? []) : 0} onToggle={onToggle} />
+                <BlockRow
+                  row={r}
+                  plot={plot}
+                  mineMap={mineMap}
+                  missing={missingIn(r.block)}
+                  onToggle={onToggle}
+                />
               ) : (
-                <span
-                  className={`ml-5 flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-sm ${
-                    notStarted(r.id) ? "border border-dashed border-attn bg-surface text-ink-2" : "bg-surface"
-                  }`}
-                  data-row={i}
+                <button
+                  type="button"
+                  aria-pressed={focus === r.id}
+                  onClick={() => onPick(r.id)}
+                  className={`ml-5 flex h-10 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-left text-sm ${
+                    focus === r.id ? "ring-2 ring-ink" : ""
+                  } ${notStarted(r.id) ? "border border-dashed border-attn bg-surface text-ink-2" : "bg-surface hover:bg-canvas"}`}
                 >
                   {mineMap ? (
-                    <StageIcon stage={byId.get(r.id)?.memory ? plantFor(byId.get(r.id)!, now).stage : null} health={null} size={20} />
+                    <StageIcon stage={byId.get(r.id)?.memory ? plantFor(byId.get(r.id)!, now).stage : null} health={null} size={22} />
                   ) : (
                     <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-ink-3" />
                   )}
                   <span className="truncate">{titleOf(r.id)}</span>
                   {notStarted(r.id) && <span className="sr-only">, not started yet</span>}
-                </span>
+                </button>
               )}
             </li>
           ))}
         </ul>
         <svg aria-hidden="true" className="absolute inset-y-0 right-0 overflow-visible" width={ARC_W} height={height}>
           <defs>
-            <marker id={`${id}-tip`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0,0 L8,4 L0,8 z" fill="var(--color-ink-3)" />
-            </marker>
-            <marker id={`${id}-tip-gap`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0,0 L8,4 L0,8 z" fill="var(--color-attn)" />
-            </marker>
+            {(["plain", "gap", "wrong"] as const).map((t) => (
+              <marker key={t} id={`${id}-tip-${t}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L8,4 L0,8 z" fill={t === "plain" ? "var(--color-ink-2)" : "var(--color-attn)"} />
+              </marker>
+            ))}
           </defs>
-          {ghost.map((a) => (
-            <ArcPath key={`g${a.from}-${a.to}`} y1={mid(a.from)} y2={mid(a.to)} count={a.links.length} tip={`${id}-tip-gap`} gap />
-          ))}
-          {drawn.map((a) => (
-            <ArcPath key={`a${a.from}-${a.to}`} y1={mid(a.from)} y2={mid(a.to)} count={a.links.length} tip={`${id}-tip`} />
-          ))}
+          {layers.flatMap(({ tone, arcs: drawn }) =>
+            drawn.map((a) => (
+              <ArcPath
+                key={`${tone}${a.from}-${a.to}`}
+                y1={mid(a.from)}
+                y2={mid(a.to)}
+                count={a.links.length}
+                tip={`${id}-tip-${tone}`}
+                tone={tone}
+                faded={!touches(a)}
+              />
+            )),
+          )}
         </svg>
       </div>
-      <LinkList links={links} gap={gap} titleOf={titleOf} where={where} />
+      <p aria-live="polite" className="mt-2 min-h-5 text-sm text-ink-2">
+        {focus ? focusWords(focus, all, gap ?? [], wrong ?? [], titleOf, mineMap) : "Tap a concept to see its links."}
+      </p>
+      <MapKey mineMap={mineMap} />
+      <LinkList links={all} gap={gap} titleOf={titleOf} where={where} />
     </figure>
   );
 }
 
-function blockGap(block: Block, byId: Map<string, ApiConcept>, gap: MapLink[]): number {
-  const inside = new Set(block.concepts);
-  return block.concepts.filter((c) => !byId.get(c)?.memory).length + gap.filter((l) => inside.has(l.to)).length;
+/** The picked concept's links in words: what it builds on, and what builds on it. */
+function focusWords(
+  focus: string,
+  links: MapLink[],
+  gap: MapLink[],
+  wrong: MapLink[],
+  titleOf: (id: string) => string,
+  mineMap: boolean,
+): string {
+  const names = (ls: MapLink[], end: "from" | "to") => ls.map((l) => titleOf(l[end])).join(", ");
+  const on = links.filter((l) => l.to === focus);
+  const into = links.filter((l) => l.from === focus);
+  const parts = [
+    on.length ? `${titleOf(focus)} builds on ${names(on, "from")}.` : mineMap ? `You haven’t linked what ${titleOf(focus)} builds on.` : `${titleOf(focus)} is a starting point.`,
+    into.length ? `${names(into, "to")} ${into.length === 1 ? "builds" : "build"} on it.` : "",
+  ];
+  const notYet = gap.filter((l) => l.to === focus || l.from === focus).length;
+  const notInMap = wrong.filter((l) => l.to === focus || l.from === focus).length;
+  if (mineMap && notInMap) parts.push(`${notInMap} of your links ${notInMap === 1 ? "isn’t" : "aren’t"} in the skill’s map.`);
+  if (mineMap && notYet) parts.push(`${notYet} ${notYet === 1 ? "link" : "links"} still to build.`);
+  return parts.filter(Boolean).join(" ");
+}
+
+function MapKey({ mineMap }: { mineMap: boolean }) {
+  return (
+    <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-caption text-ink-3">
+      <Line tone="plain">Arrow points to what builds on it</Line>
+      {mineMap && <Line tone="gap">Not in your map yet</Line>}
+      {mineMap && <Line tone="wrong">Not in the skill’s map</Line>}
+    </p>
+  );
+}
+
+function Line({ tone, children }: { tone: Tone; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <svg aria-hidden="true" width="22" height="8">
+        <line x1="1" y1="4" x2="21" y2="4" stroke={tone === "plain" ? "var(--color-ink-2)" : "var(--color-attn)"} strokeWidth="2" strokeDasharray={tone === "gap" ? "4 3" : undefined} />
+      </svg>
+      {children}
+    </span>
+  );
 }
 
 function BlockRow({
   row,
   plot,
   mineMap,
-  gapCount,
+  missing,
   onToggle,
 }: {
   row: Extract<Row, { kind: "block" }>;
   plot: ApiPlot;
   mineMap: boolean;
-  gapCount: number;
+  missing: number;
   onToggle: (blockId: string) => void;
 }) {
   const started = row.block.concepts.filter((c) => plot.concepts.find((x) => x.id === c)?.memory).length;
-  const detail = mineMap ? `${started} of ${row.block.concepts.length} started` : `${row.block.concepts.length} concepts`;
+  const total = row.block.concepts.length;
+  const detail = mineMap
+    ? `${started} of ${total} started${missing ? `, ${missing} ${missing === 1 ? "link" : "links"} to build` : ""}`
+    : `${total} concepts`;
+  const gapHere = mineMap && (started < total || missing > 0);
   return (
     <button
       type="button"
       aria-expanded={row.open}
       onClick={() => onToggle(row.id)}
       className={`flex h-[3.25rem] min-w-0 flex-1 items-center gap-2 rounded-md border bg-surface px-2.5 text-left hover:bg-canvas ${
-        mineMap && gapCount > 0 && !row.open ? "border-dashed border-attn" : "border-rule-strong"
+        gapHere && !row.open ? "border-dashed border-attn" : "border-rule-strong"
       }`}
     >
       <span aria-hidden="true" className={`text-ink-3 transition-transform ${row.open ? "rotate-90" : ""}`}>›</span>
@@ -289,22 +405,22 @@ function BlockRow({
   );
 }
 
-function ArcPath({ y1, y2, count, tip, gap = false }: { y1: number; y2: number; count: number; tip: string; gap?: boolean }) {
-  const bulge = Math.min(ARC_W - 14, 14 + Math.abs(y2 - y1) * 0.35);
-  const top = Math.min(y1, y2);
-  const labelY = top + Math.abs(y2 - y1) / 2;
+function ArcPath({ y1, y2, count, tip, tone, faded }: { y1: number; y2: number; count: number; tip: string; tone: Tone; faded: boolean }) {
+  const bulge = Math.min(ARC_W - 18, 14 + Math.abs(y2 - y1) * 0.35);
+  const labelY = Math.min(y1, y2) + Math.abs(y2 - y1) / 2;
+  const colour = tone === "plain" ? "var(--color-ink-2)" : "var(--color-attn)";
   return (
-    <g>
+    <g opacity={faded ? 0.18 : 1}>
       <path
         d={`M2,${y1} C${bulge},${y1} ${bulge},${y2} 2,${y2}`}
         fill="none"
-        stroke={gap ? "var(--color-attn)" : "var(--color-ink-3)"}
-        strokeWidth={gap ? 1.5 : 1.5 + Math.min(count - 1, 3) * 0.75}
-        strokeDasharray={gap ? "4 3" : undefined}
+        stroke={colour}
+        strokeWidth={1.5 + Math.min(count - 1, 3) * 0.75}
+        strokeDasharray={tone === "gap" ? "4 3" : undefined}
         markerEnd={`url(#${tip})`}
       />
       {count > 1 && (
-        <text x={bulge * 0.75 + 4} y={labelY + 4} fontSize="12" fill={gap ? "var(--color-attn)" : "var(--color-ink-2)"}>
+        <text x={bulge * 0.75 + 5} y={labelY + 5} fontSize="13" fontWeight="600" fill={colour}>
           {count}
         </text>
       )}
@@ -461,7 +577,7 @@ function Builder({
         <button type="button" className={`${btn.secondary} min-h-11`} disabled={busy} onClick={() => void check()}>
           Check my links
         </button>
-        <button type="button" className={`${btn.quiet} min-h-11`} onClick={onClose}>Done</button>
+        <button type="button" className={`${btn.quiet} min-h-11`} onClick={onClose}>Close the builder</button>
       </div>
       <p role="status" className="mt-2 text-sm text-ink-2 empty:hidden">
         {checked
