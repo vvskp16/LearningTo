@@ -1,0 +1,5 @@
+{
+  "revision": "c87357e",
+  "leadEvidence": "Lead checks on c87357e: API pytest (tests/test_map.py) and ruff pass; web typecheck and vitest pass (lib/map/model.test.ts); CI run 51075972150 passed web, API and browser tests including e2e/skill-map.spec.ts; lead opened the CI screens in ui-shots/pr-23 (growing 390 maps-concept-picked). After the follow-up, the lead made three small fixes the reviewer listed as minor (n1 block detail shortened to '4/4 started, 4 to link'; n2 wrong links listed for screen readers; n3 hint only when a concept is showing, wrong-link key only when there is one). UX-5 (design score 3.20 of 3.5) is open and waits on the founder's choice of a design direction for the maps.",
+  "results": []
+}

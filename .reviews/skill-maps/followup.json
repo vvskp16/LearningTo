@@ -1,0 +1,189 @@
+{
+  "reviewer": {
+    "id": "visual-reviewer-pr23",
+    "role": "visual-reviewer"
+  },
+  "revision": "c87357e",
+  "browser": "No local browser in this session. Judged the CI screens for c87357e (real Chromium; commit e8b55d5 'UI screens for PR #23 at c87357e0d8...', blobs match the files in .ui-shots/pr23/). CI run 51075972150 on c87357e: API lint and tests, Browser tests, Web types/unit tests/build and UI screenshots all success; 'Workflow and review records' failed only because the review records are not yet committed to the branch. Mutating states share one seeded learner per seed and 390 ran first, so 1440 Your map shows the links built at 390 and the 1440 links-checked run toggled them off again (0 match, 4 missing).",
+  "imagesOpened": [
+    ".ui-shots/pr23/growing/skills-read-sheet-music@growing-1440-view.png",
+    ".ui-shots/pr23/growing/skills-read-sheet-music@growing-1440~maps-open-full.png (and a 3x crop of Your map's arc gutter)",
+    ".ui-shots/pr23/growing/skills-read-sheet-music@growing-1440~maps-concept-picked-full.png",
+    ".ui-shots/pr23/growing/skills-read-sheet-music@growing-1440~links-checked-full.png",
+    ".ui-shots/pr23/growing/skills-read-sheet-music@growing-1440~maps-keyboard-full.png",
+    ".ui-shots/pr23/growing/skills-read-sheet-music@growing-390~maps-open-full.png (in three crops, and a 2x crop of Your map's block rows)",
+    ".ui-shots/pr23/growing/skills-read-sheet-music@growing-390~maps-concept-picked-full.png (three crops)",
+    ".ui-shots/pr23/growing/skills-read-sheet-music@growing-390~maps-keyboard-full.png (three crops, and a 3x crop of the closed-block gutter)",
+    ".ui-shots/pr23/growing/skills-read-sheet-music@growing-390~links-checked-full.png (three crops)",
+    ".ui-shots/pr23/new/skills-read-sheet-music@new-390~maps-open-full.png",
+    ".ui-shots/pr23/new/skills-read-sheet-music@new-390~maps-concept-picked-full.png",
+    ".ui-shots/pr23/new/skills-read-sheet-music@new-390~links-checked-full.png",
+    ".ui-shots/pr23/new/skills-read-sheet-music@new-1440~maps-open-full.png",
+    ".ui-shots/pr23/new/skills-read-sheet-music@new-1440-full.png",
+    ".ui-shots/pr23/tour/skills-read-sheet-music@growing-390.md, tour/skills-read-sheet-music@growing-1440.md",
+    ".ui-shots/pr23/growing/report@growing.md, new/report@new.md"
+  ],
+  "verification": {
+    "status": "passed",
+    "evidence": "Re-ran the task 'see how this skill fits together and where my understanding has gaps, then connect the parts myself' on the CI screens at c87357e. Compare maps is still the first action (growing@1440-view, tour Tab 7 with a ring). At 390 a tap on Treble clef notes bolds its 3 arcs in both maps, fades the rest and says 'Treble clef notes builds on Lines and spaces. Ledger lines, Sharps, flats, naturals, Intervals build on it.' under the skill's map and 'You haven't linked what Treble clef notes builds on. 4 links still to build.' under Your map (growing@390~maps-concept-picked, new@390~maps-concept-picked). A key under each map names the arrow, the dashed gap and the solid amber wrong link. Building The staff replaces the skill's map with 'The skill's map is hidden while you build, so you can test yourself…' and the concept cards lose their 'Builds on' lines (growing@390~links-checked, growing@1440~links-checked); the check gives '1 link matches, 1 not in the skill's map, 3 missing. Your links are saved.' (390, both seeds). The wrong link Ledger lines ← Lines and spaces is drawn solid amber in Your map, apart from the grey matching link (growing@1440~maps-open, gutter crop). e2e/skill-map.spec.ts at c87357e asserts the hidden map and 'Builds on' lines and the words for a picked concept; Browser tests passed in run 51075972150. The task completes at 390 and 1440; keyboard is only partly evidenced (m4)."
+  },
+  "dispositions": [
+    {
+      "id": "UX-1",
+      "status": "fixed",
+      "evidence": "growing@390~maps-concept-picked and new@390~maps-concept-picked: the picked concept's arcs stay bold, the rest fade to about 18%, and its links are said in words under each map; key 'Arrow points to what builds on it' under each map (growing@390~maps-open). SkillMap.tsx at c87357e: focus/onPick, focusWords, MapKey. Residual, not blocking: with nothing picked the 84 px gutter at 390 is still a tangle of 6 to 8 arcs, the full words list is still sr-only, and closed blocks cannot be picked (with blocks closed there are only 2 to 3 arcs, which read)."
+    },
+    {
+      "id": "UX-2",
+      "status": "fixed",
+      "evidence": "The key shows for every learner, growing included (growing@390~maps-open, growing@1440~maps-open: 'Not in your map yet' dashed); block rows say the links left ('4 of 4 started, 3 links to build' at 1440, growing@1440~maps-open); a picked concept adds 'N links still to build'. Residual: at 390 every block detail truncates to '… links to …' (new finding n1, minor)."
+    },
+    {
+      "id": "UX-3",
+      "status": "fixed",
+      "evidence": "growing@390~links-checked, growing@1440~links-checked, new@390~links-checked: while the builder is open the skill's map is replaced by the 'hidden while you build' note, Your map drops the dashed missing links (gap=[] while building), and the concept cards show no 'Builds on' lines. e2e asserts both (skillMap toHaveCount(0), 'Builds on Lines and spaces' toHaveCount(0)); passed in run 51075972150. Links are saved only on Check, so Your map shows no verdict the learner hasn't already been given."
+    },
+    {
+      "id": "UX-4",
+      "status": "fixed",
+      "evidence": "growing@1440~maps-open, 3x gutter crop of Your map: matching Lines→Treble arc is grey, the wrong Lines→Ledger arc is solid amber, missing links dashed amber; the key names solid amber 'Not in the skill's map'. Spec updated (design-system.md 'Adaptive map view' as built). Residuals logged as n2 (screen-reader words list does not mark wrong links) and n4 (wrong and gap arcs share hue and arrowhead)."
+    },
+    {
+      "id": "UX-5",
+      "status": "open",
+      "evidence": "Not addressed by c87357e: the maps keep the same beige diagram panel, white rows, grey/amber arcs and 20-22 px glyphs; nothing alive, plants not the nodes. New design score 3.20 weighted (quality 3, originality 3, craft 3, function 4), still below the 3.5 bar. See design."
+    },
+    {
+      "id": "m1",
+      "status": "fixed",
+      "evidence": "SkillMap.tsx ArcPath: fontSize 13, fontWeight 600, fill in the arc's colour; '2' reads in amber on Your map and grey on the skill's map (growing@390~maps-open). Which arc it counts is now said in words on pick. Small residual: with blocks closed at 390 the '2' sits across the inner arc's stroke (growing@390~maps-keyboard, 3x crop)."
+    },
+    {
+      "id": "m2",
+      "status": "open",
+      "evidence": "Partly fixed: the gauge now adds new information ('2 of the 5 you've started have held a check.'; new learner 'Nothing started yet. Each segment below is one concept.'), growing@1440-view. Still two words for the same five: the subtitle says '5 of 12 concepts growing', the gauge 'the 5 you've started'."
+    },
+    {
+      "id": "m3",
+      "status": "fixed",
+      "evidence": "'Close the builder' beside 'Check my links' (growing@390~links-checked, new@390~links-checked); e2e clicks it by that name."
+    },
+    {
+      "id": "m4",
+      "status": "open",
+      "evidence": "Partly fixed: concept rows are now buttons with aria-pressed, and the new CI state maps-keyboard shows a visible ring on the Rhythm block after Tab ×3 (growing@390~maps-keyboard, growing@1440~maps-keyboard). The state does not press Enter on a block, pick a concept, or reach the builder chips and Check my links, so those are verified only by markup. Start practice is still Tab 20 at 390 (tour/skills-read-sheet-music@growing-390.md, pre-existing)."
+    },
+    {
+      "id": "m5",
+      "status": "open",
+      "evidence": "Not changed: 'Not in the map' (solid amber) and 'Missing' (dashed amber) chips still share the colour (growing@390~links-checked). The map now uses the same pairing for arcs (n4)."
+    }
+  ],
+  "behaviours": [
+    {
+      "id": "M1",
+      "status": "passed",
+      "evidence": "growing@1440-view: 12 segments and '2 of the 5 you've started have held a check.'; new@1440-full: 'Nothing started yet. Each segment below is one concept.' No percentage or recall figure. e2e checks the new-learner sentence."
+    },
+    {
+      "id": "M2",
+      "status": "passed",
+      "evidence": "growing@1440~maps-open side by side, growing@390~maps-open stacked; one tap (Compare maps). While building, the skill's map is deliberately replaced by a note (UX-3)."
+    },
+    {
+      "id": "M3",
+      "status": "passed",
+      "evidence": "growing@390~maps-keyboard: blocks closed with cross-block arcs (staff→Sharps and keys, count 2; staff→Rhythm); growing@390~maps-open: The staff open in both maps, cross-block arcs still drawn."
+    },
+    {
+      "id": "M4",
+      "status": "passed",
+      "evidence": "growing@1440~maps-open and new@1440~maps-open: in Your map only not-started concepts, blocks with a gap and unbuilt links are dashed amber, and the learner's wrong link is solid amber; matches and started concepts are plain. Spec now records wrong links as marked (design-system.md 'Adaptive map view')."
+    },
+    {
+      "id": "M5",
+      "status": "passed",
+      "evidence": "growing@390~links-checked and new@390~links-checked: Matches / Not in the map / Missing verdicts and '1 link matches, 1 not in the skill's map, 3 missing. Your links are saved.'; persistence shown by 1440 captures drawing the 390 links; e2e reloads and finds the link (Browser tests success, run 51075972150)."
+    },
+    {
+      "id": "M6",
+      "status": "passed",
+      "evidence": "new@390~maps-open and new@1440~maps-open show the guidance line and the builder hint; growing@390~maps-open (5 started) shows neither. The key under each map stays for all learners."
+    }
+  ],
+  "findings": [
+    {
+      "id": "n1",
+      "severity": "minor",
+      "title": "Your map's block details truncate at 390 px",
+      "route": "/skills/read-sheet-music",
+      "viewport": "390",
+      "learnerState": "growing and new",
+      "steps": "Compare maps at 390.",
+      "observation": "Every block row in Your map cuts its detail: 'The staff 4 of 4 started, 4 links to …', 'Sharps and keys 0 of 3 started, 3 links to …', 'Rhythm 1 of 5 started, 6 links to …'. Full at 1440. The row is 390 minus padding minus the 84 px arc gutter.",
+      "impact": "The words that explain why a fully started block is dashed lose their verb on the phone. Meaning survives from the count, the key under the map and the 'N links still to build' words on a pick, so not a Major, but every row ends in an ellipsis on the primary width: unfinished-looking. Heuristics 1 and 8; craft.",
+      "evidence": ".ui-shots/pr23/growing/skills-read-sheet-music@growing-390~maps-open-full.png (2x crop of block rows), .ui-shots/pr23/new/skills-read-sheet-music@new-390~maps-concept-picked-full.png",
+      "nextAction": "Fix before merge: let the detail wrap to a second line (rows are 52 px; use line-clamp-2 with a taller row), or shorten it, e.g. '4/4 started · 4 to link'."
+    },
+    {
+      "id": "n2",
+      "severity": "minor",
+      "title": "The words list does not say which of the learner's links are wrong",
+      "route": "/skills/read-sheet-music",
+      "viewport": "any",
+      "learnerState": "growing after a check with a wrong link",
+      "steps": "Build Ledger lines ← Lines and spaces, check, read Your map with a screen reader or pick Ledger lines.",
+      "observation": "LinkList is passed links={all} (matched plus wrong) and lists the wrong link as an ordinary 'Ledger lines builds on Lines and spaces'; the SVG is aria-hidden. focusWords says '1 of your links isn't in the skill's map' without naming it.",
+      "impact": "A screen-reader learner cannot tell from Your map which link is the misconception; the builder chips do say it. Learning integrity; UX-4 is fixed only visually.",
+      "evidence": "SkillMap.tsx at c87357e: ArcMap 'const all = [...links, ...(wrong ?? [])]' and '<LinkList links={all} …>'; focusWords notInMap count",
+      "nextAction": "Give LinkList a 'Not in the skill's map:' section for wrong links, and name the link in focusWords ('Your link from Lines and spaces isn't in the skill's map')."
+    },
+    {
+      "id": "n3",
+      "severity": "minor",
+      "title": "'Tap a concept to see its links' said three times, and when no concept is visible",
+      "route": "/skills/read-sheet-music",
+      "viewport": "390 and 1440",
+      "learnerState": "new (also growing with blocks closed)",
+      "steps": "Compare maps as the new learner; or as growing before opening a block.",
+      "observation": "The guidance line ('Open a block … and tap a concept to see its links') and the line under each map repeat it (new@390~maps-open). With all blocks closed there is no concept to tap (growing@390~maps-keyboard). The key shows 'Not in the skill's map' before the learner has built any link.",
+      "impact": "Repetition and a key entry for a mark that cannot appear yet add reading on a screen whose rule is say each fact once. Heuristic 8.",
+      "evidence": ".ui-shots/pr23/new/skills-read-sheet-music@new-390~maps-open-full.png, .ui-shots/pr23/growing/skills-read-sheet-music@growing-390~maps-keyboard-full.png",
+      "nextAction": "Show the per-map prompt only when a concept row is visible and the guidance line is not; say 'Open a block' when all are closed; show the wrong-link key entry only once a wrong link exists."
+    },
+    {
+      "id": "n4",
+      "severity": "minor",
+      "title": "Wrong and missing arcs share amber and arrowheads; the one wrong link is hard to find",
+      "route": "/skills/read-sheet-music",
+      "viewport": "1440 (and 390)",
+      "learnerState": "growing after building one wrong link",
+      "steps": "Compare maps after checking The staff with Ledger lines ← Lines and spaces.",
+      "observation": "In Your map with nothing picked, the solid amber wrong arc runs among five dashed amber arcs with the same hue, width and arrowhead; only the dash differs.",
+      "impact": "The misconception, which the product idea wants kept in view, is the hardest mark to see. Heuristic 4; same pairing as m5.",
+      "evidence": ".ui-shots/pr23/growing/skills-read-sheet-music@growing-1440~maps-open-full.png (3x crop of Your map's gutter, x 1150-1300, y 480-800)",
+      "nextAction": "Give the wrong link a distinct mark (e.g. ink-2 with a small cross at its midpoint, or a distinct hue) and resolve m5 with the same treatment on the chip."
+    }
+  ],
+  "design": {
+    "quality": {
+      "score": 3,
+      "why": "Unchanged look: a beige diagram panel of white rows with grey and amber arcs fitted under the gauge. Calm and nothing loud (unlike CAL-4), but the plants are still 20-22 px glyphs beside the nodes rather than the nodes, and nothing moves or lives (CAL-1's still-scene lesson; CAL-2 passed when the picture carried the meaning)."
+    },
+    "originality": {
+      "score": 3,
+      "why": "Hiding the skill's map while building and tap-to-trace with links said in words are deliberate, product-specific interaction choices, but the rendering is still a generic arc diagram with rounded rows, outline chips and dashed boxes."
+    },
+    "craft": {
+      "score": 3,
+      "why": "Better: 13 px semibold counts, a real key, larger concept targets, edges and stacking hold. Still: every block detail truncates at 390 (n1), the '2' crosses an arc with blocks closed, wrong and missing arcs differ only by dash (n4), and the gutter stays 84 px at 1440 beside 460 px rows so desktop arcs are as cramped as phone ones."
+    },
+    "function": {
+      "score": 4,
+      "why": "The task now completes and explains itself at 390 and 1440: a tap makes the structure readable and says it in words, the key explains the marks for every learner, answers are hidden while building and a wrong link is marked. Held back from 5 by the truncated block details on phones, the repeated prompts, and keyboard use of blocks, concepts and chips not exercised in CI."
+    },
+    "weighted": 3.2,
+    "calibration": "CAL-1, CAL-2, CAL-3, CAL-4 (read design/calibration/examples.json and README; images from the first review: 2026-12-17-painted-tree.webp, 2026-12-18-island-focused.webp, 2026-12-18-daybreak-skill-page.webp; CAL-4 has none)",
+    "founderPrediction": "Fail on the look, like CAL-1 rather than CAL-3: the words and behaviour are now sound (the CAL-3 kind of Majors are fixed), but the maps are still a still, technical diagram bolted onto the calm page instead of the plants carrying the meaning as on the CAL-2 island."
+  }
+}

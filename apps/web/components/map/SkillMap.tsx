@@ -316,10 +316,16 @@ function ArcMap({
         </svg>
       </div>
       <p aria-live="polite" className="mt-2 min-h-5 text-sm text-ink-2">
-        {focus ? focusWords(focus, all, gap ?? [], wrong ?? [], titleOf, mineMap) : "Tap a concept to see its links."}
+        {focus
+          ? focusWords(focus, all, gap ?? [], wrong ?? [], titleOf, mineMap)
+          : shown.some((r) => r.kind === "concept")
+            ? "Tap a concept to see its links."
+            : mineMap
+              ? null
+              : "Open a block to see its concepts."}
       </p>
-      <MapKey mineMap={mineMap} />
-      <LinkList links={all} gap={gap} titleOf={titleOf} where={where} />
+      <MapKey mineMap={mineMap} showWrong={(wrong ?? []).length > 0} />
+      <LinkList links={links} wrong={wrong} gap={gap} titleOf={titleOf} where={where} />
     </figure>
   );
 }
@@ -347,12 +353,12 @@ function focusWords(
   return parts.filter(Boolean).join(" ");
 }
 
-function MapKey({ mineMap }: { mineMap: boolean }) {
+function MapKey({ mineMap, showWrong }: { mineMap: boolean; showWrong: boolean }) {
   return (
     <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-caption text-ink-3">
       <Line tone="plain">Arrow points to what builds on it</Line>
       {mineMap && <Line tone="gap">Not in your map yet</Line>}
-      {mineMap && <Line tone="wrong">Not in the skill’s map</Line>}
+      {mineMap && showWrong && <Line tone="wrong">Not in the skill’s map</Line>}
     </p>
   );
 }
@@ -384,7 +390,7 @@ function BlockRow({
   const started = row.block.concepts.filter((c) => plot.concepts.find((x) => x.id === c)?.memory).length;
   const total = row.block.concepts.length;
   const detail = mineMap
-    ? `${started} of ${total} started${missing ? `, ${missing} ${missing === 1 ? "link" : "links"} to build` : ""}`
+    ? `${started}/${total} started${missing ? `, ${missing} to link` : ""}`
     : `${total} concepts`;
   const gapHere = mineMap && (started < total || missing > 0);
   return (
@@ -429,11 +435,29 @@ function ArcPath({ y1, y2, count, tip, tone, faded }: { y1: number; y2: number; 
 }
 
 /** The links in words, for screen readers and for anyone who would rather read than follow arcs. */
-function LinkList({ links, gap, titleOf, where }: { links: MapLink[]; gap?: MapLink[]; titleOf: (id: string) => string; where: Map<string, string> }) {
+function LinkList({
+  links,
+  wrong,
+  gap,
+  titleOf,
+  where,
+}: {
+  links: MapLink[];
+  wrong?: MapLink[];
+  gap?: MapLink[];
+  titleOf: (id: string) => string;
+  where: Map<string, string>;
+}) {
   const say = (l: MapLink) => `${titleOf(l.to)} builds on ${titleOf(l.from)}${where.get(l.to) !== where.get(l.from) ? " (across blocks)" : ""}`;
   return (
     <div className="sr-only">
       {links.length === 0 ? <p>No links yet.</p> : <ul>{links.map((l) => <li key={linkKey(l)}>{say(l)}</li>)}</ul>}
+      {wrong && wrong.length > 0 && (
+        <>
+          <p>Your links that the skill’s map doesn’t have:</p>
+          <ul>{wrong.map((l) => <li key={linkKey(l)}>{say(l)}</li>)}</ul>
+        </>
+      )}
       {gap && gap.length > 0 && (
         <>
           <p>Not in your map yet:</p>
