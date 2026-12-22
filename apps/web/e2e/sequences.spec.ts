@@ -167,11 +167,25 @@ test("the founder's sequence: solve one, then change help back and forth, then r
   for (const step of steps) await step.run({ errors }, { page });
 });
 
+// Found by the random run on 2026-12-22 (seed 703990092): after wrong answers and a hint, leaving for the garden
+// and coming Back showed a hint line the page had not shown before. Replayed here as it was found.
+test("found by the sequence test: wrong answers, a hint, then leaving and coming Back show the same conversation", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await freshSitting(page);
+  const steps = [
+    new SetHelp("On my own"), new Reload("back"), new Answer(false, true), new AskHint(), new NextOne(),
+    new Answer(false, true), new Answer(false, false), new Reload("back"),
+  ];
+  for (const step of steps) await step.run({ errors }, { page });
+});
+
 test("random sequences on /learn never repeat a line, stack notices or change on reload", async ({ page }) => {
   test.setTimeout(240_000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  const seed = process.env.FC_SEED ? Number(process.env.FC_SEED) : undefined;
+  // CI runs a fixed seed so a red run is the code's fault, not the draw's; set FC_SEED to explore other orders.
+  const seed = Number(process.env.FC_SEED ?? 20261222);
   await fc.assert(
     fc.asyncProperty(fc.commands(commands, { maxCommands: 20 }), async (cmds) => {
       errors.length = 0;
