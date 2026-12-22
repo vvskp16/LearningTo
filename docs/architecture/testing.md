@@ -4,7 +4,7 @@ Updated 2026-12-22, after the founder found the help setting repeating its lines
 
 ## At a glance
 
-- **Three layers, all run on every push** (`.github/workflows/ci.yml`): API tests (pytest, 238), web unit tests (vitest, 205, including the design lint) and browser acceptance tests (Playwright in real Chromium, 28 tests including the design audit on every route at 390 and 1440 px).
+- **Three layers, all run on every push** (`.github/workflows/ci.yml`): API tests (pytest, 238), web unit tests (vitest, 205, including the design lint) and browser acceptance tests (Playwright in real Chromium, 29 tests including the design audit on every route at 390 and 1440 px and the sequence test).
 - **Acceptance tests are the learner's flows**, written in the learner's words: `apps/web/e2e/learn.spec.ts` (the chat), `recall.spec.ts`, `workbench.spec.ts`, `tree-sheet.spec.ts`, `layout.spec.ts`, `design-audit.spec.ts`, `visual.spec.ts`.
 - **The gap the founder found:** tests clicked each control once. Nothing pressed a control twice, toggled it back and forth, or reloaded and checked that nothing was added. That is how a setting that appended a new line on every change reached production.
 - **Rule from now on:** a change to anything a learner can press, toggle or revisit adds an acceptance test that does it repeatedly (twice, back and forth, then a reload) and asserts nothing is said or shown twice. A bug report gets a failing test that reproduces it before the fix.
