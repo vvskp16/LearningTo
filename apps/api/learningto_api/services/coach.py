@@ -450,15 +450,18 @@ class Talk:
 
     def _example(self) -> None:
         """Work one out that is solved the same way as the open problem."""
-        like = loop._rebuild(self.active())
+        served = self.active()
+        like = loop._rebuild(served)
         item = loop.show_example(self.session, self.learner, self.row.concept_id, self.now, like=like)
+        # Once the key idea is on screen for this problem, the example doesn't show it again (review N2).
+        shown = served is not None and served.help_rung > 0
         self.add(
             "example",
             {
                 **_problem(item),
                 "answer": item.answer.label,
                 "steps": list(item.help[-1].steps),
-                "idea": _words(loop._rung(item.help[0])),
+                "idea": None if shown else _words(loop._rung(item.help[0])),
             },
         )
 
@@ -753,7 +756,8 @@ class Talk:
         elif served.help_rung == len(HINT_LABELS):
             self.tell(f"You've now seen how this one goes from start to finish. {coming}")
         elif served.outcome == "with-help":
-            self.tell(f"Solved, with some help along the way. {coming}")
+            # The result above already says "Solved with help"; the reply says what comes next (review N1).
+            self.tell(coming)
         elif state["alone"] >= ENOUGH_ALONE:
             self.tell("Two in a row on your own. Time is the next test, so try something else.")
             self.row.moves = [
@@ -763,11 +767,7 @@ class Talk:
             ]
             return
         else:
-            self.tell(
-                f"Right first time, straight after the example. {coming}"
-                if led
-                else "Right first time, with no help."
-            )
+            self.tell(f"Straight after the example, too. {coming}" if led else "Nice work.")
         self.row.moves = [
             _move("Next one", "next", primary=True),
             *([onward] if onward else []),

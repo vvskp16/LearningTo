@@ -81,8 +81,9 @@ export function Turn({ turn, now, narrow = false }: { turn: CoachTurn; now: numb
           <div className="mt-2"><Figure kind={turn.figure_kind} figure={turn.figure} /></div>
         </div>
         <div>
-          <p className="font-semibold text-ink">{turn.idea.title}</p>
-          <Steps steps={[...turn.idea.steps, ...turn.steps]} />
+          {/* No idea when the key idea already shows for this problem, so it isn't said twice. */}
+          {turn.idea && <p className="font-semibold text-ink">{turn.idea.title}</p>}
+          <Steps steps={[...(turn.idea?.steps ?? []), ...turn.steps]} />
           {/* Say the answer once: when the last step already ends on it, a separate line only repeats it. */}
           {!endsOn(turn.steps.at(-1), turn.answer) && <p className="mt-3 text-ink">Answer: <strong className="font-semibold">{turn.answer}</strong></p>}
         </div>

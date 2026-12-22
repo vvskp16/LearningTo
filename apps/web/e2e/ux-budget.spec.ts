@@ -29,6 +29,7 @@ type Measure = {
   inputInView: boolean | null;
   frameTop: number;
   helpPanel: boolean;
+  band: number | null;
 };
 
 /** Measured in the page, after motion has settled. */
@@ -76,6 +77,15 @@ async function measure(page: Page): Promise<Measure> {
       choicesInView: fieldset ? whole(fieldset, dockTop) : null,
       inputInView: whole(document.querySelector(".coach-say")),
       frameTop: Math.round(frame?.getBoundingClientRect().top ?? 0) + 0, // + 0 turns -0 into 0
+      // Empty space between the newest thing in the conversation and the input (acceptance: at most 64 px).
+      band: (() => {
+        const talk = document.querySelector(".coach-talk");
+        if (!talk || !document.querySelector(".coach-dock")) return null;
+        const items = [...Array.from(talk.querySelectorAll<HTMLElement>('[id^="turn-"]')), ...Array.from(talk.querySelectorAll<HTMLElement>("#coach-now > *"))]
+          .filter((el) => !el.closest(".coach-side") && el.getBoundingClientRect().height > 0);
+        const bottom = Math.max(...items.map((el) => el.getBoundingClientRect().bottom));
+        return Number.isFinite(bottom) ? Math.round(dockTop - bottom) : null;
+      })(),
       helpPanel: Array.from(document.querySelectorAll('[role="group"]')).some(
         (g) => g.getAttribute("aria-labelledby") && /Help with each problem/.test(g.textContent ?? "") && shown(g) && !g.closest(".coach-help-menu"),
       ),
@@ -99,9 +109,10 @@ async function record(page: Page, step: string) {
   return m;
 }
 
-/** Coach sentences in the conversation, to find any said twice. */
+/** Coach sentences in the conversation and its help cards (beside it on laptops), to find any said twice (N2). */
 async function sentences(page: Page) {
-  const lines = await page.getByRole("log", { name: "Conversation" }).locator('[id^="turn-"] p.leading-relaxed').allInnerTexts().catch(() => []);
+  const lines = await page.locator('main [id^="turn-"] p.leading-relaxed, main section[aria-label="Help"] li, main section[aria-label="Worked example"] li')
+    .locator("visible=true").allInnerTexts().catch(() => []);
   return lines.flatMap((l) => l.split(/(?<=[.!?])\s+/)).map((x) => x.trim()).filter((x) => x.split(/\s+/).length > 2);
 }
 
@@ -164,6 +175,7 @@ for (const size of SIZES) {
       expect(problem.actions.length).toBeLessThanOrEqual(2);
       expect(problem.words, "coach words with the first problem (T3, review F1)").toBeLessThanOrEqual(40);
       expect(problem.checkInView).toBe(true);
+      expect(problem.band ?? 0, "empty band above the input").toBeLessThanOrEqual(64);
       // Clicks 2 and 3: pick, Check.
       await pick(page, true);
       expect((await record(page, "picked")).primary).toBe(1);
@@ -196,6 +208,7 @@ for (const size of SIZES) {
       expect(m.helpPanel).toBe(false);
       expect(m.words).toBeLessThanOrEqual(40);
       expect(m.long).toEqual([]);
+      expect(m.band ?? 0, "empty band above the input").toBeLessThanOrEqual(64);
       await pick(page, true);
       expect((await record(page, "picked")).primary).toBe(1);
     });
@@ -277,6 +290,7 @@ for (const size of SIZES) {
       expect(m.primary).toBeLessThanOrEqual(1);
       expect(m.choicesInView).toBe(true);
       expect(m.checkInView, "Check stays in view to try again").toBe(true);
+      expect(m.band ?? 0, "empty band above the input").toBeLessThanOrEqual(64);
       steady(m, before);
     });
 

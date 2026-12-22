@@ -14,7 +14,7 @@ const turn = z.discriminatedUnion("kind", [
   }),
   z.object({
     ...base, kind: z.literal("example"), ...figure, answer: z.string(), steps: z.array(z.string()),
-    idea: z.object({ title: z.string(), steps: z.array(z.string()) }),
+    idea: z.object({ title: z.string(), steps: z.array(z.string()) }).nullable(),
   }),
   z.object({
     ...base, kind: z.literal("task"), ...figure, purpose: z.enum(["practice", "check"]), answer: z.string(),
