@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Loading } from "@/components/app/States";
-import { finishSignIn } from "@/lib/auth/account";
+import { finishSignIn, signInFrom, signInStopped } from "@/lib/auth/account";
 import { turnOff } from "@/lib/reminders/push";
 import { btn } from "@/lib/ui";
 
@@ -20,9 +20,14 @@ export function SignInCallback() {
     ran.current = true;
     const params = new URL(window.location.href).searchParams;
     const code = params.get("code");
+    const from = signInFrom();
     if (!code) {
-      // Cancelled on Google's page, or an old link: nothing changed, the guest garden is as it was.
-      setError(params.get("error") ? "Sign-in was cancelled. Your garden is just as it was." : "That sign-in link has expired.");
+      // Cancelled on Google's page, or an old link: nothing changed. Back to where they were, offer and all (F14).
+      if (params.get("error") && from) {
+        router.replace(signInStopped("Sign-in was cancelled. Your garden is just as it was.", from));
+        return;
+      }
+      setError("That sign-in link has expired.");
       return;
     }
     finishSignIn(code)
@@ -34,7 +39,10 @@ export function SignInCallback() {
         }
         router.replace(`/?saved=${done.merged ? "merged" : done.newAccount ? "new" : "back"}`);
       })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : "That sign-in didn't work. Try again."));
+      .catch((e: unknown) => {
+        const note = e instanceof Error ? e.message : "That sign-in didn't work. Try again.";
+        router.replace(signInStopped(note, from));
+      });
   }, [router]);
   return (
     <main className="page page-main">

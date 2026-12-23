@@ -296,11 +296,17 @@ function Sidebar({ path, folded, onFold, onClose }: { path: string; folded: bool
 function Profile({ garden, folded }: { garden: ApiGarden | null; folded: boolean }) {
   const [open, setOpen] = useState(false);
   const [account, setAccount] = useState<Account | null>(null);
+  // Until this browser's sign-in is read, show no name, so a signed-in learner never flashes "Guest" (review N4).
+  const [known, setKnown] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const signIn = useSignIn();
   const id = useId();
   // The shell stays mounted across the sign-in callback's redirect, so re-read on every sign-in or sign-out.
   useEffect(() => {
-    const read = () => setAccount(currentAccount());
+    const read = () => {
+      setAccount(currentAccount());
+      setKnown(true);
+    };
     read();
     window.addEventListener(ACCOUNT_CHANGED, read);
     window.addEventListener("storage", read);
@@ -322,13 +328,17 @@ function Profile({ garden, folded }: { garden: ApiGarden | null; folded: boolean
               <button
                 type="button"
                 className={`${btn.quiet} mt-1.5 min-h-6`}
+                disabled={leaving}
+                aria-busy={leaving || undefined}
                 onClick={async () => {
+                  if (leaving) return; // one press signs out (review F17)
+                  setLeaving(true);
                   await turnOff(learnerId).catch(() => undefined);
                   signOut();
                   window.location.assign("/");
                 }}
               >
-                Sign out
+                {leaving ? "Signing out…" : "Sign out"}
               </button>
               <DeleteAccount learnerId={learnerId} />
             </>
@@ -355,9 +365,9 @@ function Profile({ garden, folded }: { garden: ApiGarden | null; folded: boolean
         title={folded ? name : undefined}
       >
         <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-grow font-semibold text-surface">
-          {name[0]?.toUpperCase()}
+          {known ? name[0]?.toUpperCase() : ""}
         </span>
-        <span className="app-side-label min-w-0">
+        <span className={`app-side-label min-w-0 ${known ? "" : "invisible"}`}>
           <span className="block truncate font-medium text-ink">{name}</span>
           <span className="block truncate text-caption text-ink-3">{account ? "Saved to your account" : "Kept in this browser"}</span>
         </span>

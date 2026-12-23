@@ -7,7 +7,7 @@
  * for notification permission only after the learner presses a reminders button.
  */
 import { useEffect, useState } from "react";
-import { currentAccount, dismissOffer, markOfferShown, markSittingEnded, offerState, signInConfig, startGoogleSignIn } from "@/lib/auth/account";
+import { currentAccount, dismissOffer, markOfferShown, markSittingEnded, offerOpenInTab, offerState, signInConfig, startGoogleSignIn, takeSignInNote } from "@/lib/auth/account";
 import { permission, pushSupport, turnOff, turnOn, isOn, type PushSupport } from "@/lib/reminders/push";
 import { nextReminderAt, reminderTime } from "@/lib/home/calm";
 import { btn } from "@/lib/ui";
@@ -30,7 +30,7 @@ export function useSignIn(): boolean | null {
  * awaiting the founder's approval under India's DPDP Act, 2023.
  */
 export const PRIVACY_LINE =
-  "Google shares your name, email and picture with Supabase, our sign-in service, to sign you in. Delete it all from the menu any time.";
+  "Google shares your name, email and picture with Supabase, our sign-in service. Delete it all from the menu.";
 
 export function GoogleButton({ className = "" }: { className?: string }) {
   const [busy, setBusy] = useState(false);
@@ -69,8 +69,10 @@ export function GoogleButton({ className = "" }: { className?: string }) {
 export function SaveOffer({ ready }: { ready: boolean }) {
   const enabled = useSignIn();
   const [state, setState] = useState<"new" | "dismissed" | "done" | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   useEffect(() => {
     setState(currentAccount() ? "done" : offerState());
+    setNote(takeSignInNote());
   }, []);
   const showing = !!enabled && ready && state === "new";
   // Shown once: from the next page on, the offer lives only in the account entry (review F13).
@@ -81,7 +83,8 @@ export function SaveOffer({ ready }: { ready: boolean }) {
   return (
     <section aria-labelledby="save-offer-h" className="card reveal">
       <h2 id="save-offer-h" className="font-display text-lg font-bold">Save your garden</h2>
-      <p className="mt-1 text-sm text-ink-2">Open it on any device and get a reminder when a check is ready.</p>
+      <p className="mt-1 text-sm text-ink-2">Open it on any device, with reminders.</p>
+      {note && <p role="status" className="mt-1 text-sm text-ink">{note}</p>}
       <p className="mt-1 text-caption text-ink-3">{PRIVACY_LINE}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <GoogleButton />
@@ -120,9 +123,23 @@ export function RemindersPlace({ learnerId }: { learnerId: string | null }) {
   }, [learnerId, signedIn]);
   if (support === "off") return null;
   if (!signedIn) {
-    return <p className="mt-1.5">Save your garden first to get reminders.{support === "ios-home-screen" ? ` ${SUPPORT_LINE["ios-home-screen"]}` : ""}</p>;
+    return (
+      <p className="mt-1.5">
+        Save your garden first to get reminders.
+        {support === "ios-home-screen" ? ` ${IOS_GUEST}` : ""}
+      </p>
+    );
   }
   if (support !== "ok") return <p className="mt-1.5">{SUPPORT_LINE[support]}</p>;
+  // Blocked in the browser: say how to allow them, with no button that can't work (review F15).
+  if (permission() === "denied" && !on) {
+    return (
+      <div className="mt-1.5">
+        <p>{BLOCKED}</p>
+        <p className="mt-1">At most one a day, {reminderTime(nextReminderAt(Date.now(), Date.now()))}, only when a check is ready.</p>
+      </div>
+    );
+  }
   return (
     <div className="mt-1.5">
       <p>
@@ -159,6 +176,10 @@ export function RemindersPlace({ learnerId }: { learnerId: string | null }) {
     </div>
   );
 }
+
+/** A Home Screen copy on iPhone keeps its own storage, so a guest garden must be saved first (review F19). */
+const IOS_GUEST =
+  "Then add LearningTo to your Home Screen (Share, then Add to Home Screen) and sign in there: a Home Screen copy starts with an empty garden until you do.";
 
 const BLOCKED = "Your browser has blocked notifications for this site. Allow them in the site settings (the icon left of the address), then turn reminders on here.";
 
@@ -208,6 +229,8 @@ export function RemindersQuestion({ learnerId, day, onDone }: { learnerId: strin
 export function LearnSaveOffer() {
   const [ended, setEnded] = useState(false);
   useEffect(() => {
+    // Shown in this tab already: a reload or a cancelled sign-in keeps it (review N5, F14).
+    if (offerOpenInTab()) setEnded(true);
     const end = () => {
       markSittingEnded();
       setEnded(true);

@@ -4,7 +4,7 @@
  * it's saved and the reminders question; a dead garden link said once; otherwise the save offer, once, for a
  * guest with progress who hasn't answered it.
  */
-import { sittingEnded } from "@/lib/auth/account";
+import { currentAccount, sittingEnded } from "@/lib/auth/account";
 import { useEffect, useState } from "react";
 import { RemindersQuestion, SaveOffer } from "@/components/account/Account";
 import { conceptCheckAt } from "@/lib/api/garden";
@@ -13,6 +13,8 @@ import type { ApiGarden } from "@/lib/api/types";
 import { firstReminderDay } from "@/lib/home/calm";
 
 type Saved = "new" | "merged" | "back";
+
+const SAVED = "learningto.saved";
 
 /** Activity this recent is the visit under way (the API's SITTING). */
 const SITTING_MS = 6 * 60 * 60 * 1000;
@@ -24,9 +26,11 @@ export function HomeAccount({ garden, now, started }: { garden: ApiGarden; now: 
   const [deleted, setDeleted] = useState(false);
   useEffect(() => {
     const url = new URL(window.location.href);
-    const s = url.searchParams.get("saved");
+    // Kept for this tab until the reminders question is answered, so a reload asks it again (review F16).
+    const s = url.searchParams.get("saved") ?? (currentAccount() ? sessionStorage.getItem(SAVED) : null);
     if (s === "new" || s === "merged" || s === "back") {
       setSaved(s);
+      sessionStorage.setItem(SAVED, s);
       url.searchParams.delete("saved");
       window.history.replaceState(window.history.state, "", url);
     }
@@ -51,7 +55,11 @@ export function HomeAccount({ garden, now, started }: { garden: ApiGarden; now: 
         </p>
         {!asked && (
           <div className="mt-3">
-            <RemindersQuestion learnerId={garden.learner.id} day={next ? firstReminderDay(next, now) : null} onDone={() => setAsked(true)} />
+            <RemindersQuestion learnerId={garden.learner.id} day={next ? firstReminderDay(next, now) : null} onDone={() => {
+                sessionStorage.removeItem(SAVED);
+                setAsked(true);
+              }}
+            />
           </div>
         )}
       </section>

@@ -68,6 +68,16 @@ export type SignedIn =
   | { deleted: true };
 
 /** Finish the sign-in on /auth/callback: trade the code for a token, then save this garden to the account. */
+/** Where a sign-in started, without consuming it. */
+export function signInFrom(): string {
+  try {
+    const from = (JSON.parse(sessionStorage.getItem(VERIFIER) ?? "{}") as { from?: string }).from || "/";
+    return from.startsWith("/") && !from.startsWith("//") ? from : "/";
+  } catch {
+    return "/";
+  }
+}
+
 export async function finishSignIn(code: string): Promise<SignedIn> {
   const c = await signInConfig();
   const kept = sessionStorage.getItem(VERIFIER);
@@ -112,6 +122,7 @@ export async function finishSignIn(code: string): Promise<SignedIn> {
   const result = (await saved.json()) as { learner_id: string; merged: boolean; new_account: boolean };
   const meta = token.user?.user_metadata;
   const label = meta?.full_name || meta?.name || token.user?.email || "your Google account";
+  carryRecent(guest, result.learner_id);
   localStorage.setItem("learningto.learner", result.learner_id);
   localStorage.setItem(ACCOUNT, JSON.stringify({ label } satisfies Account));
   localStorage.setItem(OFFER, "done");
@@ -130,23 +141,75 @@ async function createGuest(): Promise<string> {
 
 /** Sign this device out: it becomes a fresh guest. The account's garden is kept for the next sign-in. */
 export function signOut(): void {
+  // The account's "Recently opened" goes with it; the next guest starts with none (review F20).
+  try {
+    const id = localStorage.getItem("learningto.learner");
+    const store = JSON.parse(localStorage.getItem("learningto.recent") ?? "{}") as Record<string, unknown>;
+    if (id && store[id]) {
+      delete store[id];
+      localStorage.setItem("learningto.recent", JSON.stringify(store));
+    }
+  } catch { /* nothing to drop */ }
   localStorage.removeItem(ACCOUNT);
   localStorage.removeItem(OFFER);
   forgetLearner();
   announce();
 }
 
-/** The save-and-remind offer: shown once after the first sitting, then only in quiet places. */
+/** The offer is open in this tab: a reload or a cancelled sign-in brings it back (review N5, F14). */
+const OFFER_TAB = "learningto.offer-open";
+const tabFlag = (key: string) => typeof sessionStorage !== "undefined" && sessionStorage.getItem(key) === "1";
+
+/**
+ * The save-and-remind offer: shown once after the first sitting, then only in quiet places. "Once" is per visit:
+ * in the tab where it showed it stays until answered, through a reload or a cancelled sign-in (review F13, N5).
+ */
 export const offerState = (): "new" | "dismissed" | "done" => {
   const v = typeof localStorage === "undefined" ? null : localStorage.getItem(OFFER);
-  return v === "dismissed" || v === "shown" ? "dismissed" : v === "done" ? "done" : "new";
+  if (v === "shown") return tabFlag(OFFER_TAB) ? "new" : "dismissed";
+  return v === "dismissed" ? "dismissed" : v === "done" ? "done" : "new";
 };
-export const dismissOffer = () => localStorage.setItem(OFFER, "dismissed");
-/** The offer has been seen once; it stays on the page it showed on and won't show again elsewhere. */
+export const offerOpenInTab = () => tabFlag(OFFER_TAB);
+export const dismissOffer = () => {
+  localStorage.setItem(OFFER, "dismissed");
+  sessionStorage.removeItem(OFFER_TAB);
+};
+/** The offer has been seen; it stays in this tab until answered and won't show again in another visit. */
 export const markOfferShown = () => {
   if (localStorage.getItem(OFFER) === null) localStorage.setItem(OFFER, "shown");
+  sessionStorage.setItem(OFFER_TAB, "1");
 };
+
+const NOTE = "learningto.signin-note";
+/**
+ * A sign-in that didn't finish (cancelled on Google's page, or refused): the learner goes back where they were,
+ * with one plain line, and the offer as it was (review F14). Returns the page to go back to.
+ */
+export function signInStopped(note: string, from = signInFrom()): string {
+  sessionStorage.removeItem(VERIFIER);
+  sessionStorage.setItem(NOTE, note);
+  return from;
+}
+/** The line a stopped sign-in left for the page it returned to, said once. */
+export function takeSignInNote(): string | null {
+  if (typeof sessionStorage === "undefined") return null;
+  const note = sessionStorage.getItem(NOTE);
+  sessionStorage.removeItem(NOTE);
+  return note;
+}
 const SAT = "learningto.sat";
 /** A sitting ended here (Stop in Learn): Home may offer to save from now on. */
 export const markSittingEnded = () => localStorage.setItem(SAT, "1");
 export const sittingEnded = () => typeof localStorage !== "undefined" && localStorage.getItem(SAT) === "1";
+
+/** "Recently opened" follows the garden to its new id on sign-in (review F20). */
+function carryRecent(from: string, to: string): void {
+  if (from === to) return;
+  try {
+    const store = JSON.parse(localStorage.getItem("learningto.recent") ?? "{}") as Record<string, unknown[]>;
+    if (!store[from]) return;
+    store[to] = [...(store[to] ?? []), ...store[from]];
+    delete store[from];
+    localStorage.setItem("learningto.recent", JSON.stringify(store));
+  } catch { /* a broken list is left as it was */ }
+}

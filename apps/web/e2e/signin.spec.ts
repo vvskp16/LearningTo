@@ -60,6 +60,10 @@ test("after the first sitting the offer shows once on Home, and Not now is remem
   await page.goto("/");
   await expect(offer(page)).toBeVisible();
   await expect(offer(page).getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  // A reload in the same visit keeps it until answered (review N5); at most 40 words (review F12).
+  await page.reload();
+  await expect(offer(page)).toBeVisible();
+  expect((await offer(page).innerText()).split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(40);
   await offer(page).getByRole("button", { name: "Not now" }).dblclick();
   await expect(offer(page)).toHaveCount(0);
   await page.reload();
@@ -140,10 +144,20 @@ test("signing out returns this device to a fresh guest and keeps the account's g
   await expect(page.getByText("signs-out@example.com")).toHaveCount(0);
 });
 
-test("a cancelled sign-in changes nothing", async ({ page }) => {
+test("a cancelled sign-in goes back to the offer, with one plain line, and changes nothing", async ({ page }) => {
+  // Review F14: it used to leave the learner on the callback page, with the offer gone.
   const learner = await guest(page);
+  await solve(page.request, learner, "add-two-digit-numbers");
+  await endSitting(page);
+  await page.goto("/");
+  await expect(offer(page)).toBeVisible();
+  // As Google sends a learner back who pressed Cancel there.
+  await page.evaluate(() => sessionStorage.setItem("learningto.pkce", JSON.stringify({ verifier: "v", from: "/" })));
   await page.goto("/auth/callback?error=access_denied");
-  await expect(page.getByText("Sign-in was cancelled. Your garden is just as it was.")).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(offer(page)).toBeVisible();
+  await expect(offer(page).getByRole("status")).toHaveText("Sign-in was cancelled. Your garden is just as it was.");
+  await expect(page.getByRole("alert")).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem("learningto.learner"))).toBe(learner);
 });
 
