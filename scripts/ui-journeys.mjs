@@ -245,8 +245,7 @@ export const JOURNEYS = [
       } },
       { name: "Learn: the coach's opening", moves: true, run: async ({ page, base }) => {
         await page.goto(`${base}/learn`);
-        await page.locator("#coach-now").first().waitFor();
-        await page.waitForLoadState("networkidle");
+        await page.getByRole("button", { name: /^Start (\d+ checks|the check)$/ }).first().waitFor();
       } },
       { name: "Start the checks in the conversation", run: async ({ page }) => {
         await page.getByRole("button", { name: /^Start (\d+ checks|the check)$/ }).first().click();
@@ -254,10 +253,19 @@ export const JOURNEYS = [
       } },
       { name: "Answer one", run: coachCheck },
       { name: "Reload mid-run", same: true, run: ({ page }) => page.reload() },
-      { name: "Home, Start 3 checks pressed twice", moves: true, run: async ({ page, base }) => {
+      { name: "Home, Start pressed twice", moves: true, run: async ({ page, base }) => {
         await page.goto(`${base}/`);
-        await page.getByRole("link", { name: /^Start \d+ checks?$/ }).first().dblclick();
+        await page.getByRole("link", { name: /^(Start \d+ checks?|Continue checks)/ }).first().dblclick();
         await page.getByText(/Check 1 of \d/).waitFor();
+      } },
+      { name: "Answer the first", run: answerCheck },
+      { name: "Leave for Home: Continue, 2 left", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/`);
+        await page.getByRole("link", { name: /^Continue checks/ }).first().waitFor();
+      } },
+      { name: "Continue: check 2 of 3", moves: true, run: async ({ page }) => {
+        await page.getByRole("link", { name: /^Continue checks/ }).first().click();
+        await page.getByText(/Check 2 of \d/).waitFor();
       } },
       { name: "Back mid-run", moves: true, run: ({ page }) => page.goBack() },
       { name: "Forward: the same run", moves: true, run: ({ page }) => page.goForward() },

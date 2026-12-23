@@ -20,7 +20,8 @@ import type { ApiGarden } from "@/lib/api/types";
 import { downloadCheckEvent } from "@/lib/calendar";
 import type { GrowthStage, HealthBand } from "@/lib/plant/lifecycle";
 import { stageWord } from "@/lib/plant/stage-words";
-import { checksReady, FIRST_SESSION_ID, startChecks } from "@/lib/home/mission";
+import { checksReady, continueChecks, FIRST_SESSION_ID, startChecks } from "@/lib/home/mission";
+import { unfinishedRun } from "@/lib/learn/run";
 import { nextCheckDays } from "@/lib/home/today";
 import { FirstSession } from "@/components/home/FirstSession";
 import { NextChecks } from "@/components/home/SidePanels";
@@ -567,6 +568,13 @@ function TodayCard({
 }) {
   const due = garden.due.length;
   const all = garden.beds.flatMap((b) => b.concepts);
+  // A run left part-way is continued, not replaced by a fresh three (follow-up review N5). Read after mount,
+  // since the run lives in this tab's session storage.
+  const [open, setOpen] = useState<{ id: string; left: number } | null>(null);
+  useEffect(() => {
+    setOpen(learnerId ? unfinishedRun(learnerId, new Set(all.filter((c) => c.due).map((c) => c.id))) : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [learnerId, garden]);
   const suggested = garden.beds.map((b) => b.concepts.find((c) => c.suggested)).find((c) => c !== undefined);
   const nextDue = all
     .map(conceptCheckAt)
@@ -599,7 +607,11 @@ function TodayCard({
         line: `Most faded: ${statusPhrase(faintest.c, faintest.s)}`,
       };
     }
-    cta = <Link href="/check" className={action}>{startChecks(due)}</Link>;
+    cta = open ? (
+      <Link href={`/check?run=${open.id}`} className={action}>{continueChecks(open.left)}</Link>
+    ) : (
+      <Link href="/check" className={action}>{startChecks(due)}</Link>
+    );
   } else if (suggested) {
     const s = plantFor(suggested, now, garden.desired_retention);
     title = `Up next: ${suggested.title}`;

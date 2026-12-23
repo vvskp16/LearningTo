@@ -131,6 +131,19 @@ test("a single concept can be paused for a month", async ({ page }) => {
   await expect(card.getByText("1 more can wait.")).toBeVisible();
 });
 
+test("leaving a run after one check and starting again offers the 2 left, not a fresh 3", async ({ page }) => {
+  // Acceptance A2, toggle-back (follow-up review N5).
+  await day30(page);
+  await today(page).getByRole("link", { name: "Start 3 checks" }).click();
+  await expect(page.getByText("Check 1 of 3")).toBeVisible();
+  await page.locator("fieldset label:has(input:enabled)").first().click();
+  await page.getByRole("button", { name: "Submit" }).click();
+  await expect(page.getByText(/^(It held|Not yet)/).first()).toBeVisible();
+  await page.goto("/");
+  await today(page).getByRole("link", { name: "Continue checks · 2 left" }).click();
+  await expect(page.getByText("Check 2 of 3")).toBeVisible();
+});
+
 test("Start 3 checks asks three and ends, however many more are ready", async ({ page }) => {
   // Review F1: the run used to refill itself from the capped list after every answer.
   await day30(page);

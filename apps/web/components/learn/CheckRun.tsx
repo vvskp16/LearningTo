@@ -8,30 +8,11 @@ import { checkIdle, checkOpensAt, type CheckIdle } from "@/lib/api/garden";
 import { isMissingLearner, useLearner } from "@/lib/api/learner";
 import { FIRST_CHECK_RULE, opensWhen } from "@/lib/home/today";
 import { waitingLine } from "@/lib/home/calm";
+import { loadRun, saveRun } from "@/lib/learn/run";
 
 /** At most this many checks in one run (design-system "Calm check list"; the API's DUE_LIMIT). */
 const CHECK_LIMIT = 3;
 
-/**
- * A run outlives a reload (follow-up review N1): which checks are left, how many are done and which one is open,
- * kept for this tab and this run's starting point (Home, a skill page or one concept).
- */
-type SavedRun = { learner: string; id: string; left: string[]; done: number; open: string | null };
-const RUN_KEY = "learningto.check-run";
-function loadRun(learner: string, id: string | null): SavedRun | null {
-  if (!id) return null;
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(RUN_KEY) ?? "null") as SavedRun | null;
-    return saved && saved.learner === learner && saved.id === id ? saved : null;
-  } catch {
-    return null;
-  }
-}
-function saveRun(run: SavedRun) {
-  try {
-    sessionStorage.setItem(RUN_KEY, JSON.stringify(run));
-  } catch { /* Private browsing: a reload then starts a new run, as before. */ }
-}
 import type { ApiConcept, ApiGarden } from "@/lib/api/types";
 import { ExerciseInterrupted, runExercise, type ExerciseAction, type ExerciseFrame, type ExerciseItem } from "@/lib/api/workbench";
 import { btn } from "@/lib/ui";

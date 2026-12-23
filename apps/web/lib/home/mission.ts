@@ -44,6 +44,8 @@ export const SKILLS_ID = "skills-h";
 export const checksReady = (n: number) => `${plural(n, "check")} ready`;
 /** "Start 1 check", "Start 3 checks". */
 export const startChecks = (n: number) => `Start ${plural(n, "check")}`;
+/** A run left part-way: "Continue checks · 2 left". */
+export const continueChecks = (left: number) => `Continue checks · ${left} left`;
 
 export function todayMission({
   garden,
