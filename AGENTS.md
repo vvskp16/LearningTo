@@ -9,6 +9,7 @@
 - **Maintain the route.** Update the document's summary and its index entry when its scope, status, decisions, or path change.
 - **Code goes through a pull request.** Push code, agent instructions, skills, scripts and CI changes to a branch and open a pull request; the founder decides when it merges. Docs-only changes (`docs/`) may go straight to main. Commit the task's `.reviews/<task>/` record with the change.
 - **Production changes wait for a merge.** Apply a database migration to production only after its pull request has merged, with the founder's yes.
+- **Only main deploys.** Vercel builds `main` alone (`git.deploymentEnabled` in `apps/web/vercel.json` and `apps/api/vercel.json`); pull requests and other branches get no preview, because previews from parallel agents used up the free plan's 100 deployments a day on 2026-12-22 and 2026-12-23 and blocked production (founder's choice, 2026-12-23). Test a branch on its own throwaway copy instead: `scripts/review-stack.sh`, CI's browser tests and the `ui-shots/pr-<number>` recordings.
 
 ## Which source to use
 
