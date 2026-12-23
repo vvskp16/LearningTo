@@ -306,8 +306,11 @@ export const JOURNEYS = [
         await page.goto(`${base}/`);
         await page.waitForLoadState("networkidle");
       } },
-      { name: "Pause one concept: a week or a month", run: ({ page }) =>
-        conceptRows(page).getByRole("button", { name: /^Pause / }).first().click() },
+      { name: "Pause one concept: a week or a month", run: async (ctx) => {
+        const pause = conceptRows(ctx.page).getByRole("button", { name: /^Pause / }).first();
+        ctx.pausedConcept = ((await pause.getAttribute("aria-label")) ?? (await pause.innerText())).replace(/^Pause\s+/, "").trim();
+        await pause.click();
+      } },
       { name: "A month: said once", run: async ({ page }) => {
         await page.getByRole("button", { name: /for a month$/ }).first().click();
         await page.waitForLoadState("networkidle");
@@ -323,8 +326,21 @@ export const JOURNEYS = [
         await page.goto(`${base}/skills/read-sheet-music`);
         await page.waitForLoadState("networkidle");
       } },
+      { name: "The paused concept: paused until, Bring it back", run: async ({ page, pausedConcept }) => {
+        if (pausedConcept) await page.getByRole("button", { name: new RegExp(`^${pausedConcept}`) }).first().click();
+        await page.getByText(/^Recall paused until/).first().waitFor();
+      } },
       { name: "Pause the whole skill for a week", run: (ctx) => pauseFor(ctx, "Pause skill Read sheet music", "week") },
-      { name: "Home: the skill rests, the away row stays", moves: true, run: async ({ page, base }) => {
+      { name: "Home: the skill rests, nothing of it in next checks", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/`);
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "The skill page: Bring it back", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/skills/read-sheet-music`);
+        await page.getByRole("button", { name: /^Bring it back/ }).first().click();
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Home: its checks are back", moves: true, run: async ({ page, base }) => {
         await page.goto(`${base}/`);
         await page.waitForLoadState("networkidle");
       } },
