@@ -356,6 +356,18 @@ export const JOURNEYS = [
         await page.goto(`${base}/`);
         await page.waitForLoadState("networkidle");
       } },
+      { name: "Keyboard: Remove, focus moves to the warning", run: async ({ page }) => {
+        await page.getByRole("button", { name: "Remove Mental addition from recall", exact: true }).first().focus();
+        await page.keyboard.press("Enter");
+        await page.getByRole("button", { name: "Keep it" }).first().waitFor();
+        await page.waitForTimeout(600);
+      } },
+      { name: "Keyboard: Tab to Keep it, Enter, focus back on Remove", run: async ({ page }) => {
+        await page.keyboard.press("Tab");
+        await page.waitForTimeout(400);
+        await page.keyboard.press("Enter");
+        await page.waitForTimeout(600);
+      } },
       { name: "Remove Mental addition, anyway", run: async ({ page }) => {
         await page.getByRole("button", { name: "Remove Mental addition from recall", exact: true }).first().click();
         await page.getByRole("button", { name: "Remove anyway" }).first().click();
