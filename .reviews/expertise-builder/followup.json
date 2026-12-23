@@ -1,0 +1,16 @@
+{
+  "reviewer":{"id":"reviewer-expertise","role":"independent-reviewer"},
+  "revision":"expertise-builder-v1.1",
+  "verification":{"status":"passed","evidence":"evidence.md#independent-review"},
+  "behaviours":[
+    {"id":"B1","status":"passed","evidence":"TOML parsed, role names and skill paths match, index and architecture links checked."},
+    {"id":"B2","status":"passed","evidence":"Shared workflow and contract reviewed for evidence, scope, permission, conflicting sources, and missing knowledge."},
+    {"id":"B3","status":"passed","evidence":"Candidate checker and all 12 tests pass; exact former M1 and M2 reproductions now fail validation; mismatched revision and untested implemented coverage are rejected."},
+    {"id":"B4","status":"passed","evidence":"Seven competencies and concrete source leads with explicit gaps, not-run evaluation, pending adoption."}
+  ],
+  "dispositions":[
+    {"id":"M1","status":"fixed","evidence":"Reviewer reran the exact h2 repro; checker returned h2:1 and h2:2 case score floor failed."},
+    {"id":"M2","status":"fixed","evidence":"Reviewer reran zero coverage repro; checker returned Validated needs at least one implemented competency."},
+    {"id":"N1","status":"fixed","evidence":"Reviewer verified WebFetch added."}
+  ]
+}

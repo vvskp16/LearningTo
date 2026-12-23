@@ -74,5 +74,15 @@
     "optionalSkills": [
       ".agents/skills/product-design/SKILL.md"
     ]
+  },
+  "expertise-builder": {
+    "kind": "specialist",
+    "scope": "Discovery, gap mapping, candidate expert construction and evidence-gated maintenance",
+    "skills": [
+      ".agents/skills/expertise-builder/SKILL.md"
+    ],
+    "optionalSkills": [
+      ".agents/skills/documentation-maintenance/SKILL.md"
+    ]
   }
 }

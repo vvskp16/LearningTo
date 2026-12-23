@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "domain": "UX design for adult learning products",
+  "revision": "ux-pilot-v0",
+  "author": "expertise-builder-lead",
+  "reviewDate": "2026-12-24",
+  "state": "candidate",
+  "scope": {
+    "audience": "LearningTo adult self-directed learners",
+    "outcome": "Identify and address UX problems with evidence and sound professional judgment.",
+    "jobs": [
+      "Review learner journeys",
+      "Assess design alternatives",
+      "Propose testable repairs"
+    ],
+    "exclusions": [
+      "Professional credential or full UX discipline certification",
+      "Unvalidated learner or long-term retention claims"
+    ],
+    "constraints": [
+      "Approved LearningTo policies take precedence",
+      "No third-party installations or agent changes from this record"
+    ]
+  },
+  "sources": [
+    {
+      "id": "ux-skills",
+      "title": "Design Skills",
+      "author": "cuellarfr",
+      "url": "https://github.com/cuellarfr/design-skills",
+      "kind": "skill",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "unverified",
+      "pinned": false,
+      "locator": "README and design-critique SKILL.md",
+      "contribution": "Structured research, interaction, IA, accessibility and critique workflows",
+      "limits": "Public survey, selected documentation or source files; revision and use rights not verified for integration; no comparative performance claim.",
+      "reuse": "unknown"
+    },
+    {
+      "id": "research-skills",
+      "title": "UX Research Skills",
+      "author": "Miguel Clavel",
+      "url": "https://github.com/miguelclavel/ux-research-skills",
+      "kind": "skill",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "unverified",
+      "pinned": false,
+      "locator": "README and listed research methods",
+      "contribution": "Evidence attribution, test planning, confidence and research ethics",
+      "limits": "Public survey, selected documentation or source files; revision and use rights not verified for integration; no comparative performance claim.",
+      "reuse": "unknown"
+    },
+    {
+      "id": "motion",
+      "title": "Skills for Designers and Engineers",
+      "author": "Emil Kowalski",
+      "url": "https://github.com/emilkowalski/skills",
+      "kind": "skill",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "unverified",
+      "pinned": false,
+      "locator": "README and emil-design-eng SKILL.md",
+      "contribution": "Interaction frequency, purposeful motion and component craft",
+      "limits": "Public survey, selected documentation or source files; revision and use rights not verified for integration; no comparative performance claim.",
+      "reuse": "unknown"
+    },
+    {
+      "id": "impeccable",
+      "title": "Impeccable",
+      "author": "Paul Bakaus",
+      "url": "https://github.com/pbakaus/impeccable",
+      "kind": "skill",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "unverified",
+      "pinned": false,
+      "locator": "skill/reference/critique.md",
+      "contribution": "Separate design assessment and browser/detector evidence",
+      "limits": "Public survey, selected documentation or source files; revision and use rights not verified for integration; no comparative performance claim.",
+      "reuse": "unknown"
+    },
+    {
+      "id": "xias",
+      "title": "UX/UI Agent Skills",
+      "author": "plugin87",
+      "url": "https://github.com/plugin87/ux-ui-agent-skills",
+      "kind": "skill",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "unverified",
+      "pinned": false,
+      "locator": "README and design-review skill",
+      "contribution": "Verification gates, accessibility and implementation discipline",
+      "limits": "Public survey, selected documentation or source files; revision and use rights not verified for integration; no comparative performance claim.",
+      "reuse": "unknown"
+    },
+    {
+      "id": "literature",
+      "title": "UX Skill",
+      "author": "shahab7e",
+      "url": "https://github.com/shahab7e/ux-skill",
+      "kind": "skill",
+      "status": "lead",
+      "accessDate": "2026-12-24",
+      "version": "unverified",
+      "pinned": false,
+      "locator": "README",
+      "contribution": "A proposed literature-derived taxonomy; follow primary literature before using rules",
+      "limits": "Public survey, selected documentation or source files; revision and use rights not verified for integration; no comparative performance claim.",
+      "reuse": "unknown"
+    },
+    {
+      "id": "baymard",
+      "title": "UX-Query",
+      "author": "Baymard Institute",
+      "url": "https://baymard.com/product/ux-query",
+      "kind": "vendor",
+      "status": "lead",
+      "accessDate": "2026-12-24",
+      "version": "unverified",
+      "pinned": false,
+      "locator": "FAQ",
+      "contribution": "Research-backed ecommerce assistant; a discovery lead",
+      "limits": "Public survey, selected documentation or source files; revision and use rights not verified for integration; no comparative performance claim.",
+      "reuse": "unknown"
+    },
+    {
+      "id": "uxbench",
+      "title": "UXBench: Measuring the Actionability of LLM-Generated UX Critiques",
+      "author": "UXBench authors",
+      "url": "https://github.com/Jackwwj619/UXBench",
+      "kind": "research",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "unverified",
+      "pinned": false,
+      "locator": "README methods and results",
+      "contribution": "Interaction-grounded critique benchmark; a possible evaluation lead",
+      "limits": "Public survey, selected documentation or source files; revision and use rights not verified for integration; no comparative performance claim.",
+      "reuse": "unknown"
+    },
+    {
+      "id": "project",
+      "title": "LearningTo project guidance",
+      "author": "LearningTo",
+      "url": "docs/design/design-system.md",
+      "kind": "project policy",
+      "status": "lead",
+      "accessDate": "2026-12-24",
+      "version": "unverified",
+      "pinned": false,
+      "locator": "Project role and design documentation",
+      "contribution": "Approved product constraints and learning-integrity rules",
+      "limits": "Public survey, selected documentation or source files; revision and use rights not verified for integration; no comparative performance claim.",
+      "reuse": "unknown"
+    }
+  ],
+  "competencies": [
+    {
+      "id": "research",
+      "outcome": "Plan and synthesize defensible user research",
+      "priority": "critical",
+      "scope": "Research methods and evidence interpretation",
+      "sourceIds": [
+        "ux-skills",
+        "research-skills"
+      ],
+      "coverage": "sourced",
+      "guidance": "Pilot investigation target; not an adopted instruction.",
+      "gap": "Map real user evidence, research method selection, recruitment and synthesis; direct observations and practitioner validation absent."
+    },
+    {
+      "id": "interaction",
+      "outcome": "Diagnose and design understandable task flows and recovery",
+      "priority": "critical",
+      "scope": "Interaction design and information architecture",
+      "sourceIds": [
+        "ux-skills",
+        "impeccable"
+      ],
+      "coverage": "sourced",
+      "guidance": "Pilot investigation target; not an adopted instruction.",
+      "gap": "Find navigation, error recovery, hidden state and control problems; no evaluated unseen flows."
+    },
+    {
+      "id": "inclusion",
+      "outcome": "Verify accessibility across relevant interaction states",
+      "priority": "critical",
+      "scope": "Inclusive design and accessibility",
+      "sourceIds": [
+        "xias",
+        "ux-skills"
+      ],
+      "coverage": "sourced",
+      "guidance": "Pilot investigation target; not an adopted instruction.",
+      "gap": "Check actual keyboard, viewport and assistive behavior; no accessibility test run or human validation."
+    },
+    {
+      "id": "craft",
+      "outcome": "Choose and justify hierarchy, visual language and motion",
+      "priority": "core",
+      "scope": "Visual craft and design system",
+      "sourceIds": [
+        "motion",
+        "impeccable"
+      ],
+      "coverage": "sourced",
+      "guidance": "Pilot investigation target; not an adopted instruction.",
+      "gap": "Consider frequency, information priority and restraint; no comparison of generated designs."
+    },
+    {
+      "id": "ethics",
+      "outcome": "Resolve conflicting goals without manipulation or unsupported claims",
+      "priority": "critical",
+      "scope": "Product judgment and ethics",
+      "sourceIds": [
+        "literature",
+        "baymard"
+      ],
+      "coverage": "missing",
+      "guidance": "Pilot investigation target; not an adopted instruction.",
+      "gap": "Confirm ethical principles, context-specific tradeoffs and counterexamples."
+    },
+    {
+      "id": "evaluation",
+      "outcome": "Produce prioritized actionable findings tied to actual behavior",
+      "priority": "critical",
+      "scope": "Usability evaluation",
+      "sourceIds": [
+        "uxbench",
+        "impeccable",
+        "xias"
+      ],
+      "coverage": "sourced",
+      "guidance": "Pilot investigation target; not an adopted instruction.",
+      "gap": "Need independently scored live cases; no paired task executions."
+    },
+    {
+      "id": "learning-integrity",
+      "outcome": "Distinguish supported practice from delayed independent capability and preserve learner autonomy",
+      "priority": "critical",
+      "scope": "LearningTo educational UX",
+      "sourceIds": [
+        "project"
+      ],
+      "coverage": "missing",
+      "guidance": "Pilot investigation target; not an adopted instruction.",
+      "gap": "Read approved product and science guidance, map into candidate rules and test with unseen cases; no product-specific skill built."
+    }
+  ],
+  "evaluation": {
+    "status": "not-run",
+    "summary": "Independent protocol and held-out tasks are not yet frozen; no baseline, candidate, model run, practitioner judgement, or learner testing has occurred."
+  },
+  "adoption": {
+    "status": "pending"
+  }
+}

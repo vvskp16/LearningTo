@@ -19,6 +19,7 @@
 
 ## How to carry out a task
 
+- **Build expertise deliberately.** When asked to build, reassess or maintain a domain expert, use the [expertise-builder skill](.agents/skills/expertise-builder/SKILL.md) and route a scoped investigation to the expertise builder role. Validate candidate improvements independently before proposing adoption.
 - Use the [role catalog](.agents/roles.json) to route work. Explicitly delegate independent branches to the named specialists and launch them before waiting on any one. If a named role is unavailable, pass its shared role file and the skills the task needs to a separate worker. Share the goal and acceptance condition, and reserve a separate reviewer for the integrated artifact.
 - Run the [workflow record checks](docs/architecture/development-agents.md#check-the-workflow-record) for substantive tasks. Review consequential assumptions before committing to the approach. Brief tasks use the short review in the review-work skill.
 

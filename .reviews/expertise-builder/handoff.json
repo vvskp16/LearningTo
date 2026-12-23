@@ -1,0 +1,8 @@
+{
+  "revision":"expertise-builder-v1.1",
+  "leadEvidence":"evidence.md#lead-verification",
+  "results":[
+    {"id":"ux","agent":"ux-scope","evidence":"evidence.md#ux-specialist-ux-scope"},
+    {"id":"evidence","agent":"evidence-scope","evidence":"evidence.md#evidence-specialist-evidence-scope"}
+  ]
+}

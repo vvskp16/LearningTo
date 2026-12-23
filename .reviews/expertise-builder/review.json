@@ -1,0 +1,16 @@
+{
+  "reviewer": {"id":"reviewer-expertise","role":"independent-reviewer"},
+  "revision":"expertise-builder-v1",
+  "verification":{"status":"failed","evidence":"evidence.md#independent-review"},
+  "behaviours":[
+    {"id":"B1","status":"passed","evidence":"Role registrations, catalog and links resolve."},
+    {"id":"B2","status":"passed","evidence":"Shared skill workflow and references explicitly handle gaps, provenance, uncertainty and untrusted sources."},
+    {"id":"B3","status":"failed","evidence":"Two synthetic invalid validation records returned no checker issues."},
+    {"id":"B4","status":"passed","evidence":"Pilot contains scoped competencies, source ledger and no run/adoption claim."}
+  ],
+  "findings":[
+    {"id":"M1","severity":"major","finding":"Validation accepted a failed predeclared noncritical case floor.","impact":"Mean lift can conceal an outcome that the frozen protocol requires.","reproduction":"Add noncritical h2 with floor .8 and two scores 0 to 0 to the otherwise passing synthetic fixture.","nextAction":"Enforce the floor on all held-out cases and add regression coverage."},
+    {"id":"M2","severity":"major","finding":"Validation accepted a declared scope with zero implemented competencies.","impact":"An expert could appear validated while no knowledge was integrated.","reproduction":"Change the only competency to core and missing, omit source IDs, mark the case noncritical.","nextAction":"Require implemented coverage and holdout evidence for every implemented competency."},
+    {"id":"N1","severity":"minor","finding":"Read-only Claude role lacked WebFetch for retrieval of full pages.","impact":"Could impede primary-source inspection.","reproduction":"Read role tool list.","nextAction":"Add WebFetch."}
+  ]
+}
