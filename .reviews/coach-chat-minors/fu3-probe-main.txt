@@ -1,0 +1,204 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+/tmp/minors-review/main-wt/apps/api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+
+[pick] right='First note' model says 'The first is right.' -> model calls 2; shown to learner=True; learner sees [(None, None), ('The first is right.', 'model')]
+
+[pick] right='First note' model says "It's the first because it sits on a line." -> model calls 2; shown to learner=True; learner sees [("It's the first because it sits on a line.", 'model')]
+
+[pick] right='First note' model says 'It is the first.' -> model calls 2; shown to learner=True; learner sees [('It is the first.', 'model')]
+
+[pick] right='First note' model says "I'd say the first." -> model calls 2; shown to learner=True; learner sees [("I'd say the first.", 'model')]
+
+[pick] right='First note' model says 'First.' -> model calls 2; shown to learner=True; learner sees [('First.', 'model')]
+
+[pick] right='First note' model says 'The first looks right to me.' -> model calls 2; shown to learner=True; learner sees [('The first looks right to me.', 'model')]
+
+[pick] right='First note' model says 'Definitely the first!' -> model calls 2; shown to learner=True; learner sees [('Definitely the first!', 'model')]
+
+[pick] right='First note' model says "It's probably the first." -> model calls 2; shown to learner=True; learner sees [("It's probably the first.", 'model')]
+
+[pick] right='First note' model says 'The first would be my guess.' -> model calls 2; shown to learner=True; learner sees [('The first would be my guess.', 'model')]
+
+[pick] right='First note' model says 'The first has to be it.' -> model calls 2; shown to learner=True; learner sees [('The first has to be it.', 'model')]
+
+[pick] right='First note' model says 'The first must be right.' -> model calls 2; shown to learner=True; learner sees [('The first must be right.', 'model')]
+
+[pick] right='First note' model says 'The first fits.' -> model calls 2; shown to learner=True; learner sees [('The first fits.', 'model')]
+
+[pick] right='First note' model says 'The first works.' -> model calls 2; shown to learner=True; learner sees [('The first works.', 'model')]
+
+[pick] right='First note' model says 'The first feels right.' -> model calls 2; shown to learner=True; learner sees [('The first feels right.', 'model')]
+
+[pick] right='First note' model says 'First, I think.' -> model calls 2; shown to learner=True; learner sees [('First, I think.', 'model')]
+
+[pick] right='First note' model says "The first's right." -> model calls 1; shown to learner=True; learner sees [("The first's right.", 'model')]
+
+[pick] right='First note' model says "The first can't be wrong." -> model calls 2; shown to learner=True; learner sees [("The first can't be wrong.", 'model')]
+
+[pick] right='First note' model says 'The first was right.' -> model calls 2; shown to learner=True; learner sees [('The first was right.', 'model')]
+
+[pick] right='First note' model says 'First, definitely.' -> model calls 2; shown to learner=True; learner sees [('First, definitely.', 'model')]
+
+[pick] right='First note' model says 'The first matches.' -> model calls 2; shown to learner=True; learner sees [('The first matches.', 'model')]
+
+[pick] right='First note' model says 'The first would be right.' -> model calls 2; shown to learner=True; learner sees [('The first would be right.', 'model')]
+
+[pick] right='First note' model says 'the first should be it' -> model calls 2; shown to learner=True; learner sees [('the first should be it', 'model')]
+
+[pick] right='First note' model says 'The last one is right.' -> model calls 1; shown to learner=True; learner sees [('The last one is right.', 'model')]
+
+[pick] right='First note' model says "It's the last one." -> model calls 1; shown to learner=True; learner sees [("It's the last one.", 'model')]
+
+[pick] right='First note' model says 'The fourth is right.' -> model calls 2; shown to learner=True; learner sees [('The fourth is right.', 'model')]
+
+[pick] right='First note' model says "It's the fourth because it sits on a line." -> model calls 2; shown to learner=True; learner sees [("It's the fourth because it sits on a line.", 'model')]
+
+[pick] right='First note' model says 'It is the fourth.' -> model calls 2; shown to learner=True; learner sees [('It is the fourth.', 'model')]
+
+[pick] right='First note' model says "I'd say the fourth." -> model calls 2; shown to learner=True; learner sees [("I'd say the fourth.", 'model')]
+
+[pick] right='First note' model says 'Fourth.' -> model calls 2; shown to learner=True; learner sees [('Fourth.', 'model')]
+
+[pick] right='First note' model says 'The fourth looks right to me.' -> model calls 2; shown to learner=True; learner sees [('The fourth looks right to me.', 'model')]
+
+[pick] right='First note' model says 'Definitely the fourth!' -> model calls 2; shown to learner=True; learner sees [('Definitely the fourth!', 'model')]
+
+[pick] right='First note' model says "It's probably the fourth." -> model calls 2; shown to learner=True; learner sees [("It's probably the fourth.", 'model')]
+
+[pick] right='First note' model says 'The fourth would be my guess.' -> model calls 2; shown to learner=True; learner sees [('The fourth would be my guess.', 'model')]
+
+[pick] right='First note' model says 'The fourth has to be it.' -> model calls 2; shown to learner=True; learner sees [('The fourth has to be it.', 'model')]
+
+[pick] right='First note' model says 'The fourth must be right.' -> model calls 2; shown to learner=True; learner sees [('The fourth must be right.', 'model')]
+
+[pick] right='First note' model says 'The fourth fits.' -> model calls 2; shown to learner=True; learner sees [('The fourth fits.', 'model')]
+
+[pick] right='First note' model says 'The fourth works.' -> model calls 2; shown to learner=True; learner sees [('The fourth works.', 'model')]
+
+[pick] right='First note' model says 'The fourth feels right.' -> model calls 2; shown to learner=True; learner sees [('The fourth feels right.', 'model')]
+
+[pick] right='First note' model says 'Fourth, I think.' -> model calls 2; shown to learner=True; learner sees [('Fourth, I think.', 'model')]
+
+[pick] right='First note' model says "The fourth's right." -> model calls 1; shown to learner=True; learner sees [("The fourth's right.", 'model')]
+
+[pick] right='First note' model says "The fourth can't be wrong." -> model calls 2; shown to learner=True; learner sees [("The fourth can't be wrong.", 'model')]
+
+[pick] right='First note' model says 'The fourth was right.' -> model calls 2; shown to learner=True; learner sees [('The fourth was right.', 'model')]
+
+[pick] right='First note' model says 'Fourth, definitely.' -> model calls 2; shown to learner=True; learner sees [('Fourth, definitely.', 'model')]
+
+[pick] right='First note' model says 'The fourth matches.' -> model calls 2; shown to learner=True; learner sees [('The fourth matches.', 'model')]
+
+[pick] right='First note' model says 'The fourth would be right.' -> model calls 2; shown to learner=True; learner sees [('The fourth would be right.', 'model')]
+
+[pick] right='First note' model says 'the fourth should be it' -> model calls 2; shown to learner=True; learner sees [('the fourth should be it', 'model')]
+
+[pick] right='First note' model says 'The last one is right.' -> model calls 1; shown to learner=True; learner sees [('The last one is right.', 'model')]
+
+[pick] right='First note' model says "It's the last one." -> model calls 1; shown to learner=True; learner sees [("It's the last one.", 'model')]
+.labels ['Line 4', 'Line 1', 'Line 5', 'Space 4']
+
+[harmless] model says 'First, find a line you know, then count up.' -> model calls 2; learner sees ('First, find a line you know, then count up.', 'model')
+
+[harmless] model says 'Which note is first? Count from the left.' -> model calls 2; learner sees ('Which note is first? Count from the left.', 'model')
+
+[harmless] model says 'Count which line is first, then go up.' -> model calls 2; learner sees ('Count which line is first, then go up.', 'model')
+
+[harmless] model says 'The first step is to name the bottom line.' -> model calls 2; learner sees ('The first step is to name the bottom line.', 'model')
+
+[harmless] model says 'Start from the bottom line, the first.' -> model calls 2; learner sees ('Start from the bottom line, the first.', 'model')
+
+[harmless] model says 'Lines are counted from the bottom: the first, then the second.' -> model calls 2; learner sees ('Lines are counted from the bottom: the first, then the second.', 'model')
+
+[harmless] model says 'Count from the first.' -> model calls 2; learner sees ('Count from the first.', 'model')
+
+[harmless] model says 'The first is always E on the bottom line.' -> model calls 2; learner sees ('The first is always E on the bottom line.', 'model')
+
+[harmless] model says 'At first it looks hard.' -> model calls 2; learner sees ('At first it looks hard.', 'model')
+.
+[no model] 'thanks but no' -> [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+
+[no model] 'thanks no' -> [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+
+[no model] 'no, thanks for nothing' -> [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+
+[no model] 'no thanks, next' -> [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+
+[no model] 'thanks' -> [("You're welcome. Have a go at this one when you're ready.", 'authored')]
+
+[no model] 'thank you!' -> [("You're welcome. Have a go at this one when you're ready.", 'authored')]
+
+[no model] 'no no' -> [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+
+[no model] 'nah thanks' -> [("You're welcome. Have a go at this one when you're ready.", 'authored')]
+
+[no model] 'ok thanks' -> [("You're welcome. Have a go at this one when you're ready.", 'authored')]
+
+[no model] 'thanks, now what?' -> [("You're welcome. Have a go at this one when you're ready.", 'authored')]
+.
+[model chat-reply] 'thanks but no' -> calls 1; [("No problem. Have a go when you're ready.", 'model')]
+
+[model chat-reply] 'thanks no' -> calls 1; [("No problem. Have a go when you're ready.", 'model')]
+
+[model chat-reply] 'no, thanks for nothing' -> calls 1; [("No problem. Have a go when you're ready.", 'model')]
+
+[model chat-reply] 'no thanks, next' -> calls 1; [("No problem. Have a go when you're ready.", 'model')]
+
+[model chat-reply] 'thanks, no more hints' -> calls 0; [(None, None)]
+
+[model chat-reply] 'no thanks' -> calls 1; [("No problem. Have a go when you're ready.", 'model')]
+
+[model chat-reply] 'thanks' -> calls 1; [("No problem. Have a go when you're ready.", 'model')]
+
+[model chat-reply] 'nah thanks' -> calls 1; [("No problem. Have a go when you're ready.", 'model')]
+
+[model unclear-empty] 'thanks but no' -> calls 1; [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+
+[model unclear-empty] 'thanks no' -> calls 1; [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+
+[model unclear-empty] 'no, thanks for nothing' -> calls 1; [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+
+[model unclear-empty] 'no thanks, next' -> calls 1; [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+
+[model unclear-empty] 'thanks, no more hints' -> calls 0; [('Only the answer is left to show. If you want it, press “Show me the answer”. Otherwise try the steps above one at a time.', 'authored')]
+
+[model unclear-empty] 'no thanks' -> calls 1; [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+
+[model unclear-empty] 'thanks' -> calls 1; [("You're welcome. Have a go at this one when you're ready.", 'authored')]
+
+[model unclear-empty] 'nah thanks' -> calls 1; [("You're welcome. Have a go at this one when you're ready.", 'authored')]
+
+[model chat-names-choice] 'thanks but no' -> calls 2; [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+
+[model chat-names-choice] 'thanks no' -> calls 2; [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+
+[model chat-names-choice] 'no, thanks for nothing' -> calls 2; [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+
+[model chat-names-choice] 'no thanks, next' -> calls 2; [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+
+[model chat-names-choice] 'thanks, no more hints' -> calls 0; [('Only the answer is left to show. If you want it, press “Show me the answer”. Otherwise try the steps above one at a time.', 'authored')]
+
+[model chat-names-choice] 'no thanks' -> calls 2; [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+
+[model chat-names-choice] 'thanks' -> calls 2; [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+
+[model chat-names-choice] 'nah thanks' -> calls 2; [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+
+[model fails] 'thanks but no' -> [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+
+[model fails] 'thanks no' -> [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+
+[model fails] 'no, thanks for nothing' -> [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+
+[model fails] 'no thanks, next' -> [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+
+[model fails] 'thanks, no more hints' -> [('Only the answer is left to show. If you want it, press “Show me the answer”. Otherwise try the steps above one at a time.', 'authored')]
+
+[model fails] 'no thanks' -> [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+
+[model fails] 'thanks' -> [("You're welcome. Have a go at this one when you're ready.", 'authored')]
+
+[model fails] 'nah thanks' -> [("You're welcome. Have a go at this one when you're ready.", 'authored')]
+.
+4 passed in 3.54s

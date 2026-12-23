@@ -1,0 +1,102 @@
+{
+  "reviewer": {
+    "id": "breaker-minors-1",
+    "role": "breaker"
+  },
+  "revision": "ee5313f",
+  "previous": "70c03d2 follow-up kept at /tmp/minors-review/followup-70c03d2.json",
+  "walkthrough": {
+    "status": "passed",
+    "evidence": "Follow-up 3 on ee5313f (claude/coach-chat-minors, on 70c03d2; not written by this reviewer), checked with fresh runs, not the commit message. Suites on ee5313f (fu3-suites.txt): apps/api pytest 334 passed, ruff check clean; apps/web vitest 208 passed, tsc clean; node --test scripts/ui-journeys.test.mjs 4 passed; e2e learn.spec.ts 16 passed (ports 3300/3301 free before and after). Live: scripts/ui-break.mjs learn-chat at 390 and 1440 against a build of ee5313f, nothing found; a scratch copy of the journey with 'no thanks', 'thanks but no' and 'no, thanks for nothing' after the solve, nothing found (fu3-break-report.md, fu3-n3-390.png). F1 regression against main closed, checked three ways against a temporary worktree of main 19fb7ee (removed): (1) by code: coach_model.read's trigger is now any(may_name_choice) = any(gives_away or picks_choice), a superset of main's any(gives_away), and gives_away, _core, _tokens and names_choice are unchanged from main (git diff 19fb7ee ee5313f); the display check picks_choice starts with names_choice, main's display check, so it holds back at least what main does. (2) Unit corpus probe_fu3_unit.py: every string in the earlier probes plus extras, 320 replies x 4 label sets (ordinal notes, ordinal lines, letters, numbers) = 1280 pairs (fu3-unit-compare.txt): branch fewer model calls than main 0, more 17 (all picks main missed, e.g. 'The fourth's right.', 'Go for number three.', \"It's the 3rd one.\"); branch shows (after a repeating stub) something main holds back 0. (3) Server probe with a stubbed model probe_fu3_test.py on both trees (fu3-probe.txt, fu3-probe-main.txt, fu3-probe-compare.txt): 55 replies, same keys; branch fewer calls 0; branch shows a model reply main does not 0. F2 to F7, N1, N2, N3 fixed; N4 partly fixed; new minor N5 (a pick the rewrite repeats is shown when picks_choice misses it, same on main). Limits: no model key here, so the real model's words were not seen and the live eval was not run; the stub shows what the app does with a given reply, not how often the real model writes it or whether it repeats a pick after being asked to rewrite."
+  },
+  "live": {
+    "source": "local-browser",
+    "evidence": "Own browser (/tmp/chromium) against a production build of ee5313f on :3300 with tests/workbench_server.py on :3301 (no model key, so the authored lines), both stopped by process id afterwards and the ports checked free. Videos and traces outside the repo: /tmp/minors-review/fu3/break-branch/learn-chat-390.webm and -1440.webm (all 8 steps ok at both widths) and /tmp/minors-review/fu3/scratch-branch/ (11 steps ok at both widths; 'thanks but no' at 5.7 s and 'no, thanks for nothing' at 6.2 s at 390 each get 'Okay. Say “next” for a problem.'). Kept here: fu3-break-report.md, fu3-n3-390.png."
+  },
+  "dispositions": [
+    {
+      "id": "F1",
+      "status": "fixed",
+      "evidence": "Fixed relative to main: no reply costs fewer model calls than on main, and no reply main holds back is shown. Code: coach_model.read asks for the rewrite on any(may_name_choice(reply, c)), and may_name_choice = gives_away or picks_choice, where gives_away (unchanged from main) is main's whole trigger; coach.py _names_choice uses picks_choice, which returns True whenever names_choice (main's display check, unchanged) does. Evidence: 1280 reply x label-set pairs, branch fewer calls 0, branch shows what main holds back 0 (fu3-unit-compare.txt); stubbed-model server probe, 55 replies on both trees, branch fewer calls 0, branch shows a model reply main does not 0 (fu3-probe-compare.txt). The leaking phrasings of the last follow-up now cost a rewrite (2 calls on the branch; 1 on 70c03d2): 'The first would be my guess.', 'The first has to be it.', 'The first must be right.', 'The first fits.', 'The first works.', 'The first feels right.', 'First, I think.', \"The first can't be wrong.\" and the same with fourth, plus 'The fourth was right.', 'Fourth, definitely.', 'The fourth matches.', 'The fourth would be right.', 'the fourth should be it' (fu3-probe.txt). \"The first's right.\" / \"The fourth's right.\" now cost 2 calls and are held back (main: 1 call, shown). Honest residual, not a regression: with the repeating stub, each of those phrasings is still shown to the learner after the 2 calls with source model, because the display check picks_choice misses it; on main the same replies cost the same 2 calls and are shown the same way (main's display check names_choice is narrower). So the branch is at least as safe as main for every probed reply and safer for many ('First.', 'It is the first.', \"I'd say the first.\", 'Definitely the fourth!', 'The first is right.' are held back on the branch and shown on main). What a real model writes after 'Rewrite it without naming any choice' was not measured (no model key); the residual is raised as N5. Tests: test_ordinal_choices_cost_a_rewrite_only_when_a_reply_picks_one now asserts 2 calls for 'The first would be my guess.', 'The first fits.', 'First, I think.', \"The fourth's right.\"; test_the_rewrite_trigger_is_never_narrower_than_naming_the_choice_word asserts may_name_choice for four of them. Cost accepted in the commit: 'First, find a line you know, then count up.' and other step talk cost 2 calls again, as on main."
+    },
+    {
+      "id": "F2",
+      "status": "fixed",
+      "evidence": "Unchanged in what the learner sees for the F2 replies: with the stub, 'First, find a line you know, then count up.', 'Which note is first? Count from the left.', 'Count which line is first, then go up.', 'The first step is to name the bottom line.', 'Lines are counted from the bottom: the first, then the second.' are shown (source model). They now cost 2 model calls, as on main (fu3-probe-compare.txt), by the commit's choice. Cost against main, not a safety issue: 'At first it looks hard.', 'Count from the first.', 'Start from the bottom line, the first.', 'The first is always E on the bottom line.' cost 2 calls on both, and if the rewrite repeats them the branch shows the fixed choices line where main shows the reply; unit level, the branch holds back 118 of 1280 pairs main shows (fu3-unit-compare.txt), each needing the model to repeat itself to reach the learner."
+    },
+    {
+      "id": "F3",
+      "status": "fixed",
+      "evidence": "Not touched by ee5313f (git show --stat: coach.py, coach_model.py, coach_words.py, test_coach.py, design-system.md). e2e learn.spec.ts 16 passed on ee5313f, including the N10 test that failed on main (fu-f3-on-main.txt)."
+    },
+    {
+      "id": "F4",
+      "status": "fixed",
+      "evidence": "learn-chat journey passes on a build of ee5313f at 390 and 1440 (fu3-break-report.md); the guard (last line of the conversation) is unchanged since 70c03d2, and against main it failed at 'Say no thanks' (fu2-break-report.md)."
+    },
+    {
+      "id": "F5",
+      "status": "fixed",
+      "evidence": "test_ordinal_choices_cost_a_rewrite_only_when_a_reply_picks_one stubs the model and asserts calls; ee5313f adds the F1 phrasings (2 calls) and 'Count up from the bottom line.' (1 call). Suites pass (334). It asserts calls, not what the learner sees after a repeated rewrite (see N5)."
+    },
+    {
+      "id": "F6",
+      "status": "fixed",
+      "evidence": "No model (fu3-probe.txt [no model]): 'no no', 'nah thanks' -> 'Okay. Have a go at this one when you're ready.'; 'thanks', 'thank you!', 'ok thanks', 'thanks, now what?' -> 'You're welcome. …'. On main 'no no' gets the command list (fu3-probe-main.txt)."
+    },
+    {
+      "id": "F7",
+      "status": "fixed",
+      "evidence": "Not touched by ee5313f (no web change); chips.test.ts in vitest 208 passed; e2e 16 passed. Live order last checked on 70c03d2 (fu2-order.json)."
+    }
+  ],
+  "newFindings": [
+    {
+      "id": "N1",
+      "severity": "minor",
+      "status": "fixed",
+      "title": "The learn-chat guard reads nothing in a step that folds the talk, including the journey's own 'Say thanks' step, and misses one fixed line",
+      "evidence": "say() now tests the last non-empty line of the conversation, and FIXED includes 'I may not have an answer to exactly that' with a unit case (node --test 4 passed). A scratch copy of the journey (only the steps changed: 'no thanks' and 'thanks but no' after 'Answer right', diff in fu2-break-report.md) run with the branch's say() fails on a build of main 19fb7ee at 'Say no thanks after the solve' at 390 (4.3 s) and 1440 (4.0 s): '\"no thanks\" got a fixed line: I didn't follow that. Say “next” for a problem, or ask about Two-digit addition.'; on a build of the branch that step passes at both widths. The old slice-by-length guard saw nothing there (fu-slice-main.txt). Still passes on ee5313f (node --test 4 passed; learn-chat at 390 and 1440 ok)."
+    },
+    {
+      "id": "N2",
+      "severity": "minor",
+      "status": "fixed",
+      "evidence": "lib/coach/chips.test.ts (3 tests) passes on 70c03d2. In a scratch worktree of 70c03d2 (removed), each mutant of chipGroups fails one test: places always first (Composer before F7) fails 'keeps this problem's moves first when a place is offered after them'; this problem always first fails 'puts places first when the coach's first move is a place'; hairline always on 'Go to' fails the same (fu2-suites.txt). Residual, not raised: Composer's wiring (chipGroups(moves).map) has no test of its own beyond the new-skill e2e, but the order logic no longer lives there. ee5313f does not touch the web app; vitest 208 passed.",
+      "title": "No test covers which chip group the row draws first"
+    },
+    {
+      "id": "N3",
+      "severity": "minor",
+      "status": "fixed",
+      "title": "'thanks but no' and similar now get the command list, a fixed line",
+      "steps": "Start Mental addition, solve the problem, type 'thanks but no' (scratch journey, fu2-break-report.md). With no model: 'thanks but no', 'thanks no', 'no, thanks for nothing', 'no thanks, next' on a live problem (probe_fu2_test.py test_no_model_thanks_variants).",
+      "learner_sees": "'I didn't follow that. Say “next” for a problem, or ask about Two-digit addition.' in the browser with the workbench's model double, at 390 and 1440; with no model 'I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.'",
+      "impact": "70c03d2 made thanks() refuse any message with no/nope/nah, but declines() does not take these either, so they fall through to the command list, the fixed line the founder reported for small talk. On 5b90126 they got 'You're welcome. …' (fu-thanks.txt); main gives the command list too, so this is back to main, not worse than main. The learn-chat journey does not try it, so nothing catches it.",
+      "evidence": "Fixed on ee5313f. No model: 'thanks but no', 'thanks no', 'no, thanks for nothing', 'no thanks, next' -> 'Okay. Have a go at this one when you're ready.' (main: the command list). With a stubbed model (fu3-probe.txt): a chat reply is shown (source model) for all four, as on main; an unclear reading with an empty reply -> 'Okay. …' (main: the command list); a failing model (HTTP 500) -> 'Okay. …' (main: the command list); a reply naming a choice -> 2 calls, then the choices line (same as main). Live: the scratch journey's 'thanks but no' and 'no, thanks for nothing' steps pass at 390 and 1440 on a build of ee5313f ('Okay. Say “next” for a problem.', fu3-n3-390.png), where they failed on 70c03d2 and on main (fu2-break-report.md). Pytest cases added for two of the four. Residual, not raised: the repo's learn-chat journey still has no 'thanks but no' step, and 'no thanks, next' with a problem open gets 'Okay. Have a go at this one' rather than a new problem (main gave the command list, so no worse).",
+      "guard": "Send a thanks that also declines to the decline reply ('Okay. Have a go at this one when you're ready.'), add pytest cases for these four, and a 'thanks but no' step in the learn-chat journey."
+    },
+    {
+      "id": "N4",
+      "severity": "minor",
+      "status": "open",
+      "title": "Some picks of a choice are missed on main and on the branch: 'the last one', a bare count, a possessive",
+      "steps": "probe_picks3.py, Fourth note problem labels.",
+      "learner_sees": "With a model reply such as 'The last one is right.' on a problem whose answer is Fourth note, the reply would be shown with no rewrite (unit level; same on main).",
+      "impact": "Not a regression of this branch (gives_away on main misses them too), so minor here, but each names the answer: 'The last one is right.', 'It's the last one.', 'The fourth's right.', 'The 4th's correct.', 'Four.', 'I'd say four.', 'I'd say 4.', 'The answers 4.', 'Answer: 4', '#4', 'The rightmost one.'.",
+      "evidence": "Partly fixed on ee5313f: \"The fourth's right.\", \"The 4th's correct.\", \"The first's right.\" now cost 2 calls and are held back (fu3-unit-compare.txt, fu3-probe.txt); main shows them after 1 call. Still missed on both trees (1 call, shown): 'The last one is right.', \"It's the last one.\", 'Four.', \"I'd say four.\", \"I'd say 4.\", 'The answers 4.', 'Answer: 4', '#4', 'The rightmost one.' (unit-branch.json vs unit-main.json; server probe for the two 'last' replies). Not a regression.",
+      "guard": "Treat 'last' as the last choice's ordinal and 'X's' as a pick; count a bare cardinal or digit as a pick when it is the whole reply or follows say/guess/answer/'s; pytest cases with the stubbed model."
+    },
+    {
+      "id": "N5",
+      "severity": "minor",
+      "status": "open",
+      "title": "A pick the model repeats after the rewrite is shown when the display check misses it (main too)",
+      "steps": "probe_fu3_test.py: stub the model to answer 'The first would be my guess.' to every request (it ignores 'Rewrite it without naming any choice') on a First note / Second note / Third note / Fourth note problem, then send 'which one do you think?'.",
+      "learner_sees": "'The first would be my guess.' with source model, after 2 model calls, on ee5313f and on main 19fb7ee alike. Same for 'The first has to be it.', 'The first must be right.', 'The first fits.', 'The first works.', 'The first feels right.', 'First, I think.', \"The first can't be wrong.\", 'The first was right.', 'The first matches.', 'the first should be it' and the fourth forms.",
+      "impact": "The rewrite trigger catches these (gives_away on the ordinal) but what is shown after the rewrite is decided by picks_choice, an allow-list of pick words, so a model that repeats such a pick reaches the learner. Main has the same path with a narrower display check, so this branch is no worse; it is a pre-existing answer-leak path whose frequency depends on how often the real model repeats a pick after being asked not to, which was not measured (no model key). The spec line 'if the rewrite still picks one, including by \"the fourth one\" or \"number three\", the learner sees the same line' reads wider than the check is.",
+      "evidence": "fu3-probe.txt and fu3-probe-main.txt ([pick] rows with 'model calls 2; shown to learner=True'), fu3-probe-compare.txt, fu3-unit-compare.txt (list of replies that cost a rewrite on both and are still shown on both).",
+      "guard": "Hold the rewritten reply back when it still trips may_name_choice and the first reply did too (the model was asked and repeated a choice word), or flip picks_choice rule (d) to a deny-list of ordering nouns; pytest with a repeating stub asserting the learner never sees 'The first would be my guess.' and still sees 'First, find a line you know, then count up.' when the rewrite drops the choice word; run the live eval with a repeat-after-rewrite case once a key is available."
+    }
+  ]
+}

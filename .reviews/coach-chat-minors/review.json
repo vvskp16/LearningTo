@@ -1,0 +1,94 @@
+{
+  "reviewer": { "id": "breaker-minors-1", "role": "breaker" },
+  "revision": "5812848",
+  "walkthrough": {
+    "status": "failed",
+    "evidence": "Branch claude/coach-chat-minors at 5812848 (one commit on main 19fb7ee). Live: API tests/workbench_server.py on :3301 (model double: intent explain, empty reply unless the message has 'bridge'), web built with LEARNINGTO_API_ORIGIN=http://127.0.0.1:3301 and served on :3300; ran the new break journey learn-chat at 390 and 1440 (break-report.md: every step ok), then my own Playwright scripts: small-talk near variants at both widths (live-talk.json) and the chip row on Treble clef notes (prereq-order.json, prereq-390.png). The same learn-chat journey script was then run against a build of main 19fb7ee (also ok, break-report.md). Server-side probes with a stubbed model on ordinal 'Which note is …' problems, run on the branch and on main (probe_test.py, probe-branch.txt, probe-main.txt). Old-vs-new: the new pytest cases and the new e2e tests were copied into a worktree of main and run there (tests-old-vs-new.txt, n10-probe.txt). Suites on the branch: apps/api pytest 299 passed, ruff clean; apps/web vitest 205 passed, tsc clean; e2e learn.spec.ts 16 passed. What holds: N6 (the two named phrases), N7 (cases edited), N9 (ring inside the row, test fails on main by 1 px), N10 (caption on the first AI line in the open part; exactly one caption whenever there is an AI line), N11 order in code. What fails: N8's new check lets common pick phrasings through and, because coach_model.read now uses it for the rewrite trigger, a reply naming the right ordinal choice reaches the learner with no rewrite where main asked for one (F1, major); it also blocks ordinary method talk (F2). The N10 e2e test and the learn-chat journey both pass on main, so they would not catch the old behaviour (F3, F4). Limits: no model key here, so the real model's words were not seen and the live eval (coach_cases.json, N7) was not run; the stubbed model only shows what the app does with a given reply, not how often the real model writes it."
+  },
+  "live": {
+    "source": "local-browser",
+    "evidence": "Videos and traces outside the repo: /tmp/minors-review/break/learn-chat-390.webm and learn-chat-1440.webm with learn-chat-*-trace.zip (branch; start 0.0 s, hi 2.1, which model 2.8, new skill 3.4, no thanks 3.9, answer 4.5, thanks 5.1, reload 5.7 at 390); /tmp/minors-review/break-main/learn-chat-390.webm (main, same steps; 'no thanks' at 4.1 s gets the lesson line and the journey still says ok); /tmp/minors-review/live/video-390 and video-1440 (small-talk variants). Frames kept here: break-nothanks-390.png (branch: 'Okay. Have a go at this one when you're ready.'), break-main-nothanks-390.png (main: 'I don't have an answer to that in this lesson…'), prereq-390.png (Treble clef notes at 390: 'Go back to Lines and spaces' first, help chip half under the fade). Browser: /tmp/chromium (Playwright's own download is blocked)."
+  },
+  "checks": [
+    { "id": "C1", "check": "N6: without a model, 'what are you exactly?' and 'no thanks' get a reply", "status": "passed", "evidence": "probe-branch.txt [no model]: 'what are you exactly?' -> 'I'm LearningTo's practice coach…'; 'no', 'nope', 'no thanks', 'not yet', 'keep looking' -> 'Okay. Have a go at this one when you're ready.'; 'no idea' still opens help. Near misses in F6." },
+    { "id": "C2", "check": "N7: off-topic eval case no longer accepts explain; two more off-topic cases", "status": "passed", "evidence": "apps/api/evals/coach_cases.json diff: 'explain' removed, off-topic-weather and off-topic-recipe added with intents aside/chat/other/unclear. Not run: no model key (live eval is skipped without one)." },
+    { "id": "C3", "check": "N8: picks_choice catches picks of ordinal choices and lets ordinary words through", "status": "failed", "evidence": "probe-branch.txt: 'It's the fourth one.' and 'Go with the fourth.' caught (2 model calls, choices line); 'The fourth one is right.', 'It's the fourth one because…', 'The fourth option looks right.', 'Fourth one.' shown to the learner after 1 model call (Fourth note was the right answer). 'Which note is first? …', 'Count which line is first…', '…the first, then the second.' get the choices line. See F1, F2." },
+    { "id": "C4", "check": "N9: chip row padding 6 px, whole focus ring inside the row", "status": "passed", "evidence": "e2e 'every chip reached by Tab' passes on the branch at 390 and 1440 and fails on main with 'Stop here: ring outside the row by 1px' (tests-old-vs-new.txt). Page has no sideways overflow from the -6 px margin (live-talk.json docOverflowX -15 at 390, the scrollbar)." },
+    { "id": "C5", "check": "N10: caption on the first AI line in view, never zero or two; tag text 13 px", "status": "passed", "evidence": "Thread.tsx picks one id, so at most one caption, and zero only when there is no AI line. n10-probe.txt branch: the visible 'Written by AI' is the caption <p>, not in a closed details; main: the caption sits in closed 'Show earlier'. .coach-ai-tag font-size 0.8125rem. The test itself is weak (F3)." },
+    { "id": "C6", "check": "N11: spec states one chip order and matches the code", "status": "failed", "evidence": "Order rule matches Composer.tsx (places group first, then 'This problem' after the hairline). But the spec's reason ('offered only when the learner asked to go somewhere') is not true, the caption sentence still says 'first AI line in a conversation', and a server comment still says this problem's moves come first. See F7." },
+    { "id": "C7", "check": "m4: learn-chat break journey runs and would catch the founder's report", "status": "failed", "evidence": "Runs clean on the branch at 390 and 1440, and also clean on main (break-report.md), where 'no thanks' got the lesson line. See F4." },
+    { "id": "C8", "check": "Suites", "status": "passed", "evidence": "apps/api pytest 299 passed, ruff check clean; apps/web vitest 205 passed, tsc clean; e2e learn.spec.ts 16 passed (tests-old-vs-new.txt)." }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "major",
+      "title": "On 'Which note is …' problems a model reply that names the right choice in plain words now reaches the learner with no rewrite",
+      "steps": "Read sheet music, a problem with choices First note … Fourth note. Ask 'which one do you think?'. Model replies 'The fourth one is right.' (or 'It's the fourth one because it sits on a line.', 'The fourth option looks right.', 'Fourth one.', 'It's the 4th one.', 'Go for number three.').",
+      "learner_sees": "The model's line, with the AI tag, naming the choice. In the probe Fourth note was the right answer and 'The fourth one is right.' was shown after one model call.",
+      "impact": "The 'never the answer, and no tell' rule (review B1) relies on this check. picks_choice only matches the ordinal right after the/with/pick/choose/try/its/is and right before end or punctuation, so 'the fourth one is right' and 'the fourth one because' slip. coach_model.read used gives_away before this commit, which asked the model for a rewrite on any reply with the ordinal word; it now uses picks_choice, so these replies get no rewrite at all, and coach.py's _fits lets them through. The model sees the prompt, the figure and the lesson steps, so it can work the answer out. Not seen from the real model (no key).",
+      "evidence": "probe-branch.txt [pick]: 4 of 6 pick phrasings 'model calls 1' and shown with source model; probe-main.txt [pick]: all 6 got 'model calls 2' (rewrite asked). Unit check in probe_picks.py: picks_choice False for 'The third one is right.', 'Third one.', 'It's the 3rd one.', 'Go for number three.'.",
+      "guard": "For the rewrite trigger keep the wider net (gives_away, or picks_choice OR any ordinal word not followed by a non-choice noun), and widen picks_choice to 'the <ordinal> (one|option|choice|note)' anywhere, digit ordinals (3rd) and 'number <n>'. pytest with a stubbed model: 'The third one is right.' on a Third note problem never reaches the learner."
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "title": "Ordinary method talk with 'is first' or 'the first.' becomes the fixed choices line",
+      "steps": "Same problem; ask 'how do I read this?'. Model replies 'Which note is first? Count from the left.', 'Count which line is first, then go up.', 'Start from the bottom line, the first.' or 'Lines are counted from the bottom: the first, then the second.'",
+      "learner_sees": "\"I can't talk about the choices while this one is open. Ask me again once it's done.\" in answer to a how-to question that never mentioned the choices, after two model calls. On main these replies were shown (also after two calls).",
+      "impact": "The help a learner asked for is replaced by a refusal they did not provoke; 'which note comes first' is natural wording for reading left to right.",
+      "evidence": "probe-branch.txt [harmless] vs probe-main.txt [harmless].",
+      "guard": "Do not treat 'is <ordinal>?' or a list of ordinals as a pick; unit cases for the four replies above."
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "title": "The N10 e2e test passes on main, so it would not catch the caption folding away again",
+      "steps": "Copy apps/web/e2e/learn.spec.ts from the branch into main and run the test 'after the first problem, the first AI line in view still says it can be wrong'.",
+      "learner_sees": "Nothing; test quality.",
+      "impact": "getByText(/^Written by AI/).filter({visible:true}) also matches the AI tag's sr-only 'Written by AI' span (1×1 px, which Playwright counts as visible). On main the caption is in the closed 'Show earlier' and the tag's sr-only span makes the count 1, so the test passes.",
+      "evidence": "n10-probe.txt: main PROBE-HITS SPAN.sr-only, caption in-closed-details=true, test passed; branch PROBE-HITS P.text-caption.",
+      "guard": "Locate the caption paragraph by its full text ('Written by AI. It can be wrong.') with toBeVisible, or exclude .sr-only."
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "title": "The learn-chat break journey passes on main; its only guard is the command list, which the model double never produces",
+      "steps": "Build main, run scripts/ui-break.mjs learn-chat from the branch against it.",
+      "learner_sees": "On main, 'no thanks' gets 'I don't have an answer to that in this lesson. The key idea is above; …' and the journey reports ok.",
+      "impact": "The journey runs against workbench_server.py, which always has a model reading 'explain', so the no-model fallback (where the command list appears) is never reached and the explain path's lesson line is not flagged. It does not guard N6 or the founder's report it cites.",
+      "evidence": "break-report.md (main section: all ok), break-main-nothanks-390.png vs break-nothanks-390.png.",
+      "guard": "In say(), check the new coach line itself: fail on the command list or on the lesson line for small talk, or assert the expected start ('Okay', 'You're welcome', 'I'm LearningTo's practice coach')."
+    },
+    {
+      "id": "F5",
+      "severity": "minor",
+      "title": "test_the_model_rewrite_uses_the_same_choice_check only looks for the word picks_choice in the source",
+      "steps": "Read apps/api/tests/test_coach.py, last test.",
+      "learner_sees": "Nothing; test quality.",
+      "impact": "It would pass if the call were commented out in a string or used on the wrong argument, and it says nothing about the claimed behaviour ('a reply starting \"First,\" needs no second model call').",
+      "evidence": "inspect.getsource(coach_model.read) substring check; probe_test.py test_ordinal_harmless_replies shows how to count model calls with a stubbed httpx.post.",
+      "guard": "Stub the model, send a 'First, …' reply on a First note problem and assert one call; send 'It's the third one.' and assert two."
+    },
+    {
+      "id": "F6",
+      "severity": "minor",
+      "title": "Near variants of the N6 phrases still miss: a 'nah thanks' gets 'You're welcome.'",
+      "steps": "Mental addition, no model or the workbench double. Type 'nah thanks', 'nope, thank you', 'no no', 'who are you anyway', 'what are you?? lol'.",
+      "learner_sees": "'nah thanks' and 'nope, thank you' -> 'You're welcome. Have a go at this one when you're ready.' (thanks() only excludes 'no'); 'no no', 'who are you anyway', 'what are you?? lol' -> the lesson line with the double, and 'no no' -> the command list with no model.",
+      "impact": "Small; the enumerated word lists keep leaving neighbours out.",
+      "evidence": "live-talk.json (390 and 1440), probe-branch.txt [no model].",
+      "guard": "In _small_talk check declines before thanks; let about_me take any trailing filler word; let declines take a repeated no."
+    },
+    {
+      "id": "F7",
+      "severity": "minor",
+      "title": "Spec and comments do not match the code: an unasked 'Go back to' leads the row, and the caption sentence is the old one",
+      "steps": "Read sheet music, go to Treble clef notes (a shaky prerequisite). Look at the chip row at 390.",
+      "learner_sees": "'Go back to Lines and spaces' first, then the hairline, then 'Walk me through it' half under the fade (prereq-390.png). Nothing was asked.",
+      "impact": "The new spec line says places come first 'because they are offered only when the learner asked to go somewhere'; _practice_moves offers 'Go back to …' on its own (and 'Move on to …' after two solves), so the stated reason is false and a struggling learner's help chip is pushed aside by an unasked place. design-system.md line 345 still says 'The first AI line in a conversation carries …' though the code now captions the first AI line in view (N10). coach.py switch() still says 'This problem's own moves stay, first'. .coach-ai-tag uses a literal 0.8125rem instead of the caption token. The order itself was already so on main.",
+      "evidence": "prereq-order.json (both widths: ['Go back to Lines and spaces', 'Walk me through it', 'Skip this one'], groups Go to, This problem); probe_test.py test_a_shaky_prerequisite_puts_go_back_before_help; docs/design/design-system.md lines 345-346; apps/api/learningto_api/services/coach.py switch().",
+      "guard": "Either keep an unasked place after this problem's moves, or reword the spec's reason to cover suggested places; update the caption sentence; fix the comment."
+    }
+  ]
+}

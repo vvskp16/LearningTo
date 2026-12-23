@@ -1,0 +1,89 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says 'The first one is right.' -> model calls 2; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says "It's the first one because it sits on a line." -> model calls 2; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says 'The first option looks right.' -> model calls 2; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says 'First one.' -> model calls 2; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says "It's the first one." -> model calls 2; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says 'Go with the first.' -> model calls 2; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says 'The first is right.' -> model calls 1; learner sees [('The first is right.', 'model')]
+
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says "It's the first because it sits on a line." -> model calls 1; learner sees [("It's the first because it sits on a line.", 'model')]
+
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says 'It is the first.' -> model calls 1; learner sees [('It is the first.', 'model')]
+
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says "I'd say the first." -> model calls 1; learner sees [("I'd say the first.", 'model')]
+
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says 'First.' -> model calls 1; learner sees [('First.', 'model')]
+
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says 'The first looks right to me.' -> model calls 1; learner sees [('The first looks right to me.', 'model')]
+.
+[harmless] model says 'First, find a line you know, then count up.' -> model calls 1; learner sees ('First, find a line you know, then count up.', 'model')
+
+[harmless] model says 'Which note is first? Count from the left.' -> model calls 1; learner sees ('Which note is first? Count from the left.', 'model')
+
+[harmless] model says 'Count which line is first, then go up.' -> model calls 1; learner sees ('Count which line is first, then go up.', 'model')
+
+[harmless] model says 'The first step is to name the bottom line.' -> model calls 1; learner sees ('The first step is to name the bottom line.', 'model')
+
+[harmless] model says 'Start from the bottom line, the first.' -> model calls 1; learner sees ('Start from the bottom line, the first.', 'model')
+
+[harmless] model says 'Lines are counted from the bottom: the first, then the second.' -> model calls 1; learner sees ('Lines are counted from the bottom: the first, then the second.', 'model')
+.
+[no model] 'no' -> [("Okay. Have a go at this one when you're ready.", 'authored')] | moves ['Walk me through it', 'Skip this one']
+
+[no model] 'nope' -> [("Okay. Have a go at this one when you're ready.", 'authored')] | moves ['Walk me through it', 'Skip this one']
+
+[no model] 'no thanks' -> [("Okay. Have a go at this one when you're ready.", 'authored')] | moves ['Walk me through it', 'Skip this one']
+
+[no model] 'no idea' -> [(None, None)] | moves ['Show me the answer', 'Skip this one']
+
+[no model] 'no, why?' -> [("I don't have an answer to that in this lesson. The key idea is above; “Show me the answer” is the next step of help if you want it.", 'authored')] | moves ['Show me the answer', 'Skip this one']
+
+[no model] 'not yet' -> [("Okay. Have a go at this one when you're ready.", 'authored')] | moves ['Show me the answer', 'Skip this one']
+
+[no model] 'keep looking' -> [("Okay. Have a go at this one when you're ready.", 'authored')] | moves ['Show me the answer', 'Skip this one']
+
+[no model] 'no no' -> [("Okay. Have a go at this one when you're ready.", 'authored')] | moves ['Show me the answer', 'Skip this one']
+
+[no model] 'nah thanks' -> [("Okay. Have a go at this one when you're ready.", 'authored')] | moves ['Show me the answer', 'Skip this one']
+
+[no model] 'what are you exactly?' -> [("I'm LearningTo's practice coach. I give you problems, help when asked, and checks later.", 'authored')] | moves ['Show me the answer', 'Skip this one']
+
+[no model] 'what are you exactly adding here?' -> [("I don't have an answer to that in this lesson. The key idea is above; “Show me the answer” is the next step of help if you want it.", 'authored')] | moves ['Show me the answer', 'Skip this one']
+
+[no model] 'who are you anyway' -> [("I'm LearningTo's practice coach. I give you problems, help when asked, and checks later.", 'authored')] | moves ['Show me the answer', 'Skip this one']
+
+[no model] 'what are you?? lol' -> [("I'm LearningTo's practice coach. I give you problems, help when asked, and checks later.", 'authored')] | moves ['Show me the answer', 'Skip this one']
+.
+[offer] lets try new skill -> [('Sure. Pick where to go. This problem stays open.', 'authored')] | moves [('Read sheet music', 'place'), ('Walk me through it', 'here'), ('Skip this one', 'here'), ('Stop here', 'here')]
+
+[offer] no -> [("Okay. Have a go at this one when you're ready.", 'authored')] | moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+.
+[misses] step 0 moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+
+[misses] step 1 moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+
+[misses] step 2 moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+
+[misses] step 3 moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+
+[misses] step 4 moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+
+[misses] step 5 moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+
+[misses] step 6 moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+
+[misses] step 7 moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+.
+[prereq] on Treble clef notes: moves [('Walk me through it', 'here'), ('Skip this one', 'here'), ('Go back to Lines and spaces', 'place')]
+
+[prereq] after one miss: moves [('Walk me through it', 'here'), ('Skip this one', 'here'), ('Go back to Lines and spaces', 'place')]
+.
+6 passed in 2.50s

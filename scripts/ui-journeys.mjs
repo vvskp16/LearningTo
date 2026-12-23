@@ -54,6 +54,28 @@ async function answer({ page }, right, { double = false } = {}) {
   throw new Error(`No ${right ? "right" : "wrong"} choice left`);
 }
 
+/** The coach's fixed lines for talk it did not take in: small talk should never get one (founder's report). */
+export const FIXED =
+  /I didn't follow that|I don't have an answer to that in this lesson|I may not have an answer to exactly that|I can't do that here/;
+
+/** Type to the coach and wait for its answer; fail if what it added is a fixed line. */
+async function say({ page }, text) {
+  const input = page.locator("#coach-say");
+  await input.fill(text);
+  await Promise.all([page.waitForResponse((r) => r.url().endsWith("/coach/commands")), input.press("Enter")]);
+  await page.waitForLoadState("networkidle");
+  // The coach's reply is the last line of the conversation, whatever folded away above it (review N1).
+  const lines = (await page.getByRole("log", { name: "Conversation" }).innerText()).split("\n").filter((l) => l.trim());
+  const reply = lines.at(-1) ?? "";
+  if (FIXED.test(reply)) throw new Error(`"${text}" got a fixed line: ${reply}`);
+}
+
+/** Next steps sit on one row of chips (founder's report, 2026-12-23: tall cards that wrapped). */
+async function oneRow({ page }) {
+  const tops = await page.locator(".coach-chip").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+  if (new Set(tops).size > 1) throw new Error(`chips on ${new Set(tops).size} rows`);
+}
+
 /**
  * Help notices standing together at the end of the conversation: "The next one…", "From the next one…", "No help
  * from here…", "The worked example is above…". A help change replaces its own notice, so more than one in a row
@@ -104,6 +126,21 @@ export const JOURNEYS = [
       // A solved problem adds its result card and one coach line; a second submit would add more.
       { name: "Right answer, Check double-clicked", adds: 2, run: (ctx) => answer(ctx, true, { double: true }) },
       { name: "Next one, double-clicked", adds: 2, run: ({ page }) => page.getByRole("button", { name: "Next one" }).dblclick() },
+      { name: "Reload", same: true, run: ({ page }) => page.reload() },
+    ],
+  },
+  {
+    id: "learn-chat",
+    title: "Learn: small talk, asking to go elsewhere, and staying",
+    why: "The founder found \"hi\" and \"which model are you\" got fixed lines, and next steps wrapped into tall cards (2026-12-23).",
+    steps: [
+      { name: "Start mental addition", run: startLearning },
+      { name: "Say hi", adds: 2, run: (ctx) => say(ctx, "hi") },
+      { name: "Ask which model it is", adds: 2, run: (ctx) => say(ctx, "which model are you") },
+      { name: "Ask for a new skill", adds: 2, run: async (ctx) => { await say(ctx, "lets try new skill"); await oneRow(ctx); } },
+      { name: "Say no thanks", adds: 2, run: (ctx) => say(ctx, "no thanks") },
+      { name: "Answer right", run: (ctx) => answer(ctx, true) },
+      { name: "Say thanks", adds: 2, run: (ctx) => say(ctx, "thanks") },
       { name: "Reload", same: true, run: ({ page }) => page.reload() },
     ],
   },
