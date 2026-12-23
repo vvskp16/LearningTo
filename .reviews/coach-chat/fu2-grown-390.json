@@ -1,0 +1,679 @@
+[
+ {
+  "t": "2.4",
+  "step": "solved (Line 3)",
+  "last": [
+   "Right after the example, too.",
+   "The next one comes with no help. You can still ask for it."
+  ],
+  "problem": "",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 375,
+  "vw": 390,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 115,
+   "dataMore": true,
+   "dataBefore": false,
+   "mask": "linear-gradient(to right, rgb(255, 255, 255) calc(100% - 48px), rgba(0, 0, 0, 0))",
+   "left": 12,
+   "right": 363
+  },
+  "chips": [
+   {
+    "label": "Move on to Treble clef notes",
+    "group": "Go to",
+    "left": 16,
+    "right": 251,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Next one",
+    "group": "This problem",
+    "left": 272,
+    "right": 366,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "left": 374,
+    "right": 474,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   }
+  ]
+ },
+ {
+  "t": "3.0",
+  "step": "chip: Next one",
+  "last": [
+   "Right after the example, too.",
+   "The next one comes with no help. You can still ask for it."
+  ],
+  "problem": "Where is this note? Count from the bottom. Choose one answer",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 375,
+  "vw": 390,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 12,
+   "right": 363
+  },
+  "chips": [
+   {
+    "label": "Give me a hint",
+    "group": "This problem",
+    "left": 16,
+    "right": 148,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 156,
+    "right": 278,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "3.8",
+  "step": "solved (Line 5)",
+  "last": [
+   "Line 5 Solved on your own See how",
+   "Two in a row on your own. Time is the next test, so try something else."
+  ],
+  "problem": "",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 375,
+  "vw": 390,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 184,
+   "dataMore": true,
+   "dataBefore": false,
+   "mask": "linear-gradient(to right, rgb(255, 255, 255) calc(100% - 48px), rgba(0, 0, 0, 0))",
+   "left": 12,
+   "right": 363
+  },
+  "chips": [
+   {
+    "label": "Move on to Treble clef notes",
+    "group": "Go to",
+    "left": 16,
+    "right": 251,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "One more of these",
+    "group": "This problem",
+    "left": 272,
+    "right": 435,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "left": 443,
+    "right": 543,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   }
+  ]
+ },
+ {
+  "t": "3.8",
+  "step": "chip missing: Next one"
+ },
+ {
+  "t": "4.4",
+  "step": "typed: another topic",
+  "last": [
+   "You said: another topic",
+   "Sure. Pick where to go."
+  ],
+  "problem": "",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": false,
+  "docScrollW": 375,
+  "vw": 390,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 454,
+   "dataMore": true,
+   "dataBefore": false,
+   "mask": "linear-gradient(to right, rgb(255, 255, 255) calc(100% - 48px), rgba(0, 0, 0, 0))",
+   "left": 12,
+   "right": 363
+  },
+  "chips": [
+   {
+    "label": "Treble clef notes",
+    "group": "Go to",
+    "left": 16,
+    "right": 168,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Bass clef notes",
+    "group": "Go to",
+    "left": 176,
+    "right": 317,
+    "fullyIn": true,
+    "clearOfFade": false,
+    "partly": true
+   },
+   {
+    "label": "Note values",
+    "group": "Go to",
+    "left": 325,
+    "right": 440,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": true
+   },
+   {
+    "label": "Mental addition",
+    "group": "Go to",
+    "left": 448,
+    "right": 590,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   },
+   {
+    "label": "Next one",
+    "group": "This problem",
+    "left": 611,
+    "right": 705,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "left": 713,
+    "right": 813,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   }
+  ]
+ },
+ {
+  "t": "7.7",
+  "step": "Tab through chips (another-topic)",
+  "seen": [
+   {
+    "label": "Treble clef notes",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 0,
+    "dataMore": true,
+    "dataBefore": false,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Bass clef notes",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 2,
+    "dataMore": true,
+    "dataBefore": true,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Note values",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 195,
+    "dataMore": true,
+    "dataBefore": true,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Mental addition",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 275,
+    "dataMore": true,
+    "dataBefore": true,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Next one",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 454,
+    "dataMore": false,
+    "dataBefore": true,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Stop here",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 454,
+    "dataMore": false,
+    "dataBefore": true,
+    "ringInside": false,
+    "clearOfFade": true
+   }
+  ],
+  "allInside": false,
+  "allClearOfFade": true,
+  "visibleRings": true
+ },
+ {
+  "t": "8.8",
+  "step": "vertical wheel over the row",
+  "last": [
+   "You said: another topic",
+   "Sure. Pick where to go."
+  ],
+  "problem": "",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": false,
+  "docScrollW": 375,
+  "vw": 390,
+  "row": {
+   "scrollLeft": 454,
+   "scrollMax": 454,
+   "dataMore": false,
+   "dataBefore": true,
+   "mask": "linear-gradient(to right, rgba(0, 0, 0, 0), rgb(255, 255, 255) 48px)",
+   "left": 12,
+   "right": 363
+  },
+  "chips": [
+   {
+    "label": "Treble clef notes",
+    "group": "Go to",
+    "left": -438,
+    "right": -286,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   },
+   {
+    "label": "Bass clef notes",
+    "group": "Go to",
+    "left": -278,
+    "right": -137,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   },
+   {
+    "label": "Note values",
+    "group": "Go to",
+    "left": -129,
+    "right": -14,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   },
+   {
+    "label": "Mental addition",
+    "group": "Go to",
+    "left": -6,
+    "right": 136,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": true
+   },
+   {
+    "label": "Next one",
+    "group": "This problem",
+    "left": 157,
+    "right": 251,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "left": 259,
+    "right": 359,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ],
+  "pageScrollY": 1
+ },
+ {
+  "t": "9.5",
+  "step": "typed: lets try new skill",
+  "last": [
+   "You said: lets try new skill",
+   "Sure. Pick where to go."
+  ],
+  "problem": "",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": false,
+  "docScrollW": 375,
+  "vw": 390,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 454,
+   "dataMore": true,
+   "dataBefore": false,
+   "mask": "linear-gradient(to right, rgb(255, 255, 255) calc(100% - 48px), rgba(0, 0, 0, 0))",
+   "left": 12,
+   "right": 363
+  },
+  "chips": [
+   {
+    "label": "Mental addition",
+    "group": "Go to",
+    "left": 16,
+    "right": 158,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Treble clef notes",
+    "group": "Go to",
+    "left": 166,
+    "right": 318,
+    "fullyIn": true,
+    "clearOfFade": false,
+    "partly": true
+   },
+   {
+    "label": "Bass clef notes",
+    "group": "Go to",
+    "left": 326,
+    "right": 467,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": true
+   },
+   {
+    "label": "Note values",
+    "group": "Go to",
+    "left": 475,
+    "right": 590,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   },
+   {
+    "label": "Next one",
+    "group": "This problem",
+    "left": 611,
+    "right": 705,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "left": 713,
+    "right": 813,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   }
+  ]
+ },
+ {
+  "t": "10.1",
+  "step": "row scrolled to its end (as a swipe)",
+  "last": [
+   "You said: lets try new skill",
+   "Sure. Pick where to go."
+  ],
+  "problem": "",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": false,
+  "docScrollW": 375,
+  "vw": 390,
+  "row": {
+   "scrollLeft": 454,
+   "scrollMax": 454,
+   "dataMore": false,
+   "dataBefore": true,
+   "mask": "linear-gradient(to right, rgba(0, 0, 0, 0), rgb(255, 255, 255) 48px)",
+   "left": 12,
+   "right": 363
+  },
+  "chips": [
+   {
+    "label": "Mental addition",
+    "group": "Go to",
+    "left": -438,
+    "right": -296,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   },
+   {
+    "label": "Treble clef notes",
+    "group": "Go to",
+    "left": -288,
+    "right": -136,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   },
+   {
+    "label": "Bass clef notes",
+    "group": "Go to",
+    "left": -128,
+    "right": 13,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": true
+   },
+   {
+    "label": "Note values",
+    "group": "Go to",
+    "left": 21,
+    "right": 136,
+    "fullyIn": true,
+    "clearOfFade": false,
+    "partly": true
+   },
+   {
+    "label": "Next one",
+    "group": "This problem",
+    "left": 157,
+    "right": 251,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "left": 259,
+    "right": 359,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "10.8",
+  "step": "typed: another topic",
+  "last": [
+   "You said: another topic",
+   "Sure. Pick where to go."
+  ],
+  "problem": "",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": false,
+  "docScrollW": 375,
+  "vw": 390,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 454,
+   "dataMore": true,
+   "dataBefore": false,
+   "mask": "linear-gradient(to right, rgb(255, 255, 255) calc(100% - 48px), rgba(0, 0, 0, 0))",
+   "left": 12,
+   "right": 363
+  },
+  "chips": [
+   {
+    "label": "Treble clef notes",
+    "group": "Go to",
+    "left": 16,
+    "right": 168,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Bass clef notes",
+    "group": "Go to",
+    "left": 176,
+    "right": 317,
+    "fullyIn": true,
+    "clearOfFade": false,
+    "partly": true
+   },
+   {
+    "label": "Note values",
+    "group": "Go to",
+    "left": 325,
+    "right": 440,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": true
+   },
+   {
+    "label": "Mental addition",
+    "group": "Go to",
+    "left": 448,
+    "right": 590,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   },
+   {
+    "label": "Next one",
+    "group": "This problem",
+    "left": 611,
+    "right": 705,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "left": 713,
+    "right": 813,
+    "fullyIn": false,
+    "clearOfFade": false,
+    "partly": false
+   }
+  ]
+ },
+ {
+  "t": "14.0",
+  "step": "Tab through chips (new-skill-2)",
+  "seen": [
+   {
+    "label": "Treble clef notes",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 0,
+    "dataMore": true,
+    "dataBefore": false,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Bass clef notes",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 2,
+    "dataMore": true,
+    "dataBefore": true,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Note values",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 195,
+    "dataMore": true,
+    "dataBefore": true,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Mental addition",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 275,
+    "dataMore": true,
+    "dataBefore": true,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Next one",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 454,
+    "dataMore": false,
+    "dataBefore": true,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Stop here",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 454,
+    "dataMore": false,
+    "dataBefore": true,
+    "ringInside": false,
+    "clearOfFade": true
+   }
+  ],
+  "allInside": false,
+  "allClearOfFade": true,
+  "visibleRings": true
+ },
+ {
+  "errors": [],
+  "video": "/tmp/fu2/video/page@e589920e20949f634abcdb88060c979a.webm"
+ }
+]
