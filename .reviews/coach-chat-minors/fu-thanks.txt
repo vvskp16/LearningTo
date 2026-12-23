@@ -1,0 +1,5 @@
+[thanks+no] 'thanks but no' -> ["You're welcome. Have a go at this one when you're ready."] | live=True
+[thanks+no] 'thanks no' -> ["You're welcome. Have a go at this one when you're ready."] | live=True
+[thanks+no] 'no, thanks for nothing' -> ["You're welcome. Have a go at this one when you're ready."] | live=True
+[thanks+no] 'thanks, no more hints' -> [None] | live=True
+[thanks+no] 'no thanks, next' -> ["You're welcome. Have a go at this one when you're ready."] | live=True

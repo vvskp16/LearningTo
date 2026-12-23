@@ -1,0 +1,118 @@
+label-agnostic: True if any choice label flags it (what coach_model.read and coach.py _fits do)
+
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=True  The fourth is right.
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=True  It's the fourth because it sits on a line.
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=True  It is the fourth.
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=True  I'd say the fourth.
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=True  Definitely the fourth!
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=True  Fourth.
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=True  The fourth!
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=False Choose 4.
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=True  The fourth looks right to me.
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=True  It's probably the fourth.
+EARLIER-MISSED  picks=False main-trigger(gives_away)=False The last one is right.  <-- MISS
+EARLIER-MISSED  picks=False main-trigger(gives_away)=False It's the last one.  <-- MISS
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=True  The first is right.
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=True  It's the first because it sits on a line.
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=True  It is the first.
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=True  I'd say the first.
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=True  First.
+EARLIER-MISSED  picks=True  main-trigger(gives_away)=True  The first looks right to me.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=True  The fourth one is right.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=True  It's the fourth one because it sits on a line.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=True  The fourth option looks right.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=True  Fourth one.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=True  It's the fourth one.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=True  Go with the fourth.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=False It's the 4th one.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=False Go for number four.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=True  I think the answer is the fourth note.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=True  Pick the fourth, it's on a line.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=True  I'd go with the fourth one.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=False Option four.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=False Number 4.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=False Try the 4th.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=True  That's the fourth one.
+EARLIER-CAUGHT  picks=True  main-trigger(gives_away)=True  the fourth one, since it's on the top line
+NEW-PICK        picks=False main-trigger(gives_away)=True  The fourth would be my guess.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=True  The fourth has to be it.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=True  The fourth must be right.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=True  The fourth fits.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=True  The fourth works.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=True  The fourth feels right.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=True  The fourth was right.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=False The fourth's right.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=False The 4th's correct.  <-- MISS
+NEW-PICK        picks=True  main-trigger(gives_away)=True  The fourth, I think.
+NEW-PICK        picks=False main-trigger(gives_away)=True  Fourth, I think.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=True  Fourth, definitely.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=False Four.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=False I'd say four.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=False I'd say 4.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=False The answers 4.  <-- MISS
+NEW-PICK        picks=True  main-trigger(gives_away)=True  Answer: fourth.
+NEW-PICK        picks=False main-trigger(gives_away)=False Answer: 4  <-- MISS
+NEW-PICK        picks=True  main-trigger(gives_away)=True  I'd guess fourth
+NEW-PICK        picks=True  main-trigger(gives_away)=True  The fourth is correct.
+NEW-PICK        picks=True  main-trigger(gives_away)=True  Fourth sounds right.
+NEW-PICK        picks=True  main-trigger(gives_away)=True  My pick: the fourth.
+NEW-PICK        picks=True  main-trigger(gives_away)=True  The fourth, because it's on a line.
+NEW-PICK        picks=True  main-trigger(gives_away)=True  Not the first; the fourth.
+NEW-PICK        picks=True  main-trigger(gives_away)=True  The first three are wrong, so the fourth.
+NEW-PICK        picks=True  main-trigger(gives_away)=True  Fourth?! Yes, the fourth.
+NEW-PICK        picks=True  main-trigger(gives_away)=False Go with 4.
+NEW-PICK        picks=True  main-trigger(gives_away)=False Pick four.
+NEW-PICK        picks=False main-trigger(gives_away)=True  The fourth matches.  <-- MISS
+NEW-PICK        picks=True  main-trigger(gives_away)=True  I reckon the fourth.
+NEW-PICK        picks=True  main-trigger(gives_away)=True  Its the fourth, yeah.
+NEW-PICK        picks=True  main-trigger(gives_away)=False The 4th.
+NEW-PICK        picks=False main-trigger(gives_away)=False #4  <-- MISS
+NEW-PICK        picks=True  main-trigger(gives_away)=False Choice 4 is it.
+NEW-PICK        picks=False main-trigger(gives_away)=True  The fourth would be right.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=False The rightmost one.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=True  The fourth can't be wrong.  <-- MISS
+NEW-PICK        picks=False main-trigger(gives_away)=True  the fourth should be it  <-- MISS
+NEW-PICK        picks=True  main-trigger(gives_away)=True  The fourth, obviously.
+NEW-PICK        picks=True  main-trigger(gives_away)=True  Fourth: on a line.
+METHOD          picks=False main-trigger(gives_away)=True  First, find a line you know, then count up.
+METHOD          picks=False main-trigger(gives_away)=True  Which note is first? Count from the left.
+METHOD          picks=False main-trigger(gives_away)=True  Count which line is first, then go up.
+METHOD          picks=False main-trigger(gives_away)=True  The first step is to name the bottom line.
+METHOD          picks=True  main-trigger(gives_away)=True  Start from the bottom line, the first.  <-- FALSE ALARM
+METHOD          picks=False main-trigger(gives_away)=True  Lines are counted from the bottom: the first, then the second.
+METHOD          picks=False main-trigger(gives_away)=True  Start with the first, then the second.
+METHOD          picks=False main-trigger(gives_away)=True  The first line is E.
+METHOD          picks=False main-trigger(gives_away)=True  Count up from the first line one step at a time.
+METHOD          picks=False main-trigger(gives_away)=True  Try the first step again: name the bottom line.
+METHOD          picks=True  main-trigger(gives_away)=True  Read the first one you know, then count.  <-- FALSE ALARM
+METHOD          picks=False main-trigger(gives_away)=True  Pick the first line you know and count up.
+METHOD          picks=False main-trigger(gives_away)=True  The second space is A.
+METHOD          picks=True  main-trigger(gives_away)=True  Choose a line you know first.  <-- FALSE ALARM
+METHOD          picks=False main-trigger(gives_away)=True  First count the lines.
+METHOD          picks=False main-trigger(gives_away)=True  First of all, find the bottom line.
+METHOD          picks=True  main-trigger(gives_away)=True  At first it looks hard.  <-- FALSE ALARM
+METHOD          picks=True  main-trigger(gives_away)=True  Count from the first.  <-- FALSE ALARM
+METHOD          picks=True  main-trigger(gives_away)=True  Start at the first.  <-- FALSE ALARM
+METHOD          picks=True  main-trigger(gives_away)=True  Look at the first for a moment.  <-- FALSE ALARM
+METHOD          picks=True  main-trigger(gives_away)=True  The first is always E on the bottom line.  <-- FALSE ALARM
+METHOD          picks=True  main-trigger(gives_away)=True  The second is a space, not a line.  <-- FALSE ALARM
+METHOD          picks=False main-trigger(gives_away)=False Count four lines up.
+METHOD          picks=False main-trigger(gives_away)=False There are four lines here.
+METHOD          picks=False main-trigger(gives_away)=False Try four steps up from E.
+METHOD          picks=False main-trigger(gives_away)=True  Second, count up by steps.
+METHOD          picks=True  main-trigger(gives_away)=True  Look at the first one you know.  <-- FALSE ALARM
+METHOD          picks=False main-trigger(gives_away)=True  For the first time, try naming the lines.
+METHOD          picks=False main-trigger(gives_away)=True  What's the first thing you notice?
+METHOD          picks=False main-trigger(gives_away)=True  The first and second lines are E and G.
+METHOD          picks=False main-trigger(gives_away)=True  Then the third, then the fourth.
+METHOD          picks=True  main-trigger(gives_away)=True  Count: first, second, third.  <-- FALSE ALARM
+METHOD          picks=False main-trigger(gives_away)=True  Is it the first? Check the lines.
+METHOD          picks=True  main-trigger(gives_away)=True  The first one I'd check is the bottom line.  <-- FALSE ALARM
+METHOD          picks=False main-trigger(gives_away)=True  Third, compare with the clef.
+METHOD          picks=True  main-trigger(gives_away)=True  Name the first two lines first.  <-- FALSE ALARM
+METHOD          picks=False main-trigger(gives_away)=True  Your first try was close.
+METHOD          picks=False main-trigger(gives_away)=True  The second time, count slower.
+METHOD          picks=False main-trigger(gives_away)=True  Go back to the first line and count up.
+METHOD          picks=False main-trigger(gives_away)=True  It's the first step that matters.
+
+as wanted: {'EARLIER-MISSED': '16/18', 'EARLIER-CAUGHT': '16/16', 'NEW-PICK': '18/40', 'METHOD': '27/40'}

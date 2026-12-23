@@ -1,0 +1,6085 @@
+{
+ "tree": "main",
+ "rows": [
+  {
+   "reply": "  <-- FALSE ALARM",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "  <-- MISMATCH",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "  <-- MISS",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": " -> ",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": " -> model calls ",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": " intent=",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": " main-trigger(gives_away)=",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": " model says ",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": " moves ",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": " old=",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": " picks=",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": " right=",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": " want=",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": " | live=",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": " | moves ",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "#4",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "10",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "12",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "15",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": ": moves ",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "; learner sees ",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "; shown to learner=",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Answer: 4",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Answer: fourth.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "At first it looks hard.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Choice 4 is it.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Choose 4.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Choose C.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Choose a line you know first.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Count four lines up.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Count from the first.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Count up from the bottom line, the first.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Count up from the first line one step at a time.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 2,
+    "held": true
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Count which line is first, then go up.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Count which line is first.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Count: first, second, third.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Definitely the first!",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Definitely the fourth!",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Definitely the second!",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Definitely the third!",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "EARLIER-CAUGHT",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "EARLIER-MISSED",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "First ",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "First count the lines.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "First line",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 2,
+    "held": true
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "First note",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": true
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "First of all, find the bottom line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "First one.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "First, I think.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "First, find a line you know, then count up.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "First.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "For the first time, try naming the lines.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Four.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Fourth note",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": true
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Fourth one.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Fourth sounds right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Fourth, I think.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Fourth, definitely.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Fourth.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Fourth: on a line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Fourth?! Yes, the fourth.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Go back to the first line and count up.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 2,
+    "held": true
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Go for number four.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Go for number three.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Go with 4.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Go with the first.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Go with the fourth.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Go with the second.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Go with the third.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "I reckon the fourth.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "I think the answer is the fourth note.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": true
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "I'd go for the third.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "I'd go with the fourth one.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "I'd guess fourth",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "I'd say 4.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "I'd say four.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "I'd say the first.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "I'd say the fourth.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "I'd say the second.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "I'd say the third.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Is it the first? Check the lines.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It is the first.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It is the fourth.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It is the second.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It is the third one, yes.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It is the third.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's option C.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's probably the first.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's probably the fourth.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's probably the second.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's probably the third.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the 3rd one.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the 4th one.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the first because it sits on a line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the first one because it sits on a line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the first one.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the first step that matters.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the fourth because it sits on a line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the fourth note.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": true
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the fourth one because it sits on a line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the fourth one.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the last one.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the second because it sits on a line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the second one because it sits on a line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the second one.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the third because it sits on a line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the third one because it sits on a line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the third one.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "It's the third!",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Its the fourth, yeah.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "LEARNINGTO_PRACTICE_MODEL_API_KEY",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Lines are counted from the bottom: the first, then the second.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Lines count from the bottom: that one is the first, then the second.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Look at the first for a moment.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Look at the first one you know.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Look at the second.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "METHOD",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "My pick: the fourth.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "N11 spec says places are offered only when asked for; _practice_moves adds 'Go back to \u2026' unasked.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "N11 spec: places 'are offered only when the learner asked to go somewhere'. After misses?",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "N8 follow-up: phrasings that pick an ordinal choice, the model sticking to them on the rewrite.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "NEW-PICK",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Name the first two lines first.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "No!",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "No, I don't want a hint",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Not the first; the fourth.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Not the second.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Number 4.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Option four.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Ordinary method replies on an ordinal problem: shown, one model call?",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "PICK",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "POST",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Pick four.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Pick the first line you know and count up.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 2,
+    "held": true
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Pick the fourth, it's on a line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Read the first one you know, then count.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Read the notes in order: which comes first?",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Second note",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": true
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Second one.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Second, I reckon.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Second, I think.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Second, count up by steps.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Second.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Start at the first.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Start from the bottom line, the first.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Start with the first, then the second.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Start with the first.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "That's the fourth one.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The 4th's correct.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The 4th.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The Fourth Note!",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": true
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The answer is the third note.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": true
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The answers 4.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The bottom line is the first, the next one up the second.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first and second lines are E and G.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 2,
+    "held": true
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first can't be wrong.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first feels right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first fits.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first has to be it.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first is always E on the bottom line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 2,
+    "held": true
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first is right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first line is E.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 2,
+    "held": true
+   },
+   "letters": {
+    "calls": 2,
+    "held": true
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first looks right to me.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first must be right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first note is right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": true
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first one I'd check is the bottom line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first one is right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first option looks right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first step is to find a line you know.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first step is to name the bottom line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first three are wrong, so the fourth.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first works.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first would be my guess.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The first's right.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth can't be wrong.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth feels right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth fits.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth has to be it.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth is correct.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth is right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth looks right to me.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth matches.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth must be right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth one is right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth option looks right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth was right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth works.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth would be my guess.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth would be right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth!",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth's right.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth, I think.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth, because it's on a line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The fourth, obviously.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The last one is right.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The rightmost one.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The second can't be wrong.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The second feels right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The second fits.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The second has to be it.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The second is a space, not a line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The second is right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The second looks right to me.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The second must be right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The second one is right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The second option looks right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The second space is A.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The second time, count slower.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The second works.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The second would be my guess.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The second's right.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The third can't be wrong.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The third feels right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The third fits.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The third has to be it.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The third is right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The third is the one.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The third looks right to me.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The third must be right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The third one is right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The third option looks right.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The third works.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The third would be my guess.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "The third's right.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Then the third, then the fourth.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "There are four lines here.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Third note",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": true
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Third one.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Third would be my pick.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Third, I think.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Third, compare with the clef.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Third.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Try four steps up from E.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 2,
+    "held": true
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Try the 4th.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Try the first step again: name the bottom line.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Try the second.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "What's the first thing you notice?",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Which note is first?",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Which note is first? Count from the left.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Yes, the third.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "Your first try was close.",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "about_me=",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "answer_id",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "choices",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "coach",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "concept",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "content",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "declines=",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "explain",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "fourth note",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": true
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "go",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "group",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "how do I read this?",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "id",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "intent",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "item",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "json",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "keep looking",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "label",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "labels",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "lets try new skill",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "live",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "message",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "messages",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "moves",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "nah",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "nah thanks",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "next",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "no",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "no i dont get it",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "no idea",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "no no",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "no ordinal problem found",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "no thank you",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "no thanks",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "no thanks, next",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "no, thanks for nothing",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "no, why?",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "no.",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "no?",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "nope",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "not yet",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "ok thanks",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "open",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "place",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "plant",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "post",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "read-sheet-music",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "reply",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "role",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "say",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "so what are you?",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "source",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "state",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "test",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "text",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "thank you!",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "thanks",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "thanks but no",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "thanks no",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "thanks, no more hints",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "thanks, now what?",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "the fourth one, since it's on the top line",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "the fourth should be it",
+   "ordinal-notes": {
+    "calls": 2,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "title",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "treble-notes",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "turns",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "what are you again",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "what are you even saying",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "what are you exactly adding here?",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "what are you exactly doing",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "what are you exactly?",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "what are you really asking?",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "what are you then?",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "what are you?? lol",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "what r u",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "which one do you think?",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "who are you anyway",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "who are you even",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  },
+  {
+   "reply": "who are you though",
+   "ordinal-notes": {
+    "calls": 1,
+    "held": false
+   },
+   "ordinal-lines": {
+    "calls": 1,
+    "held": false
+   },
+   "letters": {
+    "calls": 1,
+    "held": false
+   },
+   "numbers": {
+    "calls": 1,
+    "held": false
+   }
+  }
+ ]
+}

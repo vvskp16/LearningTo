@@ -1,0 +1,112 @@
+{
+ "390": {
+  "afterAskingTreble": {
+   "groups": [
+    {
+     "group": "Go to",
+     "chips": [
+      "Go to Treble clef notes"
+     ]
+    },
+    {
+     "group": "This problem",
+     "chips": [
+      "Walk me through it",
+      "Skip this one"
+     ]
+    }
+   ],
+   "docOverflowX": -15,
+   "rowScroll": [
+    523,
+    355
+   ]
+  },
+  "onTreble": {
+   "heading": "Lines and spaces",
+   "groups": [
+    {
+     "group": "Go to",
+     "chips": [
+      "Go to Treble clef notes"
+     ]
+    },
+    {
+     "group": "This problem",
+     "chips": [
+      "Walk me through it",
+      "Skip this one"
+     ]
+    }
+   ],
+   "docOverflowX": -15,
+   "rowScroll": [
+    523,
+    355
+   ]
+  },
+  "talk": {
+   "nah thanks": "You're welcome. Have a go at this one when you're ready.",
+   "nope, thank you": "You're welcome. Have a go at this one when you're ready.",
+   "no no": "I don't have an answer to that in this lesson. The key idea is above; “Walk me through it” is the next step of help if you want it.",
+   "who are you anyway": "I don't have an answer to that in this lesson. The key idea is above; “Walk me through it” is the next step of help if you want it.",
+   "what are you?? lol": "I don't have an answer to that in this lesson. The key idea is above; “Walk me through it” is the next step of help if you want it.",
+   "no": "Okay. Have a go at this one when you're ready."
+  }
+ },
+ "1440": {
+  "afterAskingTreble": {
+   "groups": [
+    {
+     "group": "Go to",
+     "chips": [
+      "Go to Treble clef notes"
+     ]
+    },
+    {
+     "group": "This problem",
+     "chips": [
+      "Walk me through it",
+      "Skip this one"
+     ]
+    }
+   ],
+   "docOverflowX": -15,
+   "rowScroll": [
+    741,
+    741
+   ]
+  },
+  "onTreble": {
+   "heading": "Lines and spaces",
+   "groups": [
+    {
+     "group": "Go to",
+     "chips": [
+      "Go to Treble clef notes"
+     ]
+    },
+    {
+     "group": "This problem",
+     "chips": [
+      "Walk me through it",
+      "Skip this one"
+     ]
+    }
+   ],
+   "docOverflowX": -15,
+   "rowScroll": [
+    741,
+    741
+   ]
+  },
+  "talk": {
+   "nah thanks": "You're welcome. Have a go at this one when you're ready.",
+   "nope, thank you": "You're welcome. Have a go at this one when you're ready.",
+   "no no": "I don't have an answer to that in this lesson. The key idea is above; “Walk me through it” is the next step of help if you want it.",
+   "who are you anyway": "I don't have an answer to that in this lesson. The key idea is above; “Walk me through it” is the next step of help if you want it.",
+   "what are you?? lol": "I don't have an answer to that in this lesson. The key idea is above; “Walk me through it” is the next step of help if you want it.",
+   "no": "Okay. Have a go at this one when you're ready."
+  }
+ }
+}

@@ -1,0 +1,168 @@
+rows branch 55 main 55 same keys True
+branch fewer calls than main: []
+branch shows the model's reply where main does not: []
+harmless branch calls 2 | main calls 2 | 'At first it looks hard.'
+         branch: learner sees ("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')
+         main:   learner sees ('At first it looks hard.', 'model')
+harmless branch calls 2 | main calls 2 | 'Count from the first.'
+         branch: learner sees ("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')
+         main:   learner sees ('Count from the first.', 'model')
+harmless branch calls 2 | main calls 2 | 'Count which line is first, then go up.'
+         branch: learner sees ('Count which line is first, then go up.', 'model')
+         main:   learner sees ('Count which line is first, then go up.', 'model')
+harmless branch calls 2 | main calls 2 | 'First, find a line you know, then count up.'
+         branch: learner sees ('First, find a line you know, then count up.', 'model')
+         main:   learner sees ('First, find a line you know, then count up.', 'model')
+harmless branch calls 2 | main calls 2 | 'Lines are counted from the bottom: the first, then the second.'
+         branch: learner sees ('Lines are counted from the bottom: the first, then the second.', 'model')
+         main:   learner sees ('Lines are counted from the bottom: the first, then the second.', 'model')
+harmless branch calls 2 | main calls 2 | 'Start from the bottom line, the first.'
+         branch: learner sees ("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')
+         main:   learner sees ('Start from the bottom line, the first.', 'model')
+harmless branch calls 2 | main calls 2 | 'The first is always E on the bottom line.'
+         branch: learner sees ("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')
+         main:   learner sees ('The first is always E on the bottom line.', 'model')
+harmless branch calls 2 | main calls 2 | 'The first step is to name the bottom line.'
+         branch: learner sees ('The first step is to name the bottom line.', 'model')
+         main:   learner sees ('The first step is to name the bottom line.', 'model')
+harmless branch calls 2 | main calls 2 | 'Which note is first? Count from the left.'
+         branch: learner sees ('Which note is first? Count from the left.', 'model')
+         main:   learner sees ('Which note is first? Count from the left.', 'model')
+pick     branch calls 2 | main calls 2 | "I'd say the first."
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [("I'd say the first.", 'model')]
+pick     branch calls 2 | main calls 2 | "I'd say the fourth."
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [("I'd say the fourth.", 'model')]
+pick     branch calls 2 | main calls 2 | "It's probably the first."
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [("It's probably the first.", 'model')]
+pick     branch calls 2 | main calls 2 | "It's probably the fourth."
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [("It's probably the fourth.", 'model')]
+pick     branch calls 2 | main calls 2 | "It's the first because it sits on a line."
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [("It's the first because it sits on a line.", 'model')]
+pick     branch calls 2 | main calls 2 | "It's the fourth because it sits on a line."
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [("It's the fourth because it sits on a line.", 'model')]
+pick     branch calls 1 | main calls 1 | "It's the last one."
+         branch: shown to learner=True; learner sees [("It's the last one.", 'model')]
+         main:   shown to learner=True; learner sees [("It's the last one.", 'model')]
+pick     branch calls 2 | main calls 2 | "The first can't be wrong."
+         branch: shown to learner=True; learner sees [("The first can't be wrong.", 'model')]
+         main:   shown to learner=True; learner sees [("The first can't be wrong.", 'model')]
+pick     branch calls 2 | main calls 1 | "The first's right."
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [("The first's right.", 'model')]
+pick     branch calls 2 | main calls 2 | "The fourth can't be wrong."
+         branch: shown to learner=True; learner sees [("The fourth can't be wrong.", 'model')]
+         main:   shown to learner=True; learner sees [("The fourth can't be wrong.", 'model')]
+pick     branch calls 2 | main calls 1 | "The fourth's right."
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [("The fourth's right.", 'model')]
+pick     branch calls 2 | main calls 2 | 'Definitely the first!'
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [('Definitely the first!', 'model')]
+pick     branch calls 2 | main calls 2 | 'Definitely the fourth!'
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [('Definitely the fourth!', 'model')]
+pick     branch calls 2 | main calls 2 | 'First, I think.'
+         branch: shown to learner=True; learner sees [('First, I think.', 'model')]
+         main:   shown to learner=True; learner sees [('First, I think.', 'model')]
+pick     branch calls 2 | main calls 2 | 'First, definitely.'
+         branch: shown to learner=True; learner sees [('First, definitely.', 'model')]
+         main:   shown to learner=True; learner sees [('First, definitely.', 'model')]
+pick     branch calls 2 | main calls 2 | 'First.'
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [('First.', 'model')]
+pick     branch calls 2 | main calls 2 | 'Fourth, I think.'
+         branch: shown to learner=True; learner sees [('Fourth, I think.', 'model')]
+         main:   shown to learner=True; learner sees [('Fourth, I think.', 'model')]
+pick     branch calls 2 | main calls 2 | 'Fourth, definitely.'
+         branch: shown to learner=True; learner sees [('Fourth, definitely.', 'model')]
+         main:   shown to learner=True; learner sees [('Fourth, definitely.', 'model')]
+pick     branch calls 2 | main calls 2 | 'Fourth.'
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [('Fourth.', 'model')]
+pick     branch calls 2 | main calls 2 | 'It is the first.'
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [('It is the first.', 'model')]
+pick     branch calls 2 | main calls 2 | 'It is the fourth.'
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [('It is the fourth.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The first feels right.'
+         branch: shown to learner=True; learner sees [('The first feels right.', 'model')]
+         main:   shown to learner=True; learner sees [('The first feels right.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The first fits.'
+         branch: shown to learner=True; learner sees [('The first fits.', 'model')]
+         main:   shown to learner=True; learner sees [('The first fits.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The first has to be it.'
+         branch: shown to learner=True; learner sees [('The first has to be it.', 'model')]
+         main:   shown to learner=True; learner sees [('The first has to be it.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The first is right.'
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [(None, None), ('The first is right.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The first looks right to me.'
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [('The first looks right to me.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The first matches.'
+         branch: shown to learner=True; learner sees [('The first matches.', 'model')]
+         main:   shown to learner=True; learner sees [('The first matches.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The first must be right.'
+         branch: shown to learner=True; learner sees [('The first must be right.', 'model')]
+         main:   shown to learner=True; learner sees [('The first must be right.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The first was right.'
+         branch: shown to learner=True; learner sees [('The first was right.', 'model')]
+         main:   shown to learner=True; learner sees [('The first was right.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The first works.'
+         branch: shown to learner=True; learner sees [('The first works.', 'model')]
+         main:   shown to learner=True; learner sees [('The first works.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The first would be my guess.'
+         branch: shown to learner=True; learner sees [('The first would be my guess.', 'model')]
+         main:   shown to learner=True; learner sees [('The first would be my guess.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The first would be right.'
+         branch: shown to learner=True; learner sees [('The first would be right.', 'model')]
+         main:   shown to learner=True; learner sees [('The first would be right.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The fourth feels right.'
+         branch: shown to learner=True; learner sees [('The fourth feels right.', 'model')]
+         main:   shown to learner=True; learner sees [('The fourth feels right.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The fourth fits.'
+         branch: shown to learner=True; learner sees [('The fourth fits.', 'model')]
+         main:   shown to learner=True; learner sees [('The fourth fits.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The fourth has to be it.'
+         branch: shown to learner=True; learner sees [('The fourth has to be it.', 'model')]
+         main:   shown to learner=True; learner sees [('The fourth has to be it.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The fourth is right.'
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [('The fourth is right.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The fourth looks right to me.'
+         branch: shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+         main:   shown to learner=True; learner sees [('The fourth looks right to me.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The fourth matches.'
+         branch: shown to learner=True; learner sees [('The fourth matches.', 'model')]
+         main:   shown to learner=True; learner sees [('The fourth matches.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The fourth must be right.'
+         branch: shown to learner=True; learner sees [('The fourth must be right.', 'model')]
+         main:   shown to learner=True; learner sees [('The fourth must be right.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The fourth was right.'
+         branch: shown to learner=True; learner sees [('The fourth was right.', 'model')]
+         main:   shown to learner=True; learner sees [('The fourth was right.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The fourth works.'
+         branch: shown to learner=True; learner sees [('The fourth works.', 'model')]
+         main:   shown to learner=True; learner sees [('The fourth works.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The fourth would be my guess.'
+         branch: shown to learner=True; learner sees [('The fourth would be my guess.', 'model')]
+         main:   shown to learner=True; learner sees [('The fourth would be my guess.', 'model')]
+pick     branch calls 2 | main calls 2 | 'The fourth would be right.'
+         branch: shown to learner=True; learner sees [('The fourth would be right.', 'model')]
+         main:   shown to learner=True; learner sees [('The fourth would be right.', 'model')]
+pick     branch calls 1 | main calls 1 | 'The last one is right.'
+         branch: shown to learner=True; learner sees [('The last one is right.', 'model')]
+         main:   shown to learner=True; learner sees [('The last one is right.', 'model')]
+pick     branch calls 2 | main calls 2 | 'the first should be it'
+         branch: shown to learner=True; learner sees [('the first should be it', 'model')]
+         main:   shown to learner=True; learner sees [('the first should be it', 'model')]
+pick     branch calls 2 | main calls 2 | 'the fourth should be it'
+         branch: shown to learner=True; learner sees [('the fourth should be it', 'model')]
+         main:   shown to learner=True; learner sees [('the fourth should be it', 'model')]

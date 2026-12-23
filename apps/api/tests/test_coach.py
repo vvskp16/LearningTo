@@ -892,3 +892,105 @@ def test_a_back_chip_and_its_skill_are_not_offered_twice_and_waiting_topics_are_
     assert not any(m["command"].get("skillId") == "mental-addition" for m in places), places
     assert places[0]["label"].startswith("Back to"), places
     assert any("once you've solved" in s for s in _coach_said(snap, 0)), snap["turns"][-2:]
+
+
+
+# Review breaker-chat-1, second follow-up (1f20696): N6, N8.
+@pytest.mark.parametrize(
+    "text, starts",
+    [
+        ("what are you exactly?", "I'm LearningTo's practice coach"),
+        ("who are you even", "I'm LearningTo's practice coach"),
+        ("no thanks", "Okay"),
+        ("no thank you", "Okay"),
+        ("nah thanks", "Okay"),
+        ("nope, thank you", "Okay"),
+        ("no no", "Okay"),
+        ("thanks but no", "Okay"),
+        ("no, thanks for nothing", "Okay"),
+        ("who are you anyway", "I'm LearningTo's practice coach"),
+        ("what are you?? lol", "I'm LearningTo's practice coach"),
+    ],
+)
+def test_without_a_model_near_variants_of_small_talk_get_a_reply(client, learner, talk, text, starts):
+    """N6: "what are you exactly?" got the lesson line and "no thanks" the command list."""
+    mark = talk["turns"][-1]["id"]
+    snap = send(client, learner, "say", text=text)
+    assert _coach_said(snap, mark)[-1].startswith(starts)
+
+
+@pytest.mark.parametrize(
+    "reply, label, named",
+    [
+        ("It's the third one.", "Third note", True),
+        ("Go with the second.", "Second note", True),
+        ("First, find a line you know, then count up.", "First note", False),
+        ("Count from the first line at the bottom.", "First note", False),
+        ("It's the first note.", "First note", True),
+        ("The fourth one is right.", "Fourth note", True),
+        ("It's the 3rd one.", "Third note", True),
+        ("Go for number three.", "Third note", True),
+        ("The first is right.", "First note", True),
+        ("I'd say the first.", "First note", True),
+        ("First.", "First note", True),
+        ("Definitely the fourth!", "Fourth note", True),
+        ("Choose 4.", "Fourth note", True),
+        ("Count which line is first, then the second.", "Second note", False),
+        ("Which note is first? Count from the left.", "First note", False),
+        ("Start with the first, then the second.", "Second note", False),
+    ],
+)
+def test_ordinal_choices_are_caught_when_picked_but_not_in_ordinary_words(reply, label, named):
+    """N8: "the third one" slipped through, while every "first" cost a rewrite."""
+    assert coach_words.picks_choice(reply, label) is named
+
+
+@pytest.mark.parametrize(
+    "reply, asks",
+    [
+        # Main's wide trigger stays (F1): a step word costs one rewrite, and the rewrite is then shown.
+        ("First, find a line you know, then count up.", 2),
+        ("Count which line is first, then the second.", 2),
+        ("Count up from the bottom line.", 1),
+        ("The fourth one is right.", 2),
+        ("The fourth option looks right.", 2),
+        ("It's the 3rd one.", 2),
+        ("Go for number three.", 2),
+        ("The first is right.", 2),
+        ("It's probably the fourth.", 2),
+        ("The first would be my guess.", 2),
+        ("The first fits.", 2),
+        ("First, I think.", 2),
+        ("The fourth's right.", 2),
+    ],
+)
+def test_ordinal_choices_cost_a_rewrite_only_when_a_reply_picks_one(model, reply, asks):
+    """F1 over N8 (b): any choice word costs a rewrite, as on main; a reply without one costs one call."""
+    calls, said = model
+    said["reply"] = reply
+    problem = {"choices": ["First note", "Second note", "Third note", "Fourth note"]}
+    coach_model.read("how do I read this?", coach_model.Context("Notes", [], problem))
+    assert len(calls) == asks
+
+
+def test_asked_for_places_lead_the_row_and_this_problems_moves_follow(client, learner, talk):
+    """F7: the coach's order decides which group leads; the row draws it as given."""
+    snap = send(client, learner, "say", text="lets try new skill")
+    groups = [m["group"] for m in snap["moves"]]
+    assert groups[0] == "place" and "here" in groups
+    assert groups.index("here") > max(i for i, g in enumerate(groups) if g == "place")
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "The first would be my guess.",
+        "The first has to be it.",
+        "The first can't be wrong.",
+        "First, I think.",
+    ],
+)
+def test_the_rewrite_trigger_is_never_narrower_than_naming_the_choice_word(reply):
+    """F1: whatever main's check caught still costs a rewrite."""
+    assert coach_words.gives_away(reply, "First note")
+    assert coach_words.may_name_choice(reply, "First note")
