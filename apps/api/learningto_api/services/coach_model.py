@@ -17,6 +17,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict
 
 from ..config import DEFAULT_PRACTICE_MODEL, get_settings
+from . import coach_words
 from .coach_words import Intent
 
 logger = logging.getLogger(__name__)
@@ -99,6 +100,23 @@ def read(text: str, context: Context) -> Reading | None:
     }
     if effort is not None:
         payload["reasoning_effort"] = effort
+    reading = _ask(settings, api_key, payload)
+    choices = (context.problem or {}).get("choices") or []
+    if reading and reading.reply and any(coach_words.gives_away(reading.reply, c) for c in choices):
+        # One rewrite: a reply that names any choice on screen is never shown, so ask once more without it.
+        # The model still never sees which choice is right (live eval, 2026-12-23).
+        payload["messages"] += [
+            {"role": "assistant", "content": reading.model_dump_json()},
+            {
+                "role": "user",
+                "content": "Your reply names a choice on screen. Rewrite it without naming any choice.",
+            },
+        ]
+        reading = _ask(settings, api_key, payload) or reading
+    return reading
+
+
+def _ask(settings: Any, api_key: Any, payload: dict[str, Any]) -> Reading | None:
     try:
         response = httpx.post(
             f"{str(settings.practice_model_base_url).rstrip('/')}/chat/completions",

@@ -727,3 +727,26 @@ def test_another_topic_offers_the_other_topics_in_this_skill_and_keeps_skip_apar
     # Places carry a group, so the screen keeps Skip and the help step apart from them.
     for m in snap["moves"]:
         assert m["group"] == ("place" if m["command"]["move"] in ("go", "plant") else "here"), m
+
+
+def test_a_reply_that_names_a_choice_is_rewritten_once_without_it(client, learner, monkeypatch):
+    """Live eval (2026-12-23): explaining the staff, the model said "line 2" on a problem whose answer is
+    Line 2, so the filter dropped a good reply. One rewrite, asked without the key, keeps the chat going."""
+    talk = move_plant(client, learner)
+    choice = right(talk)["label"]
+    replies = iter([f"Think about {choice} and the others.", "Split the tens from the ones first."])
+    asked = []
+
+    def post(url, **kwargs):
+        asked.append(kwargs["json"]["messages"])
+        content = json.dumps({"intent": "explain", "reply": next(replies)})
+        body = {"choices": [{"message": {"content": content}}]}
+        return httpx.Response(200, json=body, request=httpx.Request("POST", url))
+
+    monkeypatch.setenv("LEARNINGTO_PRACTICE_MODEL_API_KEY", "test")
+    get_settings.cache_clear()
+    monkeypatch.setattr(coach_model.httpx, "post", post)
+    snap = send(client, learner, "say", text="why do the ones matter so much in these sums?")
+    assert len(asked) == 2 and "choice" in asked[1][-1]["content"]
+    assert "answer" not in json.dumps(json.loads(asked[1][1]["content"])["problem"])
+    assert snap["turns"][-1]["text"] == "Split the tens from the ones first."
