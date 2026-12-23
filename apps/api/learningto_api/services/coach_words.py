@@ -293,14 +293,18 @@ def declines(text: str) -> bool:
     """A plain no. "No idea" asks for help instead."""
     words = " ".join(re.findall(r"[a-z]+", text.casefold()))
     more = "not yet|keep looking"
-    return bool(re.fullmatch(rf"(no|nope|nah|{more})( (thanks|thank you|{more}))?", words))
+    return bool(re.fullmatch(rf"(no|nope|nah|{more})( (no|nope|nah))*( (thanks|thank you|{more}))?", words))
+
+
+_AFTER_YOU = "exactly|even|really|again|then|though|anyway|lol|haha"
 
 
 def about_me(text: str) -> bool:
     """A question about the coach itself: what it is, who made it, which model it runs on."""
     plain = re.sub(r"[’']", "", text.casefold())
     return bool(
-        re.search(r"\b(who|what) (are|r) (you|u)\W*$|\bwhich (model|ai)\b", plain)
+        re.search(rf"\b(who|what) (are|r) (you|u)(\W+({_AFTER_YOU}))*\W*$", plain)
+        or re.search(r"\bwhich (model|ai)\b", plain)
         or re.search(r"\bwho (made|built) (you|this)\b", plain)
         or re.search(r"\bare you (an? )?(ai|bot|robot|human|person|chatgpt|gpt|claude)\b", plain)
     )
@@ -310,7 +314,8 @@ def thanks(text: str) -> bool:
     words = re.findall(r"[a-z]+", text.casefold())
     return (
         0 < len(words) <= 5
-        and "no" not in words
+        and not declines(text)
+        and not {"no", "nope", "nah"} & set(words)
         and ("thanks" in words or "thank" in words or "thx" in words or "ty" in words)
     )
 
@@ -391,6 +396,70 @@ def names_choice(reply: str, label: str) -> bool:
         full, said = _tokens(label), _tokens(reply)
         return any(said[i : i + len(full)] == full for i in range(len(said) - len(full) + 1))
     return gives_away(reply, label)
+
+
+_ORDINAL_FORMS = {
+    "first": ("1st", "one", "1"),
+    "second": ("2nd", "two", "2"),
+    "third": ("3rd", "three", "3"),
+    "fourth": ("4th", "four", "4"),
+    "fifth": ("5th", "five", "5"),
+    "sixth": ("6th", "six", "6"),
+}
+
+
+_PICK_NEXT = {
+    *("one", "ones", "option", "choice", "answer"),
+    *("is", "looks", "seems", "sounds", "because", "it", "for"),
+}
+
+
+def picks_choice(reply: str, label: str) -> bool:
+    """names_choice, plus a choice picked by its everyday word: "the fourth one", "the first is right",
+    "First.", "number three". Errs towards True: an ordinal counts as a pick unless it plainly orders steps or
+    lines ("First, find a line", "the first line", "which note is first?", "the first, then the second").
+    A false alarm costs one rewrite; a miss can show the answer (review N8, F1, F2, 2026-12-23)."""
+    if names_choice(reply, label):
+        return True
+    core = _core(_tokens(label))
+    if len(core) != 1 or core[0] not in _EVERYDAY:
+        return False
+    word = core[0]
+    ordinal, cardinal = word, word
+    if word in _ORDINAL_FORMS:
+        digit, cardinal, number = _ORDINAL_FORMS[word]
+        ordinal = f"(?:{word}|{digit})"
+        cardinal = f"(?:{cardinal}|{number})"
+    plain = re.sub(r"[’']", "", re.sub(r"[’']s\b", " is", reply.casefold()))
+    verbs = r"go with|go for|pick|choose|try|its|answer is|thats"
+    if re.search(rf"\b(number|option|choice)\s+{cardinal}\b|\b({verbs})\s+{cardinal}\b(?!\s+[a-z])", plain):
+        return True
+    nouns = _PICK_NEXT | set(_tokens(label))
+    for found in re.finditer(rf"\b{ordinal}\b", plain):
+        before, after = plain[: found.start()], plain[found.end() :]
+        follow = re.match(r"\s*([a-z]+|[^\sa-z])?", after).group(1) or ""
+        if follow == "?" or re.match(r"\s*,\s*then\b", after) or re.search(r"\bthen\s+(the\s+)?$", before):
+            continue  # a question, or steps in order
+        if follow == "," and re.search(r"(^|[.!?:;]\s*)$", before):
+            continue  # "First, find a line"
+        if follow.isalpha() and follow not in nouns:
+            continue  # "the first line", "the first step"
+        return True
+    return False
+
+
+def may_name_choice(reply: str, label: str) -> bool:
+    """The rewrite trigger: any mention of a choice's words, as gives_away, or a pick picks_choice finds.
+    Wider than what is held back from the learner: a false alarm costs one model call, a miss can show the
+    answer (review F1, 2026-12-23)."""
+    return gives_away(reply, label) or picks_choice(reply, label)
+
+
+def thanks_but_no(text: str) -> bool:
+    """ "thanks but no", "no, thanks for nothing": a polite no, nothing to act on (review N3, 2026-12-23)."""
+    words = re.findall(r"[a-z]+", text.casefold())
+    said = set(words)
+    return 0 < len(words) <= 6 and bool(said & {"thanks", "thank", "thx"} and said & {"no", "nope", "nah"})
 
 
 def gives_away(reply: str, answer_label: str) -> bool:

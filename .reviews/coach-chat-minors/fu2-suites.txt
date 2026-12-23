@@ -1,0 +1,12 @@
+== 70c03d2 suites
+apps/api pytest: 323 passed
+All checks passed!
+apps/web vitest: Test Files 25 passed, Tests 208 passed; tsc --noEmit clean
+node --test scripts/ui-journeys.test.mjs: pass 4 fail 0
+  16 passed (34.9s)
+
+== N2 mutants (scratch worktree of 70c03d2, removed): npx vitest run lib/coach/chips.test.ts
+unchanged: 3 passed
+A places always first (Composer before F7): 1 failed (keeps this problem's moves first when a place is offered after them)
+B this problem always first: 1 failed (puts places first when the coach's first move is a place)
+C hairline always on 'Go to': 1 failed (puts places first when the coach's first move is a place)

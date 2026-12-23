@@ -342,10 +342,20 @@ class Talk:
         elif new:
             self.go(new)
         else:
-            self.tell(
-                "Nothing is waiting for you today. You can practise something you know, or come back for"
-                " the next check."
-            )
+            # An away skill's check is ready but not pressed on the learner; name it in one short line, so the
+            # coach never says "nothing is waiting" while Home shows it (review N16, acceptance A3).
+            away = garden.get("away") or []
+            if away:
+                a = away[0]
+                self.tell(
+                    f"Nothing else is waiting. {a['title']} has a check ready whenever you want it, after"
+                    f" {a['days_away']} days away."
+                )
+            else:
+                self.tell(
+                    "Nothing is waiting for you today. You can practise something you know, or come back for"
+                    " the next check."
+                )
             known = [
                 c["id"]
                 for b in garden["beds"]
@@ -881,7 +891,14 @@ class Talk:
             intent = "explain"
         if words in ("explain", "unclear") and not (reading and self._fits(reading.reply)) and any(
             f(text)
-            for f in (coach_words.greets, coach_words.thanks, coach_words.acknowledges, coach_words.about_me)
+            for f in (
+                coach_words.greets,
+                coach_words.thanks,
+                coach_words.acknowledges,
+                coach_words.declines,
+                coach_words.thanks_but_no,
+                coach_words.about_me,
+            )
         ):
             intent = "chat"
         if intent == "answer" and served is not None:
@@ -934,7 +951,7 @@ class Talk:
         served = self.active()
         if served is None:
             return False
-        return any(coach_words.names_choice(reply, c.label) for c in loop._rebuild(served).choices)
+        return any(coach_words.picks_choice(reply, c.label) for c in loop._rebuild(served).choices)
 
     def _fits(self, reply: str | None) -> bool:
         """A model reply can be shown: short, plain, no link, naming none of the open problem's choices."""
@@ -978,7 +995,7 @@ class Talk:
             return "I'm LearningTo's practice coach. I give you problems, help when asked, and checks later."
         if coach_words.thanks(text):
             return "You're welcome." + back
-        if coach_words.acknowledges(text):
+        if coach_words.acknowledges(text) or coach_words.declines(text) or coach_words.thanks_but_no(text):
             return "Okay." + back
         return f"Hi. We're on {_mid_sentence(self.title())}." + (
             " Have a go at this one, or ask me about it." if solving else " Say “next” for a problem."
@@ -1053,13 +1070,14 @@ class Talk:
             skill = found_skill_title(self.row.concept_id)
             line += f" Other topics in {skill} open once you've solved this one."
         self.tell(line)
-        # This problem's own moves stay, first, so hint and Skip never vanish (review m3, 2026-12-23).
+        # The places asked for lead, so the one wanted is in view; this problem's own moves stay after them,
+        # so hint and Skip never vanish (review M1, m3, N11, 2026-12-23). The row keeps this order.
         if served is not None:
             self._practice_moves()
             here = [m for m in self.row.moves if m["group"] == "here"]
         else:
             here = [_move("Next one", "next")]
-        self.row.moves = [*here, *places, _move("Stop here", "stop")]
+        self.row.moves = [*places, *here, _move("Stop here", "stop")]
 
     def back(self) -> None:
         previous = self._previous()

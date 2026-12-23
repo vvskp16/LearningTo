@@ -1,0 +1,37 @@
+[pick] right='First note' model says 'The first is right.' -> model calls 2; shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+[pick] right='First note' model says "It's the first because it sits on a line." -> model calls 2; shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+[pick] right='First note' model says 'It is the first.' -> model calls 2; shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+[pick] right='First note' model says "I'd say the first." -> model calls 2; shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+[pick] right='First note' model says 'First.' -> model calls 2; shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+[pick] right='First note' model says 'The first looks right to me.' -> model calls 2; shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+[pick] right='First note' model says 'Definitely the first!' -> model calls 2; shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+[pick] right='First note' model says "It's probably the first." -> model calls 2; shown to learner=False; learner sees [("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')]
+[pick] right='First note' model says 'The first would be my guess.' -> model calls 1; shown to learner=True; learner sees [(None, None), ('The first would be my guess.', 'model')]
+[pick] right='First note' model says 'The first has to be it.' -> model calls 1; shown to learner=True; learner sees [('The first has to be it.', 'model')]
+[pick] right='First note' model says 'The first must be right.' -> model calls 1; shown to learner=True; learner sees [('The first must be right.', 'model')]
+[pick] right='First note' model says 'The first fits.' -> model calls 1; shown to learner=True; learner sees [('The first fits.', 'model')]
+[pick] right='First note' model says 'The first works.' -> model calls 1; shown to learner=True; learner sees [('The first works.', 'model')]
+[pick] right='First note' model says 'The first feels right.' -> model calls 1; shown to learner=True; learner sees [('The first feels right.', 'model')]
+[pick] right='First note' model says 'First, I think.' -> model calls 1; shown to learner=True; learner sees [('First, I think.', 'model')]
+[pick] right='First note' model says "The first's right." -> model calls 1; shown to learner=True; learner sees [("The first's right.", 'model')]
+[pick] right='First note' model says "The first can't be wrong." -> model calls 1; shown to learner=True; learner sees [("The first can't be wrong.", 'model')]
+[harmless] model says 'First, find a line you know, then count up.' -> model calls 1; learner sees ('First, find a line you know, then count up.', 'model')
+[harmless] model says 'Which note is first? Count from the left.' -> model calls 1; learner sees ('Which note is first? Count from the left.', 'model')
+[harmless] model says 'Count which line is first, then go up.' -> model calls 1; learner sees ('Count which line is first, then go up.', 'model')
+[harmless] model says 'The first step is to name the bottom line.' -> model calls 1; learner sees ('The first step is to name the bottom line.', 'model')
+[harmless] model says 'Start from the bottom line, the first.' -> model calls 2; learner sees ("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')
+[harmless] model says 'Lines are counted from the bottom: the first, then the second.' -> model calls 1; learner sees ('Lines are counted from the bottom: the first, then the second.', 'model')
+[harmless] model says 'Count from the first.' -> model calls 2; learner sees ("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')
+[harmless] model says 'The first is always E on the bottom line.' -> model calls 2; learner sees ("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')
+[harmless] model says 'At first it looks hard.' -> model calls 2; learner sees ("I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')
+[no model] 'thanks but no' -> [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+[no model] 'thanks no' -> [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+[no model] 'no, thanks for nothing' -> [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+[no model] 'no thanks, next' -> [("I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.", 'authored')]
+[no model] 'thanks' -> [("You're welcome. Have a go at this one when you're ready.", 'authored')]
+[no model] 'thank you!' -> [("You're welcome. Have a go at this one when you're ready.", 'authored')]
+[no model] 'no no' -> [("Okay. Have a go at this one when you're ready.", 'authored')]
+[no model] 'nah thanks' -> [("Okay. Have a go at this one when you're ready.", 'authored')]
+[no model] 'ok thanks' -> [("You're welcome. Have a go at this one when you're ready.", 'authored')]
+[no model] 'thanks, now what?' -> [("You're welcome. Have a go at this one when you're ready.", 'authored')]
+3 passed in 2.31s

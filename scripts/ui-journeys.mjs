@@ -54,6 +54,28 @@ async function answer({ page }, right, { double = false } = {}) {
   throw new Error(`No ${right ? "right" : "wrong"} choice left`);
 }
 
+/** The coach's fixed lines for talk it did not take in: small talk should never get one (founder's report). */
+export const FIXED =
+  /I didn't follow that|I don't have an answer to that in this lesson|I may not have an answer to exactly that|I can't do that here/;
+
+/** Type to the coach and wait for its answer; fail if what it added is a fixed line. */
+async function say({ page }, text) {
+  const input = page.locator("#coach-say");
+  await input.fill(text);
+  await Promise.all([page.waitForResponse((r) => r.url().endsWith("/coach/commands")), input.press("Enter")]);
+  await page.waitForLoadState("networkidle");
+  // The coach's reply is the last line of the conversation, whatever folded away above it (review N1).
+  const lines = (await page.getByRole("log", { name: "Conversation" }).innerText()).split("\n").filter((l) => l.trim());
+  const reply = lines.at(-1) ?? "";
+  if (FIXED.test(reply)) throw new Error(`"${text}" got a fixed line: ${reply}`);
+}
+
+/** Next steps sit on one row of chips (founder's report, 2026-12-23: tall cards that wrapped). */
+async function oneRow({ page }) {
+  const tops = await page.locator(".coach-chip").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+  if (new Set(tops).size > 1) throw new Error(`chips on ${new Set(tops).size} rows`);
+}
+
 /**
  * Help notices standing together at the end of the conversation: "The next one…", "From the next one…", "No help
  * from here…", "The worked example is above…". A help change replaces its own notice, so more than one in a row
@@ -105,6 +127,17 @@ async function seeded({ page, base }, name) {
   const { id } = await (await page.request.post(`${api}/test/seed/${name}`)).json();
   await page.addInitScript(() => sessionStorage.setItem("learningto.entered", "1"));
   await page.goto(`${base}/?garden=${id}`);
+  await page.waitForLoadState("networkidle");
+}
+
+/**
+ * The coach's opening as a new sitting sees it: the demo clock moves on seven hours (a sitting ends after six,
+ * services/coach.py SITTING_GAP), then Learn opens afresh rather than reopening the earlier conversation (N15).
+ */
+async function newSitting({ page, base }) {
+  const learner = await page.evaluate(() => localStorage.getItem("learningto.learner"));
+  await page.request.post(`${base}/api/learners/${learner}/clock`, { data: { days: 0.3 } });
+  await page.goto(`${base}/learn`);
   await page.waitForLoadState("networkidle");
 }
 
@@ -374,10 +407,7 @@ export const JOURNEYS = [
         await page.goto(`${base}/`);
         await page.waitForLoadState("networkidle");
       } },
-      { name: "Learn: the coach's opening with the skill paused", moves: true, run: async ({ page, base }) => {
-        await page.goto(`${base}/learn`);
-        await page.waitForLoadState("networkidle");
-      } },
+      { name: "Learn: the coach's opening with the skill paused", moves: true, run: newSitting },
       { name: "The skill page: Bring it back", moves: true, run: async ({ page, base }) => {
         await page.goto(`${base}/skills/read-sheet-music`);
         await page.getByRole("button", { name: /^Bring it back/ }).first().click();
@@ -386,6 +416,18 @@ export const JOURNEYS = [
       { name: "Home: its checks are back", moves: true, run: async ({ page, base }) => {
         await page.goto(`${base}/`);
         await page.waitForLoadState("networkidle");
+      } },
+      { name: "Keyboard: Remove, focus moves to the warning", run: async ({ page }) => {
+        await page.getByRole("button", { name: "Remove Mental addition from recall", exact: true }).first().focus();
+        await page.keyboard.press("Enter");
+        await page.getByRole("button", { name: "Keep it" }).first().waitFor();
+        await page.waitForTimeout(600);
+      } },
+      { name: "Keyboard: Tab to Keep it, Enter, focus back on Remove", run: async ({ page }) => {
+        await page.keyboard.press("Tab");
+        await page.waitForTimeout(400);
+        await page.keyboard.press("Enter");
+        await page.waitForTimeout(600);
       } },
       { name: "Remove Mental addition, anyway", run: async ({ page }) => {
         await page.getByRole("button", { name: "Remove Mental addition from recall", exact: true }).first().click();
@@ -398,10 +440,7 @@ export const JOURNEYS = [
         await page.getByRole("button", { name: "Remove anyway" }).first().click();
         await page.waitForLoadState("networkidle");
       } },
-      { name: "Learn: the coach's opening with Mental addition removed", moves: true, run: async ({ page, base }) => {
-        await page.goto(`${base}/learn`);
-        await page.waitForLoadState("networkidle");
-      } },
+      { name: "Learn: the coach's opening with Mental addition removed", moves: true, run: newSitting },
       { name: "A learner whose skill has held: Home", moves: true, run: (ctx) => seeded(ctx, "held") },
       { name: "Their skill page", moves: true, run: async ({ page, base }) => {
         await page.goto(`${base}/skills/read-sheet-music`);
@@ -411,6 +450,21 @@ export const JOURNEYS = [
         await page.getByRole("button", { name: "Remove skill Read sheet music from recall", exact: true }).first().click();
         await page.waitForLoadState("networkidle");
       } },
+    ],
+  },
+  {
+    id: "learn-chat",
+    title: "Learn: small talk, asking to go elsewhere, and staying",
+    why: "The founder found \"hi\" and \"which model are you\" got fixed lines, and next steps wrapped into tall cards (2026-12-23).",
+    steps: [
+      { name: "Start mental addition", run: startLearning },
+      { name: "Say hi", adds: 2, run: (ctx) => say(ctx, "hi") },
+      { name: "Ask which model it is", adds: 2, run: (ctx) => say(ctx, "which model are you") },
+      { name: "Ask for a new skill", adds: 2, run: async (ctx) => { await say(ctx, "lets try new skill"); await oneRow(ctx); } },
+      { name: "Say no thanks", adds: 2, run: (ctx) => say(ctx, "no thanks") },
+      { name: "Answer right", run: (ctx) => answer(ctx, true) },
+      { name: "Say thanks", adds: 2, run: (ctx) => say(ctx, "thanks") },
+      { name: "Reload", same: true, run: ({ page }) => page.reload() },
     ],
   },
   {

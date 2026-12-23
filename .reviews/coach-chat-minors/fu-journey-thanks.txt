@@ -1,0 +1,2 @@
+{"text":"thanks","before":577,"after":206,"foldsBefore":0,"foldsAfter":1,"guardSees":"","guardFails":false,"fixedLineOnScreenAtEnd":false,"lastLines":["thanks","You're welcome. Say “next” for a problem."]}
+{"text":"thanks","before":415,"after":206,"foldsBefore":0,"foldsAfter":1,"guardSees":"","guardFails":false,"fixedLineOnScreenAtEnd":false,"lastLines":["thanks","You're welcome. Say “next” for a problem."]}

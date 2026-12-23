@@ -23,8 +23,10 @@ export function Thread({ turns, now, pending, newFrom, elsewhere }: {
   const cut = turns.findLastIndex((turn) => turn.kind === "task");
   const earlier = cut > 0 ? turns.slice(0, cut) : [];
   const shown = (cut > 0 ? turns.slice(cut) : turns).filter((turn) => !elsewhere?.has(turn.id));
-  // AI wording is explained once, on its first line; later lines carry a small tag (review M3, 2026-12-23).
-  const firstAi = turns.find((turn) => turn.kind === "text" && turn.role === "coach" && turn.source === "model")?.id;
+  // AI wording is explained once, on the first AI line in view; later lines carry a small tag (review M3, 2026-12-23).
+  // In view means the open part: a caption folded under "Show earlier" is a caption nobody reads (review N10).
+  const isAi = (turn: CoachTurn) => turn.kind === "text" && turn.role === "coach" && turn.source === "model";
+  const firstAi = (shown.find(isAi) ?? turns.find(isAi))?.id;
   const row = (turn: CoachTurn) => (
     <div key={turn.id} id={`turn-${turn.id}`} tabIndex={-1} data-new={turn.id >= newFrom || undefined} className="outline-none">
       <Turn turn={turn} now={now} aiNote={turn.id === firstAi} />

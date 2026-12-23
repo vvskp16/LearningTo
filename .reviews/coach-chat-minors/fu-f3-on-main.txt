@@ -1,0 +1,15 @@
+  1) e2e/learn.spec.ts:142:1 › after the first problem, the first AI line in view still says it can be wrong (review N10) 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('log', { name: 'Conversation' }).getByText('It can be wrong').visible()
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('log', { name: 'Conversation' }).getByText('It can be wrong').visible() with timeout 5000ms
+      - waiting for getByRole('log', { name: 'Conversation' }).getByText('It can be wrong').visible()
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
