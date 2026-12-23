@@ -150,6 +150,8 @@ test("Start 3 checks asks three and ends, however many more are ready", async ({
       await next.click();
     }
   }
+  // Wait for the third answer's result (right or wrong) before reloading, so the reload comes after the run ended.
+  await expect(page.getByText(/^(It held|Not yet)/).first()).toBeVisible();
   await expect(page.getByRole("button", { name: /^Next check/ })).toHaveCount(0);
   // A reload after the end keeps it finished, never a new run from the checks that can wait.
   await page.reload();
