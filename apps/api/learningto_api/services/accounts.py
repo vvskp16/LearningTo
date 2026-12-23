@@ -144,3 +144,34 @@ def link(session: Session, guest: Learner, user_id: str) -> dict[str, Any]:
 
 def is_saved(session: Session, learner_id: str) -> bool:
     return session.scalar(select(Account.id).where(Account.learner_id == learner_id)) is not None
+
+
+def delete_account(session: Session, learner: Learner) -> dict[str, Any]:
+    """Delete the account and its garden everywhere, and the sign-in from Supabase Auth when it can.
+
+    The garden and everything in it go with the learner row (foreign keys cascade). Returns whether the
+    sign-in itself was deleted, so the founder can see when the server key is missing.
+    """
+    account = session.scalar(select(Account).where(Account.learner_id == learner.id))
+    if account is None:
+        raise Conflict("This garden isn't saved to an account.", "no-account")
+    s = get_settings()
+    sign_in_deleted = False
+    if s.supabase_url is not None and s.supabase_secret_key is not None:
+        key = s.supabase_secret_key.get_secret_value()
+        try:
+            r = httpx.delete(
+                f"{str(s.supabase_url).rstrip('/')}/auth/v1/admin/users/{account.id}",
+                headers={"apikey": key, "Authorization": f"Bearer {key}"},
+                timeout=10,
+            )
+            sign_in_deleted = r.status_code in (200, 204, 404)
+        except httpx.HTTPError as exc:
+            logger.warning("Supabase Auth unreachable when deleting a user (%s)", type(exc).__name__)
+        if not sign_in_deleted:
+            raise SignInError(
+                "Couldn't delete your sign-in just now. Nothing was deleted. Try again.", "delete-failed"
+            )
+    session.execute(delete(Learner).where(Learner.id == learner.id))
+    session.expire_all()
+    return {"deleted": True, "sign_in_deleted": sign_in_deleted}

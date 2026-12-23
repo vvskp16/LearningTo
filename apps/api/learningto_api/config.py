@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     # Google sign-in through Supabase Auth (design-system "Bringing learners back"). Unset: sign-in is off.
     supabase_url: AnyHttpUrl | None = None
     supabase_publishable_key: SecretStr | None = None
+    # Lets "Delete my account" also delete the Google sign-in from Supabase Auth. Server only, never sent out.
+    supabase_secret_key: SecretStr | None = None
     # Shared with the web app's daily reminder job; unset turns the reminder endpoints off.
     reminder_secret: SecretStr | None = None
 

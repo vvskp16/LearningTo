@@ -24,6 +24,13 @@ export function useSignIn(): boolean | null {
   return enabled;
 }
 
+/**
+ * What signing in keeps, said where the learner decides (design-system "Bringing learners back"). Draft words
+ * awaiting the founder's approval under India's DPDP Act, 2023.
+ */
+export const PRIVACY_LINE =
+  "LearningTo keeps only an ID from your Google sign-in, to save your garden. You can delete your account and garden at any time from the menu.";
+
 export function GoogleButton({ className = "" }: { className?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,6 +74,7 @@ export function SaveOffer({ ready }: { ready: boolean }) {
     <section aria-labelledby="save-offer-h" className="card reveal">
       <h2 id="save-offer-h" className="font-display text-lg font-bold">Save your garden</h2>
       <p className="mt-1 text-sm text-ink-2">Sign in to keep it on any device and get a reminder when a check is ready.</p>
+      <p className="mt-1 text-caption text-ink-3">{PRIVACY_LINE}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <GoogleButton />
         <button
@@ -197,4 +205,48 @@ export function LearnSaveOffer() {
     return () => window.removeEventListener("learningto:sitting-ended", end);
   }, []);
   return <SaveOffer ready={ended} />;
+}
+
+/** Delete the account and its garden on every device, after one plain warning. */
+export function DeleteAccount({ learnerId, onDeleted }: { learnerId: string | null; onDeleted: () => void }) {
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!learnerId) return null;
+  if (!asking) {
+    return (
+      <button type="button" className={`${btn.quiet} mt-1.5 min-h-6`} onClick={() => setAsking(true)}>
+        Delete my account and garden
+      </button>
+    );
+  }
+  return (
+    <div className="mt-2 rounded-md bg-sunk p-2.5">
+      <p className="text-ink">This deletes your garden and your sign-in on every device. It can&apos;t be undone.</p>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <button type="button" className={`${btn.secondary} min-h-11`} onClick={() => setAsking(false)}>Keep it</button>
+        <button
+          type="button"
+          className={`${btn.quiet} min-h-11`}
+          disabled={busy}
+          onClick={async () => {
+            if (busy) return;
+            setBusy(true);
+            setError(null);
+            try {
+              const r = await fetch(`/api/learners/${learnerId}/account`, { method: "DELETE" });
+              if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as { detail?: string }).detail ?? "Couldn't delete it. Try again.");
+              onDeleted();
+            } catch (e) {
+              setError(e instanceof Error ? e.message : "Couldn't delete it. Try again.");
+              setBusy(false);
+            }
+          }}
+        >
+          Delete everything
+        </button>
+      </div>
+      {error && <p role="alert" className="mt-1 text-attn">{error}</p>}
+    </div>
+  );
 }

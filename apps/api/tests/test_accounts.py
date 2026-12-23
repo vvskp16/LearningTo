@@ -217,3 +217,23 @@ def test_a_device_moving_with_its_garden_keeps_its_reminders(client, signin, clo
     save(client, phone)
     clock.advance(5)
     assert len(due_devices(client)) == 1
+
+
+def test_deleting_the_account_deletes_the_garden_everywhere(client, signin, clock):
+    guest = new_learner(client)
+    solve(client, guest, SUM)
+    saved = save(client, guest).json()["learner_id"]
+    client.post(f"/api/learners/{saved}/reminders", json=SUB)
+    r = client.delete(f"/api/learners/{saved}/account")
+    assert r.status_code == 200 and r.json() == {"deleted": True, "sign_in_deleted": False}
+    assert client.get(f"/api/learners/{saved}/garden").status_code == 404
+    clock.advance(5)
+    assert due_devices(client) == []
+    # Signing in again starts a new, empty account.
+    again = save(client, new_learner(client)).json()
+    assert again["new_account"] is True
+
+
+def test_a_guest_has_no_account_to_delete(client, signin):
+    guest = new_learner(client)
+    assert client.delete(f"/api/learners/{guest}/account").status_code == 409

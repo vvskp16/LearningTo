@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { GoogleButton, RemindersPlace, useSignIn } from "@/components/account/Account";
+import { DeleteAccount, GoogleButton, PRIVACY_LINE, RemindersPlace, useSignIn } from "@/components/account/Account";
 import { ENTERED } from "@/components/home/FirstVisit";
 import { StageIcon } from "@/components/tree/StageGlyph";
 import { api } from "@/lib/api/client";
@@ -316,13 +316,21 @@ function Profile({ garden, folded }: { garden: ApiGarden | null; folded: boolean
               >
                 Sign out
               </button>
+              <DeleteAccount
+                learnerId={learnerId}
+                onDeleted={async () => {
+                  await turnOff(null).catch(() => undefined);
+                  signOut();
+                  window.location.assign("/");
+                }}
+              />
             </>
           ) : (
             <>
               <p>Your garden is kept in this browser, so clearing this site&apos;s data starts a new garden.</p>
               {signIn && (
                 <>
-                  <p className="mt-1.5">Sign in to keep it on any device and get reminders.</p>
+                  <p className="mt-1.5">Sign in to keep it on any device and get reminders. {PRIVACY_LINE}</p>
                   <GoogleButton className="mt-2 text-caption" />
                 </>
               )}

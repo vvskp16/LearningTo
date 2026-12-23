@@ -22,6 +22,7 @@ Status: built on the `claude/bring-back` pull request, off until the founder set
 | --- | --- | --- |
 | Vercel `learningto-api` | `LEARNINGTO_SUPABASE_URL` | `https://bhguoauedzfymadvetha.supabase.co` |
 | Vercel `learningto-api` | `LEARNINGTO_SUPABASE_PUBLISHABLE_KEY` | The project's publishable key (Supabase, Project Settings, API Keys) |
+| Vercel `learningto-api` | `LEARNINGTO_SUPABASE_SECRET_KEY` | The project's secret key, so "Delete my account" also deletes the Google sign-in from Supabase Auth. Without it, deleting removes the garden but asks nothing of Supabase |
 | Vercel `learningto-api` and `learningto` | `LEARNINGTO_REMINDER_SECRET` | One long random string, the same on both |
 | Vercel `learningto` | `CRON_SECRET` | A long random string; Vercel sends it to the cron route |
 | Vercel `learningto` | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | A VAPID key pair (see below) |
@@ -32,6 +33,6 @@ Make a VAPID pair once, on any computer with Node: `npx web-push generate-vapid-
 
 1. **Google Cloud** (console.cloud.google.com): create a project, set up the OAuth consent screen (External, app name LearningTo, support email), then Credentials, Create OAuth client ID, Web application. Authorized JavaScript origin: `https://learningto.vercel.app`. Authorized redirect URI: `https://bhguoauedzfymadvetha.supabase.co/auth/v1/callback`.
 2. **Supabase**: Authentication, Sign In / Providers, Google: turn it on and paste the client ID and secret. Authentication, URL Configuration: Site URL `https://learningto.vercel.app`; add `https://learningto.vercel.app/auth/callback` to the redirect URLs.
-3. **Consent and deletion wording** for storing a learner's Google account under India's [Digital Personal Data Protection Act, 2023](https://www.indiacode.nic.in/bitstream/123456789/22037/2/a2023-22.pdf): a short notice by the sign-in button and a way to delete the account. Not built yet; the founder approves the words.
+3. **Consent and deletion wording** for storing a learner's Google account under India's [Digital Personal Data Protection Act, 2023](https://www.indiacode.nic.in/bitstream/123456789/22037/2/a2023-22.pdf). Drafted, awaiting the founder's approval: by every sign-in button, "LearningTo keeps only an ID from your Google sign-in, to save your garden. You can delete your account and garden at any time from the menu." (`PRIVACY_LINE`, `components/account/Account.tsx`). "Delete my account and garden" in the account entry deletes the garden on every device and, with the secret key set, the sign-in (`DELETE /api/learners/{id}/account`).
 4. **Production database**: migrations 0008 (whole-skill pause) and 0009 (`accounts`, `push_subscriptions`) after the pull requests merge.
 5. **Vercel settings** in the table above.

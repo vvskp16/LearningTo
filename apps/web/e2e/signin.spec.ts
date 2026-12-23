@@ -127,3 +127,21 @@ test("a cancelled sign-in changes nothing", async ({ page }) => {
   await expect(page.getByText("Sign-in was cancelled. Your garden is just as it was.")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("learningto.learner"))).toBe(learner);
 });
+
+test("deleting the account asks once, Keep it changes nothing, and Delete leaves a fresh guest", async ({ page }) => {
+  await page.request.get(`${STUB}/test/next-user?id=deletes-it`);
+  const learner = await guest(page);
+  await solve(page.request, learner, "add-two-digit-numbers");
+  await page.goto("/");
+  await offer(page).getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page.getByRole("heading", { name: "Your garden is saved" })).toBeVisible();
+  const saved = await page.evaluate(() => localStorage.getItem("learningto.learner"));
+  await openAccount(page);
+  await page.getByRole("button", { name: "Delete my account and garden" }).click();
+  await page.getByRole("button", { name: "Keep it" }).click();
+  expect((await page.request.get(`${API}/learners/${saved}/garden`)).ok()).toBe(true);
+  await page.getByRole("button", { name: "Delete my account and garden" }).click();
+  await page.getByRole("button", { name: "Delete everything" }).dblclick();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("learningto.learner"))).not.toBe(saved);
+  expect((await page.request.get(`${API}/learners/${saved}/garden`)).status()).toBe(404);
+});

@@ -338,6 +338,15 @@ def save_to_account(learner_id: str, body: AccountBody, session: SessionDep) -> 
     return result
 
 
+@app.delete("/api/learners/{learner_id}/account")
+def delete_account(learner_id: str, session: SessionDep) -> dict[str, Any]:
+    """Delete the account, its garden on every device and, when set up, the sign-in itself."""
+    learner = lock_learner(session, learner_id)
+    result = accounts.delete_account(session, learner)
+    session.commit()
+    return result
+
+
 @app.get("/api/learners/{learner_id}/reminders")
 def reminder_status(learner_id: str, session: SessionDep, endpoint: str | None = None) -> dict[str, Any]:
     learner = learner_or_404(session, learner_id)
