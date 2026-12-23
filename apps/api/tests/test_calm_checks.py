@@ -313,3 +313,15 @@ def test_skill_nudge_refuses_bad_input(client, learner, clock):
     assert skill_nudge(client, learner, "pause", skill="no-such").status_code == 404
     assert skill_nudge(client, learner, "pause", skill=ADDITION, length="year").status_code == 422
     assert skill_nudge(client, learner, "explode", skill=ADDITION).status_code == 422
+
+
+def test_the_coach_names_an_away_skill_when_nothing_else_is_waiting(client, learner, clock):
+    # Review N16: with Read sheet music paused, the coach said "Nothing is waiting" while Home showed
+    # Mental addition's away check. It now says so in one short line, and offers no check to start.
+    day30(client, learner, clock)
+    assert garden(client, learner)["away"]
+    assert skill_nudge(client, learner, "pause", length="week").status_code == 200
+    opening = coach(client, learner, operation="open")
+    text = " ".join(t.get("text", "") for t in opening["turns"] if t.get("text"))
+    assert "Mental addition has a check ready" in text and "Nothing is waiting" not in text
+    assert not [m for m in opening["moves"] if m["command"].get("move") == "check"]

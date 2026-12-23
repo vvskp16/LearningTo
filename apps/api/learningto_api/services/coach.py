@@ -342,10 +342,20 @@ class Talk:
         elif new:
             self.go(new)
         else:
-            self.tell(
-                "Nothing is waiting for you today. You can practise something you know, or come back for"
-                " the next check."
-            )
+            # An away skill's check is ready but not pressed on the learner; name it in one short line, so the
+            # coach never says "nothing is waiting" while Home shows it (review N16, acceptance A3).
+            away = garden.get("away") or []
+            if away:
+                a = away[0]
+                self.tell(
+                    f"Nothing else is waiting. {a['title']} has a check ready whenever you want it, after"
+                    f" {a['days_away']} days away."
+                )
+            else:
+                self.tell(
+                    "Nothing is waiting for you today. You can practise something you know, or come back for"
+                    " the next check."
+                )
             known = [
                 c["id"]
                 for b in garden["beds"]
