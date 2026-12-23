@@ -53,6 +53,36 @@ jobs:
       - run: uv run --locked ruff check .
       - run: uv run --locked pytest -q
 
+  # Production runs on Supabase Postgres, but the tests use SQLite, so each migration is also run up, back down one
+  # step and up again on a real Postgres (review F13, calm check list, 2026-12-23).
+  migrations:
+    name: Migrations on Postgres
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: learningto
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      LEARNINGTO_DATABASE_URL: postgresql+psycopg://postgres:postgres@127.0.0.1:5432/learningto
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: Upgrade, downgrade one step, upgrade again
+        run: |
+          uv run --locked alembic upgrade head
+          uv run --locked alembic downgrade -1
+          uv run --locked alembic upgrade head
+          uv run --locked alembic current | grep "(head)"
+
   browser:
     name: Browser tests (layout, design audit, learning flows)
     runs-on: ubuntu-latest

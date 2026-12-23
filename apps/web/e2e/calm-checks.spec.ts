@@ -31,7 +31,7 @@ async function day30(page: Page): Promise<string> {
   return learner;
 }
 
-const today = (page: Page) => page.getByRole("region", { name: /checks? ready/ });
+const today = (page: Page) => page.getByRole("region", { name: /checks? (ready|left in this run)/ });
 const away = (page: Page) => page.getByRole("group", { name: "Mental addition" });
 
 test("the day-30 learner sees at most three checks, a count of the rest and one away row", async ({ page }) => {
@@ -131,6 +131,20 @@ test("a single concept can be paused for a month", async ({ page }) => {
   await expect(card.getByText("1 more can wait.")).toBeVisible();
 });
 
+test("leaving a run after one check and starting again offers the 2 left, not a fresh 3", async ({ page }) => {
+  // Acceptance A2, toggle-back (follow-up review N5).
+  await day30(page);
+  await today(page).getByRole("link", { name: "Start 3 checks" }).click();
+  await expect(page.getByText("Check 1 of 3")).toBeVisible();
+  await page.locator("fieldset label:has(input:enabled)").first().click();
+  await page.getByRole("button", { name: "Submit" }).click();
+  await expect(page.getByText(/^(It held|Not yet)/).first()).toBeVisible();
+  await page.goto("/");
+  await expect(today(page).getByText("2 checks left in this run")).toBeVisible();
+  await today(page).getByRole("link", { name: "Continue checks · 2 left" }).click();
+  await expect(page.getByText("Check 2 of 3")).toBeVisible();
+});
+
 test("Start 3 checks asks three and ends, however many more are ready", async ({ page }) => {
   // Review F1: the run used to refill itself from the capped list after every answer.
   await day30(page);
@@ -150,6 +164,8 @@ test("Start 3 checks asks three and ends, however many more are ready", async ({
       await next.click();
     }
   }
+  // Wait for the third answer's result (right or wrong) before reloading, so the reload comes after the run ended.
+  await expect(page.getByText(/^(It held|Not yet)/).first()).toBeVisible();
   await expect(page.getByRole("button", { name: /^Next check/ })).toHaveCount(0);
   // A reload after the end keeps it finished, never a new run from the checks that can wait.
   await page.reload();
@@ -168,6 +184,9 @@ test("Recall on the away row, then Back, leaves Home as it was", async ({ page }
   await page.goBack();
   await expect(away(page)).toHaveCount(1);
   await expect(today(page).getByText("2 more can wait.")).toBeVisible();
+  // A single Recall is not Home's run, so Home still offers its own three (follow-up review N7).
+  await expect(today(page).getByRole("link", { name: "Start 3 checks" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Continue checks/ })).toHaveCount(0);
 });
 
 test("a skill page starts at most three checks, all from that skill", async ({ page }) => {

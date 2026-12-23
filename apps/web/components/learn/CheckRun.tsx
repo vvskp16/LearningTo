@@ -8,30 +8,11 @@ import { checkIdle, checkOpensAt, type CheckIdle } from "@/lib/api/garden";
 import { isMissingLearner, useLearner } from "@/lib/api/learner";
 import { FIRST_CHECK_RULE, opensWhen } from "@/lib/home/today";
 import { waitingLine } from "@/lib/home/calm";
+import { loadRun, saveRun, type SavedRun } from "@/lib/learn/run";
 
 /** At most this many checks in one run (design-system "Calm check list"; the API's DUE_LIMIT). */
 const CHECK_LIMIT = 3;
 
-/**
- * A run outlives a reload (follow-up review N1): which checks are left, how many are done and which one is open,
- * kept for this tab and this run's starting point (Home, a skill page or one concept).
- */
-type SavedRun = { learner: string; id: string; left: string[]; done: number; open: string | null };
-const RUN_KEY = "learningto.check-run";
-function loadRun(learner: string, id: string | null): SavedRun | null {
-  if (!id) return null;
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(RUN_KEY) ?? "null") as SavedRun | null;
-    return saved && saved.learner === learner && saved.id === id ? saved : null;
-  } catch {
-    return null;
-  }
-}
-function saveRun(run: SavedRun) {
-  try {
-    sessionStorage.setItem(RUN_KEY, JSON.stringify(run));
-  } catch { /* Private browsing: a reload then starts a new run, as before. */ }
-}
 import type { ApiConcept, ApiGarden } from "@/lib/api/types";
 import { ExerciseInterrupted, runExercise, type ExerciseAction, type ExerciseFrame, type ExerciseItem } from "@/lib/api/workbench";
 import { btn } from "@/lib/ui";
@@ -67,6 +48,8 @@ export function CheckRun({ conceptId, skillId = null, runId = null }: {
   const doneRef = useRef(0);
   const [runDone, setRunDone] = useState<number | null>(null);
   const [nextNew, setNextNew] = useState<{ id: string; title: string } | null>(null);
+  // Where this run started: Home continues only its own runs, never a single Recall or a skill's (review N7).
+  const origin: SavedRun["from"] = conceptId ? "concept" : skillId ? "skill" : "home";
   const [done, setDone] = useState(0);
   const [busy, setBusy] = useState(false);
   const [pulseKey, setPulseKey] = useState(0);
@@ -167,7 +150,7 @@ export function CheckRun({ conceptId, skillId = null, runId = null }: {
           return;
         }
         run.current = (run.current ?? []).filter((id) => id !== target);
-        saveRun({ learner: lid, id: runName.current ?? "", left: run.current, done: doneRef.current, open: target });
+        saveRun({ learner: lid, id: runName.current ?? "", from: origin, left: run.current, done: doneRef.current, open: target });
       }
       if (voided && target !== null) {
         // The closed check's concept was just practised, so a new check would be refused as too soon.
@@ -190,7 +173,7 @@ export function CheckRun({ conceptId, skillId = null, runId = null }: {
       if (action && next.result?.resolved) {
         doneRef.current += 1;
         setDone(doneRef.current);
-        saveRun({ learner: lid, id: runName.current ?? "", left: run.current ?? [], done: doneRef.current, open: null });
+        saveRun({ learner: lid, id: runName.current ?? "", from: origin, left: run.current ?? [], done: doneRef.current, open: null });
         if (next.result.correct) setPulseKey((key) => key + 1);
       }
       if (!action) window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });

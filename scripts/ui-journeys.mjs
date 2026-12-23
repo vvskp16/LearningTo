@@ -99,9 +99,28 @@ async function day30({ page, base }) {
 }
 
 /** Answer whatever check is open with its first choice: a run's length, not the answer, is under test. */
+/** A seeded learner from the review server, opened on Home. */
+async function seeded({ page, base }, name) {
+  const api = process.env.REVIEW_API_ORIGIN ?? "http://127.0.0.1:3311";
+  const { id } = await (await page.request.post(`${api}/test/seed/${name}`)).json();
+  await page.addInitScript(() => sessionStorage.setItem("learningto.entered", "1"));
+  await page.goto(`${base}/?garden=${id}`);
+  await page.waitForLoadState("networkidle");
+}
+
+/** Home's per-concept rows ("Or choose for each one:"). */
+const conceptRows = (page) => page.getByText("Or choose for each one:").locator("..");
+
 async function answerCheck({ page }) {
   await page.locator("fieldset label:has(input:enabled)").first().click();
   await page.getByRole("button", { name: "Submit" }).click(); // a check's one answer
+  await page.waitForLoadState("networkidle");
+}
+
+/** Answer a check the coach is asking in the conversation (any choice; the journey looks at the flow, not the score). */
+async function coachCheck({ page }) {
+  await page.locator("#coach-now fieldset label:has(input:enabled)").first().click();
+  await page.getByRole("button", { name: /^(Submit|Check answer)$/ }).first().click();
   await page.waitForLoadState("networkidle");
 }
 
@@ -232,6 +251,166 @@ export const JOURNEYS = [
         await page.waitForLoadState("networkidle");
       } },
       { name: "Back", moves: true, run: ({ page }) => page.goBack() },
+    ],
+  },
+  {
+    id: "calm-away",
+    title: "Day 30: pause and remove from the away row, bring it back, recall it, the coach's opening run",
+    why: "Calm check list scenarios A3-A8 (2026-12-23): the breaker could not judge the coach, remove and bring-back paths without a recording.",
+    steps: [
+      { name: "Home on day 30", run: day30 },
+      { name: "Pause on the away row: a week or a month", run: ({ page }) =>
+        page.getByRole("button", { name: "Pause Mental addition", exact: true }).first().click() },
+      { name: "A month: said once", run: async ({ page }) => {
+        await page.getByRole("button", { name: /for a month$/ }).first().click();
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Undo: the away row returns", run: undo },
+      { name: "Remove on the away row: the early-drop warning", run: ({ page }) =>
+        page.getByRole("button", { name: "Remove Mental addition from recall", exact: true }).first().click() },
+      { name: "Keep it", run: ({ page }) => page.getByRole("button", { name: "Keep it" }).first().click() },
+      { name: "Remove again", run: ({ page }) =>
+        page.getByRole("button", { name: "Remove Mental addition from recall", exact: true }).first().click() },
+      { name: "Remove anyway", run: async ({ page }) => {
+        await page.getByRole("button", { name: "Remove anyway" }).first().click();
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Reload: still removed, said once", same: true, run: ({ page }) => page.reload() },
+      { name: "Mental addition's page: out of recall", moves: true, run: ({ page, base }) => page.goto(`${base}/skills/mental-addition`) },
+      { name: "Bring it back", run: async ({ page }) => {
+        await page.getByRole("button", { name: /^Bring it back/ }).first().click();
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Home: the away row is back", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/`);
+        await page.getByRole("link", { name: "Start 3 checks" }).waitFor();
+      } },
+      { name: "Recall twice on the away row: one check", moves: true, run: async ({ page }) => {
+        await page.getByRole("group", { name: "Mental addition" }).getByRole("link", { name: /^Recall/ }).dblclick();
+        await page.getByText("Check 1 of 1").waitFor();
+      } },
+      { name: "Answer it", run: answerCheck },
+      { name: "Home: Mental addition no longer away", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/`);
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Learn: the coach's opening", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/learn`);
+        await page.getByRole("button", { name: /^Start (\d+ checks|the check)$/ }).first().waitFor();
+      } },
+      { name: "Start the checks in the conversation", run: async ({ page }) => {
+        await page.getByRole("button", { name: /^Start (\d+ checks|the check)$/ }).first().click();
+        await page.locator("#coach-now fieldset").first().waitFor();
+      } },
+      { name: "Answer one", run: coachCheck },
+      { name: "Reload mid-run", same: true, run: ({ page }) => page.reload() },
+      { name: "Home, Start pressed twice", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/`);
+        await page.getByRole("link", { name: /^(Start \d+ checks?|Continue checks)/ }).first().dblclick();
+        await page.getByText(/Check 1 of \d/).waitFor();
+      } },
+      { name: "Answer the first", run: answerCheck },
+      { name: "Leave for Home: Continue, 2 left", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/`);
+        await page.getByRole("link", { name: /^Continue checks/ }).first().waitFor();
+      } },
+      { name: "Continue: check 2 of 3", moves: true, run: async ({ page }) => {
+        await page.getByRole("link", { name: /^Continue checks/ }).first().click();
+        await page.getByText(/Check 2 of \d/).waitFor();
+      } },
+      { name: "Back mid-run", moves: true, run: ({ page }) => page.goBack() },
+      { name: "Forward: the same run", moves: true, run: ({ page }) => page.goForward() },
+    ],
+  },
+  {
+    id: "calm-more",
+    title: "Day 30: the coach's run to its end, one concept paused, a skill paused for a week, Remove then Undo, a well-held skill removed",
+    why: "Calm check list scenarios A3-A7 (2026-12-23): the paths the breaker had no recording for.",
+    steps: [
+      { name: "Home on day 30", run: day30 },
+      { name: "Learn: the coach's opening", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/learn`);
+        await page.getByRole("button", { name: /^Start (\d+ checks|the check)$/ }).first().waitFor();
+      } },
+      { name: "Start the checks", run: async ({ page }) => {
+        await page.getByRole("button", { name: /^Start (\d+ checks|the check)$/ }).first().click();
+        await page.locator("#coach-now fieldset").first().waitFor();
+      } },
+      { name: "Check 1", run: coachCheck },
+      { name: "Next check", run: ({ page }) => page.getByRole("button", { name: /^Next check/ }).first().click() },
+      { name: "Check 2", run: coachCheck },
+      { name: "Next check", run: ({ page }) => page.getByRole("button", { name: /^Next check/ }).first().click() },
+      { name: "Check 3: the run ends", run: coachCheck },
+      { name: "Home after the coach's run", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/`);
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Pause one concept: a week or a month", run: async (ctx) => {
+        const pause = conceptRows(ctx.page).getByRole("button", { name: /^Pause / }).first();
+        ctx.pausedConcept = ((await pause.getAttribute("aria-label")) ?? (await pause.innerText())).replace(/^Pause\s+/, "").trim();
+        await pause.click();
+      } },
+      { name: "A month: said once", run: async ({ page }) => {
+        await page.getByRole("button", { name: /for a month$/ }).first().click();
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Undo", run: undo },
+      { name: "Pause it for a week", run: async ({ page }) => {
+        await conceptRows(page).getByRole("button", { name: /^Pause / }).first().click();
+        await page.getByRole("button", { name: /for a week$/ }).first().click();
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Reload: the same pause", same: true, run: ({ page }) => page.reload() },
+      { name: "Read sheet music's page: the paused concept", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/skills/read-sheet-music`);
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "The paused concept: paused until, Bring it back", run: async ({ page, pausedConcept }) => {
+        if (pausedConcept) await page.getByRole("button", { name: new RegExp(`^${pausedConcept}`) }).first().click();
+        await page.getByText(/^Recall paused until/).first().waitFor();
+      } },
+      { name: "Pause the whole skill for a week", run: (ctx) => pauseFor(ctx, "Pause skill Read sheet music", "week") },
+      { name: "Home: the skill rests, nothing of it in next checks", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/`);
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Learn: the coach's opening with the skill paused", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/learn`);
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "The skill page: Bring it back", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/skills/read-sheet-music`);
+        await page.getByRole("button", { name: /^Bring it back/ }).first().click();
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Home: its checks are back", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/`);
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Remove Mental addition, anyway", run: async ({ page }) => {
+        await page.getByRole("button", { name: "Remove Mental addition from recall", exact: true }).first().click();
+        await page.getByRole("button", { name: "Remove anyway" }).first().click();
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Undo after remove", run: undo },
+      { name: "Remove it again, anyway", run: async ({ page }) => {
+        await page.getByRole("button", { name: "Remove Mental addition from recall", exact: true }).first().click();
+        await page.getByRole("button", { name: "Remove anyway" }).first().click();
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Learn: the coach's opening with Mental addition removed", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/learn`);
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "A learner whose skill has held: Home", moves: true, run: (ctx) => seeded(ctx, "held") },
+      { name: "Their skill page", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/skills/read-sheet-music`);
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Remove skill: no warning", run: async ({ page }) => {
+        await page.getByRole("button", { name: "Remove skill Read sheet music from recall", exact: true }).first().click();
+        await page.waitForLoadState("networkidle");
+      } },
     ],
   },
   {

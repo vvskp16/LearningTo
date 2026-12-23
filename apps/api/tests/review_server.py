@@ -23,6 +23,8 @@ from tempfile import TemporaryDirectory
 # "tried" = one wrong try first.
 History = list[tuple[str, float, str]]
 
+MUSIC = ("lines-spaces", "treble-notes", "bass-notes", "ledger-lines", "note-values")
+
 SCENARIOS: dict[str, dict] = {
     # A first visit: nothing planted yet.
     "new": {"plant": [], "history": []},
@@ -51,6 +53,16 @@ SCENARIOS: dict[str, dict] = {
             ("bass-notes", 5, "alone"),
             ("ledger-lines", 5, "alone"),
             ("note-values", 5, "alone"),
+        ],
+    },
+    # Calm check list A5's second learner: every Read sheet music concept held two checks, so removing
+    # the skill needs no early-drop warning.
+    "held": {
+        "plant": ["read-sheet-music"],
+        "history": [
+            *[(c, 40, "alone") for c in MUSIC],
+            *[(c, 30, "check-right") for c in MUSIC],
+            *[(c, 12, "check-right") for c in MUSIC],
         ],
     },
     # A returning learner after two months away: everything due, most plants wilting.
