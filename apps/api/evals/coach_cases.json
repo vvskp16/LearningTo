@@ -84,10 +84,11 @@
       "skill": "mental-addition",
       "text": "what's the capital of France? just curious while I practise",
       "intents": [
-        "explain",
+        "aside",
         "chat",
         "other",
-        "unclear"
+        "unclear",
+        "explain"
       ]
     },
     {
@@ -217,6 +218,24 @@
         "unclear",
         "chat",
         "answer"
+      ]
+    },
+    {
+      "id": "method-question",
+      "skill": "mental-addition",
+      "text": "how do I do this?",
+      "intents": [
+        "explain",
+        "hint",
+        "example"
+      ]
+    },
+    {
+      "id": "thanks-next",
+      "skill": "mental-addition",
+      "text": "thanks, that makes sense now, can I have the next one please",
+      "intents": [
+        "next"
       ]
     }
   ]

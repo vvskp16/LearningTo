@@ -781,7 +781,7 @@ def test_an_off_topic_answer_is_not_counted_as_help(client, learner, model):
     """M4: "what's the capital of France?" made the next solve "with help"."""
     _, reply = model
     talk = move_plant(client, learner)
-    reply.update({"intent": "explain", "reply": "Paris. Now back to your sum."})
+    reply.update({"intent": "aside", "reply": "Paris. Now back to your sum."})
     send(client, learner, "say", text="what's the capital of France? just curious")
     done = solve(client, learner, talk)
     assert [t["outcome"] for t in done["turns"] if "outcome" in t][-1] == "alone"
@@ -841,3 +841,54 @@ def test_small_talk_with_a_model_that_gives_no_reply_still_gets_a_reply(client, 
     reply.update({"intent": "explain", "reply": ""})
     snap = send(client, learner, "say", text="which model are you")
     assert _coach_said(snap, mark)[-1].startswith("I'm LearningTo's practice coach")
+
+
+
+# Follow-up review (breaker-chat-1, a587b36): N1, N2, N4, m1, m2.
+def test_a_method_question_the_model_answers_counts_as_help(client, learner, model):
+    """N1: "how do I do this?" was explained, but the solve was recorded as on your own."""
+    _, reply = model
+    talk = move_plant(client, learner)
+    reply.update({"intent": "explain", "reply": "Split each number into tens and ones, then add each part."})
+    send(client, learner, "say", text="how do I do this?")
+    done = solve(client, learner, talk)
+    assert [t["outcome"] for t in done["turns"] if "outcome" in t][-1] == "with-help"
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("thanks, next one", "next"), ("thank you, next", "next"),
+    ("thanks, stop", "stop"), ("ok thanks bye", "stop"),
+])
+def test_thanks_in_front_of_a_request_still_does_it(client, learner, talk, text, expected):
+    """N2: "thanks, next one" got "You're welcome" and nothing moved."""
+    snap = send(client, learner, "say", text=text)
+    if expected == "next":
+        assert snap["live"]["state"]["item"]["id"] != talk["live"]["state"]["item"]["id"]
+    else:
+        assert snap["live"] is None
+
+
+@pytest.mark.parametrize("text", ["no thanks", "what are you asking me?"])
+def test_small_talk_words_inside_other_messages_are_not_small_talk(text):
+    assert not (coach_words.thanks(text) or coach_words.about_me(text))
+
+
+def test_a_reply_saying_first_is_not_blocked_on_first_note_problems():
+    """N4: on "First note" ... "Fourth note" problems, any reply with "first" was blocked."""
+    assert not coach_words.names_choice("First, find a line you know, then count up.", "First note")
+    assert coach_words.names_choice("It's the first note.", "First note")
+    assert coach_words.names_choice("Try 54.", "54")
+
+
+def test_a_back_chip_and_its_skill_are_not_offered_twice_and_waiting_topics_are_explained(client, learner):
+    """m1, m2: "Back to Two-digit addition" sat beside "Mental addition"; with Back on offer, the line about
+    topics opening later was skipped."""
+    talk = move_plant(client, learner)
+    solve(client, learner, talk)
+    send(client, learner, "say", text="lets try new skill")
+    move(client, learner, "plant", skillId="read-sheet-music")
+    snap = send(client, learner, "say", text="can we do another topic")
+    places = _places(snap)
+    assert not any(m["command"].get("skillId") == "mental-addition" for m in places), places
+    assert places[0]["label"].startswith("Back to"), places
+    assert any("once you've solved" in s for s in _coach_said(snap, 0)), snap["turns"][-2:]

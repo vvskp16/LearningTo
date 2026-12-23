@@ -208,6 +208,13 @@ for (const size of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) 
 }
 
 
+/** True when the chip lies wholly inside the chip row's visible box. */
+async function inRow(page: Page, chip: ReturnType<Page["locator"]>) {
+  const row = await page.locator(".coach-chips").boundingBox();
+  const box = await chip.boundingBox();
+  return !!row && !!box && box.x >= row.x - 1 && box.x + box.width <= row.x + row.width + 1;
+}
+
 // Founder's report (2026-12-23) and review breaker-chat-1: next steps are one row of small chips, with this
 // problem's moves apart from places to go, and typed small talk gets a reply, not a fixed command list.
 test.describe("chips and chat", () => {
@@ -221,6 +228,8 @@ test.describe("chips and chat", () => {
     const places = page.getByRole("group", { name: "Go to" });
     const here = page.getByRole("group", { name: "This problem" });
     await expect(places.getByRole("button", { name: "Read sheet music" })).toBeVisible();
+    // Inside the row's box, not scrolled out of it (review N5: toBeVisible ignores clipping).
+    expect(await inRow(page, places.getByRole("button", { name: "Read sheet music" }))).toBe(true);
     await expect(here.getByRole("button", { name: "Skip this one" })).toBeVisible();
     await expect(helpMenu(page)).toBeVisible();
     const tops = await page.locator(".coach-chip").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
@@ -241,3 +250,21 @@ test.describe("chips and chat", () => {
     await expect(thread(page).getByText(/practice coach/)).toBeVisible();
   });
 });
+
+
+for (const width of [390, 1440]) {
+  test(`at ${width}px, every chip reached by Tab is wholly in view (review M2)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await start(page);
+    const input = page.getByRole("textbox", { name: /answer or ask|Write to the coach/i });
+    await input.fill("lets try new skill");
+    await Promise.all([page.waitForResponse(commandUrl), input.press("Enter")]);
+    const chips = page.locator(".coach-chip");
+    await expect(chips.first()).toBeVisible();
+    for (let i = 0; i < (await chips.count()); i++) {
+      await chips.nth(i).focus();
+      await page.waitForTimeout(150);
+      expect(await inRow(page, chips.nth(i)), `chip ${i} in view`).toBe(true);
+    }
+  });
+}

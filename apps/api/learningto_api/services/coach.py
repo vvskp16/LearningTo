@@ -855,7 +855,7 @@ class Talk:
             return
         if reading and intent == "answer" and intent != words:
             intent = "explain"
-        if not (reading and self._fits(reading.reply)) and any(
+        if words in ("explain", "unclear") and not (reading and self._fits(reading.reply)) and any(
             f(text)
             for f in (coach_words.greets, coach_words.thanks, coach_words.acknowledges, coach_words.about_me)
         ):
@@ -910,7 +910,7 @@ class Talk:
         served = self.active()
         if served is None:
             return False
-        return any(coach_words.gives_away(reply, c.label) for c in loop._rebuild(served).choices)
+        return any(coach_words.names_choice(reply, c.label) for c in loop._rebuild(served).choices)
 
     def _fits(self, reply: str | None) -> bool:
         """A model reply can be shown: short, plain, no link, naming none of the open problem's choices."""
@@ -927,6 +927,10 @@ class Talk:
             self.tell(self._small_talk(text, served is not None))
         elif intent == "other":
             self.tell("I can't do that here. I can give you another problem, switch skill or stop.")
+        elif intent == "aside":
+            self.tell(f"That's outside {_mid_sentence(self.title())}, so I'll leave it." + (
+                " Have a go at this one when you're ready." if served else " Say “next” for a problem."
+            ))
         else:
             self.tell(
                 "I didn't follow that. You can answer the problem, ask for a hint, or say “easier”,"
@@ -992,6 +996,10 @@ class Talk:
             for s in SKILLS.values()
             if s.available and s.id != here
         ]
+        if back:
+            # "Back to" a topic already says where; its skill's chip would open the same place (review m1).
+            back_skill = find_concept(back)[0].id
+            skills = [m for m in skills if m["command"]["skillId"] != back_skill]
         moves = [*skills, *topics] if skills_first else [*topics, *skills]
         if back:
             moves.insert(0, _move(f"Back to {self.title(back)}", "go", conceptId=back))
@@ -1015,7 +1023,9 @@ class Talk:
             self.tell(f"{found_skill_title(self.row.concept_id)} is the only skill I have for you right now.")
             return
         line = "Sure. Pick where to go." + (" This problem stays open." if served else "")
-        if not any(m["command"]["move"] == "go" for m in places) and self._topics_waiting():
+        found = find_concept(self.row.concept_id or "")
+        here_ids = {c.id for c in found[0].concepts} if found else set()
+        if not any(m["command"].get("conceptId") in here_ids for m in places) and self._topics_waiting():
             skill = found_skill_title(self.row.concept_id)
             line += f" Other topics in {skill} open once you've solved this one."
         self.tell(line)
@@ -1202,14 +1212,13 @@ class Talk:
         rung = loop._rebuild(served).help[0] if served else self.lesson().help[0]
         led = served is not None and self._led(served)
         usable = self._fits(reply)
-        # An answer counts as help only when the question was about the lesson: "what's the capital of
-        # France?" is talk, not help (review M4, 2026-12-23).
-        lesson_words = coach_words.topic_words(" ".join((rung.title, *rung.steps)))
-        about_lesson = bool(lesson_words & coach_words.topic_words(asked or ""))
+        # A model answer here is help and counts as help; an off-topic question is read as "aside" and goes to
+        # talk_back instead, so it never does (review M4 and N1, 2026-12-23).
+
         if served is None or usable:
             loop._record_exposure(self.session, self.learner, self.row.concept_id, self.now)
         if usable:
-            if served is not None and served.help_rung == 0 and about_lesson:
+            if served is not None and served.help_rung == 0:
                 self._open_rung(quiet=led)
             self.tell(reply.strip(), "model")
         elif served is not None and reply and coach_model.presentable(reply):

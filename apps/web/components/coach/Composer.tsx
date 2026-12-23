@@ -40,9 +40,17 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
   useEffect(() => {
     const el = row.current;
     if (!el) return;
-    const mark = () => el.toggleAttribute("data-more", el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    // A new set of chips starts at its first chip (review N3); fades mark more on either side.
+    el.scrollLeft = 0;
+    const mark = () => {
+      el.toggleAttribute("data-more", el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+      el.toggleAttribute("data-before", el.scrollLeft > 1);
+    };
     mark();
     el.addEventListener("scroll", mark, { passive: true });
+    // A chip reached by Tab scrolls fully into the row, clear of the fades (review M2).
+    const focus = (event: FocusEvent) => (event.target as HTMLElement).scrollIntoView({ block: "nearest", inline: "nearest" });
+    el.addEventListener("focusin", focus);
     const wheel = (event: WheelEvent) => {
       if (el.scrollWidth <= el.clientWidth || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       event.preventDefault();
@@ -50,7 +58,10 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
     };
     el.addEventListener("wheel", wheel, { passive: false });
     window.addEventListener("resize", mark);
-    return () => { el.removeEventListener("scroll", mark); el.removeEventListener("wheel", wheel); window.removeEventListener("resize", mark); };
+    return () => {
+      el.removeEventListener("scroll", mark); el.removeEventListener("wheel", wheel); el.removeEventListener("focusin", focus);
+      window.removeEventListener("resize", mark);
+    };
   }, [moves]);
   const here = moves.filter((move) => move.group !== "place");
   const places = moves.filter((move) => move.group === "place");
@@ -69,9 +80,13 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
   ) : (
     // Mid-way, next steps are one row of small chips above the input, as in the chat apps; what acts on this
     // problem comes first, and places to go sit apart after it (founder's report, 2026-12-23).
+    // When places are offered the learner asked to go somewhere, so they come first and the asked-for one is in
+    // view; this problem's moves follow after the hairline (review M1, 2026-12-23).
     <div ref={row} className="coach-chips">
-      {here.length > 0 && <div role="group" aria-label="This problem" className="coach-chip-group">{here.map(chip)}</div>}
-      {places.length > 0 && <div role="group" aria-label="Go to" className="coach-chip-group coach-chip-places">{places.map(chip)}</div>}
+      {places.length > 0 && <div role="group" aria-label="Go to" className="coach-chip-group">{places.map(chip)}</div>}
+      {here.length > 0 && (
+        <div role="group" aria-label="This problem" className={`coach-chip-group${places.length ? " coach-chip-after" : ""}`}>{here.map(chip)}</div>
+      )}
     </div>
   ));
   const say = (

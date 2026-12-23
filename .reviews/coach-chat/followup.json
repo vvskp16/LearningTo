@@ -1,0 +1,127 @@
+{
+  "reviewer": {
+    "id": "breaker-chat-1",
+    "role": "breaker"
+  },
+  "revision": "a587b36",
+  "walkthrough": {
+    "status": "failed",
+    "evidence": "First follow-up, on a587b36 (claude/coach-chat). I re-ran my own probes and browser walks instead of reading the commit message. API: uvicorn on :8000, LEARNINGTO_ALLOW_TIME_TRAVEL=true, throwaway SQLite /tmp/lt-db/followup.db (no model) and then /tmp/lt-db/followup-model.db with the stand-in model (fake_model.py on :8099). Web: next build + next start on :3101. Scripts are copies of the first review's, in /home/claude/coach-chat-review/followup/, with the same steps plus fade, wheel and help-menu measures; outputs are prefixed fu-. Fixed: B1 (no tell between right and wrong choices), M4 (off-topic talk no longer counts as help), M5 (small talk without a model gets person-like replies), m3 (hint, Skip and the help menu stay while places are offered). Not fixed: M1 (at 390 the asked-for skill is still wholly off-screen when a problem is open; the fade and wheel work), M2 (the ring is no longer cut top and bottom, but the last chip, focused by Tab, sits under the new fade and is not scrolled into view), M3 (shorter, true caption, still under every model line), m1, m2, m4. New problems the fixes caused: N1 (major, a method question with no lesson words is now not counted as help), N2 (major, 'thanks, next one', 'thanks, stop', 'ok thanks bye' no longer do the move), N3 (major, a new chip set keeps the old scroll, so the first chips are hidden on the left with no cue), N4 and N5 (minor). Product checks run now: apps/api 'uv run --locked pytest tests -q' 280 passed (rc 0); web e2e learn.spec.ts + ux-budget.spec.ts + sequences.spec.ts 34 passed (fu-e2e.txt), run with a throwaway config setting launchOptions.executablePath to /tmp/chromium (deleted afterwards). These suites pass because they do not measure what is in view: learn.spec's new chip test uses toBeVisible, which is true for a chip scrolled out of the row (see M1). Limits: no model key here, so the real model's words were not seen; the stand-in echoes the learner's number."
+  },
+  "live": {
+    "source": "local-browser",
+    "evidence": "Videos (kept outside the repo, too large to commit) in /home/claude/coach-chat-review/followup/: walk-390.webm and walk-1440.webm (start Mental addition, hi 3.0 s, which model are you 3.8 s, thanks 4.4 s, solve 5.2 s, Next one 5.9 s, lets try new skill 6.5 s, Read sheet music chip 7.3 s, another topic 7.9 s, keyboard 8.3-9.2 s, go back 9.9 s, remove this topic 10.6 s, another topic and a vertical wheel 11.3-11.7 s; 1440 about 0.3 s later), grown-390.webm and grown-1440.webm (two solves in Read sheet music, another topic, vertical wheel, lets try new skill), model-walk-390.webm (stand-in model: hi, which model are you, thanks, is it <wrong>?, is it <right>?, capital of France), stress-390.webm (2 s delayed double-click on a place chip, reload, Back, Forward); traces trace-390.zip and trace-1440.zip there too. Measured rows: .reviews/coach-chat/fu-walk-390.json, fu-walk-1440.json, fu-grown-390.json, fu-grown-1440.json, fu-model-walk-390.json, fu-stress-390.json. Screenshots (local only, .reviews/**/*.png is gitignored): .reviews/coach-chat/fu-*.png. API probes: .reviews/coach-chat/probe_test.py (first review, unchanged), probe2_test.py and thanks_probe.py (new), all output in followup-probe-output.txt."
+  },
+  "dispositions": [
+    {
+      "id": "B1",
+      "status": "fixed",
+      "evidence": "probe_test.py test_oracle[explain] and [chat] now fail their own 'said_bad != said_good' assert: wrong 43 and right 42 both get 'I can't talk about the choices while this one is open. Ask me again once it's done.' (followup-probe-output.txt). probe2_test.py test_b1_right_and_wrong_look_identical compares the whole new turn (kind, text, source), the chips and the help state after 'is it <wrong>?' and 'is it <right>?' on the second problem: identical for explain and chat, and a solve after both is 'alone' on both paths, so the explain and chat paths now agree. In the browser with the stand-in model: 'is it 41?' and 'is it 51?' (right 51) get the same line (fu-model-walk-390.json; model-walk-390.webm; fu-model-oracle-390.png). Doubt kept from the review: the stand-in names the number on both tries; how often the real model's rewrite still names a choice is unmeasured, and an eval case comparing right and wrong labels was not added (the guard's second half)."
+    },
+    {
+      "id": "M1",
+      "status": "not-fixed",
+      "evidence": "Fixed parts: a row with more to the right now fades at its edge (data-more set, mask-image linear-gradient; fu-walk-390.json 6.5 s and 7.9 s, fu-grown-*.json), the fade goes once scrolled to the end, and a vertical wheel scrolls it (fu-grown-1440.json: scrollLeft 68 of 68, page did not scroll; fu-walk-390.json 11.7 s: 205 of 205). 'Another topic' puts this skill's topics first and 'new skill' puts skills first among places (fu-grown-*.json). Still failing the learner's ask: at 390 with a problem open, 'lets try new skill' shows Give me a hint, Skip this one and a faded 'Stop her…'; Read sheet music, the only new skill, is the fourth chip and wholly off-screen (fu-walk-390.json 6.5 s: scrollW 556 vs clientW 351, visibleX false; fu-new-skill-390.png; walk-390.webm 6.5 s). The m3 fix put this problem's three chips before the places, so the answer moved further out than at ab48fac, where the row was 'Stop here | Read sheet music'. The same at 7.9 s for 'another topic' (both places hidden). The guard's 'visible overflow cue' is met, so this is a judgement: the reply to 'a new skill' still opens with no new skill in view on a phone. The new browser test (learn.spec.ts 'asking for a new skill offers it as a chip') passes with toBeVisible although the chip is outside the row's box at 390, so it cannot catch this. See N3 for chips hidden on the left."
+    },
+    {
+      "id": "M2",
+      "status": "not-fixed",
+      "evidence": "Fixed part: the row now has 4 px padding, and the ring on a chip in view is whole on all four sides (fu-focus-chip-390.png, fu-focus-chip-1440.png). Still cut: Tab to the last chip ('Mental addition' after 'another topic') does not bring it into view, and the new fade covers it. 1440: scrollLeft stays 0, the chip is cut at the row's edge and its label and ring fade out ('Mental ad…', fu-focus-last-chip-1440.png; fu-walk-1440.json 9.6 s). 390: scrollLeft 362 of 450, chip half under the fade (fu-focus-last-chip-390.png; fu-walk-390.json 9.2 s). M2's own learner_sees named this chip; the guard (the focused chip's outline box inside the row's clip box) still fails for it."
+    },
+    {
+      "id": "M3",
+      "status": "not-fixed",
+      "evidence": "The caption is now 'Written by AI. It can be wrong.' (6 words, no longer claims 'from the lesson', fu-model-offtopic-390.png), which fixes the untrue part. It still appears under every model line: 4 captions in 6 learner messages, under 'Hi! Happy to help.', the model name, the reply to thanks and 'Paris.' (fu-model-walk-390.json captions 4; model-walk-390.webm). The finding was the repetition (nextAction: once per sitting or a small tag); its guard ('no sentence repeated in the conversation includes the AI caption') still fails."
+    },
+    {
+      "id": "M4",
+      "status": "fixed",
+      "evidence": "probe_test.py test_off_topic_question_spends_help: 'Paris. Now back to your sum.' then the solve is 'alone' (was 'with-help'), followup-probe-output.txt. A lesson question still counts: probe2 'how do I add the tens and ones here?' then solve -> 'with-help'. Browser with the stand-in: 'Paris. Now, back to your sum.' shown and no help opened (fu-model-offtopic-390.png, model-walk-390.webm). The way it was fixed (word overlap with the key idea) caused N1."
+    },
+    {
+      "id": "M5",
+      "status": "fixed",
+      "evidence": "No model, browser: hi -> 'Hi. We're on two-digit addition. Have a go at this one, or ask me about it.', which model are you -> 'I'm LearningTo's practice coach. I give you problems, help when asked, and checks later.', thanks -> 'You're welcome. Have a go at this one when you're ready.' (fu-walk-390.json 3.0-4.4 s; walk-390.webm 3.0-4.5 s; fu-hi-390.png). probe_test.py test_without_model: 'thank you!' -> 'You're welcome…', 'ok cool' -> 'Okay…', 'who made you' -> the coach line; no 'I didn't follow that' and no lesson line (followup-probe-output.txt). The word lists it added caused N2."
+    },
+    {
+      "id": "m1",
+      "status": "not-fixed",
+      "evidence": "The m1 steps still give 'Back to Two-digit addition' and 'Mental addition' side by side (fu-walk-390.json and fu-walk-1440.json at 'typed: another topic', fu-another-topic-1440.png). The dedupe compares conceptId with skillId, so a Back chip to a skill's only concept and that skill's plant chip are both kept. The lead's test uses a different path (Read sheet music only)."
+    },
+    {
+      "id": "m2",
+      "status": "not-fixed",
+      "evidence": "For a learner who starts in Read sheet music the line now says 'Other topics in Read sheet music open once you've solved this one.' (pytest test_another_topic_before_any_are_open_says_why passes in the 280). With a Back chip on offer, which m2's learner_sees included ('only the other skill (and Back)'), the line is skipped and the learner still sees only 'Sure. Pick where to go. This problem stays open.' (fu-walk-390.json 7.9 s, fu-another-topic-390.png): the check is 'no go move', and Back is a go move."
+    },
+    {
+      "id": "m3",
+      "status": "fixed",
+      "evidence": "With a problem open, places now come with Give me a hint / Walk me through it and Skip this one, and the help menu stays in the input (fu-walk-390.json 6.5 s, 7.9 s, 11.3 s: helpMenu true; fu-another-topic-390.png shows 'Worked example' menu, Walk me through it, Skip this one). Left as it was: 'Stop here' still sits in the 'This problem' group. Side effect: these chips now push places off-screen at 390 (M1)."
+    },
+    {
+      "id": "m4",
+      "status": "not-fixed",
+      "evidence": "Two browser tests were added at 390 (learn.spec.ts 'chips and chat'), both pass (fu-e2e.txt, 34 passed). They do not tab through chips, measure overflow or focus, run at 1440, or use a stubbed model, and the chip check uses toBeVisible, which passes for a chip scrolled out of the row (M1). No break journey 'chat and places' was added."
+    }
+  ],
+  "newFindings": [
+    {
+      "id": "N1",
+      "severity": "major",
+      "status": "open",
+      "title": "A method question with no lesson words gets the model's explanation but the solve counts as on your own",
+      "steps": "With a model, on the second Mental addition problem ask 'how do I do this?' (or 'why?', 'what do I do first?', 'can you explain how to work it out?'); the model explains the method; then solve.",
+      "learner_sees": "'Split each number into tens and ones, then add the tens and the ones apart.' (Written by AI), then 'Solved on your own'.",
+      "impact": "Progress is overstated after real help, the learning-integrity side of B1 (garden records an unaided solve). These are the commonest ways to ask for help. Before a587b36 any shown model reply counted as help; the M4 fix counts it only when the question shares a word with the key idea's title and steps.",
+      "evidence": "probe2_test.py test_new_method_question_without_lesson_words: all four -> model reply shown, then 'alone'; 'how do I add the tens and ones here?' -> 'with-help' (followup-probe-output.txt). coach.py explain(): about_lesson = topic_words(rung) & topic_words(asked).",
+      "guard": "Judge help by what was shown, not by the question's words (for example the reply's overlap with the lesson, or a model 'off-topic' flag); pytest: 'how do I do this?' with a method reply leaves the next solve 'with-help', 'capital of France' leaves it 'alone'.",
+      "raised": "a587b36"
+    },
+    {
+      "id": "N2",
+      "severity": "major",
+      "status": "open",
+      "title": "'Thanks' or 'ok' in front of a plain request now swallows it",
+      "steps": "No model (or a model reading with no words, as for moves). On an open problem type 'thanks, next one', 'thank you, next', 'thanks, skip this one', 'thanks, stop', 'thanks, I'm done' or 'ok thanks bye'.",
+      "learner_sees": "'You're welcome. Have a go at this one when you're ready.' and the same problem stays; nothing moves or stops. At ab48fac the same words served the next problem or said 'Good place to stop, and your progress is saved.' Also 'no thanks' -> 'You're welcome.' and 'what are you asking me?' -> 'I'm LearningTo's practice coach…'.",
+      "impact": "A plain request in chat habits ('thanks, next') is ignored with a cheerful line, the 'reads as broken' failure the PR set out to remove; the stop request is the learner's own way to end (Stop here chip still works).",
+      "evidence": "thanks_probe.py at ab48fac (git worktree) and a587b36, and probe2_test.py test_new_small_talk_words_override_moves (followup-probe-output.txt). coach.py Talk.say: the new override sets intent 'chat' whenever thanks()/acknowledges()/about_me() match, after the plain-words intent ('next', 'stop') was found; thanks() accepts up to 5 words containing 'thanks'; about_me() matches any 'what are you'. A model reply that fits avoids the override, so with a real model this shows when the reading carries no reply.",
+      "guard": "Apply the small-talk override only when the plain-words intent is unclear/explain; pytest: 'thanks, next one' serves, 'thanks, stop' stops, 'no thanks' and 'what are you asking me?' do not get the thanks or identity line.",
+      "raised": "a587b36"
+    },
+    {
+      "id": "N3",
+      "severity": "major",
+      "status": "open",
+      "title": "A new set of chips keeps the old scroll position, so the first chips are hidden on the left with no cue",
+      "steps": "Read sheet music, solve two, type 'another topic', scroll the chip row (wheel on desktop, swipe on a phone), then type 'lets try new skill'.",
+      "learner_sees": "390: '…reble clef notes | Bass clef notes | Note v…'; Next one, Stop here and Mental addition (the new skill, now first among places) are off to the left. 1440: the row starts with a cut '…ne' (Next one) and no fade on the left.",
+      "impact": "The primary next step and the asked-for skill are hidden with no sign, M1's harm on the other side. The new wheel makes this reachable on desktop; the fade only marks the right edge.",
+      "evidence": "fu-grown-new-skill-390.png, fu-grown-new-skill-1440.png; fu-grown-390.json ('lets try new skill': Next one, Stop here, Mental addition partlyVisible false, after a wheel to scrollLeft 400), fu-grown-1440.json (Next one fullyVisible false, dataMore false); grown-*.webm. Composer.tsx keeps the same .coach-chips element across commands and never resets scrollLeft; data-more checks only the right side.",
+      "guard": "Reset scrollLeft to 0 when the moves change (or scroll the first place into view on a place ask) and fade the left edge when scrollLeft > 0; ux-budget step: scroll, then ask for a new skill, and the first chip is fully in view.",
+      "raised": "a587b36"
+    },
+    {
+      "id": "N4",
+      "severity": "minor",
+      "status": "open",
+      "title": "On 'First note'…'Fourth note' problems any reply with the word 'first' becomes the choices line",
+      "steps": "Read sheet music, a 'Which note is on line N?' problem (choices First note to Fourth note), ask 'how do I read this?'; the model replies 'First, find a line you know, then count up…'.",
+      "learner_sees": "'I can't talk about the choices while this one is open. Ask me again once it's done.' to a question that was not about the choices.",
+      "evidence": "probe2_test.py test_new_ordinal_choices_block_first (followup-probe-output.txt): blocked on both ordinal problems, shown on the 'Line/Space' ones. 'note' is filler in coach_words, so the choice 'First note' reduces to 'first'; the check now covers every choice, not only the answer. The model's one rewrite may avoid it; the stand-in does not.",
+      "guard": "Match a choice's full label for ordinal choices (or tell the model the reduced words); pytest: 'First, find a line…' is shown on an ordinal problem.",
+      "raised": "a587b36"
+    },
+    {
+      "id": "N5",
+      "severity": "minor",
+      "status": "open",
+      "title": "The new chip test passes when the chip it checks is off-screen",
+      "steps": "Read learn.spec.ts 'asking for a new skill offers it as a chip apart from Skip, in one row' and compare with fu-walk-390.json 6.5 s.",
+      "learner_sees": "Nothing directly; the test says the new skill is offered while at 390 it is outside the row's box.",
+      "evidence": "learn.spec.ts uses expect(...).toBeVisible(), which ignores clipping by an overflow container; fu-walk-390.json 6.5 s visibleX false for Read sheet music.",
+      "guard": "Assert the chip's box lies inside the row's box (or toBeInViewport plus a row-clip check).",
+      "raised": "a587b36"
+    }
+  ]
+}
