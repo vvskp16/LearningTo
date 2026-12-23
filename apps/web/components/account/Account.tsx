@@ -154,7 +154,7 @@ export function RemindersPlace({ learnerId }: { learnerId: string | null }) {
           {on ? "Turn off" : "Turn on"}
         </button>
       </p>
-      <p className="mt-1">At most one a day, in the morning, only when a check is ready.</p>
+      <p className="mt-1">At most one a day, {reminderTime(nextReminderAt(Date.now(), Date.now()))}, only when a check is ready.</p>
       {line && <p role="status" className="mt-1">{line}</p>}
     </div>
   );

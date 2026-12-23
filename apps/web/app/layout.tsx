@@ -15,6 +15,10 @@ const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500"], variable: "--
 export const metadata: Metadata = {
   title: "LearningTo: how a concept grows",
   description: "Each concept you learn is a plant. It grows only from what you recall on your own, and it shows when recall is fading.",
+  // The manifest (display standalone) and Home Screen settings: iPhone allows web push only for a site added to the
+  // Home Screen this way (WebKit, "Web Push for Web Apps on iOS and iPadOS"), so reminders depend on them.
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "LearningTo", statusBarStyle: "default" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

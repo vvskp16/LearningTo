@@ -19,7 +19,6 @@ export function awayLine(a: ApiAway): string {
   return `Away ${days} · ${a.due_count === 1 ? "1 check ready" : `${a.due_count} checks ready`}`;
 }
 
-/** Reminders go out in the morning (09:00 in India from the daily job); a check opening later waits a day. */
 /**
  * When the daily reminder job runs: 03:30 UTC (apps/web/vercel.json, "30 3 * * *"), which is 9 AM in India. Vercel's
  * Hobby plan runs a daily job once within that hour, so the words say "around" (review F9: the time is the same
@@ -35,9 +34,9 @@ export function nextReminderAt(opens: number, now: number): number {
   return run.getTime();
 }
 
-/** "around 9 AM" in the learner's own clock. */
+/** "around 9 AM" in the learner's own clock, always with AM or PM so "around 9" can't be read two ways (N2). */
 export function reminderTime(at: number): string {
-  return `around ${new Date(at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }).replace(":00", "")}`;
+  return `around ${new Date(at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", hour12: true }).replace(":00", "")}`;
 }
 
 /**

@@ -42,6 +42,15 @@ test("a first visit asks for nothing, and the browser is never asked about notif
   expect(await page.evaluate(() => (window as unknown as { asked: number }).asked)).toBe(0);
 });
 
+test("LearningTo can be added to an iPhone Home Screen, which reminders there need", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.webmanifest");
+  const manifest = await (await page.request.get("/manifest.webmanifest")).json();
+  expect(manifest.display).toBe("standalone");
+  for (const icon of manifest.icons) expect((await page.request.get(icon.src)).ok()).toBe(true);
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+});
+
 test("after the first sitting the offer shows once on Home, and Not now is remembered", async ({ page }) => {
   const learner = await guest(page);
   await solve(page.request, learner, "add-two-digit-numbers");

@@ -241,9 +241,14 @@ def test_deleting_the_account_deletes_the_garden_everywhere(client, signin, cloc
     r = client.post(f"/api/learners/{saved}/account/delete", json={"access_token": "tok-intruderabcdef"})
     assert r.status_code == 409 and r.json()["code"] == "other-account"
     assert client.get(f"/api/learners/{saved}/garden").status_code == 200
+    assert signin == ["intruderabcdef"]  # the mistaken sign-in, which holds no garden, is removed (N1)
+    other = save(client, new_learner(client), user="other").json()["learner_id"]
+    r = client.post(f"/api/learners/{saved}/account/delete", json={"access_token": "tok-otherabcdefgh"})
+    assert r.status_code == 409 and signin == ["intruderabcdef"]  # an account with its own garden is kept
+    assert client.get(f"/api/learners/{other}/garden").status_code == 200
     r = client.post(f"/api/learners/{saved}/account/delete", json={"access_token": "tok-user-1abcdefgh"})
     assert r.status_code == 200 and r.json() == {"deleted": True, "sign_in_deleted": True}
-    assert signin == ["user-1abcdefgh"]  # the sign-in itself is deleted from Supabase too
+    assert signin[-1] == "user-1abcdefgh"  # the sign-in itself is deleted from Supabase too
     assert client.get(f"/api/learners/{saved}/garden").status_code == 404
     clock.advance(5)
     assert due_devices(client) == []

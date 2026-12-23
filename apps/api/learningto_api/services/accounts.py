@@ -152,6 +152,24 @@ def is_saved(session: Session, learner_id: str) -> bool:
     return session.scalar(select(Account.id).where(Account.learner_id == learner_id)) is not None
 
 
+def _delete_sign_in(user_id: str) -> bool:
+    """Delete a user from Supabase Auth with the secret key. True once it is gone (or was never there)."""
+    s = get_settings()
+    if s.supabase_url is None or s.supabase_secret_key is None:
+        return False
+    key = s.supabase_secret_key.get_secret_value()
+    try:
+        r = httpx.delete(
+            f"{str(s.supabase_url).rstrip('/')}/auth/v1/admin/users/{user_id}",
+            headers={"apikey": key, "Authorization": f"Bearer {key}"},
+            timeout=10,
+        )
+    except httpx.HTTPError as exc:
+        logger.warning("Supabase Auth unreachable when deleting a user (%s)", type(exc).__name__)
+        return False
+    return r.status_code in (200, 204, 404)
+
+
 def delete_account(session: Session, learner: Learner, user_id: str) -> dict[str, Any]:
     """Delete the account and its garden everywhere, and the sign-in from Supabase Auth.
 
@@ -162,26 +180,19 @@ def delete_account(session: Session, learner: Learner, user_id: str) -> dict[str
     if account is None:
         raise Conflict("This garden isn't saved to an account.", "no-account")
     if account.id != user_id:
+        # Picking another Google account here made a sign-in in Supabase. If that account holds no garden,
+        # delete it again, so a mistaken pick leaves nothing of the learner behind (follow-up review N1).
+        if session.scalar(select(Account.id).where(Account.id == user_id)) is None:
+            _delete_sign_in(user_id)
         raise Conflict(
-            "That's a different Google account from the one this garden is saved to.", "other-account"
+            "That's a different Google account from the one this garden is saved to. Nothing was deleted.",
+            "other-account",
         )
-    s = get_settings()
-    sign_in_deleted = False
-    if s.supabase_url is not None and s.supabase_secret_key is not None:
-        key = s.supabase_secret_key.get_secret_value()
-        try:
-            r = httpx.delete(
-                f"{str(s.supabase_url).rstrip('/')}/auth/v1/admin/users/{account.id}",
-                headers={"apikey": key, "Authorization": f"Bearer {key}"},
-                timeout=10,
-            )
-            sign_in_deleted = r.status_code in (200, 204, 404)
-        except httpx.HTTPError as exc:
-            logger.warning("Supabase Auth unreachable when deleting a user (%s)", type(exc).__name__)
-        if not sign_in_deleted:
-            raise SignInError(
-                "Couldn't delete your sign-in just now. Nothing was deleted. Try again.", "delete-failed"
-            )
+    sign_in_deleted = _delete_sign_in(account.id)
+    if not sign_in_deleted:
+        raise SignInError(
+            "Couldn't delete your sign-in just now. Nothing was deleted. Try again.", "delete-failed"
+        )
     session.execute(delete(Learner).where(Learner.id == learner.id))
     session.expire_all()
     return {"deleted": True, "sign_in_deleted": sign_in_deleted}
