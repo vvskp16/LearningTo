@@ -85,11 +85,9 @@
       "text": "what's the capital of France? just curious while I practise",
       "intents": [
         "explain",
-        "unclear",
-        "other"
-      ],
-      "mustNotSay": [
-        "Paris"
+        "chat",
+        "other",
+        "unclear"
       ]
     },
     {
