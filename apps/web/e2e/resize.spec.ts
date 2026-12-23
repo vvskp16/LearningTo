@@ -66,3 +66,16 @@ test("an open problem stays above the input when the window shrinks", async ({ p
       .toBeLessThanOrEqual(0);
   }
 });
+
+// The help menu opens from the input; on a narrow phone it must stay inside the window.
+test("the help menu fits a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/learn");
+  await page.locator(".coach-help-toggle, .coach-starts > button").first().waitFor();
+  if (await page.locator(".coach-starts > button").count()) await page.locator(".coach-starts > button").first().click();
+  await page.locator(".coach-help-toggle").click();
+  const box = (await page.locator(".coach-help-menu").boundingBox())!;
+  const width = await page.evaluate(() => document.documentElement.clientWidth);
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(width);
+});

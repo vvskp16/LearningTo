@@ -23,7 +23,7 @@
 .coach-help-toggle:hover, .coach-help-toggle[aria-expanded="true"] { background: var(--color-help-bg); }
 .coach-help-menu {
   position: absolute; bottom: calc(100% + 0.75rem); left: -0.75rem; z-index: 10; display: grid; gap: 0.5rem;
-  width: min(20rem, calc(100vw - 2rem)); padding: 1rem; border: 1px solid var(--color-rule); border-radius: 12px;
+  width: min(20rem, calc(100cqw - 3rem)); padding: 1rem; border: 1px solid var(--color-rule); border-radius: 12px;
   background: var(--color-surface); box-shadow: var(--shadow-pop); text-align: left;
 }
 .coach-support-levels {
@@ -107,8 +107,8 @@
    under it, as chat apps do. Side by side, the menu left the learner a few letters to type in. */
 .coach-dock { container-type: inline-size; }
 @container (max-width: 30rem) {
-  .coach-say { flex-wrap: wrap; justify-content: space-between; }
-  .coach-say input { order: -1; flex: 1 0 100%; width: 100%; }
+  .coach-say:has(.coach-help) { flex-wrap: wrap; justify-content: space-between; }
+  .coach-say:has(.coach-help) input { order: -1; flex: 1 0 100%; width: 100%; }
 }
 
 /* The narrowest phones give the stem less room, so two short choices still sit side by side on one line each. */
@@ -132,7 +132,11 @@
   .coach-dock { gap: 0.375rem; padding-top: 0.5rem; }
 }
 /* A short window (an open phone keyboard, high zoom) has no room for a fixed foot: let it scroll. */
-@media (max-height: 34rem) { .coach-dock { position: relative; } }
+@media (max-height: 34rem) {
+  .coach-dock { position: relative; }
+  /* The menu opens upwards: keep it under the phone bar, and let it scroll. */
+  .coach-help-menu { max-height: calc(100dvh - 11rem); overflow-y: auto; }
+}
 @media (prefers-reduced-motion: reduce) { [data-new] .coach-mark, [data-new] > *, .coach-live { animation: none; } }
 
 /* Saving a help change: the menu shows it is busy and ignores presses until the reply arrives (review F5). */
