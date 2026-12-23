@@ -113,6 +113,7 @@ def main() -> None:
             # journeys can save a garden (founder's decision 2026-12-23). No real account is touched.
             "LEARNINGTO_SUPABASE_URL": f"http://127.0.0.1:{args.port + 1}",
             "LEARNINGTO_SUPABASE_PUBLISHABLE_KEY": "review-stack",
+            "LEARNINGTO_SUPABASE_SECRET_KEY": "review-stack",
         })
         from http.server import ThreadingHTTPServer
         from threading import Thread

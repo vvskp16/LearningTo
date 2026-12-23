@@ -44,13 +44,16 @@ export function currentAccount(): Account | null {
 const b64url = (bytes: ArrayBuffer | Uint8Array) =>
   btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
-/** Send the learner to Google through Supabase Auth. They come back to /auth/callback. */
-export async function startGoogleSignIn(from: string): Promise<void> {
+/**
+ * Send the learner to Google through Supabase Auth. They come back to /auth/callback. `intent` "delete" asks for
+ * the account's own fresh sign-in before deleting it (review F6: the garden id alone must not be enough).
+ */
+export async function startGoogleSignIn(from: string, intent: "save" | "delete" = "save"): Promise<void> {
   const c = await signInConfig();
   if (!c.enabled) throw new Error("Sign-in isn't set up yet.");
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
   const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
-  sessionStorage.setItem(VERIFIER, JSON.stringify({ verifier, from }));
+  sessionStorage.setItem(VERIFIER, JSON.stringify({ verifier, from, intent }));
   const back = `${window.location.origin}/auth/callback`;
   const url = new URL(`${c.supabase_url}/auth/v1/authorize`);
   url.searchParams.set("provider", "google");
@@ -60,7 +63,9 @@ export async function startGoogleSignIn(from: string): Promise<void> {
   window.location.assign(url.toString());
 }
 
-export type SignedIn = { learnerId: string; merged: boolean; newAccount: boolean; from: string };
+export type SignedIn =
+  | { deleted: false; learnerId: string; merged: boolean; newAccount: boolean; from: string }
+  | { deleted: true };
 
 /** Finish the sign-in on /auth/callback: trade the code for a token, then save this garden to the account. */
 export async function finishSignIn(code: string): Promise<SignedIn> {
@@ -68,7 +73,7 @@ export async function finishSignIn(code: string): Promise<SignedIn> {
   const kept = sessionStorage.getItem(VERIFIER);
   sessionStorage.removeItem(VERIFIER);
   if (!c.enabled || !kept) throw new Error("That sign-in has expired. Try again.");
-  const { verifier, from } = JSON.parse(kept) as { verifier: string; from: string };
+  const { verifier, from, intent = "save" } = JSON.parse(kept) as { verifier: string; from: string; intent?: "save" | "delete" };
   const tokenRes = await fetch(`${c.supabase_url}/auth/v1/token?grant_type=pkce`, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: c.publishable_key },
@@ -79,6 +84,21 @@ export async function finishSignIn(code: string): Promise<SignedIn> {
     access_token: string;
     user?: { email?: string; user_metadata?: { full_name?: string; name?: string } };
   };
+  if (intent === "delete") {
+    const garden = savedLearner();
+    if (!garden) throw new Error("There's no saved garden on this device to delete.");
+    const r = await fetch(`/api/learners/${garden}/account/delete`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ access_token: token.access_token }),
+    });
+    if (!r.ok) {
+      const body = (await r.json().catch(() => ({}))) as { detail?: string };
+      throw new Error(body.detail ?? "Couldn't delete it. Nothing was deleted. Try again.");
+    }
+    signOut();
+    return { deleted: true };
+  }
   const guest = savedLearner() ?? (await createGuest());
   const saved = await fetch(`/api/learners/${guest}/account`, {
     method: "POST",
@@ -96,7 +116,7 @@ export async function finishSignIn(code: string): Promise<SignedIn> {
   localStorage.setItem(ACCOUNT, JSON.stringify({ label } satisfies Account));
   localStorage.setItem(OFFER, "done");
   announce();
-  return { learnerId: result.learner_id, merged: result.merged, newAccount: result.new_account, from };
+  return { deleted: false, learnerId: result.learner_id, merged: result.merged, newAccount: result.new_account, from };
 }
 
 async function createGuest(): Promise<string> {
@@ -119,6 +139,14 @@ export function signOut(): void {
 /** The save-and-remind offer: shown once after the first sitting, then only in quiet places. */
 export const offerState = (): "new" | "dismissed" | "done" => {
   const v = typeof localStorage === "undefined" ? null : localStorage.getItem(OFFER);
-  return v === "dismissed" || v === "done" ? v : "new";
+  return v === "dismissed" || v === "shown" ? "dismissed" : v === "done" ? "done" : "new";
 };
 export const dismissOffer = () => localStorage.setItem(OFFER, "dismissed");
+/** The offer has been seen once; it stays on the page it showed on and won't show again elsewhere. */
+export const markOfferShown = () => {
+  if (localStorage.getItem(OFFER) === null) localStorage.setItem(OFFER, "shown");
+};
+const SAT = "learningto.sat";
+/** A sitting ended here (Stop in Learn): Home may offer to save from now on. */
+export const markSittingEnded = () => localStorage.setItem(SAT, "1");
+export const sittingEnded = () => typeof localStorage !== "undefined" && localStorage.getItem(SAT) === "1";

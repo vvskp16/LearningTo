@@ -110,14 +110,16 @@ async function undo({ page }) {
   await page.waitForLoadState("networkidle");
 }
 
-/** A guest who has finished a first sitting, on Home, where the save offer shows (sign-in, 2026-12-23). */
+/** A guest ending a first sitting with Stop in Learn, where the save offer then shows (sign-in, 2026-12-23). */
 async function readyToSave(ctx) {
   await startLearning(ctx);
   await answer(ctx, true);
-  const { page, base } = ctx;
-  await page.addInitScript(() => sessionStorage.setItem("learningto.entered", "1"));
-  await page.goto(`${base}/`);
-  await page.getByRole("region", { name: "Save your garden" }).waitFor();
+  const { page } = ctx;
+  // A new test account each run, so every width records a first save, not a merge.
+  const auth = (process.env.REVIEW_API_ORIGIN ?? "http://127.0.0.1:3311").replace(/:(\d+)$/, (_, p) => `:${Number(p) + 1}`);
+  await page.request.get(`${auth}/test/next-user?id=journey-${Date.now()}`);
+  await page.getByRole("button", { name: "Stop here" }).first().click();
+  await page.getByRole("region", { name: "Save your garden" }).locator("visible=true").first().waitFor();
 }
 
 /** The account entry at the foot of the menu, opened (the drawer first on a phone). */
@@ -214,12 +216,13 @@ export const JOURNEYS = [
   },
   {
     id: "sign-in",
-    title: "Save the garden with Google, see it said once, sign out",
+    title: "End a sitting, save the garden with Google, see it said once on Home, sign out",
     why: "Sign-in and reminders (founder's decision 2026-12-23): the offer shows once after the first sitting, saving is said once, and signing out leaves a fresh guest.",
     steps: [
-      { name: "Home after the first sitting: the save offer", run: readyToSave },
+      { name: "Stop here in Learn: the save offer", run: readyToSave },
       { name: "Continue with Google", moves: true, run: async ({ page }) => {
-        await page.getByRole("region", { name: "Save your garden" }).getByRole("button", { name: "Continue with Google" }).click();
+        await page.getByRole("region", { name: "Save your garden" }).locator("visible=true").first()
+          .getByRole("button", { name: "Continue with Google" }).click();
         await page.getByRole("heading", { name: "Your garden is saved" }).waitFor();
       } },
       { name: "Reload: said once", same: true, run: ({ page }) => page.reload() },

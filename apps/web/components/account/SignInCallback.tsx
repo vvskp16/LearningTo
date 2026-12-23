@@ -1,10 +1,14 @@
 "use client";
-/** Finishes a Google sign-in, then returns the learner to where they were (design-system "Bringing learners back"). */
+/**
+ * Finishes a Google sign-in, then opens Home, where "Your garden is saved" and the reminders question are said once
+ * (design-system "Bringing learners back"; review F3: other pages had no place to say it).
+ */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Loading } from "@/components/app/States";
 import { finishSignIn } from "@/lib/auth/account";
+import { turnOff } from "@/lib/reminders/push";
 import { btn } from "@/lib/ui";
 
 export function SignInCallback() {
@@ -22,19 +26,22 @@ export function SignInCallback() {
       return;
     }
     finishSignIn(code)
-      .then(({ merged, newAccount, from }) => {
-        const back = new URL(from.startsWith("/") ? from : "/", window.location.origin);
-        back.searchParams.set("saved", merged ? "merged" : newAccount ? "new" : "back");
-        router.replace(back.pathname + back.search);
+      .then((done) => {
+        if (done.deleted) {
+          void turnOff(null).catch(() => undefined);
+          router.replace("/?deleted=1");
+          return;
+        }
+        router.replace(`/?saved=${done.merged ? "merged" : done.newAccount ? "new" : "back"}`);
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : "That sign-in didn't work. Try again."));
   }, [router]);
   return (
     <main className="page page-main">
-      <h1 className="page-title">Saving your garden</h1>
+      <h1 className="page-title">{error ? "Sign-in didn't finish" : "Saving your garden"}</h1>
       {error ? (
         <div className="card mt-6">
-          <p role="alert" className="text-ink-2">{error}</p>
+          <p role="status" className="text-ink-2">{error}</p>
           <Link href="/" className={`${btn.primary} mt-4 min-h-11`}>Back to your garden</Link>
         </div>
       ) : (

@@ -59,6 +59,12 @@ class ModelDouble(BaseHTTPRequestHandler):
             return self.send_error(404)
         self.send_json(selections)
 
+    def do_DELETE(self):
+        # Supabase Auth's admin delete, as the API calls it when an account is deleted.
+        if not self.path.startswith("/auth/v1/admin/users/"):
+            return self.send_error(404)
+        return self.send_json({})
+
     def do_POST(self):
         if self.path.startswith("/auth/v1/token"):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -101,6 +107,7 @@ if __name__ == "__main__":
             # Sign-in and reminders against the stand-in above (design-system "Bringing learners back").
             "LEARNINGTO_SUPABASE_URL": "http://127.0.0.1:3302",
             "LEARNINGTO_SUPABASE_PUBLISHABLE_KEY": "browser-test",
+            "LEARNINGTO_SUPABASE_SECRET_KEY": "browser-test",
             "LEARNINGTO_REMINDER_SECRET": "browser-test",
         })
         Thread(target=model.serve_forever, daemon=True).start()

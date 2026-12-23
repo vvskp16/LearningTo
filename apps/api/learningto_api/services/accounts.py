@@ -41,8 +41,14 @@ class SignInError(LoopError):
 
 
 def sign_in_enabled() -> bool:
+    """On only with all three Supabase settings: without the secret key a deleted account would keep its
+    sign-in and email in Supabase, which the delete promise rules out (review F5)."""
     s = get_settings()
-    return s.supabase_url is not None and s.supabase_publishable_key is not None
+    return (
+        s.supabase_url is not None
+        and s.supabase_publishable_key is not None
+        and s.supabase_secret_key is not None
+    )
 
 
 def user_id_for(token: str) -> str:
@@ -146,15 +152,19 @@ def is_saved(session: Session, learner_id: str) -> bool:
     return session.scalar(select(Account.id).where(Account.learner_id == learner_id)) is not None
 
 
-def delete_account(session: Session, learner: Learner) -> dict[str, Any]:
-    """Delete the account and its garden everywhere, and the sign-in from Supabase Auth when it can.
+def delete_account(session: Session, learner: Learner, user_id: str) -> dict[str, Any]:
+    """Delete the account and its garden everywhere, and the sign-in from Supabase Auth.
 
-    The garden and everything in it go with the learner row (foreign keys cascade). Returns whether the
-    sign-in itself was deleted, so the founder can see when the server key is missing.
+    Only the account's own Google sign-in, made just now, can delete it: the garden id alone is not enough
+    (review F6). The garden and everything in it go with the learner row (foreign keys cascade).
     """
     account = session.scalar(select(Account).where(Account.learner_id == learner.id))
     if account is None:
         raise Conflict("This garden isn't saved to an account.", "no-account")
+    if account.id != user_id:
+        raise Conflict(
+            "That's a different Google account from the one this garden is saved to.", "other-account"
+        )
     s = get_settings()
     sign_in_deleted = False
     if s.supabase_url is not None and s.supabase_secret_key is not None:

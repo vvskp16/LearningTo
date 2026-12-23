@@ -57,6 +57,14 @@ def status(session: Session, learner: Learner, endpoint: str | None) -> dict[str
     return {"on": on, "saved": is_saved(session, learner.id)}
 
 
+# The push services of Chrome and Android (FCM), Firefox, Safari and Edge. A subscription to anything else
+# is refused, so the daily job never sends to an address a request made up.
+PUSH_ENDPOINT = (
+    r"^https://(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com"
+    r"|web\.push\.apple\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/"
+)
+
+
 def due(session: Session, real_now: datetime) -> list[dict[str, Any]]:
     """Devices to remind now: a saved garden with a check ready, not yet reminded on the learner's today."""
     rows = session.execute(

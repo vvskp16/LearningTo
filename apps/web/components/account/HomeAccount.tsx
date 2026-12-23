@@ -4,6 +4,7 @@
  * it's saved and the reminders question; a dead garden link said once; otherwise the save offer, once, for a
  * guest with progress who hasn't answered it.
  */
+import { sittingEnded } from "@/lib/auth/account";
 import { useEffect, useState } from "react";
 import { RemindersQuestion, SaveOffer } from "@/components/account/Account";
 import { conceptCheckAt } from "@/lib/api/garden";
@@ -13,16 +14,25 @@ import { firstReminderDay } from "@/lib/home/calm";
 
 type Saved = "new" | "merged" | "back";
 
+/** Activity this recent is the visit under way (the API's SITTING). */
+const SITTING_MS = 6 * 60 * 60 * 1000;
+
 export function HomeAccount({ garden, now, started }: { garden: ApiGarden; now: number; started: boolean }) {
   const [saved, setSaved] = useState<Saved | null>(null);
   const [asked, setAsked] = useState(false);
   const [gone, setGone] = useState(false);
+  const [deleted, setDeleted] = useState(false);
   useEffect(() => {
     const url = new URL(window.location.href);
     const s = url.searchParams.get("saved");
     if (s === "new" || s === "merged" || s === "back") {
       setSaved(s);
       url.searchParams.delete("saved");
+      window.history.replaceState(window.history.state, "", url);
+    }
+    if (url.searchParams.get("deleted") === "1") {
+      setDeleted(true);
+      url.searchParams.delete("deleted");
       window.history.replaceState(window.history.state, "", url);
     }
     setGone(takeGoneLink());
@@ -48,12 +58,19 @@ export function HomeAccount({ garden, now, started }: { garden: ApiGarden; now: 
       </section>
     );
   }
+  if (deleted) {
+    return <p role="status" className="card text-sm text-ink-2">Your account and garden are deleted. This is a new garden, kept in this browser.</p>;
+  }
   if (gone) {
     return (
       <p role="status" className="card text-sm text-ink-2">
-        That garden link no longer works: the garden was saved to an account. Sign in from the menu to open it.
+        That garden isn&apos;t here any more: it was saved to an account or deleted. To open a saved garden, sign in from the menu.
       </p>
     );
   }
-  return <SaveOffer ready={started} />;
+  // After the first sitting, not during it: a sitting ended with Stop, or progress from an earlier visit (review F1).
+  const earlier = garden.beds.some((b) =>
+    b.concepts.some((c) => c.memory && now - Date.parse(c.memory.last_review_at) > SITTING_MS),
+  );
+  return <SaveOffer ready={started && (earlier || sittingEnded())} />;
 }

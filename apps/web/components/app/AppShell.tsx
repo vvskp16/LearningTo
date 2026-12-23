@@ -330,14 +330,7 @@ function Profile({ garden, folded }: { garden: ApiGarden | null; folded: boolean
               >
                 Sign out
               </button>
-              <DeleteAccount
-                learnerId={learnerId}
-                onDeleted={async () => {
-                  await turnOff(null).catch(() => undefined);
-                  signOut();
-                  window.location.assign("/");
-                }}
-              />
+              <DeleteAccount learnerId={learnerId} />
             </>
           ) : (
             <>

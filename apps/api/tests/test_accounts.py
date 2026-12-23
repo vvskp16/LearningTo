@@ -19,8 +19,19 @@ def signin(monkeypatch):
     """Sign-in switched on, with Supabase's answer stubbed: a token "tok-<user>" belongs to <user>."""
     monkeypatch.setenv("LEARNINGTO_SUPABASE_URL", "https://example.supabase.co")
     monkeypatch.setenv("LEARNINGTO_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test")
+    monkeypatch.setenv("LEARNINGTO_SUPABASE_SECRET_KEY", "sb_secret_test")
     monkeypatch.setenv("LEARNINGTO_REMINDER_SECRET", SECRET)
     get_settings.cache_clear()
+    deleted: list[str] = []
+
+    class Gone:
+        status_code = 200
+
+    def admin_delete(url: str, **_: object) -> Gone:
+        deleted.append(url.rsplit("/", 1)[-1])
+        return Gone()
+
+    monkeypatch.setattr(accounts.httpx, "delete", admin_delete)
 
     def user_id_for(token: str) -> str:
         if not token.startswith("tok-"):
@@ -28,7 +39,7 @@ def signin(monkeypatch):
         return token[4:]
 
     monkeypatch.setattr(accounts, "user_id_for", user_id_for)
-    yield
+    yield deleted
     get_settings.cache_clear()
 
 
@@ -133,7 +144,7 @@ def test_a_bad_token_saves_nothing(client, signin):
     assert client.get(f"/api/learners/{guest}/garden").status_code == 200
 
 
-SUB = {"endpoint": "https://push.example.com/send/abc123", "p256dh": "key", "auth": "auth"}
+SUB = {"endpoint": "https://fcm.googleapis.com/fcm/send/abc123", "p256dh": "key", "auth": "auth"}
 
 
 def due_devices(client):
@@ -224,8 +235,15 @@ def test_deleting_the_account_deletes_the_garden_everywhere(client, signin, cloc
     solve(client, guest, SUM)
     saved = save(client, guest).json()["learner_id"]
     client.post(f"/api/learners/{saved}/reminders", json=SUB)
-    r = client.delete(f"/api/learners/{saved}/account")
-    assert r.status_code == 200 and r.json() == {"deleted": True, "sign_in_deleted": False}
+    # The bare garden id can't delete it, nor another Google account: only this account's fresh sign-in.
+    assert client.delete(f"/api/learners/{saved}/account").status_code in (404, 405)
+    assert client.post(f"/api/learners/{saved}/account/delete", json={}).status_code == 422
+    r = client.post(f"/api/learners/{saved}/account/delete", json={"access_token": "tok-intruderabcdef"})
+    assert r.status_code == 409 and r.json()["code"] == "other-account"
+    assert client.get(f"/api/learners/{saved}/garden").status_code == 200
+    r = client.post(f"/api/learners/{saved}/account/delete", json={"access_token": "tok-user-1abcdefgh"})
+    assert r.status_code == 200 and r.json() == {"deleted": True, "sign_in_deleted": True}
+    assert signin == ["user-1abcdefgh"]  # the sign-in itself is deleted from Supabase too
     assert client.get(f"/api/learners/{saved}/garden").status_code == 404
     clock.advance(5)
     assert due_devices(client) == []
@@ -236,4 +254,24 @@ def test_deleting_the_account_deletes_the_garden_everywhere(client, signin, cloc
 
 def test_a_guest_has_no_account_to_delete(client, signin):
     guest = new_learner(client)
-    assert client.delete(f"/api/learners/{guest}/account").status_code == 409
+    r = client.post(f"/api/learners/{guest}/account/delete", json={"access_token": "tok-user-1abcdefgh"})
+    assert r.status_code == 409 and r.json()["code"] == "no-account"
+
+
+def test_sign_in_stays_off_without_the_secret_key(client, signin, monkeypatch):
+    # Without it a deleted account would keep its sign-in and email in Supabase (review F5).
+    monkeypatch.delenv("LEARNINGTO_SUPABASE_SECRET_KEY")
+    get_settings.cache_clear()
+    assert client.get("/api/sign-in").json() == {"enabled": False}
+
+
+def test_only_real_push_services_are_accepted(client, signin):
+    saved = save(client, new_learner(client)).json()["learner_id"]
+    for endpoint in ("https://169.254.169.254/latest/meta-data/x", "https://push.example.com/send/abc123"):
+        r = client.post(f"/api/learners/{saved}/reminders", json={**SUB, "endpoint": endpoint})
+        assert r.status_code == 422, endpoint
+
+
+def test_a_strange_reminder_secret_is_refused_quietly(client, signin):
+    r = client.get("/api/internal/reminders", headers={"X-Reminder-Secret": "s\u00e9cret".encode()})
+    assert r.status_code == 404

@@ -11,13 +11,25 @@ self.addEventListener("push", (event) => {
   );
 });
 
-// Tapping it opens Home, in a LearningTo tab already open where there is one.
+// Take charge of tabs that were open before this worker, so a tap can steer them (review F10).
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+
+// Tapping it opens Home, in a LearningTo tab already open where there is one. A tab this worker doesn't control
+// can't be steered, so it is focused and Home opens in a new tab instead.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((tabs) => {
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (tabs) => {
       const open = tabs.find((t) => new URL(t.url).origin === self.location.origin);
-      if (open) return open.navigate("/").then((t) => (t ?? open).focus());
+      if (open) {
+        try {
+          const moved = await open.navigate("/");
+          return (moved ?? open).focus();
+        } catch {
+          return self.clients.openWindow("/");
+        }
+      }
       return self.clients.openWindow("/");
     }),
   );

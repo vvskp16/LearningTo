@@ -211,6 +211,8 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
               </div>
             )}
           </div>
+          {/* Below the wide layout the side column is hidden, so the offer sits under the conversation (review F2). */}
+          {!wide && <LearnSaveOffer />}
           <Composer notice={failed} support={support && <SupportSetting {...support} />} moves={snap.moves} solving={live !== null} busy={busy} draft={draft} inputRef={input} onDraft={setDraft}
             onSay={(text) => send(learnerId, { operation: "say", text })} onMove={(move) => send(learnerId, move.command)} />
         </div>
@@ -227,7 +229,7 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
           {plant && plant.concept.id === snap.concept?.id && (
             <PlantCard concept={plant.concept} now={plant.now} waterKey={growth.water} pulseKey={growth.pulse} />
           )}
-          <LearnSaveOffer />
+          {wide && <LearnSaveOffer />}
         </aside>
       </div>
     </Shell>

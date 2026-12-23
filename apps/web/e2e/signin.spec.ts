@@ -18,6 +18,9 @@ async function guest(page: Page): Promise<string> {
   return (await page.evaluate(() => localStorage.getItem("learningto.learner")))!;
 }
 
+/** A sitting ended (Stop in Learn): only then does Home offer to save (review F1). */
+const endSitting = (page: Page) => page.evaluate(() => localStorage.setItem("learningto.sat", "1"));
+
 const offer = (page: Page) => page.getByRole("region", { name: "Save your garden" });
 const account = (page: Page) => page.locator(".app-side-link").filter({ hasText: /Kept in this browser|Saved to your account/ }).first();
 
@@ -43,6 +46,9 @@ test("after the first sitting the offer shows once on Home, and Not now is remem
   const learner = await guest(page);
   await solve(page.request, learner, "add-two-digit-numbers");
   await page.goto("/");
+  await expect(offer(page)).toHaveCount(0); // mid-sitting: not yet (review F1)
+  await endSitting(page);
+  await page.goto("/");
   await expect(offer(page)).toBeVisible();
   await expect(offer(page).getByRole("button", { name: "Continue with Google" })).toBeVisible();
   await offer(page).getByRole("button", { name: "Not now" }).dblclick();
@@ -61,6 +67,7 @@ test("signing in keeps everything, and the old garden link stops working", async
   await page.request.get(`${STUB}/test/next-user?id=keeps-everything`);
   const learner = await guest(page);
   for (const c of ["lines-spaces", "treble-notes"]) await solve(page.request, learner, c);
+  await endSitting(page);
   await page.goto("/");
   await offer(page).getByRole("button", { name: "Continue with Google" }).click();
   await expect(page.getByRole("heading", { name: "Your garden is saved" })).toBeVisible();
@@ -77,7 +84,7 @@ test("signing in keeps everything, and the old garden link stops working", async
 
   const other = await browser.newPage();
   await other.goto(`/?garden=${learner}`);
-  await expect(other.getByText(/That garden link no longer works/)).toBeVisible();
+  await expect(other.getByText(/That garden isn.t here any more/)).toBeVisible();
   await other.close();
 });
 
@@ -85,6 +92,7 @@ test("a second device opens the same garden with its own guest work merged in", 
   await page.request.get(`${STUB}/test/next-user?id=two-devices`);
   const laptop = await guest(page);
   await solve(page.request, laptop, "lines-spaces");
+  await endSitting(page);
   await page.goto("/");
   await offer(page).getByRole("button", { name: "Continue with Google" }).click();
   await expect(page.getByRole("heading", { name: "Your garden is saved" })).toBeVisible();
@@ -94,6 +102,7 @@ test("a second device opens the same garden with its own guest work merged in", 
   const phoneGuest = await guest(phone);
   await solve(phone.request, phoneGuest, "add-two-digit-numbers");
   await solve(phone.request, phoneGuest, "lines-spaces");
+  await endSitting(phone);
   await phone.goto("/");
   await offer(phone).getByRole("button", { name: "Continue with Google" }).click();
   await expect(phone.getByText("What you did on this device was added to it.")).toBeVisible();
@@ -107,6 +116,7 @@ test("signing out returns this device to a fresh guest and keeps the account's g
   await page.request.get(`${STUB}/test/next-user?id=signs-out`);
   const learner = await guest(page);
   await solve(page.request, learner, "add-two-digit-numbers");
+  await endSitting(page);
   await page.goto("/");
   await offer(page).getByRole("button", { name: "Continue with Google" }).click();
   await expect(page.getByRole("heading", { name: "Your garden is saved" })).toBeVisible();
@@ -132,6 +142,7 @@ test("deleting the account asks once, Keep it changes nothing, and Delete leaves
   await page.request.get(`${STUB}/test/next-user?id=deletes-it`);
   const learner = await guest(page);
   await solve(page.request, learner, "add-two-digit-numbers");
+  await endSitting(page);
   await page.goto("/");
   await offer(page).getByRole("button", { name: "Continue with Google" }).click();
   await expect(page.getByRole("heading", { name: "Your garden is saved" })).toBeVisible();
@@ -141,7 +152,9 @@ test("deleting the account asks once, Keep it changes nothing, and Delete leaves
   await page.getByRole("button", { name: "Keep it" }).click();
   expect((await page.request.get(`${API}/learners/${saved}/garden`)).ok()).toBe(true);
   await page.getByRole("button", { name: "Delete my account and garden" }).click();
+  await expect(page.getByText(/sign in with Google once more/)).toBeVisible(); // a fresh sign-in confirms it
   await page.getByRole("button", { name: "Delete everything" }).dblclick();
+  await expect(page.getByText("Your account and garden are deleted.", { exact: false })).toBeVisible();
   // Deleting reloads Home, so read storage only once the new page answers.
   const stored = () => page.evaluate(() => localStorage.getItem("learningto.learner")).catch(() => saved);
   await expect.poll(stored).not.toBe(saved);

@@ -7,8 +7,9 @@
  * for notification permission only after the learner presses a reminders button.
  */
 import { useEffect, useState } from "react";
-import { currentAccount, dismissOffer, offerState, signInConfig, startGoogleSignIn } from "@/lib/auth/account";
+import { currentAccount, dismissOffer, markOfferShown, markSittingEnded, offerState, signInConfig, startGoogleSignIn } from "@/lib/auth/account";
 import { permission, pushSupport, turnOff, turnOn, isOn, type PushSupport } from "@/lib/reminders/push";
+import { nextReminderAt, reminderTime } from "@/lib/home/calm";
 import { btn } from "@/lib/ui";
 
 /** Whether sign-in is set up on this deployment. Null while the API is asked. */
@@ -29,7 +30,7 @@ export function useSignIn(): boolean | null {
  * awaiting the founder's approval under India's DPDP Act, 2023.
  */
 export const PRIVACY_LINE =
-  "LearningTo keeps only an ID from your Google sign-in, to save your garden. You can delete your account and garden at any time from the menu.";
+  "Google shares your name, email and picture with Supabase, our sign-in service, to sign you in. Delete it all from the menu any time.";
 
 export function GoogleButton({ className = "" }: { className?: string }) {
   const [busy, setBusy] = useState(false);
@@ -52,6 +53,8 @@ export function GoogleButton({ className = "" }: { className?: string }) {
           }
         }}
       >
+        {/* Google's own "G" mark, as its sign-in branding asks (developers.google.com/identity/branding-guidelines). */}
+        <img src="/google-g.svg" alt="" width={18} height={18} className="mr-2 inline-block align-[-3px]" />
         Continue with Google
       </button>
       {error && <p role="alert" className="mt-1 text-sm text-attn">{error}</p>}
@@ -69,11 +72,16 @@ export function SaveOffer({ ready }: { ready: boolean }) {
   useEffect(() => {
     setState(currentAccount() ? "done" : offerState());
   }, []);
-  if (!enabled || !ready || state !== "new") return null;
+  const showing = !!enabled && ready && state === "new";
+  // Shown once: from the next page on, the offer lives only in the account entry (review F13).
+  useEffect(() => {
+    if (showing) markOfferShown();
+  }, [showing]);
+  if (!showing) return null;
   return (
     <section aria-labelledby="save-offer-h" className="card reveal">
       <h2 id="save-offer-h" className="font-display text-lg font-bold">Save your garden</h2>
-      <p className="mt-1 text-sm text-ink-2">Sign in to keep it on any device and get a reminder when a check is ready.</p>
+      <p className="mt-1 text-sm text-ink-2">Open it on any device and get a reminder when a check is ready.</p>
       <p className="mt-1 text-caption text-ink-3">{PRIVACY_LINE}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <GoogleButton />
@@ -118,7 +126,7 @@ export function RemindersPlace({ learnerId }: { learnerId: string | null }) {
   return (
     <div className="mt-1.5">
       <p>
-        Reminders on this device: <span className="font-medium text-ink">{on === null ? "…" : on ? "On" : "Off"}</span>{" "}
+        Reminders on this device, once a day {reminderTime(nextReminderAt(Date.now(), Date.now()))}: <span className="font-medium text-ink">{on === null ? "…" : on ? "On" : "Off"}</span>{" "}
         <button
           type="button"
           className={btn.quiet}
@@ -200,15 +208,21 @@ export function RemindersQuestion({ learnerId, day, onDone }: { learnerId: strin
 export function LearnSaveOffer() {
   const [ended, setEnded] = useState(false);
   useEffect(() => {
-    const end = () => setEnded(true);
+    const end = () => {
+      markSittingEnded();
+      setEnded(true);
+    };
     window.addEventListener("learningto:sitting-ended", end);
     return () => window.removeEventListener("learningto:sitting-ended", end);
   }, []);
   return <SaveOffer ready={ended} />;
 }
 
-/** Delete the account and its garden on every device, after one plain warning. */
-export function DeleteAccount({ learnerId, onDeleted }: { learnerId: string | null; onDeleted: () => void }) {
+/**
+ * Delete the account and its garden on every device, after one plain warning and a fresh Google sign-in to the
+ * same account (review F6), as sites ask for a password again before deleting an account.
+ */
+export function DeleteAccount({ learnerId }: { learnerId: string | null }) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -222,7 +236,7 @@ export function DeleteAccount({ learnerId, onDeleted }: { learnerId: string | nu
   }
   return (
     <div className="mt-2 rounded-md bg-sunk p-2.5">
-      <p className="text-ink">This deletes your garden and your sign-in on every device. It can&apos;t be undone.</p>
+      <p className="text-ink">This deletes your garden and your sign-in on every device. It can&apos;t be undone. To confirm, you&apos;ll sign in with Google once more.</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
         <button type="button" className={`${btn.secondary} min-h-11`} onClick={() => setAsking(false)}>Keep it</button>
         <button
@@ -234,11 +248,9 @@ export function DeleteAccount({ learnerId, onDeleted }: { learnerId: string | nu
             setBusy(true);
             setError(null);
             try {
-              const r = await fetch(`/api/learners/${learnerId}/account`, { method: "DELETE" });
-              if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as { detail?: string }).detail ?? "Couldn't delete it. Try again.");
-              onDeleted();
+              await startGoogleSignIn(window.location.pathname, "delete");
             } catch (e) {
-              setError(e instanceof Error ? e.message : "Couldn't delete it. Try again.");
+              setError(e instanceof Error ? e.message : "Couldn't start sign-in. Try again.");
               setBusy(false);
             }
           }}

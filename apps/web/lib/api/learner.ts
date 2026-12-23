@@ -129,6 +129,15 @@ export function useLearner(): { learnerId: string | null; error: string | null; 
   }, [create]);
 
   const reset = useCallback(() => {
+    // The garden kept here is gone: saved to an account from another browser, or deleted there. Say so on Home,
+    // and stop calling this a saved garden (review F7, F8).
+    try {
+      sessionStorage.setItem(GONE_LINK, "1");
+      if (localStorage.getItem("learningto.account") !== null) {
+        localStorage.removeItem("learningto.account");
+        window.dispatchEvent(new Event("learningto:account"));
+      }
+    } catch { /* Private browsing: the new garden still opens. */ }
     forgetLearner();
     setLearnerId(null);
     void create();

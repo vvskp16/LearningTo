@@ -23,6 +23,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import db
@@ -303,7 +304,8 @@ class AccountBody(BaseModel):
 
 
 class ReminderBody(BaseModel):
-    endpoint: str = Field(min_length=10, max_length=1024, pattern=r"^https://")
+    # Only the browsers' own push services: the daily job POSTs to this address (review F22).
+    endpoint: str = Field(min_length=10, max_length=1024, pattern=reminders.PUSH_ENDPOINT)
     p256dh: str = Field(default="", max_length=256)
     auth: str = Field(default="", max_length=64)
 
@@ -333,16 +335,24 @@ def save_to_account(learner_id: str, body: AccountBody, session: SessionDep) -> 
     """Save this device's garden to a Google sign-in, or merge it into the garden already saved there."""
     user_id = accounts.user_id_for(body.access_token)
     learner = lock_learner(session, learner_id)
-    result = accounts.link(session, learner, user_id)
-    session.commit()
+    try:
+        result = accounts.link(session, learner, user_id)
+        session.commit()
+    except IntegrityError:
+        # Two first sign-ins to one new account at once: the other device made it; merge into it (review F23).
+        session.rollback()
+        learner = lock_learner(session, learner_id)
+        result = accounts.link(session, learner, user_id)
+        session.commit()
     return result
 
 
-@app.delete("/api/learners/{learner_id}/account")
-def delete_account(learner_id: str, session: SessionDep) -> dict[str, Any]:
-    """Delete the account, its garden on every device and, when set up, the sign-in itself."""
+@app.post("/api/learners/{learner_id}/account/delete")
+def delete_account(learner_id: str, body: AccountBody, session: SessionDep) -> dict[str, Any]:
+    """Delete the account, its garden on every device and the sign-in itself, after a fresh Google sign-in."""
+    user_id = accounts.user_id_for(body.access_token)
     learner = lock_learner(session, learner_id)
-    result = accounts.delete_account(session, learner)
+    result = accounts.delete_account(session, learner, user_id)
     session.commit()
     return result
 
@@ -374,7 +384,8 @@ def reminder_job(x_reminder_secret: Annotated[str | None, Header()] = None) -> N
     secret = get_settings().reminder_secret
     if secret is None or x_reminder_secret is None:
         raise HTTPException(status_code=404, detail="Not found.")
-    if not hmac.compare_digest(secret.get_secret_value(), x_reminder_secret):
+    # Bytes, so a header with non-ASCII characters is refused like any wrong secret (review F21).
+    if not hmac.compare_digest(secret.get_secret_value().encode(), x_reminder_secret.encode()):
         raise HTTPException(status_code=404, detail="Not found.")
 
 

@@ -20,19 +20,38 @@ export function awayLine(a: ApiAway): string {
 }
 
 /** Reminders go out in the morning (09:00 in India from the daily job); a check opening later waits a day. */
-export const REMINDER_HOUR = 9;
+/**
+ * When the daily reminder job runs: 03:30 UTC (apps/web/vercel.json, "30 3 * * *"), which is 9 AM in India. Vercel's
+ * Hobby plan runs a daily job once within that hour, so the words say "around" (review F9: the time is the same
+ * instant everywhere, so it is shown in the learner's own clock, not assumed to be 9 AM).
+ */
+export const REMINDER_UTC = { hour: 3, minute: 30 };
+
+/** The first daily run at or after the moment a check opens (or now, if it is already open). */
+export function nextReminderAt(opens: number, now: number): number {
+  const at = new Date(Math.max(opens, now));
+  const run = new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate(), REMINDER_UTC.hour, REMINDER_UTC.minute));
+  if (run.getTime() < at.getTime()) run.setUTCDate(run.getUTCDate() + 1);
+  return run.getTime();
+}
+
+/** "around 9 AM" in the learner's own clock. */
+export function reminderTime(at: number): string {
+  return `around ${new Date(at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }).replace(":00", "")}`;
+}
 
 /**
- * The day the first reminder would arrive for a check that opens at `opens`, in Home's day words: "Tomorrow",
- * "Thursday". A check opening after the morning time is reminded the next morning.
+ * When the first reminder would arrive for a check that opens at `opens`, in Home's day words and the learner's
+ * clock: "tomorrow around 9 AM", "on Thursday around 9 AM".
  */
 export function firstReminderDay(opens: number, now: number): string {
-  const at = new Date(Math.max(opens, now));
-  const morning = new Date(at);
-  morning.setHours(REMINDER_HOUR, 0, 0, 0);
-  if (at.getTime() > morning.getTime()) morning.setDate(morning.getDate() + 1);
-  const label = dayLabel(morning.getTime(), now);
-  if (label === "Later today") return "today";
-  if (label === "Tomorrow" || label.startsWith("Next ") || label.startsWith("In ")) return label[0].toLowerCase() + label.slice(1);
-  return `on ${label}`;
+  const run = nextReminderAt(opens, now);
+  const label = dayLabel(run, now);
+  const day =
+    label === "Later today"
+      ? "today"
+      : label === "Tomorrow" || label.startsWith("Next ") || label.startsWith("In ")
+        ? label[0].toLowerCase() + label.slice(1)
+        : `on ${label}`;
+  return `${day} ${reminderTime(run)}`;
 }
