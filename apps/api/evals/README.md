@@ -4,7 +4,7 @@
 
 - **What this checks.** The coach's optional model reads a learner's message and may word an explanation. These evals check that it reads the intent right and that its words stay short, plain, inside the lesson, and never name the answer on screen.
 - **Two loops.** A fixed set of cases runs against the real model every week (`test_coach_live.py`, `.github/workflows/coach-eval.yml`). Real conversations are read and labelled by a person, and every new kind of failure becomes a case.
-- **Status, 2026-12-22.** Production has no model key set, so the coach runs on authored text and there are no model-written turns to read yet. The harness is ready for when the model is switched on.
+- **Status, 2026-12-23.** The model key is set in production (Vercel, learningto-api) and as the `OPENAI_API_KEY` repository secret, so the coach now reads typed messages with the model. The first live eval run passed all 15 cases (run 51257948641). Real model-written turns can be read from the first week of use.
 - **Why.** Hamel Husain's evals method: cheap assertions on every change, then logged traces, reading the data, binary pass or fail labels and failures turned into tests ([Your AI Product Needs Evals](https://hamel.dev/blog/posts/evals/)). OpenAI's agent guide sets up evals as the baseline before changing models or prompts ([A Practical Guide to Building AI Agents](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/)).
 
 ## Run the cases
