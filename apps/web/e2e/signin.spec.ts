@@ -142,6 +142,8 @@ test("deleting the account asks once, Keep it changes nothing, and Delete leaves
   expect((await page.request.get(`${API}/learners/${saved}/garden`)).ok()).toBe(true);
   await page.getByRole("button", { name: "Delete my account and garden" }).click();
   await page.getByRole("button", { name: "Delete everything" }).dblclick();
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("learningto.learner"))).not.toBe(saved);
+  // Deleting reloads Home, so read storage only once the new page answers.
+  const stored = () => page.evaluate(() => localStorage.getItem("learningto.learner")).catch(() => saved);
+  await expect.poll(stored).not.toBe(saved);
   expect((await page.request.get(`${API}/learners/${saved}/garden`)).status()).toBe(404);
 });

@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { startingLearner } from "@/lib/api/learner";
+import { goneLinkPending, startingLearner } from "@/lib/api/learner";
 
 /** Set by the app shell once the first page of a visit has opened (components/app/AppShell.tsx). */
 export const ENTERED = "learningto.entered";
@@ -25,7 +25,8 @@ export function FirstVisit() {
     if (!first) return;
     let live = true;
     void startingLearner().then((id) => {
-      if (live && !id) router.push("/learn");
+      // A garden link that no longer opens stays on Home, which says why (sign-in, 2026-12-23).
+      if (live && !id && !goneLinkPending()) router.push("/learn");
     });
     return () => {
       live = false;

@@ -10,6 +10,15 @@ import { api, ApiError } from "./client";
 const KEY = "learningto.learner";
 const GONE_LINK = "learningto.gone-link";
 
+/** Whether a followed garden link didn't open and Home hasn't said so yet. Reading leaves it in place. */
+export function goneLinkPending(): boolean {
+  try {
+    return sessionStorage.getItem(GONE_LINK) === "1";
+  } catch {
+    return false;
+  }
+}
+
 /** Whether a garden link that no longer opens was just followed. Reading it clears it, so it is said once. */
 export function takeGoneLink(): boolean {
   try {

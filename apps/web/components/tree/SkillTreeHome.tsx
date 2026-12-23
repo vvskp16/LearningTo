@@ -529,7 +529,8 @@ export function SkillTreeHome() {
         )}
 
         <div className="tree-side flex min-w-0 flex-col gap-4">
-          {garden.beds.length > 0 && <HomeAccount garden={garden} now={now} started={started} />}
+          {/* Always here: an old garden link opened on a new device says so even before anything is planted. */}
+          <HomeAccount garden={garden} now={now} started={started} />
           <div className={view === "list" || leafNode ? "hidden lg:block" : ""}>
             <GroupPanel
               tree={tree}
