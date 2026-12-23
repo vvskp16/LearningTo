@@ -1,0 +1,8 @@
+{
+ "revision":"ux-review-v1",
+ "leadEvidence":"evidence.md#lead-verification",
+ "results":[
+  {"id":"foundation","agent":"evidence-scope","evidence":"evidence.md#foundation-specialist"},
+  {"id":"product","agent":"ux-scope","evidence":"evidence.md#product-specialist"}
+ ]
+}

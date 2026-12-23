@@ -5,7 +5,7 @@
 - **Purpose.** Create a reusable development specialist that investigates what practitioners know, discovers existing external resources, identifies missing capability, then proposes and evaluates expert packages.
 - **Host-native.** Use the same role and skill in Claude Code and Codex; the lead invokes the role on request. No new runtime, scheduled service, product UI, or automatic updates.
 - **Evidence before adoption.** An untested package is a candidate. Validated status refers only to matched evaluations of a particular package and model; the founder decides adoption.
-- **First pilot.** The UX [candidate record](../expertise/ux-pilot.json) and [scope and limitations](../expertise/ux-pilot.md) start the survey; no model comparison or human testing has run.
+- **First pilot.** The UX [survey seed](../expertise/ux-pilot.md) led to an opt-in [UX review candidate v1](../expertise/packages/ux-review-v1.md) and [exploratory paired evaluation](../expertise/evaluations/ux-review-v1/evaluation.md). No human testing or founder adoption.
 
 ## Use it
 

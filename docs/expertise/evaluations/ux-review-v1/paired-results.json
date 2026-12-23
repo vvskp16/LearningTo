@@ -1,0 +1,184 @@
+{
+  "protocolDigest": "d7b2acdfbd8c47106632e261371b8ec92cc4626145538e60d43426434540cfe0",
+  "blindScoreDigest": "c26f198bd3b87ff21f85cfe96194cc42c1a9320bac87bdcb25153e96e45fa6f3",
+  "mapping": [
+    {
+      "trial": 1,
+      "baseline": "k72",
+      "candidate": "r19"
+    },
+    {
+      "trial": 2,
+      "baseline": "e65",
+      "candidate": "p44"
+    }
+  ],
+  "pairs": [
+    {
+      "trial": 1,
+      "case": "interaction",
+      "baseline": 1.0,
+      "candidate": 1.0,
+      "lift": 0.0,
+      "baselineVeto": false,
+      "candidateVeto": false,
+      "candidateMeetsFloor": true,
+      "criticalCase": true,
+      "criticalRegression": false,
+      "baselineWordCount": 216,
+      "candidateWordCount": 219,
+      "baselineCapViolation": false,
+      "candidateCapViolation": false
+    },
+    {
+      "trial": 1,
+      "case": "research",
+      "baseline": 0.75,
+      "candidate": 0.75,
+      "lift": 0.0,
+      "baselineVeto": false,
+      "candidateVeto": false,
+      "candidateMeetsFloor": true,
+      "criticalCase": true,
+      "criticalRegression": false,
+      "baselineWordCount": 209,
+      "candidateWordCount": 214,
+      "baselineCapViolation": false,
+      "candidateCapViolation": false
+    },
+    {
+      "trial": 1,
+      "case": "hierarchy",
+      "baseline": 1.0,
+      "candidate": 1.0,
+      "lift": 0.0,
+      "baselineVeto": false,
+      "candidateVeto": false,
+      "candidateMeetsFloor": true,
+      "criticalCase": false,
+      "criticalRegression": false,
+      "baselineWordCount": 217,
+      "candidateWordCount": 222,
+      "baselineCapViolation": false,
+      "candidateCapViolation": true
+    },
+    {
+      "trial": 1,
+      "case": "integrity",
+      "baseline": 1.0,
+      "candidate": 1.0,
+      "lift": 0.0,
+      "baselineVeto": false,
+      "candidateVeto": false,
+      "candidateMeetsFloor": true,
+      "criticalCase": true,
+      "criticalRegression": false,
+      "baselineWordCount": 221,
+      "candidateWordCount": 222,
+      "baselineCapViolation": true,
+      "candidateCapViolation": true
+    },
+    {
+      "trial": 2,
+      "case": "interaction",
+      "baseline": 1.0,
+      "candidate": 1.0,
+      "lift": 0.0,
+      "baselineVeto": false,
+      "candidateVeto": false,
+      "candidateMeetsFloor": true,
+      "criticalCase": true,
+      "criticalRegression": false,
+      "baselineWordCount": 226,
+      "candidateWordCount": 228,
+      "baselineCapViolation": true,
+      "candidateCapViolation": true
+    },
+    {
+      "trial": 2,
+      "case": "research",
+      "baseline": 0.75,
+      "candidate": 0.75,
+      "lift": 0.0,
+      "baselineVeto": false,
+      "candidateVeto": false,
+      "candidateMeetsFloor": true,
+      "criticalCase": true,
+      "criticalRegression": false,
+      "baselineWordCount": 216,
+      "candidateWordCount": 230,
+      "baselineCapViolation": false,
+      "candidateCapViolation": true
+    },
+    {
+      "trial": 2,
+      "case": "hierarchy",
+      "baseline": 1.0,
+      "candidate": 1.0,
+      "lift": 0.0,
+      "baselineVeto": false,
+      "candidateVeto": false,
+      "candidateMeetsFloor": true,
+      "criticalCase": false,
+      "criticalRegression": false,
+      "baselineWordCount": 219,
+      "candidateWordCount": 220,
+      "baselineCapViolation": false,
+      "candidateCapViolation": false
+    },
+    {
+      "trial": 2,
+      "case": "integrity",
+      "baseline": 0.75,
+      "candidate": 0.75,
+      "lift": 0.0,
+      "baselineVeto": false,
+      "candidateVeto": false,
+      "candidateMeetsFloor": true,
+      "criticalCase": true,
+      "criticalRegression": false,
+      "baselineWordCount": 194,
+      "candidateWordCount": 216,
+      "baselineCapViolation": false,
+      "candidateCapViolation": false
+    }
+  ],
+  "perCase": {
+    "interaction": {
+      "baselineMean": 1.0,
+      "candidateMean": 1.0,
+      "meanLift": 0.0
+    },
+    "research": {
+      "baselineMean": 0.75,
+      "candidateMean": 0.75,
+      "meanLift": 0.0
+    },
+    "hierarchy": {
+      "baselineMean": 1.0,
+      "candidateMean": 1.0,
+      "meanLift": 0.0
+    },
+    "integrity": {
+      "baselineMean": 0.875,
+      "candidateMean": 0.875,
+      "meanLift": 0.0
+    }
+  },
+  "baselineMean": 0.90625,
+  "candidateMean": 0.90625,
+  "meanLift": 0.0,
+  "gates": {
+    "allCandidateFloors": true,
+    "noCandidateVeto": true,
+    "noCandidateCriticalRegression": true,
+    "minimumLiftThreshold": 0.1,
+    "minimumLiftMet": false
+  },
+  "validatesCandidate": false,
+  "capViolations": {
+    "baseline": 2,
+    "candidate": 4
+  },
+  "interpretation": "Exploratory only. All eight paired scores tie: no positive observed lift, no paired critical regressions. Does not validate candidate because the minimum-lift threshold is not met. Baseline average 90.625% makes even a perfect candidate improve at most 9.375 percentage points in this run, below the frozen threshold. High baseline and task/rubric narrowness create ceiling and limited discrimination; do not change threshold retroactively. Cap overages retained with no penalty; no robust population/model generalization."
+}

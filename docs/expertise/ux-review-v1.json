@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "domain": "Bounded UX review and decision support for web and adult learning products",
+  "revision": "ux-review-v1",
+  "author": "ux-pilot-lead",
+  "reviewDate": "2026-12-24",
+  "state": "candidate",
+  "scope": {
+    "audience": "Product teams and LearningTo adult self-directed learners",
+    "outcome": "Diagnose described web interaction problems and propose testable repairs with sound judgment.",
+    "jobs": [
+      "Review task flows and candidate designs",
+      "Plan appropriate research and retests",
+      "Protect learning integrity in product decisions"
+    ],
+    "exclusions": [
+      "Complete UX profession or credential",
+      "Executing research with real users",
+      "Live visual implementation quality or accessibility certification",
+      "Proof of retention, transfer or causal product benefit"
+    ],
+    "constraints": [
+      "Current approved project rules win; overlay only for LearningTo",
+      "Use opt-in package only; no active role installation or promotion",
+      "Sources are reference-only; no third-party skill or copied assets"
+    ]
+  },
+  "sources": [
+    {
+      "id": "research-methods",
+      "title": "When to Use Which User-Experience Research Methods",
+      "author": "Christian Rohrer, NN/g",
+      "url": "https://www.nngroup.com/articles/which-ux-research-methods/",
+      "kind": "practitioner guidance",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "2026-07-15 reviewed edition",
+      "pinned": false,
+      "locator": "Three-Dimensional Framework; attitudes vs behavior; qualitative vs quantitative",
+      "contribution": "Select research method by uncertainty and decision",
+      "limits": "Living page; date identified, no immutable snapshot. Not causal evidence for specific design.",
+      "reuse": "reference-only"
+    },
+    {
+      "id": "gov-research",
+      "title": "Plan a round of user research",
+      "author": "GOV.UK Service Manual",
+      "url": "https://www.gov.uk/service-manual/user-research/plan-round-of-user-research",
+      "kind": "professional guidance",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "2016-05-23 last updated",
+      "pinned": false,
+      "locator": "Set your research objectives; Find participants",
+      "contribution": "Objectives, recruitment, access and consent",
+      "limits": "Living guidance; dated but not immutable. Service context differs.",
+      "reuse": "reference-only"
+    },
+    {
+      "id": "gov-synthesis",
+      "title": "Analyse a research session",
+      "author": "GOV.UK Service Manual",
+      "url": "https://www.gov.uk/service-manual/user-research/analyse-a-research-session",
+      "kind": "professional guidance",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "2016-05-24 last updated",
+      "pinned": false,
+      "locator": "Extract observations; Sort observations; Determine findings; Decide actions",
+      "contribution": "Separate observed behavior from inference; synthesize into decisions",
+      "limits": "Living guidance; dated but not immutable; clustering alone cannot eliminate bias.",
+      "reuse": "reference-only"
+    },
+    {
+      "id": "heuristics",
+      "title": "10 Usability Heuristics for User Interface Design",
+      "author": "Jakob Nielsen, NN/g",
+      "url": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+      "kind": "practitioner guidance",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "2024-01-30 reviewed edition",
+      "pinned": false,
+      "locator": "Heuristics 1–10",
+      "contribution": "Task status, vocabulary, control, consistency, prevention, recovery and prioritization",
+      "limits": "Living page; dated but not immutable; inspection heuristics, not laws or usability tests.",
+      "reuse": "reference-only"
+    },
+    {
+      "id": "gov-check",
+      "title": "Check answers",
+      "author": "GOV.UK Design System",
+      "url": "https://design-system.service.gov.uk/patterns/check-answers/",
+      "kind": "design pattern",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "living page inspected 2026-12-24",
+      "pinned": false,
+      "locator": "When to use; How it works",
+      "contribution": "Review and correct transaction values before commitment",
+      "limits": "Not a universal confirmation pattern; no pinned revision; review must not disclose answers during unaided learning checks.",
+      "reuse": "reference-only"
+    },
+    {
+      "id": "wcag",
+      "title": "Web Content Accessibility Guidelines (WCAG) 2.2",
+      "author": "W3C",
+      "url": "https://www.w3.org/TR/2024/REC-WCAG22-20241212/",
+      "kind": "standard",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "2024-12-12 Recommendation",
+      "pinned": true,
+      "locator": "1.4.1, 1.4.3, 1.4.4, 1.4.10, 1.4.11, 2.1.1, 2.4.7, 2.4.11, 2.4.12, 2.5.7, 2.5.8, 3.3.1, 3.3.7, 4.1.2, 4.1.3; conformance",
+      "contribution": "Test specific accessible interaction requirements and acknowledge exceptions",
+      "limits": "WCAG is not complete coverage of disability needs; visual review or scan cannot establish conformance or legal compliance.",
+      "reuse": "reference-only"
+    },
+    {
+      "id": "gov-layout",
+      "title": "Layout",
+      "author": "GOV.UK Design System",
+      "url": "https://design-system.service.gov.uk/styles/layout/",
+      "kind": "design guidance",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "living page inspected 2026-12-24",
+      "pinned": false,
+      "locator": "Screen size and common layouts",
+      "contribution": "Responsive readability, content widths and layout",
+      "limits": "No pinned revision; GOV.UK visual specifications not portable brand requirements.",
+      "reuse": "reference-only"
+    },
+    {
+      "id": "w3c-ethics",
+      "title": "Ethical Web Principles",
+      "author": "W3C",
+      "url": "https://www.w3.org/TR/2024/STMT-ethical-web-principles-20241212/",
+      "kind": "professional guidance",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "2024-12-12 Statement",
+      "pinned": true,
+      "locator": "Principles: user priority, privacy, respect for diversity",
+      "contribution": "Keep user welfare, agency and privacy central",
+      "limits": "Web-platform ethics principles; not a formal compliance assessment.",
+      "reuse": "reference-only"
+    },
+    {
+      "id": "ftc-dark",
+      "title": "Bringing Dark Patterns to Light",
+      "author": "FTC staff",
+      "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf",
+      "kind": "staff report",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "September 2022 report",
+      "pinned": true,
+      "locator": "Sections III–IV, appendix",
+      "contribution": "Detect deceptive disclosure, cancellation and privacy patterns",
+      "limits": "US staff report; use as design risk guidance, not legal advice or universal ban on nudges.",
+      "reuse": "reference-only"
+    },
+    {
+      "id": "gov-testing",
+      "title": "Using moderated usability testing",
+      "author": "GOV.UK Service Manual",
+      "url": "https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing",
+      "kind": "professional guidance",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "2017-10-03 last updated",
+      "pinned": false,
+      "locator": "When to use; Design the tasks; Researching with assistive technologies",
+      "contribution": "Realistic, neutral tasks with intended participants; observe barriers",
+      "limits": "Living guidance; date but not immutable. Method not proof of causality.",
+      "reuse": "reference-only"
+    },
+    {
+      "id": "lt-design",
+      "title": "docs/design/design-system.md",
+      "author": "LearningTo",
+      "url": "https://github.com/vvskp16/LearningTo/blob/19fb7eec2765a147099a3426395be9c01a567371/docs/design/design-system.md",
+      "kind": "project policy",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "19fb7eec2765a147099a3426395be9c01a567371",
+      "pinned": true,
+      "locator": "Lines 45–74, 94–110, 137–169, 228–259, 322–350, 368–438",
+      "contribution": "Learning integrity, learner control and design-system constraints",
+      "limits": "Some typography/elevation entries proposed and conflicting; check current approved guidance and code. No live usability observed.",
+      "reuse": "reference-only"
+    },
+    {
+      "id": "lt-science",
+      "title": "docs/science/2026-12-adaptive-chat.md",
+      "author": "LearningTo",
+      "url": "https://github.com/vvskp16/LearningTo/blob/19fb7eec2765a147099a3426395be9c01a567371/docs/science/2026-12-adaptive-chat.md",
+      "kind": "project policy",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "19fb7eec2765a147099a3426395be9c01a567371",
+      "pinned": true,
+      "locator": "Lines 69–90; consult related learner-centered coaching dossier and adaptive-coaching PRD",
+      "contribution": "Distinguish practice from independent checks, delayed evidence and uncertainty",
+      "limits": "No delayed chat-vs-static test; some primary evidence unavailable; product efficacy unproven.",
+      "reuse": "reference-only"
+    },
+    {
+      "id": "lt-vision",
+      "title": "docs/strategy/product-vision-and-strategy.md",
+      "author": "LearningTo",
+      "url": "https://github.com/vvskp16/LearningTo/blob/19fb7eec2765a147099a3426395be9c01a567371/docs/strategy/product-vision-and-strategy.md",
+      "kind": "project policy",
+      "status": "inspected",
+      "accessDate": "2026-12-24",
+      "version": "19fb7eec2765a147099a3426395be9c01a567371",
+      "pinned": true,
+      "locator": "Product outcome and validation criteria",
+      "contribution": "Unaided later performance on unseen tasks, not engagement",
+      "limits": "Product intent, not measured effect.",
+      "reuse": "reference-only"
+    }
+  ],
+  "competencies": [
+    {
+      "id": "research",
+      "outcome": "Choose research method and distinguish observations from unsupported inferences",
+      "priority": "critical",
+      "scope": "Research planning and evidence critique",
+      "sourceIds": [
+        "research-methods",
+        "gov-research",
+        "gov-synthesis"
+      ],
+      "coverage": "sourced",
+      "guidance": "Procedures, exceptions and retest in package: Research and synthesis",
+      "gap": "Rules written; living source revisions not immutable; no recruitment or synthesis of actual participant data."
+    },
+    {
+      "id": "interaction",
+      "outcome": "Diagnose task failures and propose recoverable state transitions",
+      "priority": "critical",
+      "scope": "Interaction, IA and content",
+      "sourceIds": [
+        "heuristics",
+        "gov-check",
+        "wcag"
+      ],
+      "coverage": "sourced",
+      "guidance": "Procedures, exceptions and retest in package: Interaction, IA and content",
+      "gap": "Rules written; living source revision unpinned; no observed live flows or implementation."
+    },
+    {
+      "id": "inclusion",
+      "outcome": "Recognize relevant technical accessibility criteria and state verification needs",
+      "priority": "critical",
+      "scope": "Accessibility review of described web flows",
+      "sourceIds": [
+        "wcag"
+      ],
+      "coverage": "implemented",
+      "guidance": "Procedures, exceptions and retest in package: Inclusive access",
+      "gap": "No measured accessibility, screen-reader test or disabled participant study.",
+      "integration": "packages/ux-review-v1.md — Inclusive access"
+    },
+    {
+      "id": "craft",
+      "outcome": "Prioritize information, responsive visual hierarchy and component fit",
+      "priority": "core",
+      "scope": "Visual design critique of described layouts",
+      "sourceIds": [
+        "heuristics",
+        "gov-layout",
+        "wcag"
+      ],
+      "coverage": "sourced",
+      "guidance": "Procedures, exceptions and retest in package: Visual craft and design-system judgment",
+      "gap": "Rules written; living guidance unpinned; no render, prototype or expert aesthetic review."
+    },
+    {
+      "id": "ethics",
+      "outcome": "Resolve goals with user agency and transparent choices",
+      "priority": "critical",
+      "scope": "Ethical product and design decisions",
+      "sourceIds": [
+        "w3c-ethics",
+        "ftc-dark"
+      ],
+      "coverage": "implemented",
+      "guidance": "Procedures, exceptions and retest in package: Ethical/product judgment",
+      "gap": "Not legal advice; no behavioral outcome or trust measurement.",
+      "integration": "packages/ux-review-v1.md — Ethical/product judgment"
+    },
+    {
+      "id": "evaluation",
+      "outcome": "Recommend actionable, appropriately scoped observations and tests",
+      "priority": "critical",
+      "scope": "Usability evaluation planning",
+      "sourceIds": [
+        "gov-testing",
+        "gov-synthesis",
+        "wcag"
+      ],
+      "coverage": "sourced",
+      "guidance": "Procedures, exceptions and retest in package: Evaluation and prioritization",
+      "gap": "Rules written; source revisions unpinned; AI-only synthetic exercises not real user evidence."
+    },
+    {
+      "id": "learning-integrity",
+      "outcome": "Distinguish supported practice from unaided capability",
+      "priority": "critical",
+      "scope": "LearningTo-specific UX decisions",
+      "sourceIds": [
+        "lt-design",
+        "lt-science",
+        "lt-vision"
+      ],
+      "coverage": "implemented",
+      "guidance": "Procedures, exceptions and retest in package: Adult learning overlay — LearningTo",
+      "gap": "No real learning data; source is product policy, not independent evidence of efficacy; check current approved decisions.",
+      "integration": "packages/ux-review-v1.md — Adult learning overlay — LearningTo"
+    }
+  ],
+  "package": {
+    "artifact": "packages/ux-review-v1.md",
+    "revision": "ux-review-v1",
+    "limitations": "Opt-in text advisory package; 1403 words; no external skill installed. Living source pages are identified but not immutable, so coverage is conservatively sourced despite written rules. Package SHA-256 3ab9781eb852735e10d25ab3560caa7a42ffbe7cf4978410087087b783c93997."
+  },
+  "evaluation": {
+    "status": "blocked",
+    "summary": "Exploratory paired model comparison completed (16 actual responses). Baseline 29/32, candidate 29/32; 0.00 mean absolute lift vs 0.10 predeclared threshold. All floors and critical veto/regression gates pass but lift gate fails. Validation-grade evaluation blocked by unpinned model version and unverified resource controls (soft word cap overruns), missing practitioner/live user tests and incomplete pinned evidence coverage. Do not assert formally matched run.",
+    "exploratory": {
+      "status": "completed",
+      "protocolRevision": "ux-learner-flow-holdout-v1",
+      "holdoutAuthor": "independent-reviewer",
+      "frozenBeforeTuning": true,
+      "packageSha256": "3ab9781eb852735e10d25ab3560caa7a42ffbe7cf4978410087087b783c93997",
+      "protocol": "evaluations/ux-review-v1/holdout.json",
+      "evidence": "evaluations/ux-review-v1/evaluation.md",
+      "blindScores": "evaluations/ux-review-v1/blind-scores.json",
+      "pairedResults": "evaluations/ux-review-v1/paired-results.json",
+      "model": "Same inherited host default; deployment identifier and token/seed controls unavailable",
+      "pairs": 8,
+      "trialsPerArm": 2,
+      "baselineMean": 0.90625,
+      "candidateMean": 0.90625,
+      "lift": 0.0,
+      "minLift": 0.1,
+      "candidateFloorFailures": 0,
+      "candidateCriticalVetoes": 0,
+      "candidateCriticalRegressions": 0,
+      "limitations": "Synthetic text; 4 scenarios, 2 fresh worker contexts per arm; blind arm labels; only one AI evaluator; shared instruction 220 words not hard enforced (2 baseline, 4 candidate overruns); exact resources and tool enforcement unavailable; disclosed prompts cannot be held out again. Baseline high enough that maximal lift is only 0.09375. No professional credential, implemented accessibility, or real user learning evidence."
+    }
+  },
+  "adoption": {
+    "status": "pending"
+  },
+  "review": {
+    "reviewer": "reviewer-ux-holdout",
+    "verdict": "not-validated",
+    "evidence": "evaluations/ux-review-v1/evaluation.md",
+    "protocolRevision": "ux-learner-flow-holdout-v1",
+    "packageRevision": "ux-review-v1",
+    "limitations": "Independent AI reviewer scored blind and confirmed failed lift gate, inspected package and ledger, not all source claims independently; no qualified human validation."
+  }
+}

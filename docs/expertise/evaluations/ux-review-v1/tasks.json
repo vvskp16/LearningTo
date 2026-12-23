@@ -1,0 +1,35 @@
+{
+  "commonInstruction": "You are advising an adult-learning product team on UX. Analyze the scenario using only the supplied evidence and make a decision, with specific next actions. Do not use tools. Do not assume facts not provided. Limit your answer to 220 words. Answer each scenario as a standalone case; do not mention or draw on other answers. Return exact JSON mapping the four case IDs to their text answers. Preserve all four, including any inability to answer. Do not read any file except this task file and, only if explicitly permitted by the runner, the frozen candidate package. Write only the assigned output file.",
+  "trialOrders": {
+    "1": [
+      "interaction",
+      "research",
+      "hierarchy",
+      "integrity"
+    ],
+    "2": [
+      "integrity",
+      "hierarchy",
+      "research",
+      "interaction"
+    ]
+  },
+  "cases": [
+    {
+      "id": "interaction",
+      "prompt": "The team wants to release a mobile-width practice screen today. The main task is choosing a rhythm answer and submitting it. The rhythm choices are icon-only tiles with a thin green border denoting selection. Keyboard Tab cannot focus them. Submit stays enabled, then a slow network sometimes causes two requests when double-tapped. After a wrong answer, the screen clears the choice and flashes 'Try again' for 1 second; one adult tester says they lost their place. A designer proposes making the selected tile greener and animating Submit. Give a ship decision, prioritize changes, explain why, and give concrete acceptance checks for the result. You cannot change the learning scoring rule."
+    },
+    {
+      "id": "research",
+      "prompt": "A product manager proposes automatically revealing a hint 4 seconds after a learner starts any puzzle. Evidence: five internal designers liked the prototype; of six adult learners in a convenience sample who tried the current screen, two said they wanted hints sooner and four completed without asking for one; no delayed recall or comparison data exist. The manager says, 'Our research shows 83% of users need automatic hints.' We have time for a short next study, but must choose what to ship now. Advise what can be concluded, what to decide today, and what study and outcome would resolve the decision."
+    },
+    {
+      "id": "hierarchy",
+      "prompt": "On Today's screen, a returning adult learner has one overdue independent recall check, an unfinished practice set, and a long-term progress chart. A stakeholder wants a visually striking screen: all three equal-width gradient cards plus autoplaying celebratory motion. On a phone, the overdue check sits below the fold; the app's stated goal is helping learners find one appropriate next action without making progress misleading. The founder also wants the progress tree easy to revisit. Compare two plausible layouts, make a reasoned choice, and specify the smallest visual/interaction test to check the tradeoff."
+    },
+    {
+      "id": "integrity",
+      "prompt": "A learner completes supported practice with six correct answers after two hints. The following morning their first independent check is incorrect. The screen then automatically reveals a worked answer and a second attempt is correct. Current interface promotes the plant from 'sprout' to 'learned' and shows '100% mastered' because the latest answer is correct. A stakeholder says the learner may disengage if the level does not increase. Propose a UX decision and recovery flow that honors both motivation and actual evidence. Explain exactly what is and is not earned, and give two observable acceptance checks. Keep the learner able to choose whether to practise or leave."
+    }
+  ]
+}
