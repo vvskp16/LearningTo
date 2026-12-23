@@ -1,0 +1,82 @@
+- link "Skip to where you are":
+  - /url: "#coach-now"
+- complementary "LearningTo":
+  - link "LearningTo":
+    - /url: /
+  - button "Fold the sidebar"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Learn":
+          - /url: /learn
+      - listitem:
+        - link "Your garden":
+          - /url: /
+      - listitem:
+        - link "How skills grow":
+          - /url: /garden
+  - region "Recent":
+    - heading "Recent" [level=2]
+    - list:
+      - listitem:
+        - link "Lines and spaces":
+          - /url: /learn?concept=lines-spaces
+  - region "Skills":
+    - heading "Skills" [level=2]
+    - list:
+      - listitem:
+        - link "Read sheet music":
+          - /url: /skills/read-sheet-music
+  - button "Guest Kept in this browser"
+- main:
+  - heading "Lines and spaces" [level=1]
+  - paragraph: Read sheet music
+  - log "Conversation":
+    - paragraph: Read sheet music is planted. First, lines and spaces.
+  - heading "Where is this note? Count from the bottom." [level=2]
+  - img "Music notation for this problem"
+  - group "Choose one answer. Keys A to D pick a choice.":
+    - text: Choose one answer. Keys A to D pick a choice.
+    - radio "Line 4"
+    - text: Line 4
+    - radio "Space 2"
+    - text: Space 2
+    - radio "Line 3"
+    - text: Line 3
+    - radio "Space 3"
+    - text: Space 3
+  - button "Check answer" [disabled]
+  - group "This problem":
+    - button "Show me the answer"
+    - button "Skip this one"
+  - 'button "Help with each problem: Worked example"'
+  - text: Type your answer or ask a question
+  - textbox "Type your answer or ask a question":
+    - /placeholder: Answer, or ask about it
+  - button "Send" [disabled]
+  - complementary "Help and progress":
+    - region "Worked example":
+      - paragraph: Worked example
+      - paragraph: Where is this note? Count from the bottom.
+      - img "Music notation for this example"
+      - paragraph: Five lines, four spaces
+      - list:
+        - listitem: The staff has five lines with four spaces between them.
+        - listitem: "Count from the bottom: the lowest line is line 1, the space just above it is space 1."
+        - listitem: "Going up: Line 1, Space 1, Line 2, Space 2."
+        - listitem: So the note is in space 2.
+      - paragraph:
+        - text: "Answer:"
+        - strong: Space 2
+    - region "Help":
+      - paragraph: Walk up from the bottom
+      - list:
+        - listitem: Put a finger on the bottom line. That is line 1.
+        - listitem: The note is 4 steps above it. Each line and each space is one step.
+        - listitem: Step up and name each place as you go.
+    - region "Lines and spaces plant":
+      - 'img "Lines and spaces: Seed — planted, not solved yet."'
+      - paragraph: This concept
+      - paragraph: Seed — planted
+      - paragraph: "To reach Sprout: try a problem."
+- alert

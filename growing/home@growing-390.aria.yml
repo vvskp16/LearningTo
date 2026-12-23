@@ -1,0 +1,83 @@
+- link "Skip to today's task":
+  - /url: "#today-h"
+- banner:
+  - button "Open the menu"
+  - link "LearningTo":
+    - /url: /
+  - link "Learn":
+    - /url: /learn
+- main:
+  - status
+  - heading "Your garden" [level=1]
+  - paragraph: Explore what you can learn and pick up where you left off.
+  - text: Search skills
+  - combobox "Search skills"
+  - status
+  - region "Skill browser":
+    - navigation "Breadcrumb":
+      - list:
+        - listitem: All skills
+    - group "View":
+      - button "Map"
+      - button "List" [pressed]
+    - heading "All skills" [level=2]
+    - paragraph: 2 skills · 3 topics · 13 concepts
+    - list:
+      - listitem:
+        - button "Music 1 skill · 3 topics · 12 concepts"
+      - listitem:
+        - button "Math 1 skill · 1 concept"
+    - link "What the plants mean":
+      - /url: /garden
+  - region "3 checks ready":
+    - heading "3 checks ready" [level=2]
+    - paragraph: See what you can still recall on your own, without help.
+    - link "Start 3 checks":
+      - /url: /check
+    - paragraph: "Or choose for each one:"
+    - list:
+      - listitem:
+        - group "Two-digit addition":
+          - heading "Two-digit addition" [level=3]
+          - link "Recall Two-digit addition":
+            - /url: /check?concept=add-two-digit-numbers
+          - button "Pause Two-digit addition a week"
+          - button "Remove Two-digit addition from recall"
+      - listitem:
+        - group "Note values":
+          - heading "Note values" [level=3]
+          - paragraph: Last time you mixed up two note shapes. This recall asks about it.
+          - link "Recall Note values":
+            - /url: /check?concept=note-values
+          - button "Pause Note values a week"
+          - button "Remove Note values from recall"
+      - listitem:
+        - group "Bass clef notes":
+          - heading "Bass clef notes" [level=3]
+          - link "Recall Bass clef notes":
+            - /url: /check?concept=bass-notes
+          - button "Pause Bass clef notes a week"
+          - button "Remove Bass clef notes from recall"
+  - region "Next checks":
+    - heading "Next checks" [level=2]
+    - paragraph: Nothing to do for these until the day comes.
+    - list:
+      - listitem:
+        - paragraph: Friday Fri 25 Dec
+        - list:
+          - listitem: Ledger lines Solved alone, no check held yet
+      - listitem:
+        - paragraph: Next Wednesday Wed 30 Dec
+        - list:
+          - listitem: Treble clef notes Recalled, holding well
+      - listitem:
+        - paragraph: Next Saturday Sat 2 Jan
+        - list:
+          - listitem: Lines and spaces Recalled, holding well
+  - region "Keep this garden":
+    - heading "Keep this garden" [level=2]
+    - paragraph: "It lives in this browser only. Your private garden link opens it on another device. Keep the link to yourself: anyone who has it can use your garden."
+    - button "Copy your garden link"
+    - status
+  - group: Demo clock
+- alert
