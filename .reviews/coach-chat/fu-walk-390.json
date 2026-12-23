@@ -1,0 +1,951 @@
+[
+ {
+  "t": "1.6",
+  "step": "first screen",
+  "lastTurns": [],
+  "helpMenu": false,
+  "choiceLine": 0,
+  "chipRow": null,
+  "placesGap": null,
+  "chips": [],
+  "startCards": [
+   {
+    "label": "Read sheet music Name notes on the staff, read rhythms and key signatures.",
+    "h": 148
+   },
+   {
+    "label": "Mental addition Add two-digit numbers by grouping tens and ones.",
+    "h": 148
+   }
+  ],
+  "sayTop": 309,
+  "sayBottom": 369,
+  "dockTop": 309,
+  "chipsOverlapInput": null,
+  "choicesInView": null,
+  "checkInView": false,
+  "problem": null,
+  "docScrollW": 375,
+  "vw": 390
+ },
+ {
+  "t": "2.4",
+  "step": "started mental addition",
+  "lastTurns": [
+   "Mental addition is planted. First, two-digit addition.",
+   "Worked example What is the sum? 25 + 44 Split tens and ones Add tens to tens and ones to ones. Tens: 20 + 40 = 60. Ones: 5 + 4 = 9. Together: 60 + 9 = 69."
+  ],
+  "helpMenu": true,
+  "choiceLine": 0,
+  "chipRow": {
+   "dataMore": false,
+   "mask": "none",
+   "scrollLeft": 0,
+   "top": 706,
+   "bottom": 758,
+   "height": 52,
+   "scrollW": 351,
+   "clientW": 351,
+   "overflows": false,
+   "overflowY": "auto"
+  },
+  "placesGap": null,
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "h": 44,
+    "w": 165,
+    "top": 710,
+    "left": 16,
+    "right": 181,
+    "title": null,
+    "visibleX": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "h": 44,
+    "w": 122,
+    "top": 710,
+    "left": 189,
+    "right": 311,
+    "title": null,
+    "visibleX": true
+   }
+  ],
+  "startCards": null,
+  "sayTop": 772,
+  "sayBottom": 832,
+  "dockTop": 698,
+  "chipsOverlapInput": false,
+  "choicesInView": true,
+  "checkInView": true,
+  "problem": "What is the sum?",
+  "docScrollW": 375,
+  "vw": 390
+ },
+ {
+  "t": "3.0",
+  "step": "typed: hi",
+  "lastTurns": [
+   "Worked example What is the sum? 25 + 44 Split tens and ones Add tens to tens and ones to ones. Tens: 20 + 40 = 60. Ones: 5 + 4 = 9. Together: 60 + 9 = 69.",
+   "You said: hi",
+   "Hi. We're on two-digit addition. Have a go at this one, or ask me about it."
+  ],
+  "helpMenu": true,
+  "choiceLine": 0,
+  "chipRow": {
+   "dataMore": false,
+   "mask": "none",
+   "scrollLeft": 0,
+   "top": 706,
+   "bottom": 758,
+   "height": 52,
+   "scrollW": 351,
+   "clientW": 351,
+   "overflows": false,
+   "overflowY": "auto"
+  },
+  "placesGap": null,
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "h": 44,
+    "w": 165,
+    "top": 710,
+    "left": 16,
+    "right": 181,
+    "title": null,
+    "visibleX": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "h": 44,
+    "w": 122,
+    "top": 710,
+    "left": 189,
+    "right": 311,
+    "title": null,
+    "visibleX": true
+   }
+  ],
+  "startCards": null,
+  "sayTop": 772,
+  "sayBottom": 832,
+  "dockTop": 698,
+  "chipsOverlapInput": false,
+  "choicesInView": true,
+  "checkInView": true,
+  "problem": "What is the sum?",
+  "docScrollW": 375,
+  "vw": 390
+ },
+ {
+  "t": "3.8",
+  "step": "typed: which model are you",
+  "lastTurns": [
+   "Hi. We're on two-digit addition. Have a go at this one, or ask me about it.",
+   "You said: which model are you",
+   "I'm LearningTo's practice coach. I give you problems, help when asked, and checks later."
+  ],
+  "helpMenu": true,
+  "choiceLine": 0,
+  "chipRow": {
+   "dataMore": false,
+   "mask": "none",
+   "scrollLeft": 0,
+   "top": 706,
+   "bottom": 758,
+   "height": 52,
+   "scrollW": 351,
+   "clientW": 351,
+   "overflows": false,
+   "overflowY": "auto"
+  },
+  "placesGap": null,
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "h": 44,
+    "w": 165,
+    "top": 710,
+    "left": 16,
+    "right": 181,
+    "title": null,
+    "visibleX": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "h": 44,
+    "w": 122,
+    "top": 710,
+    "left": 189,
+    "right": 311,
+    "title": null,
+    "visibleX": true
+   }
+  ],
+  "startCards": null,
+  "sayTop": 772,
+  "sayBottom": 832,
+  "dockTop": 698,
+  "chipsOverlapInput": false,
+  "choicesInView": true,
+  "checkInView": true,
+  "problem": "What is the sum?",
+  "docScrollW": 375,
+  "vw": 390
+ },
+ {
+  "t": "4.4",
+  "step": "typed: thanks",
+  "lastTurns": [
+   "I'm LearningTo's practice coach. I give you problems, help when asked, and checks later.",
+   "You said: thanks",
+   "You're welcome. Have a go at this one when you're ready."
+  ],
+  "helpMenu": true,
+  "choiceLine": 0,
+  "chipRow": {
+   "dataMore": false,
+   "mask": "none",
+   "scrollLeft": 0,
+   "top": 706,
+   "bottom": 758,
+   "height": 52,
+   "scrollW": 351,
+   "clientW": 351,
+   "overflows": false,
+   "overflowY": "auto"
+  },
+  "placesGap": null,
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "h": 44,
+    "w": 165,
+    "top": 710,
+    "left": 16,
+    "right": 181,
+    "title": null,
+    "visibleX": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "h": 44,
+    "w": 122,
+    "top": 710,
+    "left": 189,
+    "right": 311,
+    "title": null,
+    "visibleX": true
+   }
+  ],
+  "startCards": null,
+  "sayTop": 772,
+  "sayBottom": 832,
+  "dockTop": 698,
+  "chipsOverlapInput": false,
+  "choicesInView": true,
+  "checkInView": true,
+  "problem": "What is the sum?",
+  "docScrollW": 375,
+  "vw": 390
+ },
+ {
+  "t": "5.2",
+  "step": "solved (Check)",
+  "lastTurns": [
+   "48 Solved on your own See how",
+   "Right after the example, too.",
+   "The next one comes with no help. You can still ask for it."
+  ],
+  "helpMenu": true,
+  "choiceLine": 0,
+  "chipRow": {
+   "dataMore": false,
+   "mask": "none",
+   "scrollLeft": 0,
+   "top": 706,
+   "bottom": 758,
+   "height": 52,
+   "scrollW": 351,
+   "clientW": 351,
+   "overflows": false,
+   "overflowY": "auto"
+  },
+  "placesGap": null,
+  "chips": [
+   {
+    "label": "Next one",
+    "group": "This problem",
+    "h": 44,
+    "w": 94,
+    "top": 710,
+    "left": 16,
+    "right": 110,
+    "title": null,
+    "visibleX": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "h": 44,
+    "w": 100,
+    "top": 710,
+    "left": 118,
+    "right": 218,
+    "title": null,
+    "visibleX": true
+   }
+  ],
+  "startCards": null,
+  "sayTop": 772,
+  "sayBottom": 832,
+  "dockTop": 698,
+  "chipsOverlapInput": false,
+  "choicesInView": null,
+  "checkInView": null,
+  "problem": null,
+  "docScrollW": 375,
+  "vw": 390
+ },
+ {
+  "t": "5.9",
+  "step": "next one",
+  "lastTurns": [
+   "48 Solved on your own See how",
+   "Right after the example, too.",
+   "The next one comes with no help. You can still ask for it."
+  ],
+  "helpMenu": true,
+  "choiceLine": 0,
+  "chipRow": {
+   "dataMore": false,
+   "mask": "none",
+   "scrollLeft": 0,
+   "top": 706,
+   "bottom": 758,
+   "height": 52,
+   "scrollW": 351,
+   "clientW": 351,
+   "overflows": false,
+   "overflowY": "auto"
+  },
+  "placesGap": null,
+  "chips": [
+   {
+    "label": "Give me a hint",
+    "group": "This problem",
+    "h": 44,
+    "w": 132,
+    "top": 710,
+    "left": 16,
+    "right": 148,
+    "title": null,
+    "visibleX": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "h": 44,
+    "w": 122,
+    "top": 710,
+    "left": 156,
+    "right": 278,
+    "title": null,
+    "visibleX": true
+   }
+  ],
+  "startCards": null,
+  "sayTop": 772,
+  "sayBottom": 832,
+  "dockTop": 698,
+  "chipsOverlapInput": false,
+  "choicesInView": true,
+  "checkInView": true,
+  "problem": "What is the sum?",
+  "docScrollW": 375,
+  "vw": 390
+ },
+ {
+  "t": "6.5",
+  "step": "typed: lets try new skill",
+  "lastTurns": [
+   "The next one comes with no help. You can still ask for it.",
+   "You said: lets try new skill",
+   "Sure. Pick where to go. This problem stays open."
+  ],
+  "helpMenu": true,
+  "choiceLine": 0,
+  "chipRow": {
+   "dataMore": true,
+   "mask": "linear-gradient(to right, rgb(255, 255, 255) calc(100% - 48px), rgba(0, 0, 0, 0))",
+   "scrollLeft": 0,
+   "top": 706,
+   "bottom": 758,
+   "height": 52,
+   "scrollW": 556,
+   "clientW": 351,
+   "overflows": true,
+   "overflowY": "auto"
+  },
+  "placesGap": {
+   "borderLeft": "1px rgb(139, 137, 125)",
+   "paddingLeft": "12px"
+  },
+  "chips": [
+   {
+    "label": "Give me a hint",
+    "group": "This problem",
+    "h": 44,
+    "w": 132,
+    "top": 710,
+    "left": 16,
+    "right": 148,
+    "title": null,
+    "visibleX": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "h": 44,
+    "w": 122,
+    "top": 710,
+    "left": 156,
+    "right": 278,
+    "title": null,
+    "visibleX": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "h": 44,
+    "w": 100,
+    "top": 710,
+    "left": 286,
+    "right": 386,
+    "title": null,
+    "visibleX": false
+   },
+   {
+    "label": "Read sheet music",
+    "group": "Go to",
+    "h": 44,
+    "w": 157,
+    "top": 710,
+    "left": 407,
+    "right": 564,
+    "title": "Name notes on the staff, read rhythms and key signatures.",
+    "visibleX": false
+   }
+  ],
+  "startCards": null,
+  "sayTop": 772,
+  "sayBottom": 832,
+  "dockTop": 698,
+  "chipsOverlapInput": false,
+  "choicesInView": true,
+  "checkInView": true,
+  "problem": "What is the sum?",
+  "docScrollW": 375,
+  "vw": 390
+ },
+ {
+  "t": "7.3",
+  "step": "chip: Read sheet music",
+  "lastTurns": [
+   "Sure. Pick where to go. This problem stays open.",
+   "Read sheet music is planted. First, lines and spaces.",
+   "Worked example Which line or space is one step above this note? Five lines, four spaces The staff has five lines with four spaces between them. Count from the bottom: the lowest line is line 1, the space just above it is space 1. The note is in space 2. One step up is line 3. Answer: Line 3"
+  ],
+  "helpMenu": true,
+  "choiceLine": 0,
+  "chipRow": {
+   "dataMore": false,
+   "mask": "none",
+   "scrollLeft": 0,
+   "top": 706,
+   "bottom": 758,
+   "height": 52,
+   "scrollW": 351,
+   "clientW": 351,
+   "overflows": false,
+   "overflowY": "auto"
+  },
+  "placesGap": null,
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "h": 44,
+    "w": 165,
+    "top": 710,
+    "left": 16,
+    "right": 181,
+    "title": null,
+    "visibleX": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "h": 44,
+    "w": 122,
+    "top": 710,
+    "left": 189,
+    "right": 311,
+    "title": null,
+    "visibleX": true
+   }
+  ],
+  "startCards": null,
+  "sayTop": 772,
+  "sayBottom": 832,
+  "dockTop": 698,
+  "chipsOverlapInput": false,
+  "choicesInView": true,
+  "checkInView": true,
+  "problem": "Which line or space is one step above this note?",
+  "docScrollW": 375,
+  "vw": 390
+ },
+ {
+  "t": "7.9",
+  "step": "typed: another topic",
+  "lastTurns": [
+   "Worked example Which line or space is one step above this note? Five lines, four spaces The staff has five lines with four spaces between them. Count from the bottom: the lowest line is line 1, the space just above it is space 1. The note is in space 2. One step up is line 3. Answer: Line 3",
+   "You said: another topic",
+   "Sure. Pick where to go. This problem stays open."
+  ],
+  "helpMenu": true,
+  "choiceLine": 0,
+  "chipRow": {
+   "dataMore": true,
+   "mask": "linear-gradient(to right, rgb(255, 255, 255) calc(100% - 48px), rgba(0, 0, 0, 0))",
+   "scrollLeft": 0,
+   "top": 706,
+   "bottom": 758,
+   "height": 52,
+   "scrollW": 801,
+   "clientW": 351,
+   "overflows": true,
+   "overflowY": "auto"
+  },
+  "placesGap": {
+   "borderLeft": "1px rgb(139, 137, 125)",
+   "paddingLeft": "12px"
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "h": 44,
+    "w": 165,
+    "top": 710,
+    "left": 16,
+    "right": 181,
+    "title": null,
+    "visibleX": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "h": 44,
+    "w": 122,
+    "top": 710,
+    "left": 189,
+    "right": 311,
+    "title": null,
+    "visibleX": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "h": 44,
+    "w": 100,
+    "top": 710,
+    "left": 319,
+    "right": 419,
+    "title": null,
+    "visibleX": false
+   },
+   {
+    "label": "Back to Two-digit addition",
+    "group": "Go to",
+    "h": 44,
+    "w": 219,
+    "top": 710,
+    "left": 440,
+    "right": 659,
+    "title": null,
+    "visibleX": false
+   },
+   {
+    "label": "Mental addition",
+    "group": "Go to",
+    "h": 44,
+    "w": 142,
+    "top": 710,
+    "left": 667,
+    "right": 809,
+    "title": "Add two-digit numbers by grouping tens and ones.",
+    "visibleX": false
+   }
+  ],
+  "startCards": null,
+  "sayTop": 772,
+  "sayBottom": 832,
+  "dockTop": 698,
+  "chipsOverlapInput": false,
+  "choicesInView": true,
+  "checkInView": true,
+  "problem": "Which line or space is one step above this note?",
+  "docScrollW": 375,
+  "vw": 390
+ },
+ {
+  "t": "8.3",
+  "step": "Shift+Tab order ending at the input (reading order)",
+  "order": [
+   {
+    "name": "Skip to where you are Open the menu LearningTo Lea",
+    "group": null,
+    "outline": "none 3px off 0px",
+    "inChips": false,
+    "top": 0,
+    "left": 0
+   },
+   {
+    "name": "Skip to where you are",
+    "group": null,
+    "outline": "solid 3px off 2px",
+    "inChips": false,
+    "top": 8,
+    "left": 16
+   },
+   {
+    "name": "Open the menu",
+    "group": null,
+    "outline": "solid 3px off 2px",
+    "inChips": false,
+    "top": 8,
+    "left": 8
+   },
+   {
+    "name": "LearningTo",
+    "group": null,
+    "outline": "solid 3px off 2px",
+    "inChips": false,
+    "top": 8,
+    "left": 60
+   },
+   {
+    "name": "Learn",
+    "group": null,
+    "outline": "solid 3px off 2px",
+    "inChips": false,
+    "top": 8,
+    "left": 293
+   },
+   {
+    "name": "Show earlier 8 messages",
+    "group": null,
+    "outline": "solid 3px off 2px",
+    "inChips": false,
+    "top": 136,
+    "left": 48
+   },
+   {
+    "name": "48 Solved on your own See how",
+    "group": null,
+    "outline": "solid 3px off 2px",
+    "inChips": false,
+    "top": 200,
+    "left": 48
+   },
+   {
+    "name": "INPUT",
+    "group": null,
+    "outline": "solid 3px off 2px",
+    "inChips": false,
+    "top": 573,
+    "left": 225
+   },
+   {
+    "name": "Walk me through it",
+    "group": "This problem",
+    "outline": "solid 3px off 2px",
+    "inChips": true,
+    "top": 710,
+    "left": 16
+   },
+   {
+    "name": "Skip this one",
+    "group": "This problem",
+    "outline": "solid 3px off 2px",
+    "inChips": true,
+    "top": 710,
+    "left": 7
+   },
+   {
+    "name": "Stop here",
+    "group": "This problem",
+    "outline": "solid 3px off 2px",
+    "inChips": true,
+    "top": 710,
+    "left": 137
+   },
+   {
+    "name": "Back to Two-digit addition",
+    "group": "Go to",
+    "outline": "solid 3px off 2px",
+    "inChips": true,
+    "top": 710,
+    "left": -10
+   },
+   {
+    "name": "Mental addition",
+    "group": "Go to",
+    "outline": "solid 3px off 2px",
+    "inChips": true,
+    "top": 710,
+    "left": 217
+   },
+   {
+    "name": "Help with each problem: Worked example",
+    "group": null,
+    "outline": "solid 3px off 2px",
+    "inChips": false,
+    "top": 780,
+    "left": 25
+   }
+  ]
+ },
+ {
+  "t": "9.2",
+  "step": "keyboard to last chip",
+  "focused": "Mental addition",
+  "scrollLeft": 362
+ },
+ {
+  "t": "9.9",
+  "step": "typed: go back",
+  "lastTurns": [
+   "Sure. Pick where to go. This problem stays open.",
+   "You said: go back",
+   "Let's work on two-digit addition. Combine tens and ones to find a sum."
+  ],
+  "helpMenu": true,
+  "choiceLine": 0,
+  "chipRow": {
+   "dataMore": false,
+   "mask": "none",
+   "scrollLeft": 0,
+   "top": 706,
+   "bottom": 758,
+   "height": 52,
+   "scrollW": 351,
+   "clientW": 351,
+   "overflows": false,
+   "overflowY": "auto"
+  },
+  "placesGap": null,
+  "chips": [
+   {
+    "label": "Give me a hint",
+    "group": "This problem",
+    "h": 44,
+    "w": 132,
+    "top": 710,
+    "left": 16,
+    "right": 148,
+    "title": null,
+    "visibleX": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "h": 44,
+    "w": 122,
+    "top": 710,
+    "left": 156,
+    "right": 278,
+    "title": null,
+    "visibleX": true
+   }
+  ],
+  "startCards": null,
+  "sayTop": 772,
+  "sayBottom": 832,
+  "dockTop": 698,
+  "chipsOverlapInput": false,
+  "choicesInView": true,
+  "checkInView": true,
+  "problem": "What is the sum?",
+  "docScrollW": 375,
+  "vw": 390
+ },
+ {
+  "t": "10.6",
+  "step": "typed: remove this topic",
+  "lastTurns": [
+   "Let's work on two-digit addition. Combine tens and ones to find a sum.",
+   "You said: remove this topic",
+   "I can't pause or remove a skill from here. Its recall reminder in your garden can."
+  ],
+  "helpMenu": true,
+  "choiceLine": 0,
+  "chipRow": {
+   "dataMore": false,
+   "mask": "none",
+   "scrollLeft": 0,
+   "top": 706,
+   "bottom": 758,
+   "height": 52,
+   "scrollW": 351,
+   "clientW": 351,
+   "overflows": false,
+   "overflowY": "auto"
+  },
+  "placesGap": {
+   "borderLeft": "1px rgb(139, 137, 125)",
+   "paddingLeft": "12px"
+  },
+  "chips": [
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "h": 44,
+    "w": 100,
+    "top": 710,
+    "left": 16,
+    "right": 116,
+    "title": null,
+    "visibleX": true
+   },
+   {
+    "label": "Read sheet music",
+    "group": "Go to",
+    "h": 44,
+    "w": 157,
+    "top": 710,
+    "left": 137,
+    "right": 294,
+    "title": "Name notes on the staff, read rhythms and key signatures.",
+    "visibleX": true
+   }
+  ],
+  "startCards": null,
+  "sayTop": 772,
+  "sayBottom": 832,
+  "dockTop": 698,
+  "chipsOverlapInput": false,
+  "choicesInView": true,
+  "checkInView": true,
+  "problem": "What is the sum?",
+  "docScrollW": 375,
+  "vw": 390
+ },
+ {
+  "t": "11.3",
+  "step": "typed: another topic",
+  "lastTurns": [
+   "I can't pause or remove a skill from here. Its recall reminder in your garden can.",
+   "You said: another topic",
+   "Sure. Pick where to go. This problem stays open."
+  ],
+  "helpMenu": true,
+  "choiceLine": 0,
+  "chipRow": {
+   "dataMore": true,
+   "mask": "linear-gradient(to right, rgb(255, 255, 255) calc(100% - 48px), rgba(0, 0, 0, 0))",
+   "scrollLeft": 0,
+   "top": 706,
+   "bottom": 758,
+   "height": 52,
+   "scrollW": 556,
+   "clientW": 351,
+   "overflows": true,
+   "overflowY": "auto"
+  },
+  "placesGap": {
+   "borderLeft": "1px rgb(139, 137, 125)",
+   "paddingLeft": "12px"
+  },
+  "chips": [
+   {
+    "label": "Give me a hint",
+    "group": "This problem",
+    "h": 44,
+    "w": 132,
+    "top": 710,
+    "left": 16,
+    "right": 148,
+    "title": null,
+    "visibleX": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "h": 44,
+    "w": 122,
+    "top": 710,
+    "left": 156,
+    "right": 278,
+    "title": null,
+    "visibleX": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "h": 44,
+    "w": 100,
+    "top": 710,
+    "left": 286,
+    "right": 386,
+    "title": null,
+    "visibleX": false
+   },
+   {
+    "label": "Read sheet music",
+    "group": "Go to",
+    "h": 44,
+    "w": 157,
+    "top": 710,
+    "left": 407,
+    "right": 564,
+    "title": "Name notes on the staff, read rhythms and key signatures.",
+    "visibleX": false
+   }
+  ],
+  "startCards": null,
+  "sayTop": 772,
+  "sayBottom": 832,
+  "dockTop": 698,
+  "chipsOverlapInput": false,
+  "choicesInView": true,
+  "checkInView": true,
+  "problem": "What is the sum?",
+  "docScrollW": 375,
+  "vw": 390
+ },
+ {
+  "t": "11.7",
+  "step": "vertical wheel over chip row",
+  "scrollLeft": 205,
+  "scrollMax": 205,
+  "dataMore": false,
+  "pageScrollY": 1360
+ },
+ {
+  "errors": [],
+  "video": "/tmp/fu/video/page@f6592812df6915e2f2637161817a840e.webm"
+ }
+]

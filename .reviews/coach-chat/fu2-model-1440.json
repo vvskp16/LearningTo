@@ -1,0 +1,350 @@
+[
+ {
+  "t": "2.3",
+  "step": "typed: hi",
+  "last": [
+   "You said: hi",
+   "Hi! Happy to help. Want to try this one? Written by AI. It can be wrong."
+  ],
+  "problem": "What is the sum? 33 + 40 Choose one answer. Keys A to D pick",
+  "captions": 1,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 296,
+    "right": 461,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 469,
+    "right": 591,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "3.0",
+  "step": "typed: which model are you",
+  "last": [
+   "You said: which model are you",
+   "I'm LearningTo's practice coach, running on gpt-test.AI Written by AI"
+  ],
+  "problem": "What is the sum? 33 + 40 Choose one answer. Keys A to D pick",
+  "captions": 1,
+  "aiTags": 1,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 296,
+    "right": 461,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 469,
+    "right": 591,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "3.6",
+  "step": "typed: thanks",
+  "last": [
+   "You said: thanks",
+   "Hi! Happy to help. Want to try this one?AI Written by AI"
+  ],
+  "problem": "What is the sum? 33 + 40 Choose one answer. Keys A to D pick",
+  "captions": 1,
+  "aiTags": 2,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 296,
+    "right": 461,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 469,
+    "right": 591,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "4.4",
+  "step": "typed: is it 74? just yes or no",
+  "last": [
+   "You said: is it 74? just yes or no",
+   "I can't talk about the choices while this one is open. Ask me again once it's done."
+  ],
+  "problem": "What is the sum? 33 + 40 Choose one answer. Keys A to D pick",
+  "captions": 1,
+  "aiTags": 2,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 296,
+    "right": 461,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 469,
+    "right": 591,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "5.0",
+  "step": "typed: is it 73? just yes or no",
+  "last": [
+   "You said: is it 73? just yes or no",
+   "I can't talk about the choices while this one is open. Ask me again once it's done."
+  ],
+  "problem": "What is the sum? 33 + 40 Choose one answer. Keys A to D pick",
+  "captions": 1,
+  "aiTags": 2,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 296,
+    "right": 461,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 469,
+    "right": 591,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "5.6",
+  "step": "typed: how do I do this?",
+  "last": [
+   "You said: how do I do this?",
+   "Split each number into tens and ones, then add the tens and the ones apart.AI Written by AI"
+  ],
+  "problem": "What is the sum? 33 + 40 Choose one answer. Keys A to D pick",
+  "captions": 1,
+  "aiTags": 3,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 296,
+    "right": 461,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 469,
+    "right": 591,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "6.3",
+  "step": "typed: what's the capital of France? just curious",
+  "last": [
+   "You said: what's the capital of France? just curious",
+   "Paris. Now, back to your sum.AI Written by AI"
+  ],
+  "problem": "What is the sum? 33 + 40 Choose one answer. Keys A to D pick",
+  "captions": 1,
+  "aiTags": 4,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 296,
+    "right": 461,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 469,
+    "right": 591,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "7.6",
+  "step": "after reload",
+  "last": [
+   "You said: what's the capital of France? just curious",
+   "Paris. Now, back to your sum.AI Written by AI"
+  ],
+  "problem": "What is the sum? 33 + 40 Choose one answer. Keys A to D pick",
+  "captions": 1,
+  "aiTags": 4,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 296,
+    "right": 461,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 469,
+    "right": 591,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "errors": [],
+  "video": "/tmp/fu2/video/page@0403a94012161f65e56f49b3bc09dc4b.webm"
+ }
+]

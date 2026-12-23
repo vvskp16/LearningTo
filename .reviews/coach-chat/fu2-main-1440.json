@@ -1,0 +1,894 @@
+[
+ {
+  "t": "1.7",
+  "step": "started mental addition",
+  "last": [
+   "Mental addition is planted. First, two-digit addition."
+  ],
+  "problem": "What is the sum?",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 296,
+    "right": 461,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 469,
+    "right": 591,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "2.3",
+  "step": "typed: hi",
+  "last": [
+   "You said: hi",
+   "Hi. We're on two-digit addition. Have a go at this one, or ask me about it."
+  ],
+  "problem": "What is the sum?",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 296,
+    "right": 461,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 469,
+    "right": 591,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "3.0",
+  "step": "typed: which model are you",
+  "last": [
+   "You said: which model are you",
+   "I'm LearningTo's practice coach. I give you problems, help when asked, and checks later."
+  ],
+  "problem": "What is the sum?",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 296,
+    "right": 461,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 469,
+    "right": 591,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "3.6",
+  "step": "typed: thanks",
+  "last": [
+   "You said: thanks",
+   "You're welcome. Have a go at this one when you're ready."
+  ],
+  "problem": "What is the sum?",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 296,
+    "right": 461,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 469,
+    "right": 591,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "4.2",
+  "step": "typed: thanks, next one",
+  "last": [
+   "You're welcome. Have a go at this one when you're ready.",
+   "You said: thanks, next one"
+  ],
+  "problem": "What is the sum?",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 296,
+    "right": 461,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 469,
+    "right": 591,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "4.9",
+  "step": "typed: thank you, next",
+  "last": [
+   "You said: thanks, next one",
+   "You said: thank you, next"
+  ],
+  "problem": "What is the sum?",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 296,
+    "right": 461,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 469,
+    "right": 591,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "5.6",
+  "step": "solved (40)",
+  "last": [
+   "Right after the example, too.",
+   "The next one comes with no help. You can still ask for it."
+  ],
+  "problem": null,
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Next one",
+    "group": "This problem",
+    "left": 296,
+    "right": 390,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "left": 398,
+    "right": 498,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "6.3",
+  "step": "chip: Next one",
+  "last": [
+   "Right after the example, too.",
+   "The next one comes with no help. You can still ask for it."
+  ],
+  "problem": "What is the sum?",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Give me a hint",
+    "group": "This problem",
+    "left": 296,
+    "right": 428,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 436,
+    "right": 558,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "7.0",
+  "step": "typed: lets try new skill",
+  "last": [
+   "You said: lets try new skill",
+   "Sure. Pick where to go. This problem stays open."
+  ],
+  "problem": "What is the sum?",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Read sheet music",
+    "group": "Go to",
+    "left": 296,
+    "right": 453,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Give me a hint",
+    "group": "This problem",
+    "left": 474,
+    "right": 606,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 614,
+    "right": 736,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "left": 744,
+    "right": 844,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "9.6",
+  "step": "Tab through chips (new-skill)",
+  "seen": [
+   {
+    "label": "Read sheet music",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 0,
+    "dataMore": false,
+    "dataBefore": false,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Give me a hint",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 0,
+    "dataMore": false,
+    "dataBefore": false,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Skip this one",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 0,
+    "dataMore": false,
+    "dataBefore": false,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Stop here",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 0,
+    "dataMore": false,
+    "dataBefore": false,
+    "ringInside": false,
+    "clearOfFade": true
+   }
+  ],
+  "allInside": false,
+  "allClearOfFade": true,
+  "visibleRings": true
+ },
+ {
+  "t": "10.3",
+  "step": "chip: Read sheet music",
+  "last": [
+   "Sure. Pick where to go. This problem stays open.",
+   "Read sheet music is planted. First, lines and spaces."
+  ],
+  "problem": "Where is this note? Count from the bottom.",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 296,
+    "right": 461,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 469,
+    "right": 591,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "10.9",
+  "step": "typed: another topic",
+  "last": [
+   "You said: another topic",
+   "Sure. Pick where to go. This problem stays open. Other topics in Read sheet music open once you've solved this one."
+  ],
+  "problem": "Where is this note? Count from the bottom.",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Back to Two-digit addition",
+    "group": "Go to",
+    "left": 296,
+    "right": 515,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Walk me through it",
+    "group": "This problem",
+    "left": 536,
+    "right": 701,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 709,
+    "right": 831,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "left": 839,
+    "right": 939,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "13.4",
+  "step": "Tab through chips (another-topic)",
+  "seen": [
+   {
+    "label": "Back to Two-digit addition",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 0,
+    "dataMore": false,
+    "dataBefore": false,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Walk me through it",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 0,
+    "dataMore": false,
+    "dataBefore": false,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Skip this one",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 0,
+    "dataMore": false,
+    "dataBefore": false,
+    "ringInside": false,
+    "clearOfFade": true
+   },
+   {
+    "label": "Stop here",
+    "outline": "solid 3px off 2px",
+    "scrollLeft": 0,
+    "dataMore": false,
+    "dataBefore": false,
+    "ringInside": false,
+    "clearOfFade": true
+   }
+  ],
+  "allInside": false,
+  "allClearOfFade": true,
+  "visibleRings": true
+ },
+ {
+  "t": "14.1",
+  "step": "typed: go back",
+  "last": [
+   "You said: go back",
+   "Let's work on two-digit addition. Combine tens and ones to find a sum."
+  ],
+  "problem": "What is the sum?",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Give me a hint",
+    "group": "This problem",
+    "left": 296,
+    "right": 428,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 436,
+    "right": 558,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "14.7",
+  "step": "typed: remove this topic",
+  "last": [
+   "You said: remove this topic",
+   "I can't pause or remove a skill from here. Its recall reminder in your garden can."
+  ],
+  "problem": "What is the sum?",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Read sheet music",
+    "group": "Go to",
+    "left": 296,
+    "right": 453,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "left": 474,
+    "right": 574,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "14.7",
+  "step": "chip missing: Skip this one"
+ },
+ {
+  "t": "15.4",
+  "step": "typed: another topic",
+  "last": [
+   "You said: another topic",
+   "Sure. Pick where to go. This problem stays open."
+  ],
+  "problem": "What is the sum?",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Read sheet music",
+    "group": "Go to",
+    "left": 296,
+    "right": 453,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Give me a hint",
+    "group": "This problem",
+    "left": 474,
+    "right": 606,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 614,
+    "right": 736,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "left": 744,
+    "right": 844,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "16.5",
+  "step": "vertical wheel over the row",
+  "last": [
+   "You said: another topic",
+   "Sure. Pick where to go. This problem stays open."
+  ],
+  "problem": "What is the sum?",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Read sheet music",
+    "group": "Go to",
+    "left": 296,
+    "right": 453,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Give me a hint",
+    "group": "This problem",
+    "left": 474,
+    "right": 606,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 614,
+    "right": 736,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "left": 744,
+    "right": 844,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ],
+  "pageScrollY": 689
+ },
+ {
+  "t": "17.2",
+  "step": "typed: hi",
+  "last": [
+   "You said: hi",
+   "Hi. We're on two-digit addition. Have a go at this one, or ask me about it."
+  ],
+  "problem": "What is the sum?",
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Give me a hint",
+    "group": "This problem",
+    "left": 296,
+    "right": 428,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   },
+   {
+    "label": "Skip this one",
+    "group": "This problem",
+    "left": 436,
+    "right": 558,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "t": "18.0",
+  "step": "typed: thanks, stop",
+  "last": [
+   "You said: thanks, stop",
+   "Good place to stop, and your progress is saved. A check comes back once you've had time to forget."
+  ],
+  "problem": null,
+  "captions": 0,
+  "aiTags": 0,
+  "helpMenu": true,
+  "docScrollW": 1425,
+  "vw": 1440,
+  "row": {
+   "scrollLeft": 0,
+   "scrollMax": 0,
+   "dataMore": false,
+   "dataBefore": false,
+   "mask": "none",
+   "left": 292,
+   "right": 1029
+  },
+  "chips": [
+   {
+    "label": "Carry on",
+    "group": "This problem",
+    "left": 296,
+    "right": 387,
+    "fullyIn": true,
+    "clearOfFade": true,
+    "partly": true
+   }
+  ]
+ },
+ {
+  "errors": [],
+  "video": "/tmp/fu2/video/page@4e117a800544b60ddd14bb51782d698e.webm"
+ }
+]

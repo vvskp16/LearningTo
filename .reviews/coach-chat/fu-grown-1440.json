@@ -1,0 +1,140 @@
+[
+ {
+  "step": "after solve chips",
+  "chips": [
+   "Next one",
+   "Stop here",
+   "Move on to Treble clef notes"
+  ]
+ },
+ {
+  "step": "after solve, no Next",
+  "chips": [
+   "One more of these",
+   "Stop here",
+   "Move on to Treble clef notes"
+  ]
+ },
+ {
+  "step": "another topic after two solves in sheet music",
+  "dataMore": true,
+  "mask": "linear-gradient(to right, rgb(255, 255, 255) calc(100% - 48px), rgba(0, 0, 0, 0))",
+  "helpMenu": false,
+  "scrollW": 805,
+  "clientW": 737,
+  "chips": [
+   {
+    "label": "Next one",
+    "group": "This problem",
+    "h": 44,
+    "fullyVisible": true,
+    "partlyVisible": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "h": 44,
+    "fullyVisible": true,
+    "partlyVisible": true
+   },
+   {
+    "label": "Treble clef notes",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": true,
+    "partlyVisible": true
+   },
+   {
+    "label": "Bass clef notes",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": true,
+    "partlyVisible": true
+   },
+   {
+    "label": "Note values",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": true,
+    "partlyVisible": true
+   },
+   {
+    "label": "Mental addition",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": false,
+    "partlyVisible": true
+   }
+  ],
+  "last": [
+   "You said: another topic",
+   "Sure. Pick where to go."
+  ]
+ },
+ {
+  "step": "vertical mouse wheel over the chip row",
+  "scrollLeft": 68,
+  "scrollMax": 68,
+  "dataMore": false,
+  "pageScrollY": 0
+ },
+ {
+  "step": "lets try new skill",
+  "dataMore": false,
+  "mask": "none",
+  "helpMenu": false,
+  "scrollW": 805,
+  "clientW": 737,
+  "chips": [
+   {
+    "label": "Next one",
+    "group": "This problem",
+    "h": 44,
+    "fullyVisible": false,
+    "partlyVisible": true
+   },
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "h": 44,
+    "fullyVisible": true,
+    "partlyVisible": true
+   },
+   {
+    "label": "Mental addition",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": true,
+    "partlyVisible": true
+   },
+   {
+    "label": "Treble clef notes",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": true,
+    "partlyVisible": true
+   },
+   {
+    "label": "Bass clef notes",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": true,
+    "partlyVisible": true
+   },
+   {
+    "label": "Note values",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": true,
+    "partlyVisible": true
+   }
+  ],
+  "last": [
+   "You said: lets try new skill",
+   "Sure. Pick where to go."
+  ]
+ },
+ {
+  "video": "/tmp/fu/video/page@a1832380476dc548eaf4a55cb7cafc66.webm"
+ }
+]

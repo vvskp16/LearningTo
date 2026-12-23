@@ -1,0 +1,26 @@
+[
+ {
+  "step": "after hi",
+  "captionVisible": true,
+  "captionInClosedEarlier": false,
+  "visibleTags": 0,
+  "tagTitle": null,
+  "earlier": null
+ },
+ {
+  "step": "next problem, then a model line",
+  "captionVisible": false,
+  "captionInClosedEarlier": true,
+  "visibleTags": 1,
+  "tagTitle": "Written by AI. It can be wrong.",
+  "earlier": "Show earlier 4 messages"
+ },
+ {
+  "step": "then an aside",
+  "captionVisible": false,
+  "captionInClosedEarlier": true,
+  "visibleTags": 2,
+  "tagTitle": "Written by AI. It can be wrong.",
+  "earlier": "Show earlier 4 messages"
+ }
+]

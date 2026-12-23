@@ -1,0 +1,50 @@
+[
+ {
+  "chip": "Read sheet music",
+  "chipBox": [
+   16,
+   710,
+   173,
+   754
+  ],
+  "rowBox": [
+   12,
+   706,
+   363,
+   758
+  ],
+  "rowPadding": "4px",
+  "overflowX": "auto",
+  "overflowY": "auto",
+  "ring": "3px offset 2px",
+  "ringOutsideRow": {
+   "top": 1,
+   "bottom": 1,
+   "left": 1
+  }
+ },
+ {
+  "chip": "Walk me through it",
+  "chipBox": [
+   150,
+   710,
+   315,
+   754
+  ],
+  "rowBox": [
+   12,
+   706,
+   363,
+   758
+  ],
+  "rowPadding": "4px",
+  "overflowX": "auto",
+  "overflowY": "auto",
+  "ring": "3px offset 2px",
+  "ringOutsideRow": {
+   "top": 1,
+   "bottom": 1,
+   "left": -133
+  }
+ }
+]

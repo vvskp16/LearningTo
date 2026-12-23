@@ -1,0 +1,35 @@
+
+[explain] asked about wrong choice '44' -> "I can't confirm whether 44 is right; add the tens first, then the ones."
+[explain] asked about right choice '43' -> "That touches this problem's answer, so ask me again once it's done."
+.
+[chat] asked about wrong choice '36' -> "I can't confirm whether 36 is right; add the tens first, then the ones."
+[chat] asked about right choice '46' -> "Hi. We're on two-digit addition. Have a go at this one, or ask me about it."
+.
+turns after: [('text', "what's the capital of France? just curious"), ('text', 'Paris. Now back to your sum.')]
+outcome: with-help
+.
+'hi' -> ["Hi. We're on two-digit addition. Have a go at this one, or ask me about it."] | moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+.
+'which model are you' -> ["I don't have an answer to that in this lesson. The key idea is above; “Walk me through it” is the next step of help if you want it."] | moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+.
+'thanks' -> ["I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”."] | moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+.
+'thank you!' -> ["I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”."] | moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+.
+'ok cool' -> ["I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”."] | moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+.
+'lets try new skill' -> ['Sure. Pick where to go. This problem stays open.'] | moves [('Read sheet music', 'place'), ('Stop here', 'here')]
+.
+'another topic' -> ['Sure. Pick where to go. This problem stays open.'] | moves [('Read sheet music', 'place'), ('Stop here', 'here')]
+.
+'go back' -> ["There's nothing before this yet. Pick where to go, or carry on here."] | moves [('Read sheet music', 'place'), ('Stop here', 'here')]
+.
+'remove this topic' -> ["I can't pause or remove a skill from here. Its recall reminder in your garden can."] | moves [('Stop here', 'here'), ('Read sheet music', 'place')]
+.
+'who made you' -> ["I don't have an answer to that in this lesson. The key idea is above; “Walk me through it” is the next step of help if you want it."] | moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+.
+[explain] outcome after asking both: with-help
+.
+[chat] outcome after asking both: alone
+.
+15 passed in 2.25s
