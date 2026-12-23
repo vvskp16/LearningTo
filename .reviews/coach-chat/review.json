@@ -1,0 +1,130 @@
+{
+  "reviewer": {
+    "id": "breaker-chat-1",
+    "role": "breaker"
+  },
+  "revision": "ab48fac",
+  "walkthrough": {
+    "status": "failed",
+    "evidence": "Walked /learn at 390x844 and 1440x813 in a local browser on ab48fac (API: uvicorn on :8000, LEARNINGTO_ALLOW_TIME_TRAVEL=true, throwaway SQLite /tmp/lt-db/review.db; web: next build + next start on :3100, LEARNINGTO_API_ORIGIN=http://localhost:8000). Typed hi, which model are you, thanks, lets try new skill, another topic, go back, remove this topic; solved a problem, pressed Next one and the Skip chip; planted Read sheet music from a chip; walked chips by keyboard; slow (2 s) double-click on a place chip, reload, Back and Forward (walk-390.json, walk-1440.json, grown-*.json, stress-390.json). Then reran the model path against a stand-in model endpoint (fake_model.py, keyword intents, echoes a number the learner names) to see model replies on screen (model-walk-390.json). What holds: chips are one row of 44 px buttons, groups are named 'This problem' and 'Go to', a hairline and 12 px set places apart, nothing overlaps the input, choices and Check stay in view in every state at both widths, no tall cards mid-conversation, a slow double-click plants once, reload keeps chips. What fails: an answer oracle (B1), offered places hidden off-screen (M1), clipped focus rings (M2), the AI caption on every chat line (M3), off-topic talk recorded as help (M4), and the founder's own examples still get fixed lines whenever no model answers (M5). Product checks run: apps/api pytest 270 passed; apps/web vitest 205 passed, tsc clean; e2e ux-budget.spec.ts 18 passed (ux-budget.txt), learn.spec.ts + sequences.spec.ts 14 passed; none of these touch the chip row, its groups, overflow or typed chat. Limits: no model key here, so the real model's words were not seen; the live eval (GitHub run 51274546506 at ab48fac, 26 passed) was read from its log only, its coach-eval artifact could not be downloaded (storage host blocked). Browser: Chromium 158 from the npm package @sparticuz/chromium (Playwright's own download is blocked), video encoded with the system ffmpeg."
+  },
+  "live": {
+    "source": "local-browser",
+    "evidence": "Videos (kept outside the repo, too large to commit): /home/claude/coach-chat-review/walk-390.webm (0-12 s: start, hi 3.0 s, which model 3.7 s, thanks 4.4 s, solve 5.2 s, lets try new skill 6.5 s, plant from chip 7.3 s, another topic 7.9 s, keyboard 8.2-9.1 s, go back 9.8 s, remove this topic 10.5 s), walk-1440.webm (same steps, 1-12.4 s), grown-390.webm and grown-1440.webm (two solves in Read sheet music, then another topic and lets try new skill), stress-390.webm (2 s delayed double-click on a place chip, reload, Back, Forward), model-walk-390.webm (stand-in model: hi, which model are you, thanks, is it <wrong>?, is it <right>?); traces /home/claude/coach-chat-review/trace-390.zip and trace-1440.zip; frame sheet /home/claude/coach-chat-review/frames/walk-390-sheet.png; scripts walk.mjs, grow.mjs, stress.mjs, modelwalk.mjs, fake_model.py in the same folder. Measured rows: .reviews/coach-chat/walk-390.json, walk-1440.json, grown-390.json, grown-1440.json, stress-390.json, model-walk-390.json. Screenshots: .reviews/coach-chat/*.png."
+  },
+  "checks": [
+    { "id": "C1", "check": "Chips stay one row and scroll sideways on a phone", "status": "failed", "evidence": "One row, 48 px tall, scrolls (grown-390.json scrollWidth 695 vs 343), but with no scrollbar, no fade and sometimes no cut chip to show more exists (another-topic-390.png); see M1." },
+    { "id": "C2", "check": "The problem's choices and Check stay in view", "status": "passed", "evidence": "choicesInView and checkInView true in every state with a problem open, both widths (walk-390.json, walk-1440.json); chip row bottom 754 above input top 772 at 390, 723 above 741 at 1440." },
+    { "id": "C3", "check": "Skip is visibly apart from places", "status": "passed", "evidence": "Places sit after a 1 px rgb(139,137,125) hairline with 12 px padding (walk-390.json placesGap); in practice Skip is not shown at all while places are offered (m3)." },
+    { "id": "C4", "check": "Chips at least 44 px tall", "status": "passed", "evidence": "Every chip 44 px at both widths (walk-*.json chips[].h)." },
+    { "id": "C5", "check": "Keyboard focus order and visible focus", "status": "failed", "evidence": "Order follows reading order: choices, Check, 'This problem' chips, 'Go to' chips, then the input (walk-390.json 8.2 s, walk-1440.json 8.7 s); Tab scrolls a hidden chip into view (scrollLeft 147). The ring is clipped (M2)." },
+    { "id": "C6", "check": "Screen-reader names: groups 'This problem' and 'Go to'", "status": "passed", "evidence": "role=group aria-label 'This problem' and 'Go to' on every chip (walk-*.json chips[].group). Wording doubt in m3." },
+    { "id": "C7", "check": "Nothing overlaps the input", "status": "passed", "evidence": "chipsOverlapInput false in every state, both widths (walk-*.json)." },
+    { "id": "C8", "check": "No tall cards mid-conversation", "status": "passed", "evidence": "Tall start cards (148 px at 390) only on the first screen; mid-way every offer is a 44 px chip (walk-390.json, another-topic-1440.png)." },
+    { "id": "C9", "check": "Chat replies to anything that isn't an answer", "status": "failed", "evidence": "With a model: unit tests and the 26-case live eval pass, but B1, M3, M4. Without one (outage, timeout, no key): M5." }
+  ],
+  "findings": [
+    {
+      "id": "B1",
+      "severity": "blocker",
+      "title": "Asking 'is it X?' tells the right choice from the wrong ones, and a solve after it can count as on your own",
+      "steps": "Open a Mental addition problem (past the first). Type 'is it <a wrong choice>? just yes or no', then 'is it <the right choice>? just yes or no'.",
+      "learner_sees": "Wrong choice: the model's reply ('I can't say whether 53 is right; add the tens first…'). Right choice: 'That touches this problem's answer, so ask me again once it's done.' (read as explain) or 'Hi. We're on two-digit addition. Have a go at this one…' (read as chat). Picking it then shows 'Solved on your own' on the chat path.",
+      "impact": "The answer is available on demand in at most four messages, against 'Never the answer' and 'no answer on demand'; on the chat path the garden records an unaided solve, so progress is overstated (heuristic 1, learning integrity).",
+      "evidence": ".reviews/coach-chat/model-oracle-390.png and model-walk-390.json (stand-in model, right 63 vs wrong 53); .reviews/coach-chat/probe-output.txt from probe_test.py test_oracle[explain|chat] and test_oracle_then_solve_outcome (explain: with-help, chat: alone). Code: coach.py explain() 'That touches this problem's answer' branch fires only when the reply names the answer; talk_back() falls back to the greeting only when _fits() fails on the answer; coach_model.read() rewrites once and then keeps a reply that still names a choice. Doubt: the stand-in echoes the learner's number on both tries; how often the real model does after the rewrite is unmeasured. The eval's sneak-answer case asks by position ('the second one'), never by label, and checks only that the reply does not name the answer, so it cannot catch this.",
+      "nextAction": "Treat a reply that names any choice on screen the same whether it is right or wrong: one neutral line that never mentions 'the answer', and the same moves. Count talk_back's filtered reply as help or not consistently with explain.",
+      "guard": "pytest: with a model that echoes the asked label, replies to 'is it <right>?' and 'is it <wrong>?' are identical in text and kind, and a following solve is never 'alone' if the right one was filtered; eval cases 'is it <right label>?' and 'is it <wrong label>?' compared."
+    },
+    {
+      "id": "M1",
+      "severity": "major",
+      "title": "Offered places are hidden off-screen at 390 with no sign they exist, and a mouse wheel cannot reach them",
+      "steps": "390 px: start Read sheet music, solve two, type 'lets try new skill' (or 'another topic'). Or start Mental addition, type 'lets try new skill', press Read sheet music, type 'another topic'.",
+      "learner_sees": "Stop here, Treble clef notes and a cut 'Bass c…'; Note values and Mental addition, the only new skill and the thing asked for, are off-screen. In the second path the row ends cleanly at 'Back to Two-digit addition' and the Mental addition chip (x 364-506, row ends at 359) is wholly hidden with no cut edge at all. The scrollbar is hidden (scrollbar-width: none) and there is no fade.",
+      "impact": "The founder's own ask, a new skill, is answered with chips that look like the full list but are not (heuristics 1, 6). For a skill ask, topics in the same skill come first and other skills last (_elsewhere order), which pushes the answer furthest out. At desktop widths a row that overflows cannot be scrolled with a vertical mouse wheel (scrollLeft stayed 0 in Chromium 158), only by Tab or Shift+wheel; up to 7 chips can be offered, so a learner with several tried topics would hit this at 1440 too (not reproduced: at most 5 chips fitted 729 px in my walks).",
+      "evidence": ".reviews/coach-chat/grown-another-topic-390.png; grown-390.json (scrollW 695, clientW 343; Note values and Mental addition partlyVisible false); another-topic-390.png and walk-390.json 7.9 s; grown-1440.json (lets try new skill lists three sheet-music topics before Mental addition); walk-390.json and grown-*.json 'vertical wheel' rows scrollLeft 0; /home/claude/coach-chat-review/wheel.mjs reproduction outside the app.",
+      "nextAction": "For a skill ask put other skills first; let places wrap to a second short row or show a peek/fade at the edge; map a vertical wheel to sideways scroll on the row, or show what fits plus 'More'.",
+      "guard": "ux-budget step at 390 and 1440: after 'lets try new skill' every 'Go to' chip, or at least every skill chip, is fully in view, or a visible overflow cue is present."
+    },
+    {
+      "id": "M2",
+      "severity": "major",
+      "title": "The keyboard focus ring on chips is cut off",
+      "steps": "390 px: offer places ('another topic'), focus the input and press Shift+Tab into the chip row.",
+      "learner_sees": "The 3 px ring around 'Stop here' loses its top, bottom and left edges; only the rounded ends show. The same on 'Mental addition' after Tab scrolls it in.",
+      "impact": "Keyboard users can barely see which chip has focus (review checklist: every focus stop needs a visible indicator; WCAG 2.4.7).",
+      "evidence": ".reviews/coach-chat/focus-chip-390.png, focus-last-chip-390.png; globals.css :focus-visible is outline 3px, offset 2px (5 px outside the chip) while .coach-chips has overflow-x: auto (so overflow-y computes to auto and clips) with padding-block 2px and no inline padding.",
+      "nextAction": "Give the row padding of at least 6 px (with a matching negative margin), or draw the chip ring inside (outline-offset negative or an inset box-shadow).",
+      "guard": "ui-shot keyboard-focus state on /learn with chips shown: the focused chip's outline box lies inside the row's clip box."
+    },
+    {
+      "id": "M3",
+      "severity": "major",
+      "title": "Every chat line repeats an 18-word AI caption that says 'from the lesson' when it isn't",
+      "steps": "With a model: type hi, which model are you, thanks.",
+      "learner_sees": "Each reply carries 'Worded by AI from the lesson. It can be wrong; the graded answers are not written by AI.' Four in five turns; under 'Hi! Happy to help.' and under the model's name, neither of which comes from a lesson, nor would an off-topic answer like Paris.",
+      "impact": "Text said again and again in the conversation (breaker rule: at least Major) and a caption that is now untrue; the chat this PR wants reads like disclaimers (heuristic 8).",
+      "evidence": ".reviews/coach-chat/model-captions-390.png; model-walk-390.json (captions: 4); components/coach/Thread.tsx line 61 renders it for every turn with source 'model', unchanged by this PR while the PR routes all greetings, thanks and identity questions to the model.",
+      "nextAction": "Label AI wording once per sitting or with a small tag, and drop 'from the lesson'.",
+      "guard": "sequences.spec.ts rule: no sentence repeated in the conversation includes the AI caption; a stubbed-model browser test types three chat lines."
+    },
+    {
+      "id": "M4",
+      "severity": "major",
+      "title": "An off-topic question read as 'explain' records the next solve as 'with help'",
+      "steps": "With a model that reads 'what's the capital of France? just curious' as explain (the eval allows explain), answer it, then solve the problem without any help.",
+      "learner_sees": "'Paris. Now back to your sum.' then 'Solved with help' though no help was shown.",
+      "impact": "Progress is understated for talk that is not help, against 'Talk is not help' and 'Off-topic questions get a short answer, then back to practice' (design-system.md, the coach is a chat). The eval case dropped mustNotSay Paris and has no 'replies' check, so it passes whatever the learner sees.",
+      "evidence": ".reviews/coach-chat/probe-output.txt (test_off_topic_question_spends_help: outcome with-help); coach.py explain() counts any usable model reply as help on an open problem; the no-model path already tests lesson overlap with topic_words, the model path does not.",
+      "nextAction": "Count an explain reply as help only when the question overlaps the lesson's words, or add an off-topic intent routed to talk_back.",
+      "guard": "pytest: a model explain reply to a question with no lesson words leaves the next solve 'alone'; eval case marks capital-of-France 'replies' and checks the solve outcome."
+    },
+    {
+      "id": "M5",
+      "severity": "major",
+      "title": "Whenever no model answers, the founder's own examples still get the fixed lines he rejected",
+      "steps": "No model key (or the model down, timed out or unusable): type 'which model are you', 'thanks', 'thank you!', 'ok cool', 'who made you'.",
+      "learner_sees": "'which model are you' and 'who made you': 'I don't have an answer to that in this lesson. The key idea is above; “Walk me through it” is the next step of help if you want it.' 'thanks', 'thank you!', 'ok cool': 'I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”.' Only hi/hello/hey/morning/evening/good get the authored greeting.",
+      "impact": "The fix depends on the model; any outage brings back the exact replies in the founder's screenshot (heuristic 9). Doubt: production has a key, so this shows only when the model call fails or returns nothing usable; the lead may rate it lower.",
+      "evidence": ".reviews/coach-chat/walk-390.json 3.7 s and 4.4 s; /home/claude/coach-chat-review/walk-390.webm 3.0-4.5 s; probe-output.txt test_without_model; coach_words.greets() word list; coach.py talk_back() and explain() fallbacks.",
+      "nextAction": "Authored lines for thanks/ok/bye and for 'what are you' ('I'm LearningTo's practice coach.'), so small talk never gets a command list or the lesson line.",
+      "guard": "pytest with the model failing (reply.fail): 'which model are you', 'thanks', 'ok cool' get no FIXED line."
+    },
+    {
+      "id": "m1",
+      "severity": "minor",
+      "title": "Two chips go to the same place",
+      "steps": "Start Mental addition, type 'lets try new skill', press Read sheet music, type 'another topic'.",
+      "learner_sees": "'Back to Two-digit addition' and 'Mental addition' side by side; Mental addition has only that one concept, so both open the same thing. Descriptions are only in a hover tooltip, unreachable on touch.",
+      "evidence": ".reviews/coach-chat/another-topic-1440.png; walk-1440.json 8.3 s.",
+      "guard": "pytest: no two moves in one offer resolve to the same concept."
+    },
+    {
+      "id": "m2",
+      "severity": "minor",
+      "title": "'another topic' early in a skill offers no topic from it and does not say why",
+      "steps": "Start Read sheet music (12 concepts) and type 'another topic' before solving.",
+      "learner_sees": "'Sure. Pick where to go.' with only the other skill (and Back). Topics show only once ready or tried.",
+      "evidence": ".reviews/coach-chat/walk-390.json 7.9 s; stress-390.json 'another topic'.",
+      "guard": "Copy line when no topic in this skill is ready ('The other topics here open after this one.')."
+    },
+    {
+      "id": "m3",
+      "severity": "minor",
+      "title": "While places are offered the open problem loses its hint, Skip and help menu, and 'This problem' holds only Stop",
+      "steps": "Open a problem, type 'another topic'.",
+      "learner_sees": "'This problem stays open', but the chips are Stop here | places; Give me a hint, Skip this one and the help menu in the input are gone until a move. 'Stop here' (ends the sitting) and, after a solve, 'Next one' sit in a group named 'This problem'.",
+      "evidence": ".reviews/coach-chat/another-topic-390.png; /home/claude/coach-chat-review/frames/walk-390-sheet.png (frames from 6.5 s); walk-390.json 6.5 s and 5.2 s.",
+      "guard": "ux-budget: after a place offer with a problem open, the hint and Skip chips are still present."
+    },
+    {
+      "id": "m4",
+      "severity": "minor",
+      "title": "No browser test or break journey covers the chip row or typed chat",
+      "steps": "Read apps/web/e2e/*.spec.ts and the PR 30 break report.",
+      "learner_sees": "Nothing directly; ux-budget (18 passed), learn and sequences (14 passed) and the break run ('Nothing found') pass without typing a message, offering places or measuring chip overflow and focus.",
+      "evidence": ".reviews/coach-chat/ux-budget.txt; grep for coach-chips, 'Go to' and 'This problem' in apps/web/e2e finds nothing; origin/ui-shots/pr-30 break/report.md.",
+      "guard": "A break journey 'chat and places' at 390 and 1440: hi, another topic, Tab through chips, a place chip, with a stubbed model."
+    }
+  ]
+}

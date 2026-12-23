@@ -22,6 +22,8 @@ Intent = Literal[
     "back",
     "drop",
     "explain",
+    "aside",
+    "chat",
     "other",
     "unclear",
 ]
@@ -294,6 +296,32 @@ def declines(text: str) -> bool:
     return bool(re.fullmatch(rf"(no|nope|nah|{more})( (thanks|thank you|{more}))?", words))
 
 
+def about_me(text: str) -> bool:
+    """A question about the coach itself: what it is, who made it, which model it runs on."""
+    plain = re.sub(r"[’']", "", text.casefold())
+    return bool(
+        re.search(r"\b(who|what) (are|r) (you|u)\W*$|\bwhich (model|ai)\b", plain)
+        or re.search(r"\bwho (made|built) (you|this)\b", plain)
+        or re.search(r"\bare you (an? )?(ai|bot|robot|human|person|chatgpt|gpt|claude)\b", plain)
+    )
+
+
+def thanks(text: str) -> bool:
+    words = re.findall(r"[a-z]+", text.casefold())
+    return (
+        0 < len(words) <= 5
+        and "no" not in words
+        and ("thanks" in words or "thank" in words or "thx" in words or "ty" in words)
+    )
+
+
+def acknowledges(text: str) -> bool:
+    """A bare "ok", "cool", "got it": nothing to act on, but it deserves a word back."""
+    words = re.findall(r"[a-z]+", text.casefold())
+    plain = {"ok", "okay", "cool", "got", "it", "alright", "nice", "right", "k"}
+    return 0 < len(words) <= 3 and set(words) <= plain
+
+
 def greets(text: str) -> bool:
     words = re.findall(r"[a-z]+", text.casefold())
     return 0 < len(words) <= 3 and words[0] in ("hi", "hello", "hey", "morning", "evening", "good")
@@ -350,6 +378,19 @@ def topic_words(text: str) -> set[str]:
         for t in _tokens(text)
         if t.isalpha() and t not in _SMALL and len(t) > 2
     }
+
+
+_EVERYDAY = {"first", "second", "third", "fourth", "fifth", "sixth", "last", "one", "two", "three", "four"}
+
+
+def names_choice(reply: str, label: str) -> bool:
+    """True when a reply names this choice. A choice whose core is an everyday word ("First note" -> "first")
+    must be named in full, or every "First, find a line" would count (review N4, 2026-12-23)."""
+    core = _core(_tokens(label))
+    if len(core) == 1 and core[0] in _EVERYDAY:
+        full, said = _tokens(label), _tokens(reply)
+        return any(said[i : i + len(full)] == full for i in range(len(said) - len(full) + 1))
+    return gives_away(reply, label)
 
 
 def gives_away(reply: str, answer_label: str) -> bool:

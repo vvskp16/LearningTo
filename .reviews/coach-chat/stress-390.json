@@ -1,0 +1,77 @@
+[
+ {
+  "step": "asked new skill",
+  "chips": [
+   "Stop here",
+   "Read sheet music"
+  ],
+  "turns": [
+   "Worked example What is the sum? 25 + 32 Split tens and ones Add tens to tens and ones to ones. Tens: 20 + 30 = 50. Ones: 5 + 2 = 7. Together: 50 + 7 = 57.",
+   "You said: lets try new skill",
+   "Sure. Pick where to go. This problem stays open."
+  ]
+ },
+ {
+  "step": "during slow request",
+  "chips": [
+   "Stop here",
+   "Read sheet music"
+  ],
+  "busyAttr": "true"
+ },
+ {
+  "step": "after slow double-click",
+  "chips": [
+   "Walk me through it",
+   "Skip this one"
+  ],
+  "turns": [
+   "You said: lets try new skill",
+   "Sure. Pick where to go. This problem stays open.",
+   "Read sheet music is planted. First, lines and spaces.",
+   "Worked example Where is this note? Count from the bottom. Five lines, four spaces The staff has five lines with four spaces between them. Count from the bottom: the lowest line is line 1, the space just above it is space 1. Going up: Line 1, Space 1. So the note is in space 1. Answer: Space 1"
+  ],
+  "planted": 2
+ },
+ {
+  "step": "after reload",
+  "chips": [
+   "Walk me through it",
+   "Skip this one"
+  ],
+  "turns": [
+   "Sure. Pick where to go. This problem stays open.",
+   "Read sheet music is planted. First, lines and spaces.",
+   "Worked example Where is this note? Count from the bottom. Five lines, four spaces The staff has five lines with four spaces between them. Count from the bottom: the lowest line is line 1, the space just above it is space 1. Going up: Line 1, Space 1. So the note is in space 1. Answer: Space 1"
+  ]
+ },
+ {
+  "step": "another topic",
+  "chips": [
+   "Stop here",
+   "Mental addition"
+  ]
+ },
+ {
+  "step": "reload with places offered",
+  "chips": [
+   "Stop here",
+   "Mental addition"
+  ]
+ },
+ {
+  "step": "Back",
+  "url": "about:blank"
+ },
+ {
+  "step": "Forward",
+  "url": "http://localhost:3100/learn",
+  "chips": [
+   "Stop here",
+   "Mental addition"
+  ]
+ },
+ {
+  "video": "/tmp/walk/video/page@5d2210b49e37e3a84728f99ae1e47248.webm"
+ }
+]
