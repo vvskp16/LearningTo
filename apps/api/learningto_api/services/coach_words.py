@@ -293,14 +293,17 @@ def declines(text: str) -> bool:
     """A plain no. "No idea" asks for help instead."""
     words = " ".join(re.findall(r"[a-z]+", text.casefold()))
     more = "not yet|keep looking"
-    return bool(re.fullmatch(rf"(no|nope|nah|{more})( (thanks|thank you|{more}))?", words))
+    return bool(re.fullmatch(rf"(no|nope|nah|{more})( (no|nope|nah))*( (thanks|thank you|{more}))?", words))
+
+
+_AFTER_YOU = "exactly|even|really|again|then|though|anyway|lol|haha"
 
 
 def about_me(text: str) -> bool:
     """A question about the coach itself: what it is, who made it, which model it runs on."""
     plain = re.sub(r"[’']", "", text.casefold())
     return bool(
-        re.search(r"\b(who|what) (are|r) (you|u)( (exactly|even|really|again|then|though))*\W*$", plain)
+        re.search(rf"\b(who|what) (are|r) (you|u)(\W+({_AFTER_YOU}))*\W*$", plain)
         or re.search(r"\bwhich (model|ai)\b", plain)
         or re.search(r"\bwho (made|built) (you|this)\b", plain)
         or re.search(r"\bare you (an? )?(ai|bot|robot|human|person|chatgpt|gpt|claude)\b", plain)
@@ -311,7 +314,7 @@ def thanks(text: str) -> bool:
     words = re.findall(r"[a-z]+", text.casefold())
     return (
         0 < len(words) <= 5
-        and "no" not in words
+        and not declines(text)
         and ("thanks" in words or "thank" in words or "thx" in words or "ty" in words)
     )
 
@@ -394,17 +397,39 @@ def names_choice(reply: str, label: str) -> bool:
     return gives_away(reply, label)
 
 
+_ORDINAL_FORMS = {
+    "first": ("1st", "one", "1"),
+    "second": ("2nd", "two", "2"),
+    "third": ("3rd", "three", "3"),
+    "fourth": ("4th", "four", "4"),
+    "fifth": ("5th", "five", "5"),
+    "sixth": ("6th", "six", "6"),
+}
+
+
 def picks_choice(reply: str, label: str) -> bool:
-    """names_choice, plus a choice picked by its everyday word alone: "It's the third one", "Go with the
-    second". "First, find a line" and "the first line" are not picks (review N8, 2026-12-23)."""
+    """names_choice, plus a choice picked by its everyday word: "the fourth one", "the 3rd option", "go with
+    the second", "number three". An ordinal that only orders steps or lines ("First, find a line", "the first
+    line", "which note is first?") is not a pick (review N8, F1, F2, 2026-12-23). Errs towards True."""
     if names_choice(reply, label):
         return True
     core = _core(_tokens(label))
     if len(core) != 1 or core[0] not in _EVERYDAY:
         return False
+    word = core[0]
+    ordinal, cardinal = word, word
+    if word in _ORDINAL_FORMS:
+        digit, cardinal, number = _ORDINAL_FORMS[word]
+        ordinal = f"(?:{word}|{digit})"
+        cardinal = f"(?:{cardinal}|{number})"
+    nouns = "|".join(["one", "option", "choice", "answer", *(t for t in _tokens(label) if t != word)])
     plain = re.sub(r"[’']", "", reply.casefold())
-    pick = r"\b(the|with|pick|choose|try|its|is)\s+"
-    return bool(re.search(rf"{pick}{core[0]}(\s+(one|option|choice|answer))?\s*([.!?,;:]|$)", plain))
+    picked = r"(go with|go for|pick|choose|try|its|answer is|thats)\s+(the\s+)?"
+    return bool(
+        re.search(rf"\b{ordinal}\s+({nouns})\b", plain)
+        or re.search(rf"\b{picked}{ordinal}\b(?!\s+[a-z])", plain)
+        or re.search(rf"\b(number|option|choice)\s+{cardinal}\b", plain)
+    )
 
 
 def gives_away(reply: str, answer_label: str) -> bool:

@@ -149,7 +149,8 @@ test("after the first problem, the first AI line in view still says it can be wr
   await input.fill("and how does this one bridge ten?");
   await Promise.all([page.waitForResponse(commandUrl), input.press("Enter")]);
   await expect(thread(page).locator("details.coach-earlier")).toHaveCount(1);
-  await expect(thread(page).getByText(/^Written by AI/).filter({ visible: true })).toHaveCount(1);
+  // The caption's own words, not the tag's screen-reader text "Written by AI" (review F3).
+  await expect(thread(page).getByText("It can be wrong", { exact: false }).filter({ visible: true })).toHaveCount(1);
 });
 
 test("a check folds the conversation away, allows no help, and comes back as one line", async ({ page }) => {

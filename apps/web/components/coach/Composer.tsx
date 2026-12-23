@@ -65,6 +65,9 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
   }, [moves]);
   const here = moves.filter((move) => move.group !== "place");
   const places = moves.filter((move) => move.group === "place");
+  // The coach's order decides which group leads: places when the learner asked to go somewhere, this problem's
+  // moves otherwise, as when a shaky earlier topic is offered after Skip (review F7, 2026-12-23).
+  const placesFirst = moves[0]?.group === "place";
   const choices = moves.length > 0 && (centred ? (
     // The first choices of a sitting explain themselves, under the input in the middle of the page.
     <div className="coach-starts">
@@ -79,13 +82,14 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
     </div>
   ) : (
     // Mid-way, next steps are one row of small chips above the input, as in the chat apps (founder's report,
-    // 2026-12-23). One order (review M1, N11): places to go, when offered, come first, since the learner asked to
-    // go somewhere, so the asked-for one is in view; this problem's moves follow after the hairline.
+    // 2026-12-23). The group of the coach's first move leads, and a hairline parts the two (review M1, N11, F7).
     <div ref={row} className="coach-chips">
-      {places.length > 0 && <div role="group" aria-label="Go to" className="coach-chip-group">{places.map(chip)}</div>}
-      {here.length > 0 && (
-        <div role="group" aria-label="This problem" className={`coach-chip-group${places.length ? " coach-chip-after" : ""}`}>{here.map(chip)}</div>
-      )}
+      {(placesFirst ? [places, here] : [here, places]).map((group, i, both) => group.length > 0 && (
+        <div key={group === places ? "place" : "here"} role="group" aria-label={group === places ? "Go to" : "This problem"}
+          className={`coach-chip-group${i === 1 && both[0].length ? " coach-chip-after" : ""}`}>
+          {group.map(chip)}
+        </div>
+      ))}
     </div>
   ));
   const say = (

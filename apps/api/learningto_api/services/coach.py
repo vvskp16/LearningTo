@@ -1035,13 +1035,14 @@ class Talk:
             skill = found_skill_title(self.row.concept_id)
             line += f" Other topics in {skill} open once you've solved this one."
         self.tell(line)
-        # This problem's own moves stay, first, so hint and Skip never vanish (review m3, 2026-12-23).
+        # The places asked for lead, so the one wanted is in view; this problem's own moves stay after them,
+        # so hint and Skip never vanish (review M1, m3, N11, 2026-12-23). The row keeps this order.
         if served is not None:
             self._practice_moves()
             here = [m for m in self.row.moves if m["group"] == "here"]
         else:
             here = [_move("Next one", "next")]
-        self.row.moves = [*here, *places, _move("Stop here", "stop")]
+        self.row.moves = [*places, *here, _move("Stop here", "stop")]
 
     def back(self) -> None:
         previous = self._previous()

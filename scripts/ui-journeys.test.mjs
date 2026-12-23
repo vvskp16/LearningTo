@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { JOURNEYS, repeatedLines, stackedNotices } from "./ui-journeys.mjs";
+import { FIXED, JOURNEYS, repeatedLines, stackedNotices } from "./ui-journeys.mjs";
 
 test("a line said twice in a row is found, once per repeat", () => {
   assert.deepEqual(repeatedLines(["a", "b", "c"]), []);
@@ -33,4 +33,11 @@ test("notices piling up are found even when each says something different (escap
   assert.deepEqual(repeatedLines(before), []);
   assert.match(stackedNotices(before)[0], /^5 help notices/);
   assert.deepEqual(stackedNotices(["Solved on your own", "The next one comes with no help. You can still ask for it."]), []);
+});
+
+test("the chat journey's guard knows the coach's fixed lines, and not its replies (review F4)", () => {
+  assert.ok(FIXED.test("I don't have an answer to that in this lesson. The key idea is above."));
+  assert.ok(FIXED.test("I didn't follow that. You can answer the problem, ask for a hint."));
+  assert.ok(!FIXED.test("Okay. Have a go at this one when you're ready."));
+  assert.ok(JOURNEYS.some((j) => j.id === "learn-chat"));
 });

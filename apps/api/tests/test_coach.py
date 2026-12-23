@@ -903,6 +903,11 @@ def test_a_back_chip_and_its_skill_are_not_offered_twice_and_waiting_topics_are_
         ("who are you even", "I'm LearningTo's practice coach"),
         ("no thanks", "Okay"),
         ("no thank you", "Okay"),
+        ("nah thanks", "Okay"),
+        ("nope, thank you", "Okay"),
+        ("no no", "Okay"),
+        ("who are you anyway", "I'm LearningTo's practice coach"),
+        ("what are you?? lol", "I'm LearningTo's practice coach"),
     ],
 )
 def test_without_a_model_near_variants_of_small_talk_get_a_reply(client, learner, talk, text, starts):
@@ -920,6 +925,11 @@ def test_without_a_model_near_variants_of_small_talk_get_a_reply(client, learner
         ("First, find a line you know, then count up.", "First note", False),
         ("Count from the first line at the bottom.", "First note", False),
         ("It's the first note.", "First note", True),
+        ("The fourth one is right.", "Fourth note", True),
+        ("It's the 3rd one.", "Third note", True),
+        ("Go for number three.", "Third note", True),
+        ("Which note is first? Count from the left.", "First note", False),
+        ("Start with the first, then the second.", "Second note", False),
     ],
 )
 def test_ordinal_choices_are_caught_when_picked_but_not_in_ordinary_words(reply, label, named):
@@ -927,8 +937,29 @@ def test_ordinal_choices_are_caught_when_picked_but_not_in_ordinary_words(reply,
     assert coach_words.picks_choice(reply, label) is named
 
 
-def test_the_model_rewrite_uses_the_same_choice_check():
-    """N8 (b): a reply starting "First," on a First note problem needs no second model call."""
-    import inspect
+@pytest.mark.parametrize(
+    "reply, asks",
+    [
+        ("First, find a line you know, then count up.", 1),
+        ("Count which line is first, then the second.", 1),
+        ("The fourth one is right.", 2),
+        ("The fourth option looks right.", 2),
+        ("It's the 3rd one.", 2),
+        ("Go for number three.", 2),
+    ],
+)
+def test_ordinal_choices_cost_a_rewrite_only_when_a_reply_picks_one(model, reply, asks):
+    """N8 (b) and F1: "First, find a line" needs one model call; "the fourth one is right" is rewritten."""
+    calls, said = model
+    said["reply"] = reply
+    problem = {"choices": ["First note", "Second note", "Third note", "Fourth note"]}
+    coach_model.read("how do I read this?", coach_model.Context("Notes", [], problem))
+    assert len(calls) == asks
 
-    assert "picks_choice" in inspect.getsource(coach_model.read)
+
+def test_asked_for_places_lead_the_row_and_this_problems_moves_follow(client, learner, talk):
+    """F7: the coach's order decides which group leads; the row draws it as given."""
+    snap = send(client, learner, "say", text="lets try new skill")
+    groups = [m["group"] for m in snap["moves"]]
+    assert groups[0] == "place" and "here" in groups
+    assert groups.index("here") > max(i for i, g in enumerate(groups) if g == "place")
