@@ -1,0 +1,121 @@
+{
+  "reviewer": {
+    "id": "breaker-calm-2",
+    "role": "breaker"
+  },
+  "revision": "4dd341cd46f5d7eaa9acb223a824de2e93d79051",
+  "verdict": "Not passed. Every Blocker and Major from the first review is fixed on this head: F1, F2 and F4 show as fixed on video, and F3, F5, F6 and F8 are covered by code and tests. But the new day-30 recording shows a new Major (N1): the run is held only in browser memory, so a reload after 'Start 3 checks' has ended opens a fourth check, one that Home said could wait ('Check 1 of 2 · Note values'), at both widths. A2's reload stress fails. Minors F9, F11, F12 and F13 stay open.",
+  "live": {
+    "source": "ci-recording",
+    "evidence": "ui-shots/pr-31 at 4dd341c (commit message 'UI screens for PR #31 at 4dd341cd46f5d7eaa9acb223a824de2e93d79051'), unpacked at .ui-shots/ci; break/report.md read ('Nothing found'). Watched: break/calm-day30-1440.webm 0-16.2 s (1 fps sheets .ui-shots/frames2/d30-1440-sheet-01..02.png; 4 fps 1.8-4.2 s d30-1440-recall-*.png; 5 fps 7.0-8.6 s d30-1440-end-01.png; 5 fps header crop 9.3-12.3 s d30-1440-skill-01.png), break/calm-day30-390.webm 0-13.2 s (1 fps d30-390-sheet-01.png; 5 fps 5.6-7.0 s d30-390-end-01.png; 5 fps 8.4-10.0 s d30-390-skill-01.png), break/calm-checks-1440.webm 3.0-3.8 s at 20 fps (cc-1440-f9-01.png) and 10.4 s (cc-1440-remove.png). Traces not downloaded. Ran apps/api tests/test_calm_checks.py locally: 19 passed. CI for this head: API, web and browser tests green (as reported by the lead; e2e calm-checks.spec.ts covers F1, F2, F4, F5), cited only where the videos don't show the behaviour."
+  },
+  "walkthrough": {
+    "status": "failed",
+    "evidence": "Day-30 learner at 1440 and 390. Home (1440 1.0 s, 390 1.0 s): '3 checks ready', one primary 'Start 3 checks', three Read sheet music rows (Lines and spaces, Treble clef notes, Bass clef notes) with Recall, Pause and Remove, '2 more can wait.', one away row 'Mental addition · Away 24 days · 1 check ready' with a quiet Recall. Recall on the away row opens 'Check 1 of 1 · Two-digit addition' (1440 2.8 s); Back shows Home unchanged: same 3 rows, '2 more can wait.', away row still there (1440 3.3-4.0 s): F4 fixed. 'Start 3 checks' asks 'Check 1 of 3', '2 of 3', '3 of 3' with 'Next check · 2 left' then '· 1 left'; after the third answer only 'Practise it' and 'Your garden' are offered, no Next check (1440 4.0-7.6 s, 390 3.0-6.2 s): F1 fixed in the page. Then Reload on the finished run: 'Finding a problem you haven't seen…' and a new 'CHECK 1 OF 2 · NOTE VALUES · NO HELP' opens (1440 7.9-8.4 s, 390 6.4-6.8 s): N1, a check Home said could wait is asked without being asked for. The skill page shows 'Start 2 checks', and Pause skill → a month shows only 'Read sheet music is paused until Fri 22 Jan. Undo', once, and the Start button leaves; Undo restores 'Pause skill · Remove skill' and 'Start 2 checks' (1440 10.9-11.8 s, 390 8.8-9.6 s): F2 fixed for pause. The journey's last step, 'Back to Home', actually lands on /check and resumes the unwanted Note values check (1440 12.1-16 s, 390 9.9-13 s), so the script's 'ok' there hides N1. Not recorded anywhere: the coach opening and coach run, Remove anyway, Bring it back, the 12-ready variant, toggle-five-times, double-click and slow network. Krug: obvious first action yes (one primary); scanning good at 3 rows plus one away row; recovery good (Undo, Keep it); familiar patterns: a reload that starts a new quiz is not what learners expect from Duolingo or Anki, where a finished session stays finished."
+  },
+  "dispositions": [
+    {
+      "id": "F1",
+      "status": "fixed",
+      "evidence": "Seen on video: 'Start 3 checks' runs 'Check 1 of 3' to '3 of 3' with 'Next check · 2 left' then '· 1 left', and after the third answer offers no Next check (calm-day30-1440.webm 4.0-7.6 s, frames d30-1440-sheet-01.png at 4-7 s and d30-1440-end-01.png; calm-day30-390.webm 3.0-6.2 s, d30-390-end-01.png). Code: CheckRun.tsx plans run.current once from garden.due and counts down from it; coach.py keeps the run in support['_run']. API test test_a_run_started_for_three_checks_ends_after_three (12 ready: the coach asks the three offered and ends) passes locally. The run still restarts on a reload, raised separately as N1 because it has a different cause and fix."
+    },
+    {
+      "id": "F2",
+      "status": "fixed",
+      "evidence": "Seen on video: after Pause skill → a month the header shows only 'Read sheet music is paused until Fri 22 Jan. Undo', once, with no 'This skill is paused… Bring it back' beside it (calm-day30-1440.webm 10.9-11.4 s, frames d30-1440-skill-01.png at 1.6-2.2 s offset; calm-day30-390.webm 9.0-9.2 s, d30-390-skill-01.png). SkillBed.tsx hides SkillResting while the status has Undo. The remove case is not recorded; e2e calm-checks.spec.ts asserts /out of recall/ appears once after Remove anyway and once after reload (green in CI per the lead)."
+    },
+    {
+      "id": "F3",
+      "status": "fixed",
+      "evidence": "Not on video (no journey opens /learn). Code: skill_plot returns suggested None for a resting bed; coach._suggest and the greet 'known' list skip paused or removed beds; garden.due already excludes them. API test test_a_paused_or_removed_skill_suggests_nothing_new passes locally: suggested is None after pause and after remove, and after remove the coach opening serves and offers no Read sheet music concept. Doubt stated: the coach opening after a pause (case b) is covered only through suggested being None, not by an opening assertion."
+    },
+    {
+      "id": "F4",
+      "status": "fixed",
+      "evidence": "Seen on video: Recall on the away row opens 'Check 1 of 1 · Two-digit addition' (not '1 of 3'), and Back shows Home with the same three rows, '2 more can wait.' and the Mental addition away row (calm-day30-1440.webm 2.3-4.0 s, frames d30-1440-recall-01.png and -02.png; calm-day30-390.webm 1.6-2.9 s). Code: _last_used reads resolved_at, so an opened but unanswered check is not use. API test test_an_opened_but_unanswered_check_changes_nothing_on_home passes."
+    },
+    {
+      "id": "F5",
+      "status": "fixed",
+      "evidence": "Read sheet music's page shows 'Start 2 checks' (only 2 due after the run; calm-day30-1440.webm 9.9-10.8 s, calm-day30-390.webm 8.0-8.6 s). SkillBed.tsx links to /check?skill=<id> with the label capped at 3, and CheckRun plans a skill run from that skill's due concepts, lowest recall first, at most 3. The away skill's page (Mental addition opening its own check) is not recorded; e2e 'a skill page starts at most three checks, all from that skill' covers it (green in CI per the lead)."
+    },
+    {
+      "id": "F6",
+      "status": "fixed",
+      "evidence": "Not on video. Code: garden measures 'kept going elsewhere' up to the learner's last earlier sitting (_last_sitting, activity at least 6 h old), not the current one. API test test_a_run_after_a_break_keeps_the_other_checks_due_not_away passes locally. Limit noted: a returning learner who answers one check and comes back more than 6 hours later will see the untouched skill as an away row; that fits the acceptance definition of away (not used for 14+ days), so it is not raised as a finding."
+    },
+    {
+      "id": "F7",
+      "status": "fixed",
+      "evidence": "New journey calm-day30 (scripts/ui-journeys.mjs, seeded by tests/review_server.py 'day30') records the capped list, the can-wait line, the away row, Recall then Back, a run of three and a skill pause at 390 and 1440 (calm-day30-*.webm). Still not recorded: the coach opening and coach run (A3), Remove anyway, Bring it back, the 12-ready variant, and the double-click and slow-network stress. Its step 'Back to Home' actually lands on /check, and the 'same' check compares only the Learn conversation, so it cannot catch N1."
+    },
+    {
+      "id": "F8",
+      "status": "fixed",
+      "evidence": "Not on video. coach.py adds ' N more can wait.' to the opening when garden['waiting'] > 0. API test test_a_run_started_for_three_checks_ends_after_three asserts '3 more can wait.' in the opening, and it passes locally. The zero case adds nothing, by the code."
+    },
+    {
+      "id": "F9",
+      "status": "open",
+      "evidence": "Code unchanged (RecallNudge.answer still calls setPausing(false) before onChanged reloads the garden). At 20 fps on this head (calm-checks-1440.webm 3.0-3.8 s, frames cc-1440-f9-01.png) the stale Pause/Remove flash is not visible: the row goes from the length choices straight to 'You're caught up'. So it may now be under 50 ms, not gone. The cut with no transition, with 'Browse all skills' jumping up, is still there (3.45-3.5 s)."
+    },
+    {
+      "id": "F10",
+      "status": "fixed",
+      "evidence": "The warning now reads 'You've recalled this skill only once or not yet after a break. People who drop a skill this early tend to remember it less well later. Remove it anyway?', with Keep it bordered and Remove anyway quiet (calm-checks-1440.webm 10.4 s, frame cc-1440-remove.png). This matches A5's wording."
+    },
+    {
+      "id": "F11",
+      "status": "open",
+      "evidence": "Unchanged: loop.garden still appends one away entry per away skill with no cap. It can't be reached with two playable skills, so it stays a minor for when a third skill ships."
+    },
+    {
+      "id": "F12",
+      "status": "open",
+      "evidence": "Unchanged: on Mental addition's page 'Pause skill · Remove skill' still sit above the only concept's 'Recall · Pause · Remove' (calm-checks-1440.webm around 8.9-10.4 s). This is polish, not a blocker."
+    },
+    {
+      "id": "F13",
+      "status": "open",
+      "evidence": "Unchanged: grep of .github/workflows finds no alembic step, so migration 0008 is still not run on Postgres in CI. C6 stays blocked; production waits for the founder."
+    }
+  ],
+  "behaviours": [
+    { "id": "C1", "status": "passed", "evidence": "19 API tests pass locally, including the new F4 and F6 tests. The day-30 Home on video shows due capped at 3, waiting 2 and one away row (calm-day30-1440.webm 1.0 s)." },
+    { "id": "C2", "status": "passed", "evidence": "Resting beds give no suggestion and are skipped by the coach (code, plus test_a_paused_or_removed_skill_suggests_nothing_new). The skill-page pause removes 'Start 2 checks' on video (calm-day30-1440.webm 10.9-11.4 s)." },
+    { "id": "C3", "status": "passed", "evidence": "Unchanged since the first review, and its tests still pass (19 passed)." },
+    { "id": "C4", "status": "passed", "evidence": "Seen on video at both widths: 3 check rows, '2 more can wait.', one away row with a quiet Recall, 'Start 3 checks' as the only primary (calm-day30-1440.webm 1.0 s, calm-day30-390.webm 1.0 s). Pause asks a week or a month (calm-checks-1440.webm 3.3 s)." },
+    { "id": "C5", "status": "passed", "evidence": "Pause skill asks a length, says the pause once with Undo, and Undo restores (calm-day30-1440.webm 10.5-11.8 s; calm-checks videos). Remove warns, and Keep it closes the warning (calm-checks-1440.webm 10.1-10.9 s). Remove anyway and Bring it back after reload are asserted by e2e only." },
+    { "id": "C6", "status": "blocked", "evidence": "F13 is open: no Postgres migration run. SQLite upgrade and downgrade were verified in the first review." },
+    { "id": "A1", "status": "passed", "evidence": "The 5-ready case is seen at 390 and 1440: at most 3 rows, all Read sheet music, '2 more can wait.', Mental addition as one away row (it reads 'Away 24 days' for a learner seeded 25 days back, which is within 'about'), one primary 'Start 3 checks'. The Back stress is seen (calm-day30-1440.webm 3.3-4.0 s). Not live: the 12-ready variant (API test only), the 2-ready case, toggle-five-times, a Home reload, double-click and slow network." },
+    { "id": "A2", "status": "failed", "evidence": "The main path passes on video: the run asks exactly the 3 listed and ends (calm-day30-1440.webm 3.8-7.6 s, 390 2.9-6.2 s). The reload stress fails: after the run ends, a reload opens 'Check 1 of 2 · Note values', a check that can wait (1440 7.9-8.4 s, 390 6.4-6.8 s) (N1). By the code, a reload mid-run also re-plans from the refilled garden.due, so the position resets to '1 of 3' and the run goes past its third check. That is not recorded. Double-click and slow network are not recorded." },
+    { "id": "A3", "status": "blocked", "evidence": "No recording opens /learn. API test: the opening says '3 checks are ready… 3 more can wait.' with 'Start 3 checks', and the coach run asks the three offered and ends. The 40-word limit, the stress set and the 390 and 1440 rendering are not verified live." },
+    { "id": "A4", "status": "blocked", "evidence": "Seen: the skill-page pause for a month says 'paused until Fri 22 Jan' once with Undo, and checks leave the page (calm-day30-*). Not live: the away-row Pause on Home, a whole-skill pause for a week, the coach opening after a pause, and the stress set. The earlier failures F2 and F3 are fixed." },
+    { "id": "A5", "status": "blocked", "evidence": "The warning copy and Keep it are seen (calm-checks-1440.webm 10.1-10.9 s). Remove anyway, the second learner's remove with no warning, and the stress set are not recorded." },
+    { "id": "A6", "status": "blocked", "evidence": "Undo after a skill pause is seen restoring the page (calm-day30-1440.webm 11.5-11.8 s), and the concept Undo on Home is seen in calm-checks. Bring it back and the stress set are not recorded." },
+    { "id": "A7", "status": "blocked", "evidence": "As in the first review: the Home concept pause for a month or a week and Undo are seen (calm-checks videos). The skill page's per-concept 'paused until… Bring it back' and the stress set are not recorded." },
+    { "id": "A8", "status": "blocked", "evidence": "Seen: Recall on the away row opens one Mental addition check, 'Check 1 of 1', with no help, while 'Start 3 checks' stays the only primary. Back returns Home with the away row unchanged (calm-day30-1440.webm 2.0-4.0 s). Not recorded: answering that check and Home afterwards (Mental addition no longer away), Forward, reload, double-click and slow network." }
+  ],
+  "newFindings": [
+    {
+      "id": "N1",
+      "severity": "major",
+      "status": "open",
+      "title": "A reload on the check page starts a new run: after 'Start 3 checks' ends, a reload asks a check Home said could wait",
+      "steps": "Day-30 learner (5 ready). Home → 'Start 3 checks', answer all three until no Next check is offered, then reload the page (or come back to /check by Back or Forward).",
+      "learner_sees": "'Finding a problem you haven't seen…', then 'CHECK 1 OF 2 · NOTE VALUES · NO HELP': a fourth check they never started, from the two Home said could wait. Back from the skill page resumes it too. By the code (not recorded), a reload mid-run also re-plans: the position starts again at '1 of 3' and the run goes past the third check it promised.",
+      "evidence": "calm-day30-1440.webm 7.3-8.4 s (frames .ui-shots/frames2/d30-1440-end-01.png: 'Check 3 of 3' result with Practise it / Your garden, then 'Finding a problem…', then 'Check 1 of 2 · Note values'); calm-day30-390.webm 5.7-6.8 s (d30-390-end-01.png); the check is still open at 1440 12.1-16 s after 'Back to Home'. Cause: CheckRun.tsx keeps the run in useRef (run.current); on mount it is null, so play() plans a fresh run from garden.due (now the waiting checks) and opens the first. The coach keeps its run server-side (support['_run']), so only the /check page is affected. The break script reports 'ok' because its 'same' check compares only the Learn conversation, which /check has none of.",
+      "guard": "Keep the run across reloads, for example in the URL (/check?run=a,b,c with the answered ones dropped) or in sessionStorage keyed by the run's start. When the run is done, a reload shows the finished state or Home, never a new check. Add to apps/web/e2e/calm-checks.spec.ts: after the third answer, reload, then expect no 'Check 1 of' and no open question. Mid-run: answer 1, reload, expect 'Check 2 of 3'. Make the calm-day30 'Reload' step in scripts/ui-journeys.mjs assert the run-done state, and fix its 'Back to Home' step to go to Home."
+    },
+    {
+      "id": "N2",
+      "severity": "minor",
+      "status": "open",
+      "title": "At 390 the 'Answer' tag overlaps a two-word choice",
+      "steps": "Day-30 run at 390, check 3 (Bass clef notes, 'Name these two notes'), answer wrong.",
+      "learner_sees": "The right choice 'B then G' wraps onto three lines and 'Answer' sits over 'then' ('B / then Answer / G').",
+      "evidence": "calm-day30-390.webm 6.0-6.2 s (frame .ui-shots/frames2/d30-390-end-01.png, 3rd and 4th frames). This is probably not new in this pull request (ExerciseSurface choice layout); raised so it isn't lost.",
+      "guard": "A 390 px screenshot state in scripts/ui-states.mjs with a revealed answer on a multi-word choice, and a rule that the tag never overlaps the label."
+    }
+  ]
+}
