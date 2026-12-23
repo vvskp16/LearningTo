@@ -31,7 +31,7 @@ async function day30(page: Page): Promise<string> {
   return learner;
 }
 
-const today = (page: Page) => page.getByRole("region", { name: /checks? ready/ });
+const today = (page: Page) => page.getByRole("region", { name: /checks? (ready|left in this run)/ });
 const away = (page: Page) => page.getByRole("group", { name: "Mental addition" });
 
 test("the day-30 learner sees at most three checks, a count of the rest and one away row", async ({ page }) => {
