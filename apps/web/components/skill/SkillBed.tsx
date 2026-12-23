@@ -8,6 +8,7 @@ import { Plant } from "@/components/plant/Plant";
 import { StageIcon } from "@/components/tree/StageGlyph";
 import { CheckLog } from "@/components/skill/CheckLog";
 import { RecallNudge, ResumeRecall, type NudgeDone } from "@/components/recall/RecallNudge";
+import { SkillChoices, SkillResting, type SkillDone } from "@/components/recall/SkillNudge";
 import { api, ApiError } from "@/lib/api/client";
 import { useLearner } from "@/lib/api/learner";
 import { plantFor } from "@/lib/api/plant";
@@ -23,6 +24,8 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(initial);
   const [said, setSaid] = useState<{ message: string; conceptId: string } | null>(null);
+  const [skillSaid, setSkillSaid] = useState<{ message: string; undo: boolean } | null>(null);
+  const [undoing, setUndoing] = useState(false);
   const detailRef = useRef<HTMLElement>(null);
 
   const load = useCallback(
@@ -74,6 +77,57 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
                 ? `${solved} of ${plot.concepts.length} concepts growing.`
                 : `Not in your garden yet. ${plot.concepts.length} concepts to grow.`}
             </p>
+            {plot.planted && learnerId && (
+              <div className="mt-2">
+                {plot.removed || plot.paused_until ? (
+                  <SkillResting
+                    plot={plot}
+                    learnerId={learnerId}
+                    onDone={(done: SkillDone) => {
+                      setPlot(done.plot);
+                      setSkillSaid({ message: done.message, undo: false });
+                    }}
+                  />
+                ) : (
+                  <SkillChoices
+                    skillId={skillId}
+                    title={plot.skill.title}
+                    learnerId={learnerId}
+                    removeNeedsConfirm={!!plot.remove_needs_confirm}
+                    onDone={(done: SkillDone) => {
+                      setPlot(done.plot);
+                      setSkillSaid({ message: done.message, undo: done.action !== "resume" });
+                    }}
+                  />
+                )}
+                <p role="status" className="mt-1 text-sm text-ink-2 empty:hidden">
+                  {skillSaid && (
+                    <>
+                      {skillSaid.message}{" "}
+                      {skillSaid.undo && (
+                        <button
+                          type="button"
+                          className={btn.quiet}
+                          disabled={undoing}
+                          onClick={async () => {
+                            if (undoing) return;
+                            setUndoing(true);
+                            try {
+                              setPlot(await api.skillNudge(learnerId, skillId, "resume"));
+                              setSkillSaid(null);
+                            } finally {
+                              setUndoing(false);
+                            }
+                          }}
+                        >
+                          Undo
+                        </button>
+                      )}
+                    </>
+                  )}
+                </p>
+              </div>
+            )}
           </div>
           {plot.due_count > 0 && (
             <Link href="/check" className={`${btn.primary} min-h-11 self-start sm:self-auto`}>

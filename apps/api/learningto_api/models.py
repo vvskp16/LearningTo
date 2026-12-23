@@ -44,6 +44,10 @@ class Bed(Base):
     learner_id: Mapped[str] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"))
     skill_id: Mapped[str] = mapped_column(String(64))
     planted_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    # The learner's choice for the whole skill (design-system "Calm check list"): while paused or removed
+    # none of its concepts is due. Evidence and every concept's own choice are kept.
+    paused_until: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    removed_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
     learner: Mapped[Learner] = relationship(back_populates="beds")
 

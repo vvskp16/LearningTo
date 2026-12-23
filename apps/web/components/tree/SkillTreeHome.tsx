@@ -638,6 +638,8 @@ function TodayCard({
       {learnerId && (
         <RecallList
           concepts={dueConcepts}
+          away={garden.away}
+          waiting={garden.waiting}
           learnerId={learnerId}
           onChanged={onChanged}
           icon={(c) => {

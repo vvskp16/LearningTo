@@ -7,7 +7,10 @@
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { api, ApiError } from "@/lib/api/client";
-import type { ApiConcept, ApiPlot, NudgeAction } from "@/lib/api/types";
+import type { ApiAway, ApiConcept, ApiPlot, NudgeAction, PauseLength } from "@/lib/api/types";
+import { PauseChoice } from "@/components/recall/PauseChoice";
+import { SkillChoices } from "@/components/recall/SkillNudge";
+import { awayLine, waitingLine } from "@/lib/home/calm";
 import { shortDate } from "@/lib/home/today";
 import { btn } from "@/lib/ui";
 
@@ -48,9 +51,11 @@ export function RecallNudge({
 }) {
   const [busy, setBusy] = useState(false);
   const [warning, setWarning] = useState<string | null>(null);
+  const [pausing, setPausing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const warningRef = useRef<HTMLParagraphElement>(null);
   const removeRef = useRef<HTMLButtonElement>(null);
+  const pauseRef = useRef<HTMLButtonElement>(null);
   const slip = slipLine(concept);
   const H = headingLevel === 2 ? "h2" : "h3";
   const id = `nudge-${concept.id}`;
@@ -64,14 +69,15 @@ export function RecallNudge({
     } else void answer("remove");
   }
 
-  async function answer(action: NudgeAction, confirm = false) {
+  async function answer(action: NudgeAction, confirm = false, length: PauseLength = "week") {
     if (busy) return;
     setBusy(true);
     setError(null);
     try {
-      const plot = await api.nudge(learnerId, concept.id, action, confirm);
+      const plot = await api.nudge(learnerId, concept.id, action, confirm, length);
       const after = plot.concepts.find((c) => c.id === concept.id);
       setWarning(null);
+      setPausing(false);
       onDone({ plot, action, concept: after ?? concept, message: nudgeMessage(action, after, concept.title) });
     } catch (e) {
       if (e instanceof ApiError && e.code === "confirm-remove") {
@@ -118,12 +124,26 @@ export function RecallNudge({
           <Link href={`/check?concept=${concept.id}`} className={`${primary ? btn.primary : btn.quiet} min-h-11`}>
             Recall<span className="sr-only"> {concept.title}</span>
           </Link>
-          <button type="button" className={`${btn.quiet} min-h-11`} disabled={busy} onClick={() => void answer("pause")}>
-            Pause<span className="sr-only"> {concept.title}</span> a week
-          </button>
-          <button ref={removeRef} type="button" className={`${btn.quiet} min-h-11`} disabled={busy} onClick={askRemove}>
-            Remove<span className="sr-only"> {concept.title} from recall</span>
-          </button>
+          {pausing ? (
+            <PauseChoice
+              name={concept.title}
+              busy={busy}
+              onPick={(length) => void answer("pause", false, length)}
+              onCancel={() => {
+                setPausing(false);
+                requestAnimationFrame(() => pauseRef.current?.focus());
+              }}
+            />
+          ) : (
+            <>
+              <button ref={pauseRef} type="button" className={`${btn.quiet} min-h-11`} disabled={busy} onClick={() => setPausing(true)}>
+                Pause<span className="sr-only"> {concept.title}</span>
+              </button>
+              <button ref={removeRef} type="button" className={`${btn.quiet} min-h-11`} disabled={busy} onClick={askRemove}>
+                Remove<span className="sr-only"> {concept.title} from recall</span>
+              </button>
+            </>
+          )}
         </div>
       )}
       {error && <p role="alert" className="mt-1 text-sm text-attn">{error}</p>}
@@ -181,23 +201,29 @@ export function ResumeRecall({
 
 /**
  * Today's checks, each a nudge: a row per concept ready for recall with its plant, its last slip and Recall,
- * Pause a week or Remove. It sits inside the Today card, under "Start N checks", which stays the page's one
- * primary action. After a choice, a status line says what changed, with Undo.
+ * Pause or Remove. At most three are offered (the API caps them); the rest are counted, never listed. A skill
+ * left for two weeks shows once, as an away row with Recall, Pause and Remove, instead of check by check. It
+ * sits inside the Today card, under "Start N checks", which stays the page's one primary action. After a
+ * choice, a status line says what changed, with Undo.
  */
 export function RecallList({
   concepts,
+  away = [],
+  waiting = 0,
   learnerId,
   icon,
   onChanged,
 }: {
   concepts: ApiConcept[];
+  away?: ApiAway[];
+  waiting?: number;
   learnerId: string;
   icon: (c: ApiConcept) => ReactNode;
   onChanged: () => Promise<void> | void;
 }) {
-  const [said, setSaid] = useState<{ message: string; conceptId: string; undo: boolean } | null>(null);
+  const [said, setSaid] = useState<{ message: string; undo: (() => Promise<unknown>) | null } | null>(null);
   const [busy, setBusy] = useState(false);
-  if (concepts.length === 0 && !said) return null;
+  if (concepts.length === 0 && away.length === 0 && !said) return null;
   return (
     <div className="mt-4 border-t border-rule pt-3">
       {concepts.length > 0 && (
@@ -212,7 +238,10 @@ export function RecallList({
                   primary={false}
                   icon={icon(c)}
                   onDone={(done) => {
-                    setSaid({ message: done.message, conceptId: c.id, undo: done.action !== "resume" });
+                    setSaid({
+                      message: done.message,
+                      undo: done.action === "resume" ? null : () => api.nudge(learnerId, c.id, "resume"),
+                    });
                     void onChanged();
                   }}
                 />
@@ -220,6 +249,33 @@ export function RecallList({
             ))}
           </ul>
         </>
+      )}
+      {waiting > 0 && <p className="mt-1 text-sm text-ink-3">{waitingLine(waiting)}</p>}
+      {away.length > 0 && (
+        <ul className={`divide-y divide-rule ${concepts.length > 0 ? "mt-2 border-t border-rule" : ""}`}>
+          {away.map((a) => (
+            <li key={a.skill_id} className="py-2.5">
+              <div role="group" aria-labelledby={`away-${a.skill_id}-h`}>
+                <h3 id={`away-${a.skill_id}-h`} className="font-semibold leading-snug">{a.title}</h3>
+                <p className="mt-0.5 text-sm text-ink-2">{awayLine(a)}</p>
+                <SkillChoices
+                  skillId={a.skill_id}
+                  title={a.title}
+                  learnerId={learnerId}
+                  removeNeedsConfirm={a.remove_needs_confirm}
+                  recall={{ conceptId: a.concept_id, conceptTitle: a.concept_title }}
+                  onDone={(done) => {
+                    setSaid({
+                      message: done.message,
+                      undo: done.action === "resume" ? null : () => api.skillNudge(learnerId, a.skill_id, "resume"),
+                    });
+                    void onChanged();
+                  }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
       <p role="status" className="mt-1 text-sm text-ink-2 empty:hidden">
         {said && (
@@ -231,9 +287,10 @@ export function RecallList({
                 className={btn.quiet}
                 disabled={busy}
                 onClick={async () => {
+                  if (busy || !said.undo) return;
                   setBusy(true);
                   try {
-                    await api.nudge(learnerId, said.conceptId, "resume");
+                    await said.undo();
                     setSaid(null);
                     await onChanged();
                   } finally {

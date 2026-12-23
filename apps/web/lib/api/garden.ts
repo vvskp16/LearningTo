@@ -32,7 +32,10 @@ export function normalizeGarden(raw: ApiGarden): ApiGarden {
       outline,
     };
   });
-  return { ...raw, beds: raw.beds ?? [], catalog };
+  // An older API lists every due check and has no away skills: show the first three, count the rest.
+  const due = raw.due ?? [];
+  const waiting = raw.waiting ?? Math.max(0, due.length - 3);
+  return { ...raw, beds: raw.beds ?? [], catalog, due: due.slice(0, 3), waiting, away: raw.away ?? [] };
 }
 
 /**

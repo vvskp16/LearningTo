@@ -61,8 +61,16 @@ PRACTICE_AVOID_RECENT = 3
 DECISION_TIMES = ("next_due_at",)
 # Wrong picks after which a correct answer counts as found by elimination, not solved.
 ELIMINATION_TRIES = 2
-# How long Pause holds a recall nudge back.
-PAUSE = timedelta(days=7)
+# How long Pause holds a recall nudge back, for a concept or a whole skill. The learner picks; a week is
+# the default.
+PAUSE_LENGTHS = {"week": timedelta(days=7), "month": timedelta(days=30)}
+PAUSE = PAUSE_LENGTHS["week"]
+# A second press of the same pause within this long keeps the first pause rather than extending it.
+SAME_PAUSE = timedelta(hours=1)
+# Calm check list (design-system, 2026-12-23): at most this many checks are offered at once, and a skill
+# not used for AWAY_AFTER with checks due is offered once, as an away skill, instead of its checks.
+DUE_LIMIT = 3
+AWAY_AFTER = timedelta(days=14)
 # Removing a concept with fewer held checks than this asks the learner to confirm first: most learners drop
 # an item after one correct recall, which costs recall (Kornell & Bjork 2008; design-system "Nudge, never
 # force").
@@ -164,9 +172,13 @@ class ConceptState:
     fresh: dict[str, bool | None] = field(default_factory=dict)
     # The named mistake behind the latest wrong answer since the last held check, if any.
     slip: Slip | None = None
+    # The whole skill is paused or removed: none of its concepts is due.
+    skill_resting: bool = False
 
     def resting(self, now: datetime) -> bool:
         """Paused or removed by the learner's answer to a nudge: never due, so nothing asks about it."""
+        if self.skill_resting:
+            return True
         m = self.memory
         if m is None:
             return False
@@ -238,8 +250,15 @@ class ConceptState:
         }
 
 
+def bed_resting(bed: Bed | None, now: datetime) -> bool:
+    """The learner paused or removed the whole skill."""
+    if bed is None:
+        return False
+    return bed.removed_at is not None or (bed.paused_until is not None and now < bed.paused_until)
+
+
 def concept_states(
-    session: Session, learner: Learner, skill: SkillSpec, planted_at: datetime
+    session: Session, learner: Learner, skill: SkillSpec, planted_at: datetime, skill_resting: bool = False
 ) -> list[ConceptState]:
     ids = [c.id for c in skill.concepts]
     attempts = session.scalars(
@@ -263,7 +282,7 @@ def concept_states(
         fresh = dict(rows.tuples().all())
     slips = _last_slips(session, by_concept)
     return [
-        ConceptState(c, by_concept[c.id], memories.get(c.id), planted_at, fresh, slips.get(c.id))
+        ConceptState(c, by_concept[c.id], memories.get(c.id), planted_at, fresh, slips.get(c.id), skill_resting)
         for c in skill.concepts
     ]
 
@@ -295,7 +314,7 @@ def _last_slips(session: Session, by_concept: dict[str, list[Attempt]]) -> dict[
 
 def skill_plot(session: Session, learner: Learner, skill: SkillSpec, now: datetime) -> dict[str, Any]:
     bed = session.scalar(select(Bed).where(Bed.learner_id == learner.id, Bed.skill_id == skill.id))
-    states = concept_states(session, learner, skill, bed.planted_at if bed else now)
+    states = concept_states(session, learner, skill, bed.planted_at if bed else now, bed_resting(bed, now))
     solved = {s.spec.id for s in states if s.memory is not None}
     ready = {s.spec.id: all(p in solved for p in s.spec.prerequisites) for s in states}
     suggestion = next(
@@ -320,12 +339,61 @@ def skill_plot(session: Session, learner: Learner, skill: SkillSpec, now: dateti
         "edges": [{"from": p, "to": c.id} for c in skill.concepts for p in c.prerequisites],
         "due_count": sum(1 for c in concepts if c["due"]),
         "suggested": suggestion,
+        # The learner's choice for the whole skill (design-system "Calm check list").
+        "paused_until": bed.paused_until
+        if bed and bed.removed_at is None and bed.paused_until and now < bed.paused_until
+        else None,
+        "removed": bool(bed and bed.removed_at),
+        # Removing the skill asks first while any concept it has started holds fewer than two checks.
+        "remove_needs_confirm": any(
+            s.memory is not None and s.memory.checks < SAFE_REMOVE_CHECKS for s in states
+        ),
+        # The last time the learner did anything in this skill: planted it, opened or answered a problem.
+        "last_used_at": _last_used(session, learner, skill, bed.planted_at if bed else None),
     }
+
+
+def _last_used(session: Session, learner: Learner, skill: SkillSpec, planted_at: datetime | None) -> datetime | None:
+    ids = [c.id for c in skill.concepts]
+    served = session.scalar(
+        select(ServedItem.served_at)
+        .where(ServedItem.learner_id == learner.id, ServedItem.concept_id.in_(ids))
+        .order_by(ServedItem.served_at.desc())
+        .limit(1)
+    )
+    times = [t for t in (served, planted_at) if t is not None]
+    return max(times) if times else None
 
 
 def garden(session: Session, learner: Learner, now: datetime) -> dict[str, Any]:
     beds = session.scalars(select(Bed).where(Bed.learner_id == learner.id).order_by(Bed.planted_at)).all()
     plots = [skill_plot(session, learner, SKILLS[b.skill_id], now) for b in beds if b.skill_id in SKILLS]
+    # Calm check list: a skill left behind for two weeks while the learner kept going elsewhere is offered
+    # once as an away skill, not check by check. A learner back from a break with everything is not "away"
+    # from any one skill: they get their checks, capped.
+    away: list[dict[str, Any]] = []
+    in_use = []
+    used = [p["last_used_at"] for p in plots if p["last_used_at"] is not None]
+    latest = max(used) if used else None
+    for p in plots:
+        due_here = [c for c in p["concepts"] if c["due"]]
+        last = p["last_used_at"]
+        if due_here and last is not None and latest is not None and latest - last >= AWAY_AFTER:
+            first = min(due_here, key=lambda c: c["recall"])
+            away.append(
+                {
+                    "skill_id": p["skill"]["id"],
+                    "title": p["skill"]["title"],
+                    "days_away": int(_days(now - last)),
+                    "due_count": len(due_here),
+                    # Recall on the away row opens this one check.
+                    "concept_id": first["id"],
+                    "concept_title": first["title"],
+                    "remove_needs_confirm": p["remove_needs_confirm"],
+                }
+            )
+        else:
+            in_use.append(p)
     due = [
         {
             "skill_id": p["skill"]["id"],
@@ -334,16 +402,20 @@ def garden(session: Session, learner: Learner, now: datetime) -> dict[str, Any]:
             "recall": c["recall"],
             "due_at": c["memory"]["due_at"],
         }
-        for p in plots
+        for p in in_use
         for c in p["concepts"]
         if c["due"]
     ]
+    # Most at risk of being forgotten first, then at most DUE_LIMIT; the rest are counted, never listed.
     due.sort(key=lambda d: d["recall"])
+    away.sort(key=lambda a: a["days_away"])
     return {
         "now": now,
         "learner": {"id": learner.id, "name": learner.name, "timezone": learner.timezone},
         "beds": plots,
-        "due": due,
+        "due": due[:DUE_LIMIT],
+        "waiting": max(0, len(due) - DUE_LIMIT),
+        "away": away,
         "catalog": [
             {
                 "id": s.id,
@@ -609,8 +681,11 @@ def start_check(
         raise Conflict(
             "A check counts only a day or more after you last practised or saw the answer.", "too-soon"
         )
-    # Choosing Recall answers the nudge: a paused or removed concept comes back.
+    # Choosing Recall answers the nudge: a paused or removed concept, and its skill, come back.
     memory.paused_until = memory.removed_at = None
+    bed = session.scalar(select(Bed).where(Bed.learner_id == learner.id, Bed.skill_id == found[0].id))
+    if bed is not None:
+        bed.paused_until = bed.removed_at = None
     if open_check is not None:
         return _view(session, open_check)
     found_slip = _last_slips(session, {concept_id: _attempts(session, learner, concept_id)}).get(concept_id)
@@ -628,8 +703,25 @@ def _attempts(session: Session, learner: Learner, concept_id: str) -> list[Attem
     )
 
 
+def _pause_until(current: datetime | None, length: str, now: datetime) -> datetime:
+    """A pause of the chosen length from now. Pressing the same choice again keeps the pause it started."""
+    span = PAUSE_LENGTHS.get(length)
+    if span is None:
+        raise LoopError("Choose a week or a month.", "bad-length")
+    if current is not None and span - SAME_PAUSE < current - now <= span:
+        return current
+    return now + span
+
+
 def answer_nudge(
-    session: Session, learner: Learner, concept_id: str, action: str, now: datetime, *, confirm: bool = False
+    session: Session,
+    learner: Learner,
+    concept_id: str,
+    action: str,
+    now: datetime,
+    *,
+    confirm: bool = False,
+    length: str = "week",
 ) -> dict[str, Any]:
     """Pause, remove or bring back a concept's recall nudges. Recall itself is `start_check`.
 
@@ -644,7 +736,7 @@ def answer_nudge(
     if memory is None:
         raise Conflict("Solve this concept once before it can be recalled.", "not-started")
     if action == "pause":
-        memory.paused_until, memory.removed_at = now + PAUSE, None
+        memory.paused_until, memory.removed_at = _pause_until(memory.paused_until, length, now), None
     elif action == "remove":
         if memory.checks < SAFE_REMOVE_CHECKS and not confirm:
             so_far = (
@@ -660,6 +752,49 @@ def answer_nudge(
         memory.removed_at, memory.paused_until = now, None
     elif action == "resume":
         memory.paused_until = memory.removed_at = None
+    else:
+        raise LoopError("Choose pause, remove or resume.", "bad-action")
+    session.flush()
+    return skill_plot(session, learner, skill, now)
+
+
+def answer_skill_nudge(
+    session: Session,
+    learner: Learner,
+    skill_id: str,
+    action: str,
+    now: datetime,
+    *,
+    confirm: bool = False,
+    length: str = "week",
+) -> dict[str, Any]:
+    """Pause, remove or bring back a whole skill (design-system "Calm check list", 2026-12-23).
+
+    Like a concept's nudge, nothing touches evidence, the FSRS schedule or a concept's own choice: while
+    the skill rests none of its concepts is due, and bringing it back shows its true state.
+    """
+    skill = SKILLS.get(skill_id)
+    if skill is None or not skill.available:
+        raise NotFound("No such skill.", "skill-not-found")
+    bed = session.scalar(select(Bed).where(Bed.learner_id == learner.id, Bed.skill_id == skill_id))
+    if bed is None:
+        raise Conflict("Plant this skill before you pause or remove it.", "not-planted")
+    if action == "pause":
+        bed.paused_until, bed.removed_at = _pause_until(bed.paused_until, length, now), None
+    elif action == "remove":
+        if bed.removed_at is None and not confirm:
+            states = concept_states(session, learner, skill, bed.planted_at)
+            if any(s.memory is not None and s.memory.checks < SAFE_REMOVE_CHECKS for s in states):
+                raise Conflict(
+                    "Some of this skill hasn't been recalled after a break more than once. People who drop "
+                    "a skill this early tend to remember it less well later. Remove it anyway?",
+                    "confirm-remove",
+                )
+        if bed.removed_at is None:
+            bed.removed_at = now
+        bed.paused_until = None
+    elif action == "resume":
+        bed.paused_until = bed.removed_at = None
     else:
         raise LoopError("Choose pause, remove or resume.", "bad-action")
     session.flush()

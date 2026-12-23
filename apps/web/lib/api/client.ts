@@ -1,6 +1,6 @@
 /** Thin fetch wrapper. Requests go to /api, which Next rewrites to the API server. */
 import { normalizeGarden } from "./garden";
-import type { ApiGarden, ApiPlot, NudgeAction } from "./types";
+import type { ApiGarden, ApiPlot, NudgeAction, PauseLength } from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -52,8 +52,14 @@ export const api = {
   plot: (lid: string, skillId: string) => call<ApiPlot>(`/learners/${lid}/skills/${skillId}`),
   /** Answer a recall nudge. Remove of a concept held fewer than two checks fails with code "confirm-remove"
    * and the warning to show, until it is sent again with `confirm`. */
-  nudge: (lid: string, conceptId: string, action: NudgeAction, confirm = false) =>
-    call<ApiPlot>(`/learners/${lid}/concepts/${conceptId}/nudge`, { method: "POST", body: { action, confirm } }),
+  nudge: (lid: string, conceptId: string, action: NudgeAction, confirm = false, length: PauseLength = "week") =>
+    call<ApiPlot>(`/learners/${lid}/concepts/${conceptId}/nudge`, {
+      method: "POST",
+      body: { action, confirm, length },
+    }),
+  /** The same choice for a whole skill: pause it, take it out of recall, or bring it back. */
+  skillNudge: (lid: string, skillId: string, action: NudgeAction, confirm = false, length: PauseLength = "week") =>
+    call<ApiPlot>(`/learners/${lid}/skills/${skillId}/nudge`, { method: "POST", body: { action, confirm, length } }),
   advanceClock: (lid: string, days: number) =>
     call<{ offset_days: number; now: string }>(`/learners/${lid}/clock`, { method: "POST", body: { days } }),
 };

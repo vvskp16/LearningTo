@@ -21,14 +21,18 @@ export const STATES = {
     {
       name: "recall-remove-warning",
       seeds: ["growing", "lapsed"],
-      steps: [{ css: '[aria-labelledby="today-h"] li:first-child button:has-text("Remove")', wait: 600 }],
+      steps: [{ css: '[aria-labelledby="today-h"] ul:first-of-type > li:first-child button:has-text("Remove")', wait: 600 }],
     },
     {
       name: "recall-paused",
       mutates: true,
       seeds: ["growing", "lapsed"],
             // The last row, so Note values (first for the growing learner) is still due on the skill page's capture.
-      steps: [{ css: '[aria-labelledby="today-h"] li:last-child button:has-text("Pause")', wait: 800 }],
+      // Pause asks how long first (design-system "Calm check list"); the first ul holds the checks, not away rows.
+      steps: [
+        { css: '[aria-labelledby="today-h"] ul:first-of-type > li:last-child button:has-text("Pause")', wait: 300 },
+        { css: '[aria-labelledby="today-h"] ul:first-of-type > li:last-child button:has-text("a week")', wait: 800 },
+      ],
     },
   ],
   // The conversation. Every state here records something for the learner (a served problem, a hint, a message).

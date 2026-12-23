@@ -57,6 +57,8 @@ export interface ApiSlip {
 }
 
 export type NudgeAction = "pause" | "remove" | "resume";
+/** How long Pause lasts, for a concept or a whole skill. */
+export type PauseLength = "week" | "month";
 
 /** A part of a skill's bed: concepts that belong together. */
 export interface ApiArea {
@@ -76,6 +78,25 @@ export interface ApiPlot {
   edges: { from: string; to: string }[];
   due_count: number;
   suggested: string | null;
+  /** The learner paused the whole skill until this time: none of its concepts is due until then. */
+  paused_until?: string | null;
+  /** The learner took the whole skill out of recall. Progress is kept. */
+  removed?: boolean;
+  /** Removing the skill asks first while any started concept has held fewer than two checks. */
+  remove_needs_confirm?: boolean;
+  /** The last time the learner planted, opened or answered anything in this skill. */
+  last_used_at?: string | null;
+}
+
+/** A skill the learner has been away from, with checks ready. Recall opens `concept_id`'s check. */
+export interface ApiAway {
+  skill_id: string;
+  title: string;
+  days_away: number;
+  due_count: number;
+  concept_id: string;
+  concept_title: string;
+  remove_needs_confirm: boolean;
 }
 
 export interface ApiDue {
@@ -105,7 +126,12 @@ export interface ApiGarden {
   now: string;
   learner: { id: string; name: string; timezone: string };
   beds: ApiPlot[];
+  /** The checks offered now: at most three, most at risk first (design-system "Calm check list"). */
   due: ApiDue[];
+  /** Checks ready beyond those offered: counted, never listed. */
+  waiting: number;
+  /** Skills not used for two weeks with checks ready, each offered once instead of check by check. */
+  away: ApiAway[];
   catalog: ApiCatalogSkill[];
   desired_retention: number;
   time_travel: boolean;
