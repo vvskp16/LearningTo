@@ -78,10 +78,9 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
       ))}
     </div>
   ) : (
-    // Mid-way, next steps are one row of small chips above the input, as in the chat apps; what acts on this
-    // problem comes first, and places to go sit apart after it (founder's report, 2026-12-23).
-    // When places are offered the learner asked to go somewhere, so they come first and the asked-for one is in
-    // view; this problem's moves follow after the hairline (review M1, 2026-12-23).
+    // Mid-way, next steps are one row of small chips above the input, as in the chat apps (founder's report,
+    // 2026-12-23). One order (review M1, N11): places to go, when offered, come first, since the learner asked to
+    // go somewhere, so the asked-for one is in view; this problem's moves follow after the hairline.
     <div ref={row} className="coach-chips">
       {places.length > 0 && <div role="group" aria-label="Go to" className="coach-chip-group">{places.map(chip)}</div>}
       {here.length > 0 && (

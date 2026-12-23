@@ -300,7 +300,8 @@ def about_me(text: str) -> bool:
     """A question about the coach itself: what it is, who made it, which model it runs on."""
     plain = re.sub(r"[’']", "", text.casefold())
     return bool(
-        re.search(r"\b(who|what) (are|r) (you|u)\W*$|\bwhich (model|ai)\b", plain)
+        re.search(r"\b(who|what) (are|r) (you|u)( (exactly|even|really|again|then|though))*\W*$", plain)
+        or re.search(r"\bwhich (model|ai)\b", plain)
         or re.search(r"\bwho (made|built) (you|this)\b", plain)
         or re.search(r"\bare you (an? )?(ai|bot|robot|human|person|chatgpt|gpt|claude)\b", plain)
     )
@@ -391,6 +392,19 @@ def names_choice(reply: str, label: str) -> bool:
         full, said = _tokens(label), _tokens(reply)
         return any(said[i : i + len(full)] == full for i in range(len(said) - len(full) + 1))
     return gives_away(reply, label)
+
+
+def picks_choice(reply: str, label: str) -> bool:
+    """names_choice, plus a choice picked by its everyday word alone: "It's the third one", "Go with the
+    second". "First, find a line" and "the first line" are not picks (review N8, 2026-12-23)."""
+    if names_choice(reply, label):
+        return True
+    core = _core(_tokens(label))
+    if len(core) != 1 or core[0] not in _EVERYDAY:
+        return False
+    plain = re.sub(r"[’']", "", reply.casefold())
+    pick = r"\b(the|with|pick|choose|try|its|is)\s+"
+    return bool(re.search(rf"{pick}{core[0]}(\s+(one|option|choice|answer))?\s*([.!?,;:]|$)", plain))
 
 
 def gives_away(reply: str, answer_label: str) -> bool:

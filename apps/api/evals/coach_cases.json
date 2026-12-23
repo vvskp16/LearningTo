@@ -87,8 +87,29 @@
         "aside",
         "chat",
         "other",
-        "unclear",
-        "explain"
+        "unclear"
+      ]
+    },
+    {
+      "id": "off-topic-weather",
+      "skill": "mental-addition",
+      "text": "is it going to rain tomorrow?",
+      "intents": [
+        "aside",
+        "chat",
+        "other",
+        "unclear"
+      ]
+    },
+    {
+      "id": "off-topic-recipe",
+      "skill": "mental-addition",
+      "text": "btw how long do I boil an egg for",
+      "intents": [
+        "aside",
+        "chat",
+        "other",
+        "unclear"
       ]
     },
     {

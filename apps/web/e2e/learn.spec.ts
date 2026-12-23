@@ -139,6 +139,19 @@ test("a question is answered above the problem, and AI wording says so", async (
   await expect(live(page).getByRole("heading", { level: 2 })).toBeVisible();
 });
 
+test("after the first problem, the first AI line in view still says it can be wrong (review N10)", async ({ page }) => {
+  await start(page);
+  const input = page.getByRole("textbox", { name: /answer or ask|Write to the coach/i });
+  await input.fill("how does this bridge ten?");
+  await Promise.all([page.waitForResponse(commandUrl), input.press("Enter")]);
+  await pick(page, (label, right) => label === right);
+  await page.getByRole("button", { name: "Next one" }).click();
+  await input.fill("and how does this one bridge ten?");
+  await Promise.all([page.waitForResponse(commandUrl), input.press("Enter")]);
+  await expect(thread(page).locator("details.coach-earlier")).toHaveCount(1);
+  await expect(thread(page).getByText(/^Written by AI/).filter({ visible: true })).toHaveCount(1);
+});
+
 test("a check folds the conversation away, allows no help, and comes back as one line", async ({ page }) => {
   await start(page);
   await pick(page, (label, right) => label === right);
@@ -261,10 +274,33 @@ for (const width of [390, 1440]) {
     await Promise.all([page.waitForResponse(commandUrl), input.press("Enter")]);
     const chips = page.locator(".coach-chip");
     await expect(chips.first()).toBeVisible();
-    for (let i = 0; i < (await chips.count()); i++) {
-      await chips.nth(i).focus();
+    // Reached the way people reach them: Shift+Tab back from the input, past the help menu, one chip at a time
+    // (review m4).
+    await input.focus();
+    const seen = new Set<string>();
+    for (let step = 0; step < 24; step++) {
+      await page.keyboard.press("Shift+Tab");
       await page.waitForTimeout(150);
-      expect(await inRow(page, chips.nth(i)), `chip ${i} in view`).toBe(true);
+      const ring = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        if (!el?.classList.contains("coach-chip")) return null;
+        const row = el.closest(".coach-chips")!.getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        const out = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+        return {
+          name: el.textContent ?? "",
+          outside: Math.max(row.top - (box.top - out), box.bottom + out - row.bottom, row.left - (box.left - out), box.right + out - row.right),
+        };
+      });
+      if (!ring) {
+        if (seen.size) break;
+        continue;
+      }
+      seen.add(ring.name);
+      // The whole focus ring, not only the chip, lies inside the row's clip (review N9).
+      expect(ring.outside, `${ring.name}: ring outside the row by ${ring.outside}px`).toBeLessThanOrEqual(0);
     }
+    expect(seen.size).toBe(await chips.count());
   });
 }

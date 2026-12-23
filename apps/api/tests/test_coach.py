@@ -892,3 +892,43 @@ def test_a_back_chip_and_its_skill_are_not_offered_twice_and_waiting_topics_are_
     assert not any(m["command"].get("skillId") == "mental-addition" for m in places), places
     assert places[0]["label"].startswith("Back to"), places
     assert any("once you've solved" in s for s in _coach_said(snap, 0)), snap["turns"][-2:]
+
+
+
+# Review breaker-chat-1, second follow-up (1f20696): N6, N8.
+@pytest.mark.parametrize(
+    "text, starts",
+    [
+        ("what are you exactly?", "I'm LearningTo's practice coach"),
+        ("who are you even", "I'm LearningTo's practice coach"),
+        ("no thanks", "Okay"),
+        ("no thank you", "Okay"),
+    ],
+)
+def test_without_a_model_near_variants_of_small_talk_get_a_reply(client, learner, talk, text, starts):
+    """N6: "what are you exactly?" got the lesson line and "no thanks" the command list."""
+    mark = talk["turns"][-1]["id"]
+    snap = send(client, learner, "say", text=text)
+    assert _coach_said(snap, mark)[-1].startswith(starts)
+
+
+@pytest.mark.parametrize(
+    "reply, label, named",
+    [
+        ("It's the third one.", "Third note", True),
+        ("Go with the second.", "Second note", True),
+        ("First, find a line you know, then count up.", "First note", False),
+        ("Count from the first line at the bottom.", "First note", False),
+        ("It's the first note.", "First note", True),
+    ],
+)
+def test_ordinal_choices_are_caught_when_picked_but_not_in_ordinary_words(reply, label, named):
+    """N8: "the third one" slipped through, while every "first" cost a rewrite."""
+    assert coach_words.picks_choice(reply, label) is named
+
+
+def test_the_model_rewrite_uses_the_same_choice_check():
+    """N8 (b): a reply starting "First," on a First note problem needs no second model call."""
+    import inspect
+
+    assert "picks_choice" in inspect.getsource(coach_model.read)
