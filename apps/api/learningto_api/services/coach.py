@@ -42,6 +42,8 @@ SHOWN, STARTED, ALONE = 0, 1, 2
 CLEAN_TO_FADE = 2
 MISSES_TO_ADD = 2
 ENOUGH_ALONE = 2
+# The checks left in a run the learner started, kept with the coach's support state (review F1).
+RUN = "_run"
 HINT_LABELS = ("Give me a hint", "Walk me through it", "Show me the answer")
 GREETING = "What would you like to be able to do?"
 
@@ -315,11 +317,12 @@ class Talk:
             ]
             return
         due, new = garden["due"], self._suggest(garden)
+        self.row.support = {k: v for k, v in self.row.support.items() if k != RUN}
         if due:
+            waiting = f" {garden['waiting']} more can wait." if garden["waiting"] else ""
             self.tell(
-                "One check is ready: one question, no help."
-                if len(due) == 1
-                else f"{len(due)} checks are ready: one question each, no help."
+                ("One check is ready: one question, no help." if len(due) == 1
+                 else f"{len(due)} checks are ready: one question each, no help.") + waiting
             )
             names = [c["title"] for c in due]
             start = "Start the check" if len(due) == 1 else f"Start {len(due)} checks"
@@ -335,7 +338,13 @@ class Talk:
                 "Nothing is waiting for you today. You can practise something you know, or come back for"
                 " the next check."
             )
-            known = [c["id"] for b in garden["beds"] for c in b["concepts"]][:3]
+            known = [
+                c["id"]
+                for b in garden["beds"]
+                if not b["paused_until"] and not b["removed"]
+                for c in b["concepts"]
+                if c["memory"]
+            ][:3]
             self.row.moves = [
                 _move(self.title(c), "go", detail=find_concept(c)[1].summary, conceptId=c) for c in known
             ]
@@ -344,7 +353,11 @@ class Talk:
         """What to practise next: a concept whose last check missed, else the next one not started."""
         garden = garden or loop.garden(self.session, self.learner, self.now)
         concepts = [
-            c for bed in garden["beds"] for c in bed["concepts"] if c["id"] != self.row.concept_id
+            c
+            for bed in garden["beds"]
+            if not bed["paused_until"] and not bed["removed"]  # a resting skill leads nowhere
+            for c in bed["concepts"]
+            if c["id"] != self.row.concept_id
         ]
         for c in concepts:
             last = c["attempts"][-1] if c["attempts"] else None
@@ -547,6 +560,15 @@ class Talk:
         served = self.active()
         if served is not None and served.purpose == "check":
             return
+        # A run asks the checks that were offered when it started and then ends, so "Start 3 checks" means
+        # three, however many more are due behind them (review F1).
+        run = list(self.row.support.get(RUN, []))
+        if concept_id is None:
+            if not run:
+                run = [d["concept_id"] for d in loop.garden(self.session, self.learner, self.now)["due"]]
+            concept_id = run[0] if run else None
+        run = [c for c in run if c != concept_id]
+        self.row.support = {**self.row.support, RUN: run}
         try:
             view = loop.start_check(self.session, self.learner, concept_id, self.now)
         except loop.Conflict as exc:
@@ -694,7 +716,9 @@ class Talk:
         # What to do next starts from the record again, which now includes this check.
         self.row.support = {k: v for k, v in self.row.support.items() if k != self.row.concept_id}
         garden = loop.garden(self.session, self.learner, self.now)
-        more = garden["due"]
+        due = {c["id"] for bed in garden["beds"] for c in bed["concepts"] if c["due"]}
+        more = [c for c in self.row.support.get(RUN, []) if c in due]
+        self.row.support = {**self.row.support, RUN: more}
         if correct:
             self.tell(f"You still had {self.title()}, with no help and no reminder.")
         else:

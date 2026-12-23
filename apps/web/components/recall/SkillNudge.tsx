@@ -17,7 +17,7 @@ export type SkillDone = { plot: ApiPlot; action: NudgeAction; message: string };
 
 /** The warning before removing a skill some of which has held fewer than two checks (the API asks the same). */
 export const SKILL_REMOVE_WARNING =
-  "Some of this skill hasn't been recalled after a break more than once. People who drop a skill this early tend to remember it less well later. Remove it anyway?";
+  "You've recalled this skill only once or not yet after a break. People who drop a skill this early tend to remember it less well later. Remove it anyway?";
 
 /**
  * Pause or Remove for one skill, with the length choice and the remove warning in place. `recall` adds a

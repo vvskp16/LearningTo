@@ -40,6 +40,19 @@ SCENARIOS: dict[str, dict] = {
             ("add-two-digit-numbers", 40, "alone"),
         ],
     },
+    # Day 30 (calm check list, 2026-12-23): Mental addition tried once and left 25 days ago, Read sheet music
+    # in use with five checks ready, so Home offers three, counts two and shows one away row.
+    "day30": {
+        "plant": ["mental-addition", "read-sheet-music"],
+        "history": [
+            ("add-two-digit-numbers", 25, "alone"),
+            ("lines-spaces", 5, "alone"),
+            ("treble-notes", 5, "alone"),
+            ("bass-notes", 5, "alone"),
+            ("ledger-lines", 5, "alone"),
+            ("note-values", 5, "alone"),
+        ],
+    },
     # A returning learner after two months away: everything due, most plants wilting.
     "lapsed": {
         "plant": ["read-sheet-music"],
@@ -113,7 +126,15 @@ def main() -> None:
         Path(args.ids).parent.mkdir(parents=True, exist_ok=True)
         Path(args.ids).write_text(json.dumps(ids, indent=2))
         print(f"seeded {', '.join(ids)} -> {args.ids}", flush=True)
-        uvicorn.run("learningto_api.main:app", host="127.0.0.1", port=args.port)
+        from learningto_api.main import app
+
+        @app.post("/test/seed/{name}")
+        def fresh(name: str) -> dict[str, str]:
+            """A new learner in a named scenario, for a break journey that changes what it is given."""
+            with next(db.get_session()) as session:
+                return {"id": seed(session, loop, Learner, SCENARIOS[name], datetime.now(UTC))}
+
+        uvicorn.run(app, host="127.0.0.1", port=args.port)
 
 
 if __name__ == "__main__":

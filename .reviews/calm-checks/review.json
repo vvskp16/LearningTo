@@ -1,0 +1,206 @@
+{
+  "reviewer": {
+    "id": "breaker-calm-1",
+    "role": "breaker"
+  },
+  "revision": "12a604291d982f6a71b953864f607a4f75ded241",
+  "walkthrough": {
+    "status": "failed",
+    "evidence": "Watched break/calm-checks-1440.webm (0-13.5 s) and break/calm-checks-390.webm (0-9.6 s) as 4 fps contact sheets, then 10-20 fps crops around each step; glanced at pages-1440/390 (new learner only, nothing calm-check related). The recorded journey uses a fresh learner with ONE check (Two-digit addition), so it never shows the day-30 state: no cap of 3, no 'N more can wait', no away row, no run of checks, no coach opening, no slow network. What it does show works: Pause asks a week or a month in place (1440 2.6 s), the status line replaces itself across Pause/Undo/Pause/Undo (2.6-4.7 s), dates are in words (Wed 27 Jan for a month, Mon 4 Jan for a week), reload keeps one row (5.3 s), page change Home to skill page fades (6.6 s blank frame then fade-in), the remove warning opens with Keep it stronger than Remove anyway (8.9 s). Seen on video: the skill page says the pause twice (F2). To aim at what the video cannot show I read the diff and ran the branch's API: a 'Start 3 checks' run keeps going through every due check with a count that grows (F1, Blocker), a paused or removed skill still drives the coach (F3), Recall on the away row reshapes Home and the run count (F4), the skill page's start button is uncapped and opens another skill's check (F5), a learner back from a break loses a promised check to a new away row (F6). Ran tests/test_calm_checks.py locally: 15 passed; CI run 51308674422 at this head: API, web unit, browser tests and screenshots green, only the records job red (no review yet). Krug: obvious first action yes on Home (one primary 'Start 1 check'); scanning fine at one row, unproven at 3 rows plus an away row; recovery good (Undo, Keep it, Bring it back) but undermined by F2's two controls for one state; familiar patterns: the run that says '1 of 3' then '1 of 4' breaks the progress convention Duolingo/Anki learners rely on (F1)."
+  },
+  "live": {
+    "source": "ci-recording",
+    "evidence": "ui-shots/pr-31 at 12a6042 (commit message names 12a604291d982f6a71b953864f607a4f75ded241): break/calm-checks-1440.webm 0-13.5 s (recorded 1280x800), break/calm-checks-390.webm 0-9.6 s, break/pages-1440.webm 0-5.8 s, break/pages-390.webm; frames .ui-shots/frames/cc1440-sheet-*.png, cc1440-pause-01.png (2.2-3.6 s at 10 fps), cc1440-nav-01.png (6.45-6.95 s at 20 fps), cc1440-skill-01.png (7.6-9.8 s at 10 fps), cc1440-full-8.1.png, cc390-sheet-*.png. Traces not downloaded. Day-30 behaviour beyond the video judged from API probe run outside the repo (/tmp/probe/test_probe.py, against the branch's FastAPI app with the repo's own test fixtures) and is marked as such."
+  },
+  "behaviours": [
+    {
+      "id": "C1",
+      "status": "failed",
+      "evidence": "garden.due capped at 3, waiting counts the rest, away listed once (tests/test_calm_checks.py 15 passed locally; probe: day-30 garden due [lines-spaces, treble-notes, bass-notes], waiting 2, away [mental-addition]). Fails on what counts as 'used': _last_used takes ServedItem.served_at, so merely opening a check moves a skill out of away and can push another into it, changing due/waiting/away mid-run (F4, F6)."
+    },
+    {
+      "id": "C2",
+      "status": "failed",
+      "evidence": "While resting, no concept is in garden.due or a check run (probe: POST /checks with no concept answers nothing-due when the only in-use skill is paused). But the coach's opening still starts a problem in a paused or removed skill: after removing Read sheet music the opening is \"Let's work on treble clef notes\" with a problem open; after pausing it a month it opens lines-spaces (F3). Evidence and FSRS untouched (test_calm_checks)."
+    },
+    {
+      "id": "C3",
+      "status": "passed",
+      "evidence": "Concept pause takes week or month and defaults to week (test_a_concept_pause_can_last_a_month; recall.spec.ts kept working in CI). Probe: starting a check on a concept of a paused skill returns 201 and clears the skill's paused_until while the other concept's own month pause stays (concept0 still not due). Note C3's own rule makes Recall from a skill page bring the whole skill back; that is as planned."
+    },
+    {
+      "id": "C4",
+      "status": "blocked",
+      "evidence": "Only the one-check state is on video: one row with Recall, Pause, Remove, Pause asking a week or a month (1440 2.6 s, 390 at 2.4 s step), no can-wait line because 0 wait. The cap, '2 more can wait.' and the away row with a quiet Recall are asserted by e2e/calm-checks.spec.ts lines 37-53 (green in CI run 51308674422) but appear in no recording, so not judged live. Brief stale-row flash after Pause (F9)."
+    },
+    {
+      "id": "C5",
+      "status": "failed",
+      "evidence": "Skill page offers Pause skill / Remove skill (1440 6.75 s), Pause asks a length (7.9 s), Undo restores (8.5 s), Remove warns and Keep it closes (8.9-9.5 s). But right after pausing, the header says it twice: 'This skill is paused until Wed 27 Jan: no checks will ask about it. Bring it back' and 'Mental addition is paused until Wed 27 Jan. Undo' (1440 7.9-8.5 s, 390 7.0-7.3 s, frame cc1440-full-8.1.png) (F2). Bring it back, Remove anyway, Back and slow network not recorded."
+    },
+    {
+      "id": "C6",
+      "status": "blocked",
+      "evidence": "Ran alembic upgrade head, downgrade -1, upgrade head on a fresh SQLite file: 0007->0008->0007->0008 clean, beds gains paused_until and removed_at. Postgres not run here and no CI job runs migrations (grep of .github/workflows finds no alembic) (F13). Production waits for the founder per the plan."
+    },
+    {
+      "id": "A1",
+      "status": "blocked",
+      "evidence": "Not recorded: the break journey's learner has one check and one skill. e2e calm-checks.spec.ts asserts 'Start 3 checks', 4 Recall links (3 rows plus away), '2 more can wait.', 'Away 2x days · 1 check ready', quiet Recall, and repeat after reload (green in CI), and the API probe matches. The 12-ready variant, 390 width, Back/Forward and slow-network stress are in neither test nor video. Away rows have no cap for 3+ skills (F11)."
+    },
+    {
+      "id": "A2",
+      "status": "failed",
+      "evidence": "Probe of the run CheckRun.tsx drives: day-30 learner with 5 ready asks 5 checks; with 12 ready one run asks 12, and 'Next check · N left' reads 3,3,3,3,3,3,3,3,3,2,1 because refresh() recounts the refilled capped list; the position reads '1 of 3' before the answer and '1 of 4' after it. The coach run does the same ('Next check, 3 left' after checks 1 and 2, then 5 in all). (F1)"
+    },
+    {
+      "id": "A3",
+      "status": "failed",
+      "evidence": "Probe of the coach opening for the day-30 learner: '3 checks are ready: one question each, no help.' with 'Start 3 checks' naming Lines and spaces, Treble clef notes and Bass clef notes, Mental addition not named (good), but nothing counts the 2 that can wait (F8). Pressing it runs past the 3 named (F1). Not on video at either width."
+    },
+    {
+      "id": "A4",
+      "status": "failed",
+      "evidence": "Pause asks a week or a month before anything changes (1440 2.6 s for a concept, 7.9 s for the skill; 390 6.6 s); a month gives 'paused until Wed 27 Jan' and the row leaves; the skill page shows Bring it back (8.1 s). Fails: the pause is said twice on the skill page (F2), and the coach opening still starts a problem in the paused skill (F3). The away-row Pause on Home, double-click and slow network are not recorded."
+    },
+    {
+      "id": "A5",
+      "status": "failed",
+      "evidence": "Remove skill opens a warning with Keep it as the stronger, bordered button and Remove anyway quiet (1440 8.9-9.3 s, 390 7.6-8.1 s); Keep it closes it. Remove anyway is not recorded; API test shows it removes and keeps attempts. After removal the coach steers straight back into the removed skill (F3). Copy does not match the scenario for a skill never recalled (F10)."
+    },
+    {
+      "id": "A6",
+      "status": "blocked",
+      "evidence": "Undo on Home puts the row back and removes the line (1440 3.4 s and 4.7 s); Undo on the skill page restores Pause skill / Remove skill (8.5 s). 'Bring it back' on a skill page, the away row returning after Undo, and the toggle-five-times, double-click and slow-network stress are not recorded. API: resume keeps concept pauses (test_bring_a_skill_back_and_its_concept_pauses_stay)."
+    },
+    {
+      "id": "A7",
+      "status": "blocked",
+      "evidence": "Home part passes on video: concept Pause asks a length, a month says 'paused until Wed 27 Jan', a week 'paused until Mon 4 Jan', Undo twice leaves one line (1440 2.6-4.7 s, 390 2.4-3.9 s), and Home's Next checks dates it from the end of the pause ('Next Monday, Mon 4 Jan', 1440 4.25 s). The skill page's 'paused until ... Bring it back' for one concept, double-click and slow network are not recorded."
+    },
+    {
+      "id": "A8",
+      "status": "failed",
+      "evidence": "Probe: as soon as the away row's Recall opens the check, Mental addition stops being away, so Back to Home shows Two-digit addition as the first check row, the away row gone and '3 more can wait.'; CheckRun shows 'Check 1 of 3' for a single Recall and after the answer offers 'Next check · 3 left'. Not on video. (F4)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "title": "'Start 3 checks' never stops at 3: the run goes through every due check and its count grows",
+      "steps": "Day-30 learner with 12 Read sheet music checks ready (or 5). On Home press 'Start 3 checks'; answer each check and press 'Next check' each time it is offered. Same from /learn: 'Start 3 checks', answer, 'Next check, N left'.",
+      "learner_sees": "'Check 1 of 3', then after answering '1 of 4' and 'Next check · 3 left'; the button still says '3 left' after the 3rd, 6th and 9th check, and the run ends after all 12. The day-30 'list of 12 things due' comes back as a run of 12, with a counter that lies about progress.",
+      "evidence": "API probe run outside the repo (/tmp/probe/test_probe.py, against the branch's FastAPI app with the repo's own test fixtures): with 12 ready one run asked 12 checks, 'left' after each answer 3,3,3,3,3,3,3,3,3,2,1,0; with 5 ready the coach offered 'Next check, 3 left' after checks 1 and 2 and asked 5. Cause: CheckRun.tsx refresh() sets remaining from garden.due, which the API refills to 3 after each answer; coach.py _after_check uses garden['due'] the same way. Not in any recording (the journey has one check).",
+      "guard": "Acceptance A2 as a break journey in scripts/ui-journeys.mjs (day-30 learner with 5 and 12 ready: press Start 3 checks, answer 3, assert the run ends and Home shows the rest); an API test in apps/api/tests/test_calm_checks.py that a run started from 'Start N' ends after N; a rule in apps/web/e2e/sequences.spec.ts that a run's total never increases."
+    },
+    {
+      "id": "F2",
+      "severity": "major",
+      "title": "The skill page says the pause twice, with two different controls to undo it",
+      "steps": "Open a skill page, press Pause skill, choose a month.",
+      "learner_sees": "'This skill is paused until Wed 27 Jan: no checks will ask about it. Bring it back' and right under it 'Mental addition is paused until Wed 27 Jan. Undo'. Remove skill would show 'This skill is out of recall... Your progress is kept.' over 'X is out of recall. Your progress is kept.' the same way (SkillBed.tsx renders SkillResting and the skillSaid status together).",
+      "evidence": "calm-checks-1440.webm 7.9-8.5 s (frame .ui-shots/frames/cc1440-full-8.1.png), calm-checks-390.webm 7.0-7.3 s; SkillBed.tsx lines 80-129.",
+      "guard": "In apps/web/e2e/calm-checks.spec.ts after a skill pause and after a skill remove, assert exactly one element in the skill header matching /paused until|out of recall/; add the same 'said once' rule to apps/web/e2e/sequences.spec.ts."
+    },
+    {
+      "id": "F3",
+      "severity": "major",
+      "title": "A paused or removed skill still drives the coach and Home's 'Up next'",
+      "steps": "(a) Plant both skills, solve one concept each, Remove skill on Read sheet music (Remove anyway), open /learn. (b) Day-30 learner misses a Read sheet music check, pauses the skill for a month, opens /learn.",
+      "learner_sees": "(a) The opening is \"Let's work on treble clef notes\" with a treble-clef problem already open, in the skill they just removed; Home's Today card says 'Up next: Treble clef notes'. (b) The opening starts a Lines and spaces problem in the paused skill.",
+      "evidence": "API probe run outside the repo (/tmp/probe/test_probe.py, against the branch's FastAPI app with the repo's own test fixtures): (a) opening turns ('text', \"Let's work on treble clef notes...\"), problem open treble-notes, bed read-sheet-music removed True with suggested 'treble-notes'; (b) problem open lines-spaces. Cause: coach.py _suggest and greet's 'known' list and loop.skill_plot's 'suggested' ignore bed_resting; the plan left coach.py untouched (PR 30 owns it).",
+      "guard": "API tests in apps/api/tests/test_calm_checks.py: after a skill pause or remove, the coach opening names and serves no concept of it and the bed's 'suggested' is null; acceptance A4/A5 'out of checks' extended to 'not suggested'."
+    },
+    {
+      "id": "F4",
+      "severity": "major",
+      "title": "Recall on the away row reshapes Home and the run count before the learner answers",
+      "steps": "Day-30 learner on Home: press Recall on the Mental addition away row, then press Back (or answer the check).",
+      "learner_sees": "Back on Home the away row is gone and Two-digit addition is the first of three check rows with '3 more can wait.'; the check they opened from one Recall says 'Check 1 of 3' and after answering offers 'Next check · 3 left'.",
+      "evidence": "API probe run outside the repo (/tmp/probe/test_probe.py, against the branch's FastAPI app with the repo's own test fixtures): Home before ['lines-spaces','treble-notes','bass-notes'] waiting 2 away ['mental-addition']; with the check open ['add-two-digit-numbers','lines-spaces','treble-notes'] waiting 3 away []; position '1 of 3'. Cause: loop._last_used counts ServedItem.served_at, so opening a problem counts as use. Contradicts A8's Back stress ('returns to Home with the away row unchanged').",
+      "guard": "A8 Back and toggle-back stress as steps in scripts/ui-journeys.mjs; an API test that an open, unanswered check does not change garden.away or garden.due."
+    },
+    {
+      "id": "F5",
+      "severity": "major",
+      "title": "The skill page's start button is uncapped and can open another skill's check",
+      "steps": "Day-30 learner: open the Mental addition skill page (an away skill) and press 'Start 1 check'. Then open Read sheet music's page.",
+      "learner_sees": "On Mental addition's page 'Start 1 check' opens a Read sheet music check (Lines and spaces), not Two-digit addition. Read sheet music's page shows 'Start 5 checks' (12 with all ready), the long list the cap was meant to remove.",
+      "evidence": "API probe run outside the repo (/tmp/probe/test_probe.py, against the branch's FastAPI app with the repo's own test fixtures): Mental addition due_count 1, POST /checks with no concept opens lines-spaces; Read sheet music due_count 5. SkillBed.tsx line ~132 links to /check with no concept and labels it from plot.due_count. The recording shows the button (1440 6.75 s) only for a one-skill learner, where the wrong target cannot show.",
+      "guard": "e2e in apps/web/e2e/calm-checks.spec.ts: on an away skill's page the start button opens that skill's concept and its label never exceeds 3; or link to /check?skill=<id>."
+    },
+    {
+      "id": "F6",
+      "severity": "major",
+      "title": "Back from a break, 'Start 2 checks' asks one and the other skill turns into an 'Away 60 days' row",
+      "steps": "Learner with one concept in each skill comes back after 60 days: Home shows 'Start 2 checks'; press it and answer.",
+      "learner_sees": "The run ends after one check; Home now shows Read sheet music as 'Away 60 days · 1 check ready' instead of the second check. The design spec promises a learner back from a break gets their checks, capped, not away rows.",
+      "evidence": "API probe run outside the repo (/tmp/probe/test_probe.py, against the branch's FastAPI app with the repo's own test fixtures): due ['add-two-digit-numbers','lines-spaces']; run asked ['add-two-digit-numbers']; after: due [], away [('read-sheet-music', 60)]. Same cause as F4 (away is measured from the latest served item).",
+      "guard": "API test in apps/api/tests/test_calm_checks.py: after a break with everything due, answering the first check of a run leaves the others in due, not away."
+    },
+    {
+      "id": "F7",
+      "severity": "major",
+      "title": "The recorded journey never reaches the state this pull request is about",
+      "steps": "Read break/report.md and watch calm-checks-*.webm.",
+      "learner_sees": "Nothing a learner sees; a reviewer cannot judge the cap, the can-wait line, the away row, its Pause/Remove/Recall, a run of 3, the coach opening, Bring it back, Remove anyway, Back/Forward or a slow network from any video. report.md says 'Nothing found'.",
+      "evidence": "scripts/ui-journeys.mjs calm-checks journey starts a fresh learner with one Mental addition check (calm-checks-1440.webm 0-2.4 s). A1-A3, A8 and half of A4-A7 are blocked for live evidence.",
+      "guard": "A day-30 seed in scripts/ui-journeys.mjs (Read sheet music 5 ready, Mental addition away 25 days) with steps for A1 to A8 at 390 and 1440, including a 2 s route delay for slow network."
+    },
+    {
+      "id": "F8",
+      "severity": "minor",
+      "title": "The coach's opening does not count the checks that can wait",
+      "steps": "Day-30 learner opens /learn.",
+      "learner_sees": "'3 checks are ready: one question each, no help.' with no word that 2 more can wait, while Home says '2 more can wait.'",
+      "evidence": "API probe run outside the repo (/tmp/probe/test_probe.py, against the branch's FastAPI app with the repo's own test fixtures): opening turns ['3 checks are ready: one question each, no help.'], moves [('Start 3 checks', 'Lines and spaces, Treble clef notes and Bass clef notes'), ('Practise instead', 'Intervals')]. coach.greet ignores garden['waiting'].",
+      "guard": "API test in apps/api/tests/test_calm_checks.py that the opening carries 'N more can wait' when waiting > 0 and no such words when 0."
+    },
+    {
+      "id": "F9",
+      "severity": "minor",
+      "title": "After choosing a pause length the paused row flashes back with Pause and Remove beside the 'paused until' line",
+      "steps": "Home with one check: Pause, a month.",
+      "learner_sees": "For about 0.1-0.2 s the row shows Recall, Pause, Remove again under 'Two-digit addition is paused until Wed 27 Jan. Undo' while the card still says '1 check ready'; then the card cuts to 'You're caught up' and everything below jumps up.",
+      "evidence": "calm-checks-1440.webm 2.75-2.85 s (.ui-shots/frames/cc1440-pause-01.png, 6th and 7th frames of the top row); RecallNudge.answer calls setPausing(false) before onChanged reloads the garden.",
+      "guard": "A screenshot-every-frame check in scripts/ui-journeys.mjs that no frame shows a 'paused until' status and that concept's Pause button together."
+    },
+    {
+      "id": "F10",
+      "severity": "minor",
+      "title": "Skill remove warning reads oddly for a skill never recalled",
+      "steps": "Mental addition with no held check: Remove skill.",
+      "learner_sees": "'Some of this skill hasn't been recalled after a break more than once.' for a one-concept skill never recalled; A5 asks for 'recalled only once (or not yet after a break)'.",
+      "evidence": "calm-checks-1440.webm 8.9-9.3 s; calm-checks-390.webm 7.6-8.1 s; SkillNudge.tsx SKILL_REMOVE_WARNING and loop.answer_skill_nudge.",
+      "guard": "A unit test in apps/web/lib/home/calm.test.ts choosing the warning from the skill's held-check counts (0 vs 1)."
+    },
+    {
+      "id": "F11",
+      "severity": "minor",
+      "title": "Away rows have no cap",
+      "steps": "A learner with 10 skills who uses one and leaves nine with checks ready (needs a third playable skill; cannot happen today).",
+      "learner_sees": "Nine away rows under 'Start 3 checks', the long list A1 forbids ('the whole list is at most 4 rows').",
+      "evidence": "loop.garden appends one away entry per skill with no limit; RecallList maps every away entry.",
+      "guard": "API test that garden.away is capped (or folded into one 'N skills are resting' row) once a third skill exists."
+    },
+    {
+      "id": "F12",
+      "severity": "minor",
+      "title": "On a one-concept skill page two near-identical sets of choices sit together",
+      "steps": "Open the Mental addition skill page.",
+      "learner_sees": "'Pause skill · Remove skill' in the header and 'Recall · Pause · Remove' for its only concept; two Removes and two Pauses that do almost the same thing.",
+      "evidence": "calm-checks-1440.webm 6.75-7.75 s (.ui-shots/frames/cc1440-full-8.65.png), calm-checks-390.webm 5.5-6.6 s.",
+      "guard": "A ux-budget rule in apps/web/e2e/ux-budget.spec.ts counting actions on the skill page."
+    },
+    {
+      "id": "F13",
+      "severity": "minor",
+      "title": "Migration 0008 is not run on Postgres anywhere",
+      "steps": "grep .github/workflows for alembic.",
+      "learner_sees": "Nothing yet; C6 claims upgrade and downgrade on SQLite and Postgres.",
+      "evidence": "SQLite upgrade/downgrade/upgrade ran clean locally; no workflow step runs alembic; no Postgres here.",
+      "guard": "A CI step running alembic upgrade head, downgrade -1, upgrade head against a Postgres service."
+    }
+  ]
+}

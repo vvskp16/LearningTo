@@ -80,7 +80,8 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
             {plot.planted && learnerId && (
               <div className="mt-2">
                 {plot.removed || plot.paused_until ? (
-                  <SkillResting
+                  // Just paused or removed: the status line below says so once, with Undo (review F2).
+                  skillSaid?.undo ? null : <SkillResting
                     plot={plot}
                     learnerId={learnerId}
                     onDone={(done: SkillDone) => {
@@ -130,8 +131,8 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
             )}
           </div>
           {plot.due_count > 0 && (
-            <Link href="/check" className={`${btn.primary} min-h-11 self-start sm:self-auto`}>
-              {startChecks(plot.due_count)}
+            <Link href={`/check?skill=${skillId}`} className={`${btn.primary} min-h-11 self-start sm:self-auto`}>
+              {startChecks(Math.min(plot.due_count, 3))}
             </Link>
           )}
         </div>

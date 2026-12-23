@@ -7,6 +7,10 @@ import { api, ApiError } from "@/lib/api/client";
 import { checkIdle, checkOpensAt, type CheckIdle } from "@/lib/api/garden";
 import { isMissingLearner, useLearner } from "@/lib/api/learner";
 import { FIRST_CHECK_RULE, opensWhen } from "@/lib/home/today";
+import { waitingLine } from "@/lib/home/calm";
+
+/** At most this many checks in one run (design-system "Calm check list"; the API's DUE_LIMIT). */
+const CHECK_LIMIT = 3;
 import type { ApiConcept, ApiGarden } from "@/lib/api/types";
 import { ExerciseInterrupted, runExercise, type ExerciseAction, type ExerciseFrame, type ExerciseItem } from "@/lib/api/workbench";
 import { btn } from "@/lib/ui";
@@ -15,7 +19,7 @@ import { PlantCard } from "./PlantCard";
 import { reducedMotion, reveal } from "./reveal";
 import { useTaskFocus } from "./useTaskFocus";
 
-export function CheckRun({ conceptId }: { conceptId: string | null }) {
+export function CheckRun({ conceptId, skillId = null }: { conceptId: string | null; skillId?: string | null }) {
   const { learnerId, error: learnerError, reset } = useLearner();
   const [frame, setFrame] = useState<ExerciseFrame | null>(null);
   const [problem, setProblem] = useState<{
@@ -28,6 +32,11 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
   const [concept, setConcept] = useState<ApiConcept | null>(null);
   const [now, setNow] = useState(0);
   const [remaining, setRemaining] = useState(0);
+  // Checks due beyond this run, which can wait for another day (design-system "Calm check list").
+  const [later, setLater] = useState(0);
+  // The checks this run will ask, fixed when it starts: "Start 3 checks" asks three and ends, however many
+  // more become due behind them (review F1, 2026-12-23).
+  const run = useRef<string[] | null>(null);
   const [nextNew, setNextNew] = useState<{ id: string; title: string } | null>(null);
   const [done, setDone] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -45,7 +54,10 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
     const [plot, garden] = await Promise.all([api.plot(lid, item.skill_id), api.garden(lid)]);
     setNow(Date.parse(plot.now));
     setConcept(plot.concepts.find((entry) => entry.id === item.concept_id) ?? null);
-    setRemaining(garden.due.filter((entry) => entry.concept_id !== item.concept_id).length);
+    const left = run.current ?? [];
+    setRemaining(left.length);
+    const beyond = garden.due.filter((entry) => entry.concept_id !== item.concept_id && !left.includes(entry.concept_id));
+    setLater(beyond.length + (garden.waiting ?? 0));
     const bed = garden.beds.find((entry) => entry.suggested);
     const fresh = bed?.concepts.find((entry) => entry.id === bed.suggested);
     setNextNew(fresh ? { id: fresh.id, title: fresh.title } : null);
@@ -65,7 +77,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
         title: found?.title ?? null,
         opens: found?.memory ? checkOpensAt(found.memory) : null,
         now: Date.parse(garden.now),
-        due: garden.due.length,
+        due: run.current?.length ?? 0,
         voided,
       });
     } catch {
@@ -82,13 +94,31 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
     setProblem(undefined);
     let restart: string | null = null;
     try {
-      if (!action && !resend && target === null) {
-        // Ask for a check only when one is due, so an empty visit is an empty state, not a refused request.
+      if (!action && !resend && run.current === null) {
+        // Plan the run once: the one concept asked for, a skill's most at-risk checks, or Home's offered ones.
         const garden = await api.garden(lid);
-        if (garden.due.length === 0) {
+        if (conceptId) run.current = [conceptId];
+        else if (skillId) {
+          const plot = await api.plot(lid, skillId);
+          run.current = plot.concepts
+            .filter((c) => c.due)
+            .sort((a, b) => (a.recall ?? 1) - (b.recall ?? 1))
+            .slice(0, CHECK_LIMIT)
+            .map((c) => c.id);
+        } else run.current = garden.due.map((entry) => entry.concept_id);
+        if (target === null && run.current.length === 0) {
+          // Ask for a check only when one is due, so an empty visit is an empty state, not a refused request.
           showIdle(garden);
           return;
         }
+      }
+      if (!action && !resend) {
+        if (target === null) target = run.current?.[0] ?? null;
+        if (target === null) {
+          showIdle(await api.garden(lid));
+          return;
+        }
+        run.current = (run.current ?? []).filter((id) => id !== target);
       }
       if (voided && target !== null) {
         // The closed check's concept was just practised, so a new check would be refused as too soon.
@@ -145,7 +175,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
       setBusy(false);
     }
     if (restart) await play(lid, restart, undefined, undefined, true);
-  }, [refresh, reset, showIdle, showSoon]);
+  }, [conceptId, skillId, refresh, reset, showIdle, showSoon]);
 
   useEffect(() => {
     if (learnerId && started.current !== learnerId) {
@@ -232,7 +262,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                 </p>
                 <p className="text-ink-2">
                   {result.correct
-                    ? `You answered on your own${gapPhrase(result.gap_days)}.${opensAt !== null ? ` The next check opens ${opensWhen(opensAt, now)}.` : ""}${remaining === 0 ? " That's every check for now." : ""}`
+                    ? `You answered on your own${gapPhrase(result.gap_days)}.${opensAt !== null ? ` The next check opens ${opensWhen(opensAt, now)}.` : ""}${remaining === 0 ? (later === 0 ? " That's every check for now." : ` That's the run done. ${waitingLine(later)}`) : ""}`
                     : `${result.why ? result.why + " " : ""}Practise it now with help.${opensAt !== null ? ` The next check opens ${opensWhen(opensAt, now)}, or a day after you practise it if that is later.` : ` ${FIRST_CHECK_RULE}`}`}
                 </p>
                 {result.solution && (

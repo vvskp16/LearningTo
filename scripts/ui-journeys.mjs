@@ -89,6 +89,22 @@ async function pauseFor({ page }, name, length) {
   await page.waitForLoadState("networkidle");
 }
 
+/** The day-30 learner from the review server (tests/review_server.py): three checks offered, two waiting, one away. */
+async function day30({ page, base }) {
+  const api = process.env.REVIEW_API_ORIGIN ?? "http://127.0.0.1:3311";
+  const { id } = await (await page.request.post(`${api}/test/seed/day30`)).json();
+  await page.addInitScript(() => sessionStorage.setItem("learningto.entered", "1"));
+  await page.goto(`${base}/?garden=${id}`);
+  await page.getByRole("link", { name: "Start 3 checks" }).waitFor();
+}
+
+/** Answer whatever check is open with its first choice: a run's length, not the answer, is under test. */
+async function answerCheck({ page }) {
+  await page.locator("fieldset label:has(input:enabled)").first().click();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.waitForLoadState("networkidle");
+}
+
 async function undo({ page }) {
   await page.getByRole("status").getByRole("button", { name: "Undo" }).first().click();
   await page.waitForLoadState("networkidle");
@@ -149,6 +165,33 @@ export const JOURNEYS = [
         await page.getByRole("button", { name: "Remove skill Mental addition from recall" }).click();
         await page.getByRole("button", { name: "Keep it" }).click();
       } },
+      { name: "Back to Home", moves: true, run: ({ page }) => page.goBack() },
+    ],
+  },
+  {
+    id: "calm-day30",
+    title: "Day 30: three checks offered, a run of three, the away row, a skill paused from its page",
+    why: "Review F1-F7 of the calm check list (2026-12-23): a run must end at three, Recall then Back must change nothing, and a skill pause must be said once.",
+    steps: [
+      { name: "Home on day 30: 3 offered, 2 can wait, 1 away", run: day30 },
+      { name: "Recall on the away row", moves: true, run: async ({ page }) => {
+        await page.getByRole("group", { name: "Mental addition" }).getByRole("link", { name: /^Recall/ }).click();
+        await page.getByText("Check 1 of 1").waitFor();
+      } },
+      { name: "Back to Home, unchanged", moves: true, run: ({ page }) => page.goBack() },
+      { name: "Start 3 checks", moves: true, run: async ({ page }) => {
+        await page.getByRole("link", { name: "Start 3 checks" }).click();
+        await page.getByText("Check 1 of 3").waitFor();
+      } },
+      { name: "Answer check 1", run: answerCheck },
+      { name: "Next check", run: ({ page }) => page.getByRole("button", { name: "Next check · 2 left" }).first().click() },
+      { name: "Answer check 2", run: answerCheck },
+      { name: "Next check", run: ({ page }) => page.getByRole("button", { name: "Next check · 1 left" }).first().click() },
+      { name: "Answer check 3: the run ends", run: answerCheck },
+      { name: "Reload", same: true, run: ({ page }) => page.reload() },
+      { name: "Read sheet music's page", moves: true, run: ({ page, base }) => page.goto(`${base}/skills/read-sheet-music`) },
+      { name: "Pause the skill for a month: said once", run: (ctx) => pauseFor(ctx, "Pause skill Read sheet music", "month") },
+      { name: "Undo", run: undo },
       { name: "Back to Home", moves: true, run: ({ page }) => page.goBack() },
     ],
   },
