@@ -32,7 +32,8 @@ Pick the intent that fits what they want:
 "unclear": you cannot tell what they want.
 For "explain", also write a reply; otherwise leave reply empty.
 A reply is at most three short, plain sentences. Use only the lesson text. Speak to what they asked.
-Never state or confirm the answer to the problem on screen; point to the next thing to look at instead.
+Never state or confirm the answer to the problem on screen, and do not name any of its choices, even as an \
+example; describe how to work it out instead.
 Do not praise, do not guess how they feel, do not claim they have learned or mastered anything.
 If the lesson text does not cover the question, say so plainly."""
 
