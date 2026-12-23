@@ -1,5 +1,5 @@
 "use client";
-import type { ReactNode, RefObject } from "react";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import type { CoachMove } from "@/lib/api/coach";
 import { StageIcon } from "@/components/tree/StageGlyph";
 import { btn } from "@/lib/ui";
@@ -35,6 +35,23 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
       {move.label}
     </button>
   );
+  // A row wider than the screen fades at the edge with more to see, and a mouse wheel scrolls it (review M1).
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const mark = () => el.toggleAttribute("data-more", el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    mark();
+    el.addEventListener("scroll", mark, { passive: true });
+    const wheel = (event: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      el.scrollLeft += event.deltaY;
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    window.addEventListener("resize", mark);
+    return () => { el.removeEventListener("scroll", mark); el.removeEventListener("wheel", wheel); window.removeEventListener("resize", mark); };
+  }, [moves]);
   const here = moves.filter((move) => move.group !== "place");
   const places = moves.filter((move) => move.group === "place");
   const choices = moves.length > 0 && (centred ? (
@@ -52,7 +69,7 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
   ) : (
     // Mid-way, next steps are one row of small chips above the input, as in the chat apps; what acts on this
     // problem comes first, and places to go sit apart after it (founder's report, 2026-12-23).
-    <div className="coach-chips">
+    <div ref={row} className="coach-chips">
       {here.length > 0 && <div role="group" aria-label="This problem" className="coach-chip-group">{here.map(chip)}</div>}
       {places.length > 0 && <div role="group" aria-label="Go to" className="coach-chip-group coach-chip-places">{places.map(chip)}</div>}
     </div>

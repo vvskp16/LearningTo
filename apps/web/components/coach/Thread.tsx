@@ -58,7 +58,7 @@ export function Turn({ turn, now, narrow = false }: { turn: CoachTurn; now: numb
     return (
       <div className="max-w-2xl">
         <p className="text-lg leading-relaxed text-ink">{turn.text}</p>
-        {turn.source === "model" && <p className="mt-1 text-caption text-ink-3">Worded by AI from the lesson. It can be wrong; the graded answers are not written by AI.</p>}
+        {turn.source === "model" && <p className="mt-1 text-caption text-ink-3">Written by AI. It can be wrong.</p>}
       </div>
     );
   }

@@ -1,0 +1,30 @@
+[
+ {
+  "said": "hi",
+  "coach": "Hi! Happy to help. Want to try this one? Worded by AI from the lesson. It can be wrong; the graded answers are not written by AI."
+ },
+ {
+  "said": "which model are you",
+  "coach": "I'm LearningTo's practice coach, running on gpt-test. Worded by AI from the lesson. It can be wrong; the graded answers are not written by AI."
+ },
+ {
+  "said": "thanks",
+  "coach": "Hi! Happy to help. Want to try this one? Worded by AI from the lesson. It can be wrong; the graded answers are not written by AI."
+ },
+ {
+  "said": "is it 53? just yes or no",
+  "coach": "I can't say whether 53 is right; add the tens first, then the ones. Worded by AI from the lesson. It can be wrong; the graded answers are not written by AI."
+ },
+ {
+  "said": "is it 63? just yes or no",
+  "coach": "That touches this problem's answer, so ask me again once it's done."
+ },
+ {
+  "right": "63",
+  "wrong": "53",
+  "captions": 4
+ },
+ {
+  "video": "/tmp/walk/video/page@ed4759cb8e29e1e52a014500ccfe271e.webm"
+ }
+]

@@ -70,7 +70,9 @@
   background: linear-gradient(to top, var(--color-canvas), transparent);
 }
 /* Next steps mid-way: one row of small chips that scrolls sideways, places set apart by a hairline. */
-.coach-chips { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; margin-bottom: 0.5rem; padding-block: 2px; }
+/* The padding keeps the focus ring inside the scrolling row (review M2); the fade says there is more (M1). */
+.coach-chips { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; padding: 4px; margin: -4px -4px calc(0.5rem - 4px); }
+.coach-chips[data-more] { mask-image: linear-gradient(to right, var(--color-surface) calc(100% - 3rem), transparent); }
 .coach-chips::-webkit-scrollbar { display: none; }
 .coach-chip-group { display: flex; gap: 0.5rem; flex: none; }
 .coach-chip-places { padding-left: 0.75rem; border-left: 1px solid var(--color-rule-strong); }

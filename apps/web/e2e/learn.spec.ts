@@ -135,7 +135,7 @@ test("a question is answered above the problem, and AI wording says so", async (
   await page.getByRole("textbox").fill("how does this bridge ten?");
   await page.keyboard.press("Enter");
   await expect(thread(page).getByText("Tens and ones are counted apart, then put together.")).toBeVisible();
-  await expect(thread(page).getByText(/^Worded by AI/)).toBeVisible();
+  await expect(thread(page).getByText(/^Written by AI/)).toBeVisible();
   await expect(live(page).getByRole("heading", { level: 2 })).toBeVisible();
 });
 
@@ -206,3 +206,38 @@ for (const size of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) 
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
 }
+
+
+// Founder's report (2026-12-23) and review breaker-chat-1: next steps are one row of small chips, with this
+// problem's moves apart from places to go, and typed small talk gets a reply, not a fixed command list.
+test.describe("chips and chat", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("asking for a new skill offers it as a chip apart from Skip, in one row", async ({ page }) => {
+    await start(page);
+    const input = page.getByRole("textbox", { name: /answer or ask|Write to the coach/i });
+    await input.fill("lets try new skill");
+    await input.press("Enter");
+    const places = page.getByRole("group", { name: "Go to" });
+    const here = page.getByRole("group", { name: "This problem" });
+    await expect(places.getByRole("button", { name: "Read sheet music" })).toBeVisible();
+    await expect(here.getByRole("button", { name: "Skip this one" })).toBeVisible();
+    await expect(helpMenu(page)).toBeVisible();
+    const tops = await page.locator(".coach-chip").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops).size, `chips on ${new Set(tops).size} rows`).toBe(1);
+    for (const height of await page.locator(".coach-chip").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height)))
+      expect(height).toBeGreaterThanOrEqual(44);
+    await expect(page.getByRole("button", { name: "Check answer" })).toBeInViewport();
+  });
+
+  test("small talk gets a reply, never the command list", async ({ page }) => {
+    await start(page);
+    const input = page.getByRole("textbox", { name: /answer or ask|Write to the coach/i });
+    for (const said of ["hi", "thanks", "which model are you"]) {
+      await input.fill(said);
+      await Promise.all([page.waitForResponse(commandUrl), input.press("Enter")]);
+    }
+    await expect(thread(page).getByText(/^I didn't follow that/)).toHaveCount(0);
+    await expect(thread(page).getByText(/practice coach/)).toBeVisible();
+  });
+});
