@@ -1,0 +1,60 @@
+- link "Skip to where you are":
+  - /url: "#coach-now"
+- complementary "LearningTo":
+  - link "LearningTo":
+    - /url: /
+  - button "Fold the sidebar"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Learn":
+          - /url: /learn
+      - listitem:
+        - link "Your garden":
+          - /url: /
+      - listitem:
+        - link "How skills grow":
+          - /url: /garden
+  - region "Recent":
+    - heading "Recent" [level=2]
+    - list:
+      - listitem:
+        - link "Ledger lines Read sheet music":
+          - /url: /learn?concept=ledger-lines
+      - listitem:
+        - link "Note values Read sheet music":
+          - /url: /learn?concept=note-values
+      - listitem:
+        - link "Bass clef notes Read sheet music":
+          - /url: /learn?concept=bass-notes
+      - listitem:
+        - link "Treble clef notes Read sheet music":
+          - /url: /learn?concept=treble-notes
+      - listitem:
+        - link "Lines and spaces Read sheet music":
+          - /url: /learn?concept=lines-spaces
+      - listitem:
+        - link "Two-digit addition Mental addition":
+          - /url: /learn?concept=add-two-digit-numbers
+  - region "Skills":
+    - heading "Skills" [level=2]
+    - list:
+      - listitem:
+        - link "Mental addition":
+          - /url: /skills/mental-addition
+      - listitem:
+        - link "Read sheet music":
+          - /url: /skills/read-sheet-music
+  - button "Guest Kept in this browser"
+- main:
+  - heading "Learn" [level=1]
+  - log "Conversation":
+    - paragraph: "One check is ready: one question, no help."
+  - button "Start the check Two-digit addition"
+  - button "Practise instead Intervals"
+  - text: Write to the coach
+  - textbox "Write to the coach":
+    - /placeholder: Ask, or say what's next
+  - button "Send" [disabled]
+  - complementary "Help and progress"
+- alert
