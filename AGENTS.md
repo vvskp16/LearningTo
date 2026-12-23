@@ -9,6 +9,7 @@
 - **Maintain the route.** Update the document's summary and its index entry when its scope, status, decisions, or path change.
 - **Code goes through a pull request.** Push code, agent instructions, skills, scripts and CI changes to a branch and open a pull request; the founder decides when it merges. Docs-only changes (`docs/`) may go straight to main. Commit the task's `.reviews/<task>/` record with the change.
 - **Production changes wait for a merge.** Apply a database migration to production only after its pull request has merged, with the founder's yes.
+- **Only main deploys.** Vercel builds `main` alone (`git.deploymentEnabled` in `apps/web/vercel.json` and `apps/api/vercel.json`); pull requests and other branches get no preview, because previews from parallel agents used up the free plan's 100 deployments a day on 2026-12-22 and 2026-12-23 and blocked production (founder's choice, 2026-12-23). Test a branch on its own throwaway copy instead: `scripts/review-stack.sh`, CI's browser tests and the `ui-shots/pr-<number>` recordings.
 
 ## Which source to use
 
@@ -37,7 +38,12 @@
   2. Approved rules in the [design system](docs/design/design-system.md). A redesign may propose changes, which wait for approval.
   3. The UI design loop skill, for process.
   4. The `frontend-design` skill, for visual judgement where the spec is silent and when exploring a redesign.
-  5. The `design` plugin's review skills (accessibility, critique, UX copy), as checklists.
+  5. The plugin reviewers below and the `design` plugin's review skills (accessibility, critique, UX copy), as advice.
+- **Plugin reviewers.** Two Claude Code plugins give UI work a second opinion: `ux-grandmaster` and `ux-ui-audit`. The lead runs them on the rendered screen, once per task, before asking for the final review. Details, limits and what to do when they are missing: [plugin reviewers](docs/design/review-checklist.md#plugin-reviewers).
+  - Redesign, new screen, or a change to the main task: the `ux-grandmaster:design-critic` agent.
+  - New screen, or a change to colours, tokens, forms, focus or controls (not copy): the `ux-grandmaster:accessibility-auditor` agent.
+  - Run every line that matches. In either case, add the `ux-ui-audit` skill's measurements on `localhost:3100` when a local browser runs.
+  - They advise. The visual reviewer and the breaker still do the recorded review, approved rules win, and the UI design loop stays the process, so do not start `using-ux-grandmaster` or its framing, brief, concept, refining or handoff skills here.
 - **Not for this app's UI.** `brand-guidelines`, `theme-factory`, `canvas-design`, `algorithmic-art` and `web-artifacts-builder` style other artifacts, not LearningTo screens.
 - **Chat style stays in chat.** Formatting preferences for chat replies, such as visual-first answers, short labels and collapsed details, apply to replies only. They never shape product UI, copy or layout. Repository documents follow the documentation rules below.
 
