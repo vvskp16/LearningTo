@@ -104,7 +104,7 @@ def read(text: str, context: Context) -> Reading | None:
         payload["reasoning_effort"] = effort
     reading = _ask(settings, api_key, payload)
     choices = (context.problem or {}).get("choices") or []
-    if reading and reading.reply and any(coach_words.picks_choice(reading.reply, c) for c in choices):
+    if reading and reading.reply and any(coach_words.may_name_choice(reading.reply, c) for c in choices):
         # One rewrite: a reply that names any choice on screen is never shown, so ask once more without it.
         # The model still never sees which choice is right (live eval, 2026-12-23).
         payload["messages"] += [

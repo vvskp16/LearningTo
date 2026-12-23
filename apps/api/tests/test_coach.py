@@ -906,6 +906,8 @@ def test_a_back_chip_and_its_skill_are_not_offered_twice_and_waiting_topics_are_
         ("nah thanks", "Okay"),
         ("nope, thank you", "Okay"),
         ("no no", "Okay"),
+        ("thanks but no", "Okay"),
+        ("no, thanks for nothing", "Okay"),
         ("who are you anyway", "I'm LearningTo's practice coach"),
         ("what are you?? lol", "I'm LearningTo's practice coach"),
     ],
@@ -946,18 +948,24 @@ def test_ordinal_choices_are_caught_when_picked_but_not_in_ordinary_words(reply,
 @pytest.mark.parametrize(
     "reply, asks",
     [
-        ("First, find a line you know, then count up.", 1),
-        ("Count which line is first, then the second.", 1),
+        # Main's wide trigger stays (F1): a step word costs one rewrite, and the rewrite is then shown.
+        ("First, find a line you know, then count up.", 2),
+        ("Count which line is first, then the second.", 2),
+        ("Count up from the bottom line.", 1),
         ("The fourth one is right.", 2),
         ("The fourth option looks right.", 2),
         ("It's the 3rd one.", 2),
         ("Go for number three.", 2),
         ("The first is right.", 2),
         ("It's probably the fourth.", 2),
+        ("The first would be my guess.", 2),
+        ("The first fits.", 2),
+        ("First, I think.", 2),
+        ("The fourth's right.", 2),
     ],
 )
 def test_ordinal_choices_cost_a_rewrite_only_when_a_reply_picks_one(model, reply, asks):
-    """N8 (b) and F1: "First, find a line" needs one model call; "the fourth one is right" is rewritten."""
+    """F1 over N8 (b): any choice word costs a rewrite, as on main; a reply without one costs one call."""
     calls, said = model
     said["reply"] = reply
     problem = {"choices": ["First note", "Second note", "Third note", "Fourth note"]}
@@ -971,3 +979,18 @@ def test_asked_for_places_lead_the_row_and_this_problems_moves_follow(client, le
     groups = [m["group"] for m in snap["moves"]]
     assert groups[0] == "place" and "here" in groups
     assert groups.index("here") > max(i for i, g in enumerate(groups) if g == "place")
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "The first would be my guess.",
+        "The first has to be it.",
+        "The first can't be wrong.",
+        "First, I think.",
+    ],
+)
+def test_the_rewrite_trigger_is_never_narrower_than_naming_the_choice_word(reply):
+    """F1: whatever main's check caught still costs a rewrite."""
+    assert coach_words.gives_away(reply, "First note")
+    assert coach_words.may_name_choice(reply, "First note")

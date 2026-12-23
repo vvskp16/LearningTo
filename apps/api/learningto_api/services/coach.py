@@ -862,6 +862,7 @@ class Talk:
                 coach_words.thanks,
                 coach_words.acknowledges,
                 coach_words.declines,
+                coach_words.thanks_but_no,
                 coach_words.about_me,
             )
         ):
@@ -960,7 +961,7 @@ class Talk:
             return "I'm LearningTo's practice coach. I give you problems, help when asked, and checks later."
         if coach_words.thanks(text):
             return "You're welcome." + back
-        if coach_words.acknowledges(text) or coach_words.declines(text):
+        if coach_words.acknowledges(text) or coach_words.declines(text) or coach_words.thanks_but_no(text):
             return "Okay." + back
         return f"Hi. We're on {_mid_sentence(self.title())}." + (
             " Have a go at this one, or ask me about it." if solving else " Say “next” for a problem."

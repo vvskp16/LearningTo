@@ -430,7 +430,7 @@ def picks_choice(reply: str, label: str) -> bool:
         digit, cardinal, number = _ORDINAL_FORMS[word]
         ordinal = f"(?:{word}|{digit})"
         cardinal = f"(?:{cardinal}|{number})"
-    plain = re.sub(r"[’']", "", reply.casefold())
+    plain = re.sub(r"[’']", "", re.sub(r"[’']s\b", " is", reply.casefold()))
     verbs = r"go with|go for|pick|choose|try|its|answer is|thats"
     if re.search(rf"\b(number|option|choice)\s+{cardinal}\b|\b({verbs})\s+{cardinal}\b(?!\s+[a-z])", plain):
         return True
@@ -446,6 +446,20 @@ def picks_choice(reply: str, label: str) -> bool:
             continue  # "the first line", "the first step"
         return True
     return False
+
+
+def may_name_choice(reply: str, label: str) -> bool:
+    """The rewrite trigger: any mention of a choice's words, as gives_away, or a pick picks_choice finds.
+    Wider than what is held back from the learner: a false alarm costs one model call, a miss can show the
+    answer (review F1, 2026-12-23)."""
+    return gives_away(reply, label) or picks_choice(reply, label)
+
+
+def thanks_but_no(text: str) -> bool:
+    """ "thanks but no", "no, thanks for nothing": a polite no, nothing to act on (review N3, 2026-12-23)."""
+    words = re.findall(r"[a-z]+", text.casefold())
+    said = set(words)
+    return 0 < len(words) <= 6 and bool(said & {"thanks", "thank", "thx"} and said & {"no", "nope", "nah"})
 
 
 def gives_away(reply: str, answer_label: str) -> bool:
