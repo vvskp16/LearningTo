@@ -1,0 +1,33 @@
+== new pytest cases run on main (expect failures) ==
+FAILED tests/test_coach.py::test_without_a_model_near_variants_of_small_talk_get_a_reply[what are you exactly?-I'm LearningTo's practice coach]
+FAILED tests/test_coach.py::test_without_a_model_near_variants_of_small_talk_get_a_reply[who are you even-I'm LearningTo's practice coach]
+FAILED tests/test_coach.py::test_without_a_model_near_variants_of_small_talk_get_a_reply[no thanks-Okay]
+FAILED tests/test_coach.py::test_without_a_model_near_variants_of_small_talk_get_a_reply[no thank you-Okay]
+FAILED tests/test_coach.py::test_ordinal_choices_are_caught_when_picked_but_not_in_ordinary_words[It's the third one.-Third note-True]
+FAILED tests/test_coach.py::test_ordinal_choices_are_caught_when_picked_but_not_in_ordinary_words[Go with the second.-Second note-True]
+FAILED tests/test_coach.py::test_ordinal_choices_are_caught_when_picked_but_not_in_ordinary_words[First, find a line you know, then count up.-First note-False]
+FAILED tests/test_coach.py::test_ordinal_choices_are_caught_when_picked_but_not_in_ordinary_words[Count from the first line at the bottom.-First note-False]
+FAILED tests/test_coach.py::test_ordinal_choices_are_caught_when_picked_but_not_in_ordinary_words[It's the first note.-First note-True]
+FAILED tests/test_coach.py::test_the_model_rewrite_uses_the_same_choice_check
+
+== new e2e tests run on main ==
+[1/3] e2e/learn.spec.ts:142:1 › after the first problem, the first AI line in view still says it can be wrong (review N10)
+[2/3] e2e/learn.spec.ts:269:3 › at 390px, every chip reached by Tab is wholly in view (review M2)
+  1) e2e/learn.spec.ts:269:3 › at 390px, every chip reached by Tab is wholly in view (review M2) ───
+    Error: Stop here: ring outside the row by 1px
+    test-results/learn-at-390px-every-chip--cf8b9-s-wholly-in-view-review-M2-/test-failed-1.png
+[3/3] e2e/learn.spec.ts:269:3 › at 1440px, every chip reached by Tab is wholly in view (review M2)
+  2) e2e/learn.spec.ts:269:3 › at 1440px, every chip reached by Tab is wholly in view (review M2) ──
+    Error: Stop here: ring outside the row by 1px
+    test-results/learn-at-1440px-every-chip-03098-s-wholly-in-view-review-M2-/test-failed-1.png
+  2 failed
+    e2e/learn.spec.ts:269:3 › at 390px, every chip reached by Tab is wholly in view (review M2) ────
+    e2e/learn.spec.ts:269:3 › at 1440px, every chip reached by Tab is wholly in view (review M2) ───
+  1 passed (27.0s)
+
+== branch suites ==
+apps/api pytest: 299 collected, exit 0 (all passed); ruff check: All checks passed!
+ Test Files  24 passed (24)
+      Tests  205 passed (205)
+tsc --noEmit: clean
+e2e learn.spec.ts on branch:   16 passed (40.9s)

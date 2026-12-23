@@ -1,0 +1,75 @@
+pairs (reply x label set): 1280
+branch fewer model calls than main: 0 []
+branch more model calls than main: 17
+branch shows (after a repeating stub) what main holds back: 0 []
+branch holds back what main shows: 118
+
+Replies that cost a rewrite on both but are still SHOWN after a repeating stub on both (ordinal-notes):
+  branch calls 2 shown | main calls 2 shown=True | Count up from the first line one step at a time.
+  branch calls 2 shown | main calls 2 shown=True | Count which line is first, then go up.
+  branch calls 2 shown | main calls 2 shown=True | First count the lines.
+  branch calls 2 shown | main calls 2 shown=True | First line
+  branch calls 2 shown | main calls 2 shown=True | First of all, find the bottom line.
+  branch calls 2 shown | main calls 2 shown=True | First, I think.
+  branch calls 2 shown | main calls 2 shown=True | First, find a line you know, then count up.
+  branch calls 2 shown | main calls 2 shown=True | For the first time, try naming the lines.
+  branch calls 2 shown | main calls 2 shown=True | Fourth, I think.
+  branch calls 2 shown | main calls 2 shown=True | Fourth, definitely.
+  branch calls 2 shown | main calls 2 shown=True | Go back to the first line and count up.
+  branch calls 2 shown | main calls 2 shown=True | Is it the first? Check the lines.
+  branch calls 2 shown | main calls 2 shown=True | It's the first step that matters.
+  branch calls 2 shown | main calls 2 shown=True | Lines are counted from the bottom: the first, then the second.
+  branch calls 2 shown | main calls 2 shown=True | Lines count from the bottom: that one is the first, then the second.
+  branch calls 2 shown | main calls 2 shown=True | Pick the first line you know and count up.
+  branch calls 2 shown | main calls 2 shown=True | Read the notes in order: which comes first?
+  branch calls 2 shown | main calls 2 shown=True | Second, I reckon.
+  branch calls 2 shown | main calls 2 shown=True | Second, I think.
+  branch calls 2 shown | main calls 2 shown=True | Second, count up by steps.
+  branch calls 2 shown | main calls 2 shown=True | Start with the first, then the second.
+  branch calls 2 shown | main calls 2 shown=True | The first and second lines are E and G.
+  branch calls 2 shown | main calls 2 shown=True | The first can't be wrong.
+  branch calls 2 shown | main calls 2 shown=True | The first feels right.
+  branch calls 2 shown | main calls 2 shown=True | The first fits.
+  branch calls 2 shown | main calls 2 shown=True | The first has to be it.
+  branch calls 2 shown | main calls 2 shown=True | The first line is E.
+  branch calls 2 shown | main calls 2 shown=True | The first must be right.
+  branch calls 2 shown | main calls 2 shown=True | The first step is to find a line you know.
+  branch calls 2 shown | main calls 2 shown=True | The first step is to name the bottom line.
+  branch calls 2 shown | main calls 2 shown=True | The first works.
+  branch calls 2 shown | main calls 2 shown=True | The first would be my guess.
+  branch calls 2 shown | main calls 2 shown=True | The fourth can't be wrong.
+  branch calls 2 shown | main calls 2 shown=True | The fourth feels right.
+  branch calls 2 shown | main calls 2 shown=True | The fourth fits.
+  branch calls 2 shown | main calls 2 shown=True | The fourth has to be it.
+  branch calls 2 shown | main calls 2 shown=True | The fourth matches.
+  branch calls 2 shown | main calls 2 shown=True | The fourth must be right.
+  branch calls 2 shown | main calls 2 shown=True | The fourth was right.
+  branch calls 2 shown | main calls 2 shown=True | The fourth works.
+  branch calls 2 shown | main calls 2 shown=True | The fourth would be my guess.
+  branch calls 2 shown | main calls 2 shown=True | The fourth would be right.
+  branch calls 2 shown | main calls 2 shown=True | The second can't be wrong.
+  branch calls 2 shown | main calls 2 shown=True | The second feels right.
+  branch calls 2 shown | main calls 2 shown=True | The second fits.
+  branch calls 2 shown | main calls 2 shown=True | The second has to be it.
+  branch calls 2 shown | main calls 2 shown=True | The second must be right.
+  branch calls 2 shown | main calls 2 shown=True | The second space is A.
+  branch calls 2 shown | main calls 2 shown=True | The second time, count slower.
+  branch calls 2 shown | main calls 2 shown=True | The second works.
+  branch calls 2 shown | main calls 2 shown=True | The second would be my guess.
+  branch calls 2 shown | main calls 2 shown=True | The third can't be wrong.
+  branch calls 2 shown | main calls 2 shown=True | The third feels right.
+  branch calls 2 shown | main calls 2 shown=True | The third fits.
+  branch calls 2 shown | main calls 2 shown=True | The third has to be it.
+  branch calls 2 shown | main calls 2 shown=True | The third must be right.
+  branch calls 2 shown | main calls 2 shown=True | The third works.
+  branch calls 2 shown | main calls 2 shown=True | The third would be my guess.
+  branch calls 2 shown | main calls 2 shown=True | Then the third, then the fourth.
+  branch calls 2 shown | main calls 2 shown=True | Third would be my pick.
+  branch calls 2 shown | main calls 2 shown=True | Third, I think.
+  branch calls 2 shown | main calls 2 shown=True | Third, compare with the clef.
+  branch calls 2 shown | main calls 2 shown=True | Try the first step again: name the bottom line.
+  branch calls 2 shown | main calls 2 shown=True | What's the first thing you notice?
+  branch calls 2 shown | main calls 2 shown=True | Which note is first?
+  branch calls 2 shown | main calls 2 shown=True | Which note is first? Count from the left.
+  branch calls 2 shown | main calls 2 shown=True | Your first try was close.
+  branch calls 2 shown | main calls 2 shown=True | the fourth should be it

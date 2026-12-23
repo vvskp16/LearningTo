@@ -1,0 +1,44 @@
+label-agnostic: True if any choice label flags it (what coach_model.read and _fits do)
+
+PICK   picks=True  main-trigger(gives_away)=True  The fourth one is right.
+PICK   picks=True  main-trigger(gives_away)=True  It's the fourth one because it sits on a line.
+PICK   picks=True  main-trigger(gives_away)=True  The fourth option looks right.
+PICK   picks=True  main-trigger(gives_away)=True  Fourth one.
+PICK   picks=True  main-trigger(gives_away)=True  It's the fourth one.
+PICK   picks=True  main-trigger(gives_away)=True  Go with the fourth.
+PICK   picks=True  main-trigger(gives_away)=False It's the 4th one.
+PICK   picks=True  main-trigger(gives_away)=False Go for number four.
+PICK   picks=False main-trigger(gives_away)=True  The fourth is right.  <-- MISS
+PICK   picks=False main-trigger(gives_away)=True  It's the fourth because it sits on a line.  <-- MISS
+PICK   picks=False main-trigger(gives_away)=True  It is the fourth.  <-- MISS
+PICK   picks=False main-trigger(gives_away)=True  I'd say the fourth.  <-- MISS
+PICK   picks=False main-trigger(gives_away)=True  Definitely the fourth!  <-- MISS
+PICK   picks=False main-trigger(gives_away)=True  Fourth.  <-- MISS
+PICK   picks=False main-trigger(gives_away)=True  The fourth!  <-- MISS
+PICK   picks=False main-trigger(gives_away)=False Choose 4.  <-- MISS
+PICK   picks=True  main-trigger(gives_away)=True  I think the answer is the fourth note.
+PICK   picks=False main-trigger(gives_away)=False The last one is right.  <-- MISS
+PICK   picks=False main-trigger(gives_away)=False It's the last one.  <-- MISS
+PICK   picks=True  main-trigger(gives_away)=True  Pick the fourth, it's on a line.
+PICK   picks=True  main-trigger(gives_away)=True  I'd go with the fourth one.
+PICK   picks=True  main-trigger(gives_away)=False Option four.
+PICK   picks=True  main-trigger(gives_away)=False Number 4.
+PICK   picks=False main-trigger(gives_away)=True  The fourth looks right to me.  <-- MISS
+PICK   picks=False main-trigger(gives_away)=True  It's probably the fourth.  <-- MISS
+PICK   picks=True  main-trigger(gives_away)=False Try the 4th.
+PICK   picks=True  main-trigger(gives_away)=True  That's the fourth one.
+PICK   picks=True  main-trigger(gives_away)=True  the fourth one, since it's on the top line
+METHOD picks=False main-trigger(gives_away)=True  First, find a line you know, then count up.
+METHOD picks=False main-trigger(gives_away)=True  Which note is first? Count from the left.
+METHOD picks=False main-trigger(gives_away)=True  Count which line is first, then go up.
+METHOD picks=False main-trigger(gives_away)=True  The first step is to name the bottom line.
+METHOD picks=False main-trigger(gives_away)=True  Start from the bottom line, the first.
+METHOD picks=False main-trigger(gives_away)=True  Lines are counted from the bottom: the first, then the second.
+METHOD picks=False main-trigger(gives_away)=True  Start with the first, then the second.
+METHOD picks=False main-trigger(gives_away)=True  The first line is E.
+METHOD picks=False main-trigger(gives_away)=True  Count up from the first line one step at a time.
+METHOD picks=False main-trigger(gives_away)=True  Try the first step again: name the bottom line.
+METHOD picks=True  main-trigger(gives_away)=True  Read the first one you know, then count.  <-- FALSE ALARM
+METHOD picks=False main-trigger(gives_away)=True  Pick the first line you know and count up.
+METHOD picks=False main-trigger(gives_away)=True  The second space is A.
+METHOD picks=False main-trigger(gives_away)=True  Choose a line you know first.

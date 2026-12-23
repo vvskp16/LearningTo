@@ -1,0 +1,8 @@
+--- main 19fb7ee (branch test copied in) ---
+PROBE-HITS ["SPAN.sr-only in-details=false box=1"]
+PROBE-CAPTION ["in-closed-details=true"]
+  1 passed (11.8s)
+--- branch 5812848 ---
+PROBE-HITS ["P.mt-1 text-caption text-ink-3 in-details=false box=672"]
+PROBE-CAPTION ["in-closed-details=false"]
+  1 passed (20.8s)
