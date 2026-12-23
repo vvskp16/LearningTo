@@ -10,6 +10,7 @@ import { PauseChoice } from "@/components/recall/PauseChoice";
 import { api, ApiError } from "@/lib/api/client";
 import type { ApiPlot, NudgeAction, PauseLength } from "@/lib/api/types";
 import { skillMessage } from "@/lib/home/calm";
+import { shortDate } from "@/lib/home/today";
 import { btn } from "@/lib/ui";
 
 export type SkillDone = { plot: ApiPlot; action: NudgeAction; message: string };

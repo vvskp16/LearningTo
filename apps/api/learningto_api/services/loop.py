@@ -282,7 +282,9 @@ def concept_states(
         fresh = dict(rows.tuples().all())
     slips = _last_slips(session, by_concept)
     return [
-        ConceptState(c, by_concept[c.id], memories.get(c.id), planted_at, fresh, slips.get(c.id), skill_resting)
+        ConceptState(
+            c, by_concept[c.id], memories.get(c.id), planted_at, fresh, slips.get(c.id), skill_resting
+        )
         for c in skill.concepts
     ]
 
@@ -353,7 +355,9 @@ def skill_plot(session: Session, learner: Learner, skill: SkillSpec, now: dateti
     }
 
 
-def _last_used(session: Session, learner: Learner, skill: SkillSpec, planted_at: datetime | None) -> datetime | None:
+def _last_used(
+    session: Session, learner: Learner, skill: SkillSpec, planted_at: datetime | None
+) -> datetime | None:
     ids = [c.id for c in skill.concepts]
     served = session.scalar(
         select(ServedItem.served_at)

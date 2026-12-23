@@ -128,10 +128,10 @@ export interface ApiGarden {
   beds: ApiPlot[];
   /** The checks offered now: at most three, most at risk first (design-system "Calm check list"). */
   due: ApiDue[];
-  /** Checks ready beyond those offered: counted, never listed. */
-  waiting: number;
+  /** Checks ready beyond those offered: counted, never listed. normalizeGarden fills it for an older API. */
+  waiting?: number;
   /** Skills not used for two weeks with checks ready, each offered once instead of check by check. */
-  away: ApiAway[];
+  away?: ApiAway[];
   catalog: ApiCatalogSkill[];
   desired_retention: number;
   time_travel: boolean;
