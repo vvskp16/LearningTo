@@ -1,13 +1,13 @@
 # Release checklist
 
-Status: everything under Open was still open on 2026-12-23, as far as the repository and GitHub show.
+Status: everything under Open was still open on 2026-12-24, as far as the repository and GitHub show.
 
 ## At a glance
 
 - **When to use it.** Before LearningTo is opened to real learners with Google sign-in and phone reminders.
 - **Who.** Sign-in settings, privacy wording, merges and production database changes are the founder's. Agents prepare and check.
 - **How to tick.** Tick an item only once it has been seen done. Settings made in Google, Supabase or Vercel don't show in the repository, so tick those by hand.
-- **Biggest gap found.** [Pull request 32](https://github.com/vvskp16/LearningTo/pull/32) has no web app manifest, so iPhone reminders probably can't be turned on.
+- **Not live yet.** The coach chat is live ([pull request 30](https://github.com/vvskp16/LearningTo/pull/30), [35](https://github.com/vvskp16/LearningTo/pull/35)). The calm check list ([31](https://github.com/vvskp16/LearningTo/pull/31)) and sign-in with reminders ([32](https://github.com/vvskp16/LearningTo/pull/32)) are still open drafts.
 
 ## Open
 
@@ -29,20 +29,17 @@ Full steps and setting names: `docs/architecture/sign-in-and-reminders.md`, whic
 
 ### Merge and set up
 
-- [ ] Merge [pull request 31](https://github.com/vvskp16/LearningTo/pull/31) and apply migration 0008 straight after.
+- [ ] Resolve the merge conflicts in [pull request 31](https://github.com/vvskp16/LearningTo/pull/31), merge it and apply migration 0008 straight after.
 - [ ] Point pull request 32 at `main`, merge it and apply migration 0009 straight after.
 - [ ] Set the Supabase, reminder, cron and VAPID settings in both Vercel projects.
-
-### Phone reminders
-
-- [ ] Add a web app manifest with `display: standalone`. iPhone allows web push only for [Home Screen web apps](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) set up this way.
 
 ### Check on the live app
 
 - [ ] Sign in with Google and open the same garden on a second device.
 - [ ] Delete the account and confirm the sign-in is gone from Supabase.
-- [ ] Turn reminders on and receive one, on Android and on iPhone.
+- [ ] Turn reminders on and receive one, on Android and on iPhone. iPhone allows web push only for [Home Screen web apps](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/); pull request 32 adds the manifest that needs.
 - [ ] Type a real message to the coach and read its reply.
+- [ ] Run the [coach evals](../apps/api/evals/README.md) against the real model. Pull request 35 changed the cases and no live run has followed it.
 
 ### Decide
 
@@ -50,4 +47,5 @@ Full steps and setting names: `docs/architecture/sign-in-and-reminders.md`, whic
 
 ## Done
 
-- [x] Model key set in production and the first live coach evals passed, 15 of 15, on 2026-12-23 ([coach evals](../apps/api/evals/README.md)).
+- [x] Coach chat live: the model words replies to typed messages (pull requests 30 and 35).
+- [x] Model key set in production, and live coach evals passed 28 of 28 on pull request 30 ([run](https://github.com/vvskp16/LearningTo/actions/runs/51288176971), 2026-12-23).
