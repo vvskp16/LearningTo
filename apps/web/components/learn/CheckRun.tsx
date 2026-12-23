@@ -211,6 +211,10 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
   const opensAt = concept?.memory ? checkOpensAt(concept.memory) : result?.next_due_at ? Date.parse(result.next_due_at) : null;
   return (
     <Shell>
+      <nav aria-label="Breadcrumb" className="text-sm text-ink-3">
+        {/* Leaving costs nothing: an unanswered check stays ready, and the way out sits where practice has it. */}
+        <Link className="inline-flex min-h-11 items-center hover:underline sm:min-h-6" href="/">← Your garden</Link>
+      </nav>
       <div className="mt-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="card-flush overflow-hidden">
           <ExerciseSurface busy={busy || !!problem?.resend} surface={rendered.surfaces.main} position={position}

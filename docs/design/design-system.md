@@ -245,6 +245,8 @@ What the tests refuse:
   - `vh` ignores a phone's moving browser bars; `dvh` follows the height actually visible ([web.dev, viewport units](https://web.dev/blog/viewport-units)).
   - A screen-width breakpoint cannot know that a sidebar or a second column has taken part of the screen; a container query measures the part's own box ([MDN, container queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries)).
 - *Adds to the layout standard above;* it changes none of its widths, gutters or card rules. It narrows proposed rule P8: the middle range may use two columns for cards under a full-width map.
+- *Also in this pass (decision, 2026-12-23):* a check has the same way back as practice ([NN/g, user control and freedom](https://www.nngroup.com/articles/user-control-and-freedom/)), and answer choices take the `rule-strong` control border so their edge reads at 3:1 ([WCAG 2.2, non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast)).
+- *Watch (from a design critique, not yet decided):* on a phone the due-checks card pushes the map below the first screen; the whole-garden view is mostly sea, with islands near the edge unnamed; small and large plant drawings for one stage do not look alike.
 - *Watch:* at 320 px the home page's title, search and breadcrumb fill most of the first screen before the map. A redesign could fold them.
 
 ## App shell and motion (decision, founder's request, 2026-12-22)

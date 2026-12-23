@@ -67,7 +67,7 @@ export function Choices({
                   ? "cursor-not-allowed border-dashed border-attn/60 text-ink-3 line-through decoration-attn/70"
                   : isSelected
                     ? "border-deck bg-sunk"
-                    : "border-rule hover:border-rule-strong",
+                    : "border-rule-strong hover:border-deck",
               disabled && !right ? "cursor-default" : "",
             ].join(" ")}
           >
