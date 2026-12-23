@@ -137,6 +137,11 @@ test("Start 3 checks asks three and ends, however many more are ready", async ({
   await today(page).getByRole("link", { name: "Start 3 checks" }).click();
   for (let n = 1; n <= 3; n++) {
     await expect(page.getByText(`Check ${n} of 3`)).toBeVisible();
+    if (n === 2) {
+      // A reload mid-run keeps the run and its count (follow-up review N1).
+      await page.reload();
+      await expect(page.getByText("Check 2 of 3")).toBeVisible();
+    }
     await page.locator("fieldset label:has(input:enabled)").first().click();
     await page.getByRole("button", { name: "Submit" }).click(); // a check's one answer
     if (n < 3) {
@@ -146,6 +151,11 @@ test("Start 3 checks asks three and ends, however many more are ready", async ({
     }
   }
   await expect(page.getByRole("button", { name: /^Next check/ })).toHaveCount(0);
+  // A reload after the end keeps it finished, never a new run from the checks that can wait.
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "That's the run done" })).toBeVisible();
+  await expect(page.getByText("2 more can wait.")).toBeVisible();
+  await expect(page.getByText(/^Check \d of/)).toHaveCount(0);
   await page.goto("/");
   await expect(today(page).getByRole("link", { name: /^Start 2 checks$/ })).toBeVisible();
 });
