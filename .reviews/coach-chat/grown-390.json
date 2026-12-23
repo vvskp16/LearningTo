@@ -1,0 +1,117 @@
+[
+ {
+  "step": "after solve chips",
+  "chips": [
+   "Next one",
+   "Stop here",
+   "Move on to Treble clef notes"
+  ]
+ },
+ {
+  "step": "after solve, no Next",
+  "chips": [
+   "One more of these",
+   "Stop here",
+   "Move on to Treble clef notes"
+  ]
+ },
+ {
+  "step": "another topic after two solves in sheet music",
+  "scrollW": 695,
+  "clientW": 343,
+  "chips": [
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "h": 44,
+    "fullyVisible": true,
+    "partlyVisible": true
+   },
+   {
+    "label": "Treble clef notes",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": true,
+    "partlyVisible": true
+   },
+   {
+    "label": "Bass clef notes",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": false,
+    "partlyVisible": true
+   },
+   {
+    "label": "Note values",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": false,
+    "partlyVisible": false
+   },
+   {
+    "label": "Mental addition",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": false,
+    "partlyVisible": false
+   }
+  ],
+  "last": [
+   "You said: another topic",
+   "Sure. Pick where to go."
+  ]
+ },
+ {
+  "step": "vertical mouse wheel over the chip row",
+  "scrollLeft": 0
+ },
+ {
+  "step": "lets try new skill",
+  "scrollW": 695,
+  "clientW": 343,
+  "chips": [
+   {
+    "label": "Stop here",
+    "group": "This problem",
+    "h": 44,
+    "fullyVisible": true,
+    "partlyVisible": true
+   },
+   {
+    "label": "Treble clef notes",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": true,
+    "partlyVisible": true
+   },
+   {
+    "label": "Bass clef notes",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": false,
+    "partlyVisible": true
+   },
+   {
+    "label": "Note values",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": false,
+    "partlyVisible": false
+   },
+   {
+    "label": "Mental addition",
+    "group": "Go to",
+    "h": 44,
+    "fullyVisible": false,
+    "partlyVisible": false
+   }
+  ],
+  "last": [
+   "You said: lets try new skill",
+   "Sure. Pick where to go."
+  ]
+ },
+ {
+  "video": "/tmp/walk/video/page@910b25c34aa6dde1a878552fe17b951c.webm"
+ }
+]

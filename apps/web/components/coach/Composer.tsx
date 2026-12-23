@@ -1,5 +1,5 @@
 "use client";
-import type { ReactNode, RefObject } from "react";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import type { CoachMove } from "@/lib/api/coach";
 import { StageIcon } from "@/components/tree/StageGlyph";
 import { btn } from "@/lib/ui";
@@ -28,19 +28,67 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
   onMove: (move: CoachMove) => void;
 }) {
   const text = draft.trim();
-  const choices = moves.length > 0 && (
-    // Choices that open a sitting explain themselves; next steps mid-way are short and sit in a row.
-    <div className={moves.some((move) => move.detail) ? "coach-starts" : "flex flex-wrap gap-2"}>
+  const chip = (move: CoachMove) => (
+    <button key={move.label} type="button" title={move.detail ?? undefined} aria-disabled={busy || undefined}
+      onClick={() => !busy && onMove(move)}
+      className={`${move.primary ? btn.primary : move.command.move === "hint" ? btn.help : btn.secondary} coach-chip`}>
+      {move.label}
+    </button>
+  );
+  // A row wider than the screen fades at the edge with more to see, and a mouse wheel scrolls it (review M1).
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    // A new set of chips starts at its first chip (review N3); fades mark more on either side.
+    el.scrollLeft = 0;
+    const mark = () => {
+      el.toggleAttribute("data-more", el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+      el.toggleAttribute("data-before", el.scrollLeft > 1);
+    };
+    mark();
+    el.addEventListener("scroll", mark, { passive: true });
+    // A chip reached by Tab scrolls fully into the row, clear of the fades (review M2).
+    const focus = (event: FocusEvent) => (event.target as HTMLElement).scrollIntoView({ block: "nearest", inline: "nearest" });
+    el.addEventListener("focusin", focus);
+    const wheel = (event: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      el.scrollLeft += event.deltaY;
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    window.addEventListener("resize", mark);
+    return () => {
+      el.removeEventListener("scroll", mark); el.removeEventListener("wheel", wheel); el.removeEventListener("focusin", focus);
+      window.removeEventListener("resize", mark);
+    };
+  }, [moves]);
+  const here = moves.filter((move) => move.group !== "place");
+  const places = moves.filter((move) => move.group === "place");
+  const choices = moves.length > 0 && (centred ? (
+    // The first choices of a sitting explain themselves, under the input in the middle of the page.
+    <div className="coach-starts">
       {moves.map((move) => (
         <button key={move.label} type="button" aria-disabled={busy || undefined} onClick={() => !busy && onMove(move)}
-          className={`${move.primary ? btn.primary : move.command.move === "hint" ? btn.help : btn.secondary} min-h-11 text-left text-ui`}>
-          {centred && move.command.move === "plant" && <StageIcon stage="seed" health={null} size={40} />}
+          className={`${move.primary ? btn.primary : btn.secondary} min-h-11 text-left text-ui`}>
+          {move.command.move === "plant" && <StageIcon stage="seed" health={null} size={40} />}
           {move.label}
           {move.detail && <span className="text-ui font-normal">{move.detail}</span>}
         </button>
       ))}
     </div>
-  );
+  ) : (
+    // Mid-way, next steps are one row of small chips above the input, as in the chat apps; what acts on this
+    // problem comes first, and places to go sit apart after it (founder's report, 2026-12-23).
+    // When places are offered the learner asked to go somewhere, so they come first and the asked-for one is in
+    // view; this problem's moves follow after the hairline (review M1, 2026-12-23).
+    <div ref={row} className="coach-chips">
+      {places.length > 0 && <div role="group" aria-label="Go to" className="coach-chip-group">{places.map(chip)}</div>}
+      {here.length > 0 && (
+        <div role="group" aria-label="This problem" className={`coach-chip-group${places.length ? " coach-chip-after" : ""}`}>{here.map(chip)}</div>
+      )}
+    </div>
+  ));
   const say = (
     <form className="coach-say" onSubmit={(event) => { event.preventDefault(); if (text && !busy) onSay(text); }}>
       {support}

@@ -23,9 +23,11 @@ export function Thread({ turns, now, pending, newFrom, elsewhere }: {
   const cut = turns.findLastIndex((turn) => turn.kind === "task");
   const earlier = cut > 0 ? turns.slice(0, cut) : [];
   const shown = (cut > 0 ? turns.slice(cut) : turns).filter((turn) => !elsewhere?.has(turn.id));
+  // AI wording is explained once, on its first line; later lines carry a small tag (review M3, 2026-12-23).
+  const firstAi = turns.find((turn) => turn.kind === "text" && turn.role === "coach" && turn.source === "model")?.id;
   const row = (turn: CoachTurn) => (
     <div key={turn.id} id={`turn-${turn.id}`} tabIndex={-1} data-new={turn.id >= newFrom || undefined} className="outline-none">
-      <Turn turn={turn} now={now} />
+      <Turn turn={turn} now={now} aiNote={turn.id === firstAi} />
     </div>
   );
   return (
@@ -52,13 +54,16 @@ export function Thread({ turns, now, pending, newFrom, elsewhere }: {
   );
 }
 
-export function Turn({ turn, now, narrow = false }: { turn: CoachTurn; now: number; narrow?: boolean }) {
+export function Turn({ turn, now, narrow = false, aiNote = true }: { turn: CoachTurn; now: number; narrow?: boolean; aiNote?: boolean }) {
   if (turn.kind === "text" && turn.role === "learner") return <Said text={turn.text} />;
   if (turn.kind === "text") {
     return (
       <div className="max-w-2xl">
-        <p className="text-lg leading-relaxed text-ink">{turn.text}</p>
-        {turn.source === "model" && <p className="mt-1 text-caption text-ink-3">Worded by AI from the lesson. It can be wrong; the graded answers are not written by AI.</p>}
+        <p className="text-lg leading-relaxed text-ink">
+          {turn.text}
+          {turn.source === "model" && !aiNote && <span className="coach-ai-tag" title="Written by AI. It can be wrong."><span aria-hidden="true">AI</span><span className="sr-only">Written by AI</span></span>}
+        </p>
+        {turn.source === "model" && aiNote && <p className="mt-1 text-caption text-ink-3">Written by AI. It can be wrong.</p>}
       </div>
     );
   }

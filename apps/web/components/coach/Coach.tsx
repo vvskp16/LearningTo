@@ -153,7 +153,8 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
     );
   }
 
-  const support = snap.support && !snap.moves.some((move) => move.command.move === "plant") && {
+  // With a problem open the help menu stays, even while places to go are offered (review m3, 2026-12-23).
+  const support = snap.support && (live !== null || !snap.moves.some((move) => move.command.move === "plant")) && {
     support: snap.support,
     busy,
     onChange: (level: SupportLevel) => void send(learnerId, { operation: "support", level }),

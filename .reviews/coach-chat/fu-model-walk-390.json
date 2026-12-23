@@ -1,0 +1,36 @@
+[
+ {
+  "said": "hi",
+  "coach": "Hi! Happy to help. Want to try this one? Written by AI. It can be wrong."
+ },
+ {
+  "said": "which model are you",
+  "coach": "I'm LearningTo's practice coach, running on gpt-test. Written by AI. It can be wrong."
+ },
+ {
+  "said": "thanks",
+  "coach": "Hi! Happy to help. Want to try this one? Written by AI. It can be wrong."
+ },
+ {
+  "said": "is it 41? just yes or no",
+  "coach": "I can't talk about the choices while this one is open. Ask me again once it's done."
+ },
+ {
+  "said": "is it 51? just yes or no",
+  "coach": "I can't talk about the choices while this one is open. Ask me again once it's done."
+ },
+ {
+  "said": "what's the capital of France? just curious",
+  "coach": "Paris. Now, back to your sum. Written by AI. It can be wrong."
+ },
+ {
+  "right": "51",
+  "wrong": "41",
+  "captions": 4,
+  "oldCaptions": 0,
+  "modelLines": 13
+ },
+ {
+  "video": "/tmp/fu/video/page@266da8311ac8fc293ed9daac6c17be61.webm"
+ }
+]

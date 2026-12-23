@@ -55,7 +55,7 @@ These are pilot defaults. [Evidence and limits](../science/2026-12-adaptive-chat
 | Help and examples | Help tint, the same meaning as elsewhere |
 | Live problem | White card with an h2; the page title stays the h1 |
 | Finished problem | One line: the answer, how it was solved, and "See how". Misses open by default |
-| Next steps | Buttons above the input. At most one is the primary green |
+| Next steps | One row of small chips above the input; places to go sit apart from Skip. At most one is the primary green |
 | Input | Takes an answer, a question or a request. Always at the foot |
 | AI wording | Labelled where it appears. Grading never comes from a model |
 
@@ -78,14 +78,14 @@ These are pilot defaults. [Evidence and limits](../science/2026-12-adaptive-chat
 - **Short windows.** With a phone keyboard open or at high zoom, the input stops being fixed.
 - **Scrolling.** After a reply, its first new line goes to the top of the screen, or the page rests on the problem if everything fits.
 - **Focus.** Typing keeps the input. Otherwise focus moves to the new problem, reply or feedback.
-- **Without a model.** Requests, typed answers and authored help all work. A model only reads free text and words short explanations.
+- **The coach is a chat.** With a model, it words the reply to anything that isn't an answer: greetings, questions about the coach or the topic, requests it can't do. Code still decides what happens ([decision, 2026-12-23](design-system.md#learn-the-coach-is-a-chat-decision-2026-12-23)). Without a model, requests, typed answers and authored help all work.
 - **Reload.** The conversation resumes for six hours, then a new sitting starts.
 - **Lost connection.** The message stays in the input with "Try again" beside it. A retry never records twice.
 - **Leaving a check.** Allowed. Practising afterwards moves the check to a later day.
 
 ## Limits
 
-- Without a model, open questions beyond the lessons get "I don't have an answer to that".
+- Without a model, open questions beyond the lessons get "I don't have an answer to that", and a greeting gets a short authored one.
 - Staves have no spoken description of their notes, so they can't be answered with a screen reader. This was already true of practice and checks.
 - Reloading keeps the problem but not an answer that was picked and not sent.
 - Checks are still multiple choice, and practice choices stay visible while typing.

@@ -26,6 +26,8 @@ const turn = z.discriminatedUnion("kind", [
 
 const move = z.object({
   label: z.string(), primary: z.boolean(), detail: z.string().nullish(),
+  /** "place" goes somewhere else (another topic or skill); "here" acts on this problem or sitting. */
+  group: z.enum(["here", "place"]).optional(),
   command: z.object({
     operation: z.literal("move"), move: z.string(), conceptId: z.string().optional(), skillId: z.string().optional(),
   }),
