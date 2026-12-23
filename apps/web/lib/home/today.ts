@@ -190,7 +190,7 @@ export function nextCheckDays(garden: ApiGarden, now: number, days = 4): CheckDa
   const upcoming = [...placeConcepts(garden, now).values()]
     .filter((p) => !p.concept.due)
     .flatMap((p) => {
-      const at = conceptCheckAt(p.concept);
+      const at = conceptCheckAt(p.concept, garden.beds.find((b) => b.skill.id === p.skillId));
       return at === null ? [] : [{ p, at }];
     })
     .sort((a, b) => a.at - b.at || a.p.concept.title.localeCompare(b.p.concept.title));
@@ -215,7 +215,7 @@ export function nextCheckAt(garden: ApiGarden): number | null {
   for (const bed of garden.beds)
     for (const c of bed.concepts) {
       if (c.due) continue;
-      const at = conceptCheckAt(c);
+      const at = conceptCheckAt(c, bed);
       if (at === null) continue;
       if (best === null || at < best) best = at;
     }

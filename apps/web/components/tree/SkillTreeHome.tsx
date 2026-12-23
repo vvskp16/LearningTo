@@ -576,8 +576,8 @@ function TodayCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [learnerId, garden]);
   const suggested = garden.beds.map((b) => b.concepts.find((c) => c.suggested)).find((c) => c !== undefined);
-  const nextDue = all
-    .map(conceptCheckAt)
+  const nextDue = garden.beds
+    .flatMap((b) => b.concepts.map((c) => conceptCheckAt(c, b)))
     .filter((d): d is number => d !== null)
     .sort((a, b) => a - b)[0];
   const dueConcepts = garden.due.flatMap(

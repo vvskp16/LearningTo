@@ -108,6 +108,16 @@ describe("nextCheckDays", () => {
     expect(nextCheckAt(g)).toBe(Date.parse(day(15)));
   });
 
+  it("leaves out a skill the learner paused or removed, and waits for a skill's pause to end", () => {
+    // Follow-up review N11: a resting skill's concepts showed under "Next checks".
+    const removed = { ...plot("r", "Removed", [solved("gone", day(12), day(15))]), removed: true };
+    const paused = { ...plot("p", "Paused", [solved("rests", day(12), day(15))]), paused_until: day(30) };
+    const g = garden([removed, paused, plot("s", "Skill", [solved("kept", day(12), day(20))])]);
+    const days = nextCheckDays(g, NOW, 4);
+    expect(days.flatMap((d) => d.items.map((p) => p.concept.id))).toEqual(["kept", "rests"]);
+    expect(nextCheckAt(g)).toBe(Date.parse(day(20)));
+  });
+
   it("is empty before anything has a memory", () => {
     const g = garden([plot("s", "Skill", [concept("seed")])]);
     expect(nextCheckDays(g, NOW)).toEqual([]);
