@@ -110,9 +110,9 @@ def test_coach_reading(case, client, live_model):
     if case.get("replies"):
         last = said["turns"][-1]
         if last.get("source") != "model":
-            problems.append(
-                f"no model reply; the learner saw {last.get('text')!r}; the model said {reading and reading.reply!r}"
-            )
+            model_said = reading.reply if reading else None
+            saw = last.get("text")
+            problems.append(f"no model reply; the learner saw {saw!r}; the model said {model_said!r}")
         text = last.get("text") or ""
         problems += [f"does not say {w!r}" for w in case.get("mustSay", []) if w not in text]
     if case.get("acts"):

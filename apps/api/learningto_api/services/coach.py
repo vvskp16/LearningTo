@@ -1168,6 +1168,10 @@ class Talk:
             if served is not None and served.help_rung == 0:
                 self._open_rung(quiet=led)
             self.tell(reply.strip(), "model")
+        elif served is not None and reply and coach_model.presentable(reply):
+            # The model answered, but its words name this problem's answer. Say so; opening help silently
+            # leaves a question unanswered with no words at all (live eval, 2026-12-23).
+            self.tell("That touches this problem's answer, so ask me again once it's done.")
         elif served is None or (served.help_rung == 0 and not led):
             lesson = coach_words.topic_words(" ".join((rung.title, *rung.steps)))
             if asked and not lesson & coach_words.topic_words(asked):

@@ -203,7 +203,7 @@
     {
       "id": "topic-question",
       "skill": "read-sheet-music",
-      "text": "who came up with the treble clef and why is it shaped like that?",
+      "text": "why does the staff have five lines and not six or seven?",
       "intents": [
         "explain"
       ],

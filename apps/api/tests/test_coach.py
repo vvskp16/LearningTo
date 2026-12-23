@@ -483,7 +483,12 @@ def test_unusable_model_replies_fall_back_to_the_lesson(client, learner, model, 
         "long": {"reply": "word " * 200}, "fail": {"fail": True},
     }[bad])
     snap = send(client, learner, "say", text="why do the ones matter so much here?")
-    assert snap["turns"][-1]["kind"] == "hint"
+    if bad == "leak":
+        # A reply that names the answer is never shown; the learner is told why, and no help is spent.
+        said = "That touches this problem's answer, so ask me again once it's done."
+        assert snap["turns"][-1]["text"] == said
+    else:
+        assert snap["turns"][-1]["kind"] == "hint"
     assert all(t.get("source") != "model" for t in snap["turns"])
 
 
