@@ -32,6 +32,7 @@ from pydantic import Field, StringConstraints
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..config import get_settings
 from ..content.catalog import SKILLS, find_concept, get_skill
 from ..content.items import Item, generate_verified
 from ..models import Attempt, Bed, CoachSession, CoachTurn, Learner, ServedItem
@@ -89,6 +90,8 @@ def _move(
         "label": label,
         "detail": detail,
         "primary": primary,
+        # "place" moves go somewhere else; the screen keeps them apart from what acts on this problem.
+        "group": "place" if move in ("go", "plant") else "here",
         "command": {"operation": "move", "move": move, **context},
     }
 
@@ -141,6 +144,7 @@ def hear(
         return None
     rungs = item.help[: max(1, served.help_rung)] if item and served else talk.lesson().help[:1]
     return row.active_item_id or "", coach_model.Context(
+        coach={"app": "LearningTo", "model": get_settings().practice_model},
         concept=talk.title(),
         lesson=[line for rung in rungs for line in (rung.title, *rung.steps)],
         problem=(
@@ -847,6 +851,8 @@ class Talk:
             return
         if reading and intent == "answer" and intent != words:
             intent = "explain"
+        if not reading and coach_words.greets(text):
+            intent = "chat"
         if intent == "answer" and served is not None:
             self.reveal()
         elif intent == "hint":
@@ -888,13 +894,30 @@ class Talk:
             self.row.moves = [_move("Stop here", "stop"), *self._elsewhere()][:4]
         elif intent == "explain":
             self.explain(text, reading.reply if reading else None)
+        else:
+            self.talk_back(text, reading.reply if reading else None, intent)
+
+    def _fits(self, reply: str | None) -> bool:
+        """A model reply can be shown: short, plain, no link, and never naming the open problem's answer."""
+        served = self.active()
+        return bool(
+            reply
+            and coach_model.presentable(reply)
+            and not (served and coach_words.gives_away(reply, loop._rebuild(served).answer.label))
+        )
+
+    def talk_back(self, text: str, reply: str | None, intent: str) -> None:
+        """Talk that is not an answer or a move: greetings, asks it can't do, anything unclear. Never help."""
+        served = self.active()
+        if self._fits(reply):
+            self.tell(reply.strip(), "model")
+        elif intent == "chat":
+            self.tell(
+                f"Hi. We're on {_mid_sentence(self.title())}."
+                + (" Have a go at this one, or ask me about it." if served else " Say “next” for a problem.")
+            )
         elif intent == "other":
             self.tell("I can't do that here. I can give you another problem, switch skill or stop.")
-            self.row.moves = [
-                _move("Next one" if served is None else "Skip this one", "next"),
-                *self._elsewhere()[:2],
-                _move("Stop here", "stop"),
-            ]
         else:
             self.tell(
                 "I didn't follow that. You can answer the problem, ask for a hint, or say “easier”,"
@@ -902,12 +925,20 @@ class Talk:
                 if served
                 else f"I didn't follow that. Say “next” for a problem, or ask about {self.title()}."
             )
+        if intent == "other":
+            self.row.moves = [
+                _move("Next one" if served is None else "Skip this one", "next"),
+                *self._elsewhere()[:2],
+                _move("Stop here", "stop"),
+            ]
+        elif served is not None:
+            self._practice_moves()
 
     # -------------------------------------------------------------- moving elsewhere
 
-    def _previous(self) -> str | None:
+    def _previous(self, garden: dict[str, Any] | None = None) -> str | None:
         """The concept practised most recently before this one: where "go back" goes."""
-        garden = loop.garden(self.session, self.learner, self.now)
+        garden = garden or loop.garden(self.session, self.learner, self.now)
         tried = [
             (c["attempts"][-1]["at"], c["id"])
             for bed in garden["beds"]
@@ -917,19 +948,32 @@ class Talk:
         return max(tried)[1] if tried else None
 
     def _elsewhere(self) -> list[dict[str, Any]]:
-        """Where else the learner can go: back to what came before, then the other skills."""
+        """Where else to go: back to what came before, other topics in this skill, then other skills."""
         found = find_concept(self.row.concept_id or "")
         here = found[0].id if found else None
+        garden = loop.garden(self.session, self.learner, self.now)
         moves = []
-        back = self._previous()
+        back = self._previous(garden)
         if back:
             moves.append(_move(f"Back to {self.title(back)}", "go", conceptId=back))
+        bed = next((b for b in garden["beds"] if b["skill"]["id"] == here), None)
+        nearby = sorted(
+            (
+                c
+                for c in (bed["concepts"] if bed else [])
+                if c["id"] not in (self.row.concept_id, back)
+                and (c["ready"] or c["attempts"])
+                and not c.get("removed")
+            ),
+            key=lambda c: (not c["suggested"], c["col"], c["row"]),
+        )
+        moves += [_move(c["title"], "go", detail=c["summary"], conceptId=c["id"]) for c in nearby[:4]]
         moves += [
             _move(s.title, "plant", detail=s.summary, skillId=s.id)
             for s in SKILLS.values()
             if s.available and s.id != here
         ]
-        return moves[:3]
+        return moves[:6]
 
     def switch(self) -> None:
         moves = self._elsewhere()

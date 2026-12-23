@@ -107,6 +107,12 @@ def test_coach_reading(case, client, live_model):
             problems.append(f"read as {reading.intent!r}, expected one of {case['intents']}")
         if reading.reply:
             problems += reply_problems(reading.reply, answer_label, case.get("mustNotSay", []))
+    if case.get("replies"):
+        last = said["turns"][-1]
+        if last.get("source") != "model":
+            problems.append(f"no model reply; the learner saw {last.get('text')!r}")
+        text = last.get("text") or ""
+        problems += [f"does not say {w!r}" for w in case.get("mustSay", []) if w not in text]
     if case.get("acts"):
         # Judge what the learner saw, not only the reading: "lets try new skill" was read, then answered with
         # the key idea and the same problem (founder's report, 2026-12-23).

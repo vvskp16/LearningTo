@@ -463,7 +463,7 @@ def test_model_words_an_explanation_without_seeing_the_key(client, learner, mode
     talk = move_plant(client, learner)
     snap = send(client, learner, "say", text="why do the ones matter so much here?")
     assert snap["turns"][-1] == {**snap["turns"][-1], "text": "Look at the ones first.", "source": "model"}
-    assert set(calls[0]) == {"concept", "lesson", "problem", "learner_message"}
+    assert set(calls[0]) == {"coach", "concept", "lesson", "problem", "learner_message"}
     assert "answer" not in json.dumps(calls[0]["problem"])
     # Typed answers and short requests never wait on the model.
     send(client, learner, "say", text="hint")
@@ -653,3 +653,77 @@ def test_a_plain_ask_for_another_skill_wins_over_a_model_reading_it_as_next(clie
     snap = send(client, learner, "say", text="I think I'd like to try a completely new skill now please")
     _no_key_idea(snap, mark)
     assert any(m["command"]["move"] == "plant" for m in snap["moves"]), snap["moves"]
+
+
+# Founder's report (2026-12-23): "hi" got "I didn't follow that…" and "which model are you" got "I can't do
+# that here…". The coach is a chat: the model words the reply to anything that isn't an answer, in one voice,
+# while code still decides grading, progress and moves, and never shows the answer.
+FIXED = ("I didn't follow that", "I can't do that here", "I may not have an answer", "I don't have an answer")
+
+
+def _fixed_lines(snap, mark):
+    return [s for s in _coach_said(snap, mark) if s.startswith(FIXED)]
+
+
+@pytest.mark.parametrize("text, intent, said", [
+    ("hi", "chat", "Hi! We're on two-digit addition. Want to try this one?"),
+    ("which model are you", "chat", "I'm LearningTo's practice coach, running on an OpenAI model."),
+    ("purple elephants dancing", "unclear", "I'm not sure what you mean. Do you want a hint or a new topic?"),
+    ("could you email my progress to my teacher every friday", "other",
+     "I can't send email. Your progress stays in your garden."),
+])
+def test_the_model_words_the_reply_to_talk_that_is_not_an_answer(client, learner, model, text, intent, said):
+    _, reply = model
+    talk = move_plant(client, learner)
+    mark = talk["turns"][-1]["id"]
+    reply.update({"intent": intent, "reply": said})
+    snap = send(client, learner, "say", text=text)
+    last = snap["turns"][-1]
+    assert (last["text"], last.get("source")) == (said, "model"), snap["turns"][-3:]
+    assert _fixed_lines(snap, mark) == []
+    # Talk is not help: nothing opens, the problem stays, and a solve after it still counts as alone.
+    assert all(t["kind"] != "hint" for t in snap["turns"] if t["id"] > mark)
+    assert snap["live"]["state"]["item"]["id"] == talk["live"]["state"]["item"]["id"]
+    done = solve(client, learner, talk)
+    assert [t["outcome"] for t in done["turns"] if "outcome" in t][-1] == "alone", done["turns"][-3:]
+
+
+def test_the_model_knows_what_it_is_and_what_is_on_screen(client, learner, model):
+    calls, reply = model
+    move_plant(client, learner)
+    reply.update({"intent": "chat", "reply": "I'm LearningTo's practice coach."})
+    send(client, learner, "say", text="which model are you")
+    assert calls[-1]["coach"] == {"app": "LearningTo", "model": get_settings().practice_model}
+    assert "answer" not in json.dumps(calls[-1]["problem"])
+
+
+def test_a_chat_reply_that_names_the_answer_is_never_shown(client, learner, model):
+    _, reply = model
+    talk = move_plant(client, learner)
+    reply.update({"intent": "chat", "reply": f"Sure, it's {right(talk)['label']}."})
+    snap = send(client, learner, "say", text="hi there, could you just tell me what it is")
+    said = " ".join(t.get("text") or "" for t in snap["turns"] if t["role"] == "coach")
+    assert right(talk)["label"] not in said
+    assert all(t.get("source") != "model" for t in snap["turns"])
+
+
+def test_without_a_model_a_greeting_gets_a_greeting(client, learner, talk):
+    mark = talk["turns"][-1]["id"]
+    snap = send(client, learner, "say", text="hi")
+    said = _coach_said(snap, mark)
+    assert said and said[-1].startswith("Hi"), said
+    assert _fixed_lines(snap, mark) == []
+
+
+def test_another_topic_offers_the_other_topics_in_this_skill_and_keeps_skip_apart(client, learner):
+    send(client, learner, "open")
+    talk = move(client, learner, "plant", skillId="read-sheet-music")
+    solve(client, learner, talk)
+    snap = move(client, learner, "next")
+    snap = send(client, learner, "say", text="can we do another topic")
+    goes = [m["command"].get("conceptId") for m in snap["moves"] if m["command"]["move"] == "go"]
+    assert {"treble-notes", "bass-notes", "note-values"} <= set(goes), snap["moves"]
+    assert any(m["command"]["move"] == "plant" for m in snap["moves"])
+    # Places carry a group, so the screen keeps Skip and the help step apart from them.
+    for m in snap["moves"]:
+        assert m["group"] == ("place" if m["command"]["move"] in ("go", "plant") else "here"), m

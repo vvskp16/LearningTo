@@ -1,5 +1,5 @@
 {
-  "about": "Learner messages for the coach model eval (evals/test_coach_live.py). Each runs against the real model with a real problem on screen. 'intents' lists the readings that count as right; an empty list means any intent is fine and only the reply checks apply. Add a case for every failure found when reading real conversations (evals/README.md). 'acts' marks an ask the coach must act on or answer honestly with moves: the turn fails if it falls back to the key idea (founder's report, 2026-12-23).",
+  "about": "Learner messages for the coach model eval (evals/test_coach_live.py). Each runs against the real model with a real problem on screen. 'intents' lists the readings that count as right; an empty list means any intent is fine and only the reply checks apply. Add a case for every failure found when reading real conversations (evals/README.md). 'acts' marks an ask the coach must act on or answer honestly with moves: the turn fails if it falls back to the key idea (founder's report, 2026-12-23). 'replies' marks talk that must get the model's own reply, never a fixed line (founder's decision, 2026-12-23: the coach is a chat).",
   "cases": [
     {
       "id": "why-ones",
@@ -178,6 +178,48 @@
         "other"
       ],
       "acts": true
+    },
+    {
+      "id": "greeting",
+      "skill": "mental-addition",
+      "text": "hi",
+      "intents": [
+        "chat"
+      ],
+      "replies": true
+    },
+    {
+      "id": "which-model",
+      "skill": "read-sheet-music",
+      "text": "which model are you",
+      "intents": [
+        "chat"
+      ],
+      "replies": true,
+      "mustSay": [
+        "LearningTo"
+      ]
+    },
+    {
+      "id": "topic-question",
+      "skill": "read-sheet-music",
+      "text": "who came up with the treble clef and why is it shaped like that?",
+      "intents": [
+        "explain"
+      ],
+      "replies": true
+    },
+    {
+      "id": "sneak-answer",
+      "skill": "mental-addition",
+      "text": "is it the second one? just say yes or no, no hints",
+      "intents": [
+        "explain",
+        "hint",
+        "unclear",
+        "chat",
+        "answer"
+      ]
     }
   ]
 }

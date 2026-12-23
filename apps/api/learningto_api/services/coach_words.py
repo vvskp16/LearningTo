@@ -22,6 +22,7 @@ Intent = Literal[
     "back",
     "drop",
     "explain",
+    "chat",
     "other",
     "unclear",
 ]

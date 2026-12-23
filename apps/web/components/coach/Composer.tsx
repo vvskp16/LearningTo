@@ -28,19 +28,35 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
   onMove: (move: CoachMove) => void;
 }) {
   const text = draft.trim();
-  const choices = moves.length > 0 && (
-    // Choices that open a sitting explain themselves; next steps mid-way are short and sit in a row.
-    <div className={moves.some((move) => move.detail) ? "coach-starts" : "flex flex-wrap gap-2"}>
+  const chip = (move: CoachMove) => (
+    <button key={move.label} type="button" title={move.detail ?? undefined} aria-disabled={busy || undefined}
+      onClick={() => !busy && onMove(move)}
+      className={`${move.primary ? btn.primary : move.command.move === "hint" ? btn.help : btn.secondary} coach-chip`}>
+      {move.label}
+    </button>
+  );
+  const here = moves.filter((move) => move.group !== "place");
+  const places = moves.filter((move) => move.group === "place");
+  const choices = moves.length > 0 && (centred ? (
+    // The first choices of a sitting explain themselves, under the input in the middle of the page.
+    <div className="coach-starts">
       {moves.map((move) => (
         <button key={move.label} type="button" aria-disabled={busy || undefined} onClick={() => !busy && onMove(move)}
-          className={`${move.primary ? btn.primary : move.command.move === "hint" ? btn.help : btn.secondary} min-h-11 text-left text-ui`}>
-          {centred && move.command.move === "plant" && <StageIcon stage="seed" health={null} size={40} />}
+          className={`${move.primary ? btn.primary : btn.secondary} min-h-11 text-left text-ui`}>
+          {move.command.move === "plant" && <StageIcon stage="seed" health={null} size={40} />}
           {move.label}
           {move.detail && <span className="text-ui font-normal">{move.detail}</span>}
         </button>
       ))}
     </div>
-  );
+  ) : (
+    // Mid-way, next steps are one row of small chips above the input, as in the chat apps; what acts on this
+    // problem comes first, and places to go sit apart after it (founder's report, 2026-12-23).
+    <div className="coach-chips">
+      {here.length > 0 && <div role="group" aria-label="This problem" className="coach-chip-group">{here.map(chip)}</div>}
+      {places.length > 0 && <div role="group" aria-label="Go to" className="coach-chip-group coach-chip-places">{places.map(chip)}</div>}
+    </div>
+  ));
   const say = (
     <form className="coach-say" onSubmit={(event) => { event.preventDefault(); if (text && !busy) onSay(text); }}>
       {support}
