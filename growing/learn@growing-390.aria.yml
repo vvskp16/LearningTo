@@ -1,0 +1,21 @@
+- link "Skip to where you are":
+  - /url: "#coach-now"
+- banner:
+  - button "Open the menu"
+  - link "LearningTo":
+    - /url: /
+  - link "Learn":
+    - /url: /learn
+- main:
+  - heading "Learn" [level=1]
+  - log "Conversation":
+    - paragraph: "One check is ready: one question, no help."
+  - group "Go to":
+    - button "Practise instead"
+  - group "This problem":
+    - button "Start the check"
+  - text: Write to the coach
+  - textbox "Write to the coach":
+    - /placeholder: Ask, or say what's next
+  - button "Send" [disabled]
+- alert
