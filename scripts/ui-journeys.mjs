@@ -108,6 +108,17 @@ async function seeded({ page, base }, name) {
   await page.waitForLoadState("networkidle");
 }
 
+/**
+ * The coach's opening as a new sitting sees it: the demo clock moves on seven hours (a sitting ends after six,
+ * services/coach.py SITTING_GAP), then Learn opens afresh rather than reopening the earlier conversation (N15).
+ */
+async function newSitting({ page, base }) {
+  const learner = await page.evaluate(() => localStorage.getItem("learningto.learner"));
+  await page.request.post(`${base}/api/learners/${learner}/clock`, { data: { days: 0.3 } });
+  await page.goto(`${base}/learn`);
+  await page.waitForLoadState("networkidle");
+}
+
 /** Home's per-concept rows ("Or choose for each one:"). */
 const conceptRows = (page) => page.getByText("Or choose for each one:").locator("..");
 
@@ -335,10 +346,7 @@ export const JOURNEYS = [
         await page.goto(`${base}/`);
         await page.waitForLoadState("networkidle");
       } },
-      { name: "Learn: the coach's opening with the skill paused", moves: true, run: async ({ page, base }) => {
-        await page.goto(`${base}/learn`);
-        await page.waitForLoadState("networkidle");
-      } },
+      { name: "Learn: the coach's opening with the skill paused", moves: true, run: newSitting },
       { name: "The skill page: Bring it back", moves: true, run: async ({ page, base }) => {
         await page.goto(`${base}/skills/read-sheet-music`);
         await page.getByRole("button", { name: /^Bring it back/ }).first().click();
@@ -359,10 +367,7 @@ export const JOURNEYS = [
         await page.getByRole("button", { name: "Remove anyway" }).first().click();
         await page.waitForLoadState("networkidle");
       } },
-      { name: "Learn: the coach's opening with Mental addition removed", moves: true, run: async ({ page, base }) => {
-        await page.goto(`${base}/learn`);
-        await page.waitForLoadState("networkidle");
-      } },
+      { name: "Learn: the coach's opening with Mental addition removed", moves: true, run: newSitting },
       { name: "A learner whose skill has held: Home", moves: true, run: (ctx) => seeded(ctx, "held") },
       { name: "Their skill page", moves: true, run: async ({ page, base }) => {
         await page.goto(`${base}/skills/read-sheet-music`);
