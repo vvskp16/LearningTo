@@ -101,7 +101,7 @@ async function day30({ page, base }) {
 /** Answer whatever check is open with its first choice: a run's length, not the answer, is under test. */
 async function answerCheck({ page }) {
   await page.locator("fieldset label:has(input:enabled)").first().click();
-  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.getByRole("button", { name: "Submit" }).click(); // a check's one answer
   await page.waitForLoadState("networkidle");
 }
 

@@ -138,7 +138,7 @@ test("Start 3 checks asks three and ends, however many more are ready", async ({
   for (let n = 1; n <= 3; n++) {
     await expect(page.getByText(`Check ${n} of 3`)).toBeVisible();
     await page.locator("fieldset label:has(input:enabled)").first().click();
-    await page.getByRole("button", { name: "Check answer" }).click();
+    await page.getByRole("button", { name: "Submit" }).click(); // a check's one answer
     if (n < 3) {
       const next = page.getByRole("button", { name: `Next check · ${3 - n} left` }).first();
       await expect(next).toBeVisible();
