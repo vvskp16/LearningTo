@@ -523,3 +523,133 @@ def test_toggling_help_on_an_open_problem_never_stacks_notices_or_examples(clien
     examples = [t for t in snap["turns"] if t["id"] > mark and t["kind"] == "example"]
     assert len(examples) == 1
     assert snap["live"]["state"]["item"]["id"] == talk["live"]["state"]["item"]["id"]
+
+
+# Founder's report (2026-12-23): on the live coach, "lets try new skill" got "I may not have an answer to
+# exactly that. This is the key idea here." and the same kind of problem again. Asks to move are acted on;
+# asks the coach can't do get an honest line and the nearest moves, never the key idea.
+KEY_IDEA = "I may not have an answer to exactly that. This is the key idea here."
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("lets try new skill", "switch"), ("can we do a different topic?", "switch"),
+    ("switch to something else", "switch"), ("another skill please", "switch"),
+    ("go back", "back"), ("take me back to what I was doing", "back"),
+    ("pause this skill", "drop"), ("remove this topic", "drop"), ("I want to delete this skill", "drop"),
+    ("one more please", "next"), ("let's try a new one", "next"), ("pause", "stop"),
+])
+def test_navigation_intents(text, expected):
+    assert coach_words.intent(text) == expected
+
+
+def _coach_said(snap, mark):
+    return [
+        t["text"] for t in snap["turns"] if t["id"] > mark and t["kind"] == "text" and t["role"] == "coach"
+    ]
+
+
+def _no_key_idea(snap, mark):
+    said = _said_since(snap, mark)
+    assert KEY_IDEA not in said, said
+    assert all(t["kind"] != "hint" for t in snap["turns"] if t["id"] > mark)
+
+
+def test_asking_for_a_new_skill_offers_the_other_skills(client, learner, talk):
+    mark = talk["turns"][-1]["id"]
+    snap = send(client, learner, "say", text="lets try new skill")
+    _no_key_idea(snap, mark)
+    plants = [m for m in snap["moves"] if m["command"]["move"] == "plant"]
+    assert [m["command"]["skillId"] for m in plants] == ["read-sheet-music"], snap["moves"]
+    # One tap goes there.
+    snap = send(client, learner, **plants[0]["command"])
+    assert snap["live"]["state"]["item"]["id"] != talk["live"]["state"]["item"]["id"]
+
+
+def test_going_back_returns_to_the_concept_practised_before(client, learner, talk):
+    first = talk["concept"]["id"] if talk.get("concept") else None
+    solve(client, learner, talk)
+    snap = send(client, learner, "say", text="lets try new skill")
+    plant = next(m for m in snap["moves"] if m["command"]["move"] == "plant")
+    snap = send(client, learner, **plant["command"])
+    other = snap["live"]["state"]["item"]["id"]
+    mark = snap["turns"][-1]["id"]
+    snap = send(client, learner, "say", text="go back")
+    _no_key_idea(snap, mark)
+    assert snap["live"]["state"]["item"]["id"] != other
+    with next(db.get_session()) as session:
+        row = session.scalar(select(CoachSession).where(CoachSession.learner_id == learner))
+        assert find_skill_of(row.concept_id) == "mental-addition"
+    assert first is None or row.concept_id == first
+
+
+def find_skill_of(concept_id):
+    from learningto_api.content.catalog import find_concept
+
+    return find_concept(concept_id)[0].id
+
+
+def test_going_back_with_nowhere_to_go_says_so_and_offers_moves(client, learner, talk):
+    mark = talk["turns"][-1]["id"]
+    snap = send(client, learner, "say", text="go back")
+    _no_key_idea(snap, mark)
+    assert snap["moves"], "offers somewhere to go"
+    assert snap["live"]["state"]["item"]["id"] == talk["live"]["state"]["item"]["id"]
+
+
+def test_pausing_or_removing_a_skill_gets_an_honest_reply_and_the_nearest_moves(client, learner, talk):
+    mark = talk["turns"][-1]["id"]
+    snap = send(client, learner, "say", text="remove this topic")
+    _no_key_idea(snap, mark)
+    said = _coach_said(snap, mark)
+    assert len(said) == 1 and "garden" in said[0], said
+    assert "Stop here" in labels(snap)
+    assert snap["live"]["state"]["item"]["id"] == talk["live"]["state"]["item"]["id"]
+
+
+def test_the_model_reading_a_switch_offers_skills_not_the_key_idea(client, learner, model):
+    _, reply = model
+    talk = move_plant(client, learner)
+    mark = talk["turns"][-1]["id"]
+    reply.update({"intent": "switch", "reply": ""})
+    snap = send(client, learner, "say", text="honestly I think I would rather learn music reading instead")
+    _no_key_idea(snap, mark)
+    assert any(m["command"]["move"] == "plant" for m in snap["moves"])
+
+
+def test_a_model_read_action_becomes_a_one_tap_offer_not_the_key_idea(client, learner, model):
+    _, reply = model
+    talk = move_plant(client, learner)
+    for read, move_name in (("next", "next"), ("stop", "stop")):
+        mark = send(client, learner, "say", text="hint")["turns"][-1]["id"]
+        reply.update({"intent": read, "reply": ""})
+        snap = send(client, learner, "say", text="hmm I reckon I am kind of finished with this sum honestly")
+        _no_key_idea(snap, mark)
+        assert snap["moves"][0]["command"]["move"] == move_name and snap["moves"][0]["primary"], snap["moves"]
+        assert snap["live"]["state"]["item"]["id"] == talk["live"]["state"]["item"]["id"]
+
+
+def test_the_model_reading_something_the_coach_cannot_do_gets_an_honest_reply(client, learner, model):
+    _, reply = model
+    talk = move_plant(client, learner)
+    mark = talk["turns"][-1]["id"]
+    reply.update({"intent": "other", "reply": ""})
+    snap = send(client, learner, "say", text="could you email my progress to my teacher every friday")
+    _no_key_idea(snap, mark)
+    said = _coach_said(snap, mark)
+    assert said and "can't" in said[-1], said
+    assert snap["moves"]
+
+
+def test_the_prompt_says_what_each_intent_means():
+    for name in coach_model.Reading.model_json_schema()["properties"]["intent"]["enum"]:
+        assert f'"{name}"' in coach_model.SYSTEM, name
+
+
+def test_a_plain_ask_for_another_skill_wins_over_a_model_reading_it_as_next(client, learner, model):
+    _, reply = model
+    talk = move_plant(client, learner)
+    mark = talk["turns"][-1]["id"]
+    reply.update({"intent": "next", "reply": ""})
+    snap = send(client, learner, "say", text="I think I'd like to try a completely new skill now please")
+    _no_key_idea(snap, mark)
+    assert any(m["command"]["move"] == "plant" for m in snap["moves"]), snap["moves"]

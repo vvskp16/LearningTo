@@ -18,7 +18,11 @@ Intent = Literal[
     "next",
     "check",
     "stop",
+    "switch",
+    "back",
+    "drop",
     "explain",
+    "other",
     "unclear",
 ]
 
@@ -221,12 +225,30 @@ _RULES: tuple[tuple[Intent, str], ...] = (
         r"|dont (get|understand)|do not (get|understand)|struggling|hard)\b",
     ),
 )
+# Asks to move somewhere else, checked before anything else: "new skill" is not "a new one" (founder's report,
+# 2026-12-23: "lets try new skill" fell through to the key idea on the live coach).
+_SUBJECT = r"(skills?|topics?|subjects?|lessons?)"
+_MOVES: tuple[tuple[Intent, str], ...] = (
+    ("drop", rf"\b(pause|remove|delete|drop|get rid of|unplant)\b.*\b({_SUBJECT}|this one)\b"),
+    (
+        "back",
+        r"\b(go(ing)? back|take me back|back to (what|where)|previous (skill|topic)"
+        r"|where i (was|left off))\b",
+    ),
+    (
+        "switch",
+        rf"\b(new|another|different|other|change|switch)\b.*\b{_SUBJECT}\b|\bswitch\b|\bsomething else\b",
+    ),
+)
 _ASKS = r"^(why|how|what|whats|when|where|which|who|is|are|does|do|did|explain)\b"
 
 
 def intent(text: str) -> Intent:
     plain = re.sub(r"[’']", "", text.casefold()).strip()
     words = set(re.findall(r"[a-z]+", plain))
+    for name, pattern in _MOVES:
+        if re.search(pattern, plain):
+            return name
     for name, keys, allowed in _COMMANDS:
         if words & keys and words <= keys | allowed | _POLITE:
             return name
