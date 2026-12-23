@@ -1,0 +1,134 @@
+{
+  "author": { "id": "acceptance-2", "role": "acceptance-writer" },
+  "goal": "The day walk found: \"Nothing brings them back: no reminder, and the garden lives in one browser, so opening it on a phone makes them a brand-new learner.\" The day 1 to day N plan wants the day-3 learner to feel \"I know why to come back\". Chosen (Sravan, 2026-12-23, \"Yes, Google sign-in\"): learners start as guests with no sign-in, as today; after the first sitting, \"Save your garden and get reminders\" offers Google sign-in and the guest garden moves into the account, so it works on phone and laptop. Reminders are phone (web push) notifications, the permission asked right after the first sitting, never on the first visit, worded like \"Remind me Thursday when this is due?\"; once a day at a fixed morning time, only when a check is due, at most one a day, easy to turn off. On iPhone the site must be added to the Home Screen first. LearningTo \"nudges ... but never forces\".",
+  "definitions": {
+    "widths": "Phone is 390 x 844; desktop is 1440 x 813. Every scenario holds at both unless it names one.",
+    "skills today": "Only two skills are playable: Read sheet music (12 concepts) and Mental addition (1 concept). Scenarios are written with these.",
+    "guest": "A learner who has not signed in on this device. Their garden is kept in this browser, as today.",
+    "sitting": "From the learner's first checked answer until they stop (press the conversation's stop action, for example \"Done for now\") or finish a problem set. The first sitting is the guest's first one that ends this way.",
+    "prompt": "Anything that appears on its own and asks the learner to do something about an account or reminders: a card, banner, dialog, sheet, toast or line in the conversation, or the browser's own notification permission request. The account entry at the foot of the sidebar (the drawer on phones), which offers \"Sign in\" quietly, is not a prompt: conventions.md puts the account there, and a learner returning on a new device needs it.",
+    "the offer": "The one calm offer shown when the first sitting ends: a heading such as \"Save your garden and get reminders\", at most 40 words in all, a \"Continue with Google\" (or \"Sign in with Google\") button in Google's own button style, and \"Not now\" as a text button. It sits in the page where the sitting ended, not in a dialog with a backdrop.",
+    "quiet place": "After \"Not now\": the account entry at the sidebar foot, and at most one plain line on Home that is not a card, has no primary button and sits below the day's checks. Never a dialog, banner, toast, or a line added to the conversation.",
+    "primary button": "A button styled as the screen's primary action (leaf green, lib/ui.ts primary). Google's button does not count as one and must not be restyled leaf green. Every screen keeps at most one primary button in view.",
+    "reminders place": "The one place where reminders are turned on and off, reached from the account entry at the sidebar foot. It shows the current state for this device and the morning time.",
+    "morning time": "The fixed time a reminder is sent, in the learner's own time zone: 9:00 unless the design spec names another. The reminders place shows it.",
+    "check ready": "A check whose opening time (checkOpensAt, as Home words it) has passed, for a concept that is not paused or removed.",
+    "signing in": "Completing Google's account chooser and returning to LearningTo. Browser tests use a stubbed sign-in that stands in for Google's page and returns a fixed test account (and a second fixed account where a scenario needs one); every 'then' is checked in LearningTo after the return, never on Google's page.",
+    "reminder": "A notification the browser shows for LearningTo. Browser tests stand in for the push service with a stub and move time with the demo clock; a reminder counts as arrived when the browser lists it among shown notifications for the site.",
+    "nothing lost or doubled": "Every skill, concept, answer and check the learner had before is still there, and each skill shows once under Skills, each concept once under Recent and once on the map, with one plant stage and one next-check date."
+  },
+  "scenarios": [
+    {
+      "id": "B1",
+      "given": "A new guest opening LearningTo for the first time, with notification permission not yet decided, at 390 x 844 and at 1440 x 813",
+      "when": "They look around Home, start Read sheet music, answer two problems on /learn without stopping, visit Your garden and come back to /learn",
+      "then": "No prompt appears at any point: no sign-in card, banner or dialog, no \"Save your garden\" offer, nothing about reminders in the conversation, and the browser's notification permission is never requested (zero requests). A guest who wants to sign in can still do so quietly: \"Sign in\" is in the account entry at the sidebar foot at 1440, and at 390 it is reached in at most two taps (the menu, then Sign in), never as a primary button. The account entry no longer says \"There are no accounts yet\".",
+      "stress": {
+        "twice": "Answering a third and fourth problem still shows no prompt and makes no permission request",
+        "toggle-back": "Opening and closing the phone drawer (or folding and opening the sidebar) five times shows no prompt and makes no permission request",
+        "back": "Back from /learn to Home and Forward again shows no prompt; the conversation is as it was",
+        "reload": "Reloading Home and /learn shows no prompt, makes no permission request, and the same guest garden is there",
+        "double-click": "A double-click on the start action plants once and still shows no prompt",
+        "slow-network": "With a 2 s delay on requests no sign-in wall, offer or permission request flashes up while the page loads"
+      }
+    },
+    {
+      "id": "B2",
+      "given": "A guest on /learn in their first sitting with at least one answer checked, at 390 x 844 and at 1440 x 813",
+      "when": "They stop (or finish the first problem set), read the offer, then press Not now; later they start and end a second sitting and open Home",
+      "then": "When the sitting ends the offer appears once, in the page and not over it: at most 40 words, Google's button and Not now, at most one primary button in view, the input (where present) fully in view and the page steady (the sidebar or phone bar does not move). Nothing about the offer is added to the conversation as a line. The browser's notification permission is not requested by the offer. After Not now the offer folds away at once and nothing replaces it. It never appears again on its own: not at the end of the second sitting, not on Home, not after a reload or on another day. Home shows at most the quiet place's one plain line (no card, no primary button, below the day's checks), and the account entry at the sidebar foot still offers Save your garden.",
+      "stress": {
+        "twice": "Pressing Not now a second time does nothing more; ending another sitting the same day or the next shows no offer",
+        "toggle-back": "Opening the account entry's Save your garden and backing out of it five times leaves the learner a guest, adds nothing to the conversation and brings back no offer",
+        "back": "After Not now, Back and Forward show the page without the offer; Back while the offer shows and Forward again shows it once, not twice",
+        "reload": "Reloading while the offer shows shows it once; reloading after Not now shows no offer, and the choice holds in a new tab",
+        "double-click": "A double-click on Not now counts once and does not start a sign-in",
+        "slow-network": "With a 2 s delay Not now hides the offer at once; it stays hidden when the request finishes and after a reload"
+      }
+    },
+    {
+      "id": "B3",
+      "given": "A guest on one device who has planted Read sheet music, practised three of its concepts and has one check scheduled, at the end of their first sitting with the offer showing, at 390 x 844 and at 1440 x 813",
+      "when": "They press Continue with Google and finish signing in",
+      "then": "They come back to LearningTo signed in, where they were, with nothing lost or doubled: the same skill, the same three concepts at the same stages, the same answers in the conversation and the same next-check date and words on Home. The account entry at the sidebar foot shows they are signed in (their Google name or email) instead of \"Guest\" and \"Kept in this browser\". \"Keep this garden\" and its private-link copy are gone for this learner, and the old garden link no longer opens this garden in another browser (it opens a plain line saying the link no longer works and to sign in). The next step offers reminders in the same place (see B6). If the learner cancels on Google's page or sign-in fails, they return as a guest with the garden as it was and one plain line saying they are not signed in; the offer is still there.",
+      "stress": {
+        "twice": "Pressing Continue with Google again after signing in is not possible (the offer is gone); returning to the end of the sitting shows them signed in, not a second offer",
+        "toggle-back": "Signing out and back in with the same account three times on this device shows the same garden each time, nothing doubled",
+        "back": "After the return, Back does not reopen Google's page, rerun the sign-in or show the guest offer again; Forward shows the same signed-in page",
+        "reload": "Reloading after the return shows them still signed in with the same garden, nothing added or merged a second time",
+        "double-click": "A double-click on Continue with Google opens one sign-in, not two windows or two redirects",
+        "slow-network": "With a 2 s delay after the return the page shows it is saving the garden and never shows an empty or first-visit garden in between; the end state is nothing lost or doubled"
+      }
+    },
+    {
+      "id": "B4",
+      "given": "The learner from B3, signed in on a laptop at 1440 x 813, opens LearningTo on a phone at 390 x 844 where they had earlier used it as a guest: Mental addition planted, its one concept practised, and one Read sheet music concept practised that the laptop garden also has",
+      "when": "On the phone they sign in with the same Google account from the account entry, then reload the laptop",
+      "then": "The phone opens the account's garden with this phone's guest work merged in, nothing lost or doubled: both skills under Skills once each; the overlapping concept once, with the answers from both devices kept and one stage and one next-check date; Mental addition's concept added. At most one short line says this device's work was added. The laptop, after a reload, shows the same merged garden. A device whose guest garden was empty merges nothing and shows no such line.",
+      "stress": {
+        "twice": "Signing out on the phone and signing in again merges nothing a second time; counts of answers and concepts are unchanged",
+        "toggle-back": "Switching between the phone and the laptop five times, practising one problem on each, shows each answer once on both after a reload",
+        "back": "Back after the merge does not show the phone's old guest garden; Forward shows the merged garden",
+        "reload": "Reloading the phone after the merge shows the same garden, no merge line again, nothing doubled",
+        "double-click": "A double-click on Sign in starts one sign-in and merges once",
+        "slow-network": "With a 2 s delay the phone shows it is saving and never shows the guest garden and the account garden side by side or one after the other; the end state counts each item once"
+      }
+    },
+    {
+      "id": "B5",
+      "given": "A signed-in learner with reminders on for this device, at 390 x 844 and at 1440 x 813, also signed in on a second device",
+      "when": "They open the account entry, see who is signed in, and press Sign out",
+      "then": "Before signing out, the account entry names the signed-in Google account. Signing out needs one press, asks no questions and returns this device to a fresh guest: the empty first screen, no skills, no Recent, no name or email anywhere, and no prompt (as in B1). Reminders stop on this device: no reminder arrives here afterwards. Signing in again on this device shows the account's garden whole. The second device stays signed in with the same garden.",
+      "stress": {
+        "twice": "Pressing Sign out twice signs out once and leaves one fresh guest, not two",
+        "toggle-back": "Signing out and in three times shows the same account garden each time and merges no empty guest garden",
+        "back": "Back after signing out never shows the account's garden, name or email, even from the browser's page cache",
+        "reload": "Reloading after signing out shows the fresh guest, still signed out",
+        "double-click": "A double-click on Sign out counts once",
+        "slow-network": "With a 2 s delay Sign out shows it is busy and a second press is ignored; the account's garden is not shown again while it waits"
+      }
+    },
+    {
+      "id": "B6",
+      "given": "A signed-in learner in Chrome with notification permission not yet decided and a check scheduled to open on Thursday, at 390 x 844 and at 1440 x 813",
+      "when": "Right after signing in from the offer they see the reminders question and press its button; later they turn reminders off and on again from the reminders place; a second learner in the same state blocks the browser's request instead",
+      "then": "The question names the day the first reminder would actually arrive (the first morning time at or after the check opens), in the app's day words, at most 12 words, for example \"Remind me Thursday when this is due?\", with a button and Not now. The browser's permission is requested only after the press, exactly once. Allowed: the reminders place shows On for this device with the morning time. Off is one tap, shows Off at once, survives a reload, and no reminder arrives while off; On again is one tap and asks the browser nothing more. Not now on the question leaves reminders Off and asks the browser nothing. Blocked: a plain line in ordinary text, not styled or announced as an error, says reminders are blocked for this site and how to allow them in the browser's site settings; the switch stays Off and no button sits there doing nothing. A guest who opens the reminders place sees one line that reminders come with a saved garden, and Google's button.",
+      "stress": {
+        "twice": "Pressing the turn-on button twice requests permission once and sets up one subscription, so at most one reminder a day arrives",
+        "toggle-back": "Turning reminders off and on five times ends on the last choice, after a reload too, and the next morning brings one reminder if On and none if Off",
+        "back": "Back and Forward show the same On or Off state",
+        "reload": "Reloading shows the same state; a blocked learner still sees the plain line, not an error",
+        "double-click": "A double-click on the turn-on button requests permission once; on the switch it counts once",
+        "slow-network": "With a 2 s delay the switch shows it is busy; quick changes end on the last choice and a reload agrees"
+      }
+    },
+    {
+      "id": "B7",
+      "given": "A signed-in learner with reminders On on this device, two checks that open Tuesday at 7:00, and a third that opens Tuesday at 14:00 (learner's time zone); the demo clock moves time",
+      "when": "The clock passes Tuesday, Wednesday and Thursday mornings; on Wednesday the learner pauses one concept and finishes the other checks before the morning time; they tap Tuesday's reminder",
+      "then": "Tuesday: exactly one reminder at the morning time, none later that day when the 14:00 check opens. Wednesday: none, since nothing is ready at the morning time. A day with checks ready brings at most one reminder, and a day with none brings none. Its text names no skill, concept, learner name or email (for example \"A check is ready in your garden.\"); a count, if shown, matches Home's \"Start N checks\". Paused or removed concepts never cause a reminder. Tapping it opens Home on this device with \"Start N checks\" as the one primary button, focusing an open LearningTo tab rather than adding a second one.",
+      "stress": {
+        "twice": "Two reminder runs for the same morning show one reminder; tapping it twice opens one view",
+        "toggle-back": "Turning reminders off and on before the morning time gives one reminder if the last choice is On",
+        "back": "After opening Home from the reminder, Back and Forward keep Home as it was, with nothing marked done",
+        "reload": "Reloading Home opened from the reminder shows the same checks ready, nothing started or marked done",
+        "double-click": "A double-tap on the reminder opens one window or tab",
+        "slow-network": "With a 2 s delay Home opened from the reminder shows its loading state and then the checks, never the first-visit screen of a new learner"
+      }
+    },
+    {
+      "id": "B8",
+      "given": "A learner in Safari on an iPhone at 390 x 844 who has not added LearningTo to the Home Screen (no push support in this mode), once as a guest and once signed in",
+      "when": "They reach the reminders question after the offer, or open the reminders place",
+      "then": "Instead of a button, one line explains that on iPhone LearningTo must be added to the Home Screen first (Share, then Add to Home Screen). For a guest the line also says to save the garden first, because the Home Screen copy starts with an empty garden until they sign in there. The browser is never asked for permission and no button sits there doing nothing. Opened from the Home Screen and signed in with the same account, the same garden shows (merged as in B4 if that copy had guest work), and the reminders place shows the working turn-on button as in B6.",
+      "stress": {
+        "twice": "Opening the reminders place twice shows the line once",
+        "toggle-back": "Opening and closing the reminders place five times shows one line each time and nothing piles up",
+        "back": "Back and Forward show the same line",
+        "reload": "A reload shows the same line, still no permission request",
+        "double-click": "A double-tap on the reminders entry opens it once",
+        "slow-network": "With a 2 s delay the line shows without waiting for the network, since it depends on the device, not the server"
+      }
+    }
+  ]
+}
