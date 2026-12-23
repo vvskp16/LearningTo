@@ -126,7 +126,7 @@ export function RemindersPlace({ learnerId }: { learnerId: string | null }) {
   return (
     <div className="mt-1.5">
       <p>
-        Reminders on this device, once a day {reminderTime(nextReminderAt(Date.now(), Date.now()))}: <span className="font-medium text-ink">{on === null ? "…" : on ? "On" : "Off"}</span>{" "}
+        Reminders on this device: <span className="font-medium text-ink">{on === null ? "…" : on ? "On" : "Off"}</span>{" "}
         <button
           type="button"
           className={btn.quiet}
