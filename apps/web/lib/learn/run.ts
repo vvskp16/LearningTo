@@ -2,7 +2,15 @@
  * A run outlives a reload (follow-up review N1): which checks are left, how many are done and which one is open,
  * kept for this tab and this run's starting point (Home, a skill page or one concept).
  */
-export type SavedRun = { learner: string; id: string; left: string[]; done: number; open: string | null };
+export type SavedRun = {
+  learner: string;
+  id: string;
+  /** Where the run started. Home offers to continue only a run it started (review N7). */
+  from?: "home" | "skill" | "concept";
+  left: string[];
+  done: number;
+  open: string | null;
+};
 const RUN_KEY = "learningto.check-run";
 
 function readRun(): SavedRun | null {
@@ -31,7 +39,7 @@ export function saveRun(run: SavedRun) {
  */
 export function unfinishedRun(learner: string, due: ReadonlySet<string>): { id: string; left: number } | null {
   const saved = readRun();
-  if (!saved || saved.learner !== learner || !saved.id) return null;
+  if (!saved || saved.learner !== learner || !saved.id || saved.from !== "home") return null;
   const left = [...(saved.open ? [saved.open] : []), ...saved.left].filter((id) => due.has(id));
   return left.length > 0 ? { id: saved.id, left: left.length } : null;
 }

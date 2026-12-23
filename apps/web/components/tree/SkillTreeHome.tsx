@@ -596,7 +596,7 @@ function TodayCard({
   let subject: { stage: GrowthStage | null; health: HealthBand | null; name: string; line: string } | null = null;
   let cta: React.ReactNode = null;
   if (due > 0) {
-    title = checksReady(due);
+    title = open ? `${checksReady(open.left).replace(/ ready$/, "")} left in this run` : checksReady(due);
     body = "See what you can still recall on your own, without help.";
     // With the nudges below, each due concept shows its own plant, so the single "Most faded" line is left out.
     if (faintest && !learnerId) {

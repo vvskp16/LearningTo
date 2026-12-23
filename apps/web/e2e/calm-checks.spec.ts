@@ -140,6 +140,7 @@ test("leaving a run after one check and starting again offers the 2 left, not a 
   await page.getByRole("button", { name: "Submit" }).click();
   await expect(page.getByText(/^(It held|Not yet)/).first()).toBeVisible();
   await page.goto("/");
+  await expect(today(page).getByText("2 checks left in this run")).toBeVisible();
   await today(page).getByRole("link", { name: "Continue checks · 2 left" }).click();
   await expect(page.getByText("Check 2 of 3")).toBeVisible();
 });
@@ -183,6 +184,9 @@ test("Recall on the away row, then Back, leaves Home as it was", async ({ page }
   await page.goBack();
   await expect(away(page)).toHaveCount(1);
   await expect(today(page).getByText("2 more can wait.")).toBeVisible();
+  // A single Recall is not Home's run, so Home still offers its own three (follow-up review N7).
+  await expect(today(page).getByRole("link", { name: "Start 3 checks" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Continue checks/ })).toHaveCount(0);
 });
 
 test("a skill page starts at most three checks, all from that skill", async ({ page }) => {
