@@ -157,7 +157,7 @@ test("a cancelled sign-in goes back to the offer, with one plain line, and chang
   await expect(page).toHaveURL(/\/$/);
   await expect(offer(page)).toBeVisible();
   await expect(offer(page).getByRole("status")).toHaveText("Sign-in was cancelled. Your garden is just as it was.");
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(offer(page).getByRole("alert")).toHaveCount(0); // a plain line, not an alarm (Next.js has its own route alert)
   expect(await page.evaluate(() => localStorage.getItem("learningto.learner"))).toBe(learner);
 });
 
