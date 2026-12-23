@@ -27,11 +27,25 @@ export const STATES = {
       name: "recall-paused",
       mutates: true,
       seeds: ["growing", "lapsed"],
+      // Once per learner, at the wide width only: the growing learner has two checks on Home, and pausing one at
+      // each width left the check page with nothing to check (calm check list, 2026-12-24).
+      minWidth: 1024,
             // The last row, so Note values (first for the growing learner) is still due on the skill page's capture.
       // Pause asks how long first (design-system "Calm check list"); the first ul holds the checks, not away rows.
       steps: [
         { css: '[aria-labelledby="today-h"] ul:first-of-type > li:last-child button:has-text("Pause")', wait: 300 },
         { css: '[aria-labelledby="today-h"] ul:first-of-type > li:last-child button:has-text("a week")', wait: 800 },
+      ],
+    },
+    {
+      // On a phone, the away skill's pause: the status line for a whole skill, leaving the checks as they are.
+      name: "away-paused",
+      mutates: true,
+      seeds: ["growing"],
+      maxWidth: 1023,
+      steps: [
+        { css: '[aria-labelledby="today-h"] [role="group"] button:has-text("Pause")', wait: 300 },
+        { css: '[aria-labelledby="today-h"] [role="group"] button:has-text("a week")', wait: 800 },
       ],
     },
   ],
