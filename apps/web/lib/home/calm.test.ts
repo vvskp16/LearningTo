@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { awayLine, skillMessage, waitingLine } from "./calm";
+import { awayLine, firstReminderDay, skillMessage, waitingLine } from "./calm";
 import type { ApiAway, ApiPlot } from "@/lib/api/types";
 
 const away = (days: number, due: number) => ({ skill_id: "s", title: "S", days_away: days, due_count: due } as ApiAway);
@@ -20,5 +20,15 @@ describe("calm check list words", () => {
     expect(skillMessage("pause", plot({ paused_until: "2027-01-26T00:00:00Z" }))).toMatch(/^Mental addition is paused until /);
     expect(skillMessage("remove", plot({ removed: true }))).toBe("Mental addition is out of recall. Your progress is kept.");
     expect(skillMessage("resume", plot({}))).toBe("Mental addition is back in recall.");
+  });
+});
+
+describe("first reminder day", () => {
+  const at = (iso: string) => new Date(iso).getTime();
+  it("names the morning the reminder arrives, a day later for a check opening after it", () => {
+    const now = at("2026-12-22T20:00:00"); // Tuesday evening, local time
+    expect(firstReminderDay(at("2026-12-24T07:00:00"), now)).toBe("on Thursday");
+    expect(firstReminderDay(at("2026-12-24T14:00:00"), now)).toBe("on Friday");
+    expect(firstReminderDay(at("2026-12-23T08:00:00"), now)).toBe("tomorrow");
   });
 });

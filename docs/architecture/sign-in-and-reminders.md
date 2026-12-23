@@ -1,0 +1,37 @@
+# Sign-in and reminders
+
+Status: built on the `claude/bring-back` pull request, off until the founder sets it up (2026-12-23).
+
+## At a glance
+
+- **What it does.** Learners start as guests. After the first sitting they can save their garden with Google sign-in and turn on phone reminders: at most one a day, in the morning, only when a check is ready. Design rules: [Bringing learners back](../design/design-system.md#bringing-learners-back-phone-reminders-and-google-sign-in-decision-2026-12-23).
+- **Off by default.** With the settings below unset, nothing about sign-in or reminders shows, and the reminder job does nothing.
+- **What we keep.** `accounts` holds the Supabase Auth user id and the garden id; `push_subscriptions` holds each device's push endpoint and keys. The email stays in Supabase Auth. Nothing about a learner travels in a reminder.
+- **Founder's steps.** Google Cloud, Supabase and Vercel settings, the production migration, and the consent wording are his; they are listed below.
+
+## How it works
+
+1. **Sign-in.** The browser does PKCE by hand (`apps/web/lib/auth/account.ts`): Supabase Auth's `/auth/v1/authorize?provider=google`, back to `/auth/callback`, then `/auth/v1/token?grant_type=pkce`. No Supabase session is kept in the browser.
+2. **Saving the garden.** The callback sends the access token once to `POST /api/learners/{id}/account`. The API asks Supabase's `/auth/v1/user` who it is and keeps only the user id (`services/accounts.py`). The first sign-in moves the guest garden to a new id, so its old private link stops working. A later sign-in on another device merges that device's guest garden into the account's: a skill keeps its earlier planting, a concept keeps the memory with more held checks, every answer is kept.
+3. **Reminders.** The browser asks for notification permission only after a press, subscribes with the VAPID public key and registers the device (`POST /api/learners/{id}/reminders`; needs a saved garden). Once a day Vercel calls `/cron/reminders` on the web app (`apps/web/vercel.json`, 03:30 UTC = 09:00 in India). It asks the API which devices have a check ready and weren't reminded on the learner's today (`GET /api/internal/reminders`), sends each an empty, VAPID-signed push (`apps/web/lib/reminders/send.ts`), and reports sent and gone devices. The service worker (`apps/web/public/sw.js`) shows "A check is ready in your garden." and opens Home.
+4. **Tests.** `apps/api/tests/test_accounts.py`; `apps/web/lib/reminders/send.test.ts`; `apps/web/e2e/signin.spec.ts`, which runs against a stand-in for Supabase Auth and Google in `apps/api/tests/workbench_server.py`. A real push service can't run in CI, so turning reminders on in a browser is checked by hand.
+
+## Settings
+
+| Where | Name | Value |
+| --- | --- | --- |
+| Vercel `learningto-api` | `LEARNINGTO_SUPABASE_URL` | `https://bhguoauedzfymadvetha.supabase.co` |
+| Vercel `learningto-api` | `LEARNINGTO_SUPABASE_PUBLISHABLE_KEY` | The project's publishable key (Supabase, Project Settings, API Keys) |
+| Vercel `learningto-api` and `learningto` | `LEARNINGTO_REMINDER_SECRET` | One long random string, the same on both |
+| Vercel `learningto` | `CRON_SECRET` | A long random string; Vercel sends it to the cron route |
+| Vercel `learningto` | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | A VAPID key pair (see below) |
+
+Make a VAPID pair once, on any computer with Node: `npx web-push generate-vapid-keys` prints a public and a private key. Keep the private key secret.
+
+## Founder's steps before it goes live
+
+1. **Google Cloud** (console.cloud.google.com): create a project, set up the OAuth consent screen (External, app name LearningTo, support email), then Credentials, Create OAuth client ID, Web application. Authorized JavaScript origin: `https://learningto.vercel.app`. Authorized redirect URI: `https://bhguoauedzfymadvetha.supabase.co/auth/v1/callback`.
+2. **Supabase**: Authentication, Sign In / Providers, Google: turn it on and paste the client ID and secret. Authentication, URL Configuration: Site URL `https://learningto.vercel.app`; add `https://learningto.vercel.app/auth/callback` to the redirect URLs.
+3. **Consent and deletion wording** for storing a learner's Google account under India's [Digital Personal Data Protection Act, 2023](https://www.indiacode.nic.in/bitstream/123456789/22037/2/a2023-22.pdf): a short notice by the sign-in button and a way to delete the account. Not built yet; the founder approves the words.
+4. **Production database**: migrations 0008 (whole-skill pause) and 0009 (`accounts`, `push_subscriptions`) after the pull requests merge.
+5. **Vercel settings** in the table above.

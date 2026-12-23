@@ -1,0 +1,200 @@
+"use client";
+/**
+ * Saving the garden and reminders (design-system "Bringing learners back", founder's decision 2026-12-23).
+ *
+ * Guest first: nothing here shows on a first visit. After the first sitting one calm offer appears in the
+ * page; "Not now" is remembered and the offer then lives only in the account entry. The browser is asked
+ * for notification permission only after the learner presses a reminders button.
+ */
+import { useEffect, useState } from "react";
+import { currentAccount, dismissOffer, offerState, signInConfig, startGoogleSignIn } from "@/lib/auth/account";
+import { permission, pushSupport, turnOff, turnOn, isOn, type PushSupport } from "@/lib/reminders/push";
+import { btn } from "@/lib/ui";
+
+/** Whether sign-in is set up on this deployment. Null while the API is asked. */
+export function useSignIn(): boolean | null {
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  useEffect(() => {
+    let live = true;
+    void signInConfig().then((c) => live && setEnabled(c.enabled));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return enabled;
+}
+
+export function GoogleButton({ className = "" }: { className?: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <>
+      <button
+        type="button"
+        disabled={busy}
+        className={`${btn.secondary} min-h-11 ${className}`}
+        onClick={async () => {
+          if (busy) return;
+          setBusy(true);
+          setError(null);
+          try {
+            await startGoogleSignIn(window.location.pathname);
+          } catch (e) {
+            setError(e instanceof Error ? e.message : "Couldn't start sign-in. Try again.");
+            setBusy(false);
+          }
+        }}
+      >
+        Continue with Google
+      </button>
+      {error && <p role="alert" className="mt-1 text-sm text-attn">{error}</p>}
+    </>
+  );
+}
+
+/**
+ * The one offer, shown once after the first sitting. `ready` says a sitting has ended (Learn) or that the
+ * learner has some progress (Home). It renders nothing for a signed-in learner or once answered.
+ */
+export function SaveOffer({ ready }: { ready: boolean }) {
+  const enabled = useSignIn();
+  const [state, setState] = useState<"new" | "dismissed" | "done" | null>(null);
+  useEffect(() => {
+    setState(currentAccount() ? "done" : offerState());
+  }, []);
+  if (!enabled || !ready || state !== "new") return null;
+  return (
+    <section aria-labelledby="save-offer-h" className="card reveal">
+      <h2 id="save-offer-h" className="font-display text-lg font-bold">Save your garden</h2>
+      <p className="mt-1 text-sm text-ink-2">Sign in to keep it on any device and get a reminder when a check is ready.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <GoogleButton />
+        <button
+          type="button"
+          className={`${btn.quiet} min-h-11`}
+          onClick={() => {
+            dismissOffer();
+            setState("dismissed");
+          }}
+        >
+          Not now
+        </button>
+      </div>
+    </section>
+  );
+}
+
+const SUPPORT_LINE: Record<Exclude<PushSupport, "ok">, string> = {
+  "ios-home-screen": "On iPhone, add LearningTo to your Home Screen first (Share, then Add to Home Screen), then open it from there.",
+  unsupported: "This browser can't show reminders.",
+  off: "",
+};
+
+/** On or Off for this device, in the account entry. A guest is asked to save the garden first. */
+export function RemindersPlace({ learnerId }: { learnerId: string | null }) {
+  const [support, setSupport] = useState<PushSupport>("unsupported");
+  const [on, setOn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [line, setLine] = useState<string | null>(null);
+  const signedIn = currentAccount() !== null;
+  useEffect(() => {
+    const s = pushSupport();
+    setSupport(s);
+    if (s === "ok" && learnerId && signedIn) void isOn(learnerId).then(setOn).catch(() => setOn(false));
+  }, [learnerId, signedIn]);
+  if (support === "off") return null;
+  if (!signedIn) {
+    return <p className="mt-1.5">Save your garden first to get reminders.{support === "ios-home-screen" ? ` ${SUPPORT_LINE["ios-home-screen"]}` : ""}</p>;
+  }
+  if (support !== "ok") return <p className="mt-1.5">{SUPPORT_LINE[support]}</p>;
+  return (
+    <div className="mt-1.5">
+      <p>
+        Reminders on this device: <span className="font-medium text-ink">{on === null ? "…" : on ? "On" : "Off"}</span>{" "}
+        <button
+          type="button"
+          className={btn.quiet}
+          disabled={busy || on === null || !learnerId}
+          onClick={async () => {
+            if (busy || !learnerId) return;
+            setBusy(true);
+            setLine(null);
+            try {
+              if (on) {
+                await turnOff(learnerId);
+                setOn(false);
+              } else if ((await turnOn(learnerId)) === "on") {
+                setOn(true);
+              } else {
+                setLine(BLOCKED);
+              }
+            } catch (e) {
+              setLine(e instanceof Error ? e.message : "Couldn't change reminders. Try again.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          {on ? "Turn off" : "Turn on"}
+        </button>
+      </p>
+      <p className="mt-1">At most one a day, in the morning, only when a check is ready.</p>
+      {line && <p role="status" className="mt-1">{line}</p>}
+    </div>
+  );
+}
+
+const BLOCKED = "Your browser has blocked notifications for this site. Allow them in the site settings (the icon left of the address), then turn reminders on here.";
+
+/**
+ * Asked once, right after signing in: "Remind me Thursday when this is due?". The browser is asked only
+ * after the learner presses Remind me.
+ */
+export function RemindersQuestion({ learnerId, day, onDone }: { learnerId: string; day: string | null; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [line, setLine] = useState<string | null>(null);
+  const support = pushSupport();
+  if (support === "off" || support === "unsupported") return null;
+  if (support === "ios-home-screen") return <p className="text-sm text-ink-2">{SUPPORT_LINE["ios-home-screen"]}</p>;
+  if (permission() === "denied") return <p className="text-sm text-ink-2">{BLOCKED}</p>;
+  return (
+    <div className="text-sm text-ink-2">
+      <p className="font-medium text-ink">{day ? `Remind me ${day} when this is due?` : "Remind me when a check is ready?"}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <button
+          type="button"
+          className={`${btn.secondary} min-h-11`}
+          disabled={busy}
+          onClick={async () => {
+            if (busy) return;
+            setBusy(true);
+            try {
+              const result = await turnOn(learnerId);
+              if (result === "on") onDone();
+              else setLine(BLOCKED);
+            } catch (e) {
+              setLine(e instanceof Error ? e.message : "Couldn't turn reminders on. Try again.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Remind me
+        </button>
+        <button type="button" className={`${btn.quiet} min-h-11`} onClick={onDone}>Not now</button>
+      </div>
+      {line && <p role="status" className="mt-1">{line}</p>}
+    </div>
+  );
+}
+
+/** In Learn: the offer appears once the learner ends a sitting (Stop here), beside the conversation. */
+export function LearnSaveOffer() {
+  const [ended, setEnded] = useState(false);
+  useEffect(() => {
+    const end = () => setEnded(true);
+    window.addEventListener("learningto:sitting-ended", end);
+    return () => window.removeEventListener("learningto:sitting-ended", end);
+  }, []);
+  return <SaveOffer ready={ended} />;
+}

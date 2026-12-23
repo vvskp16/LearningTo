@@ -9,6 +9,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { GoogleButton, RemindersPlace, useSignIn } from "@/components/account/Account";
 import { ENTERED } from "@/components/home/FirstVisit";
 import { StageIcon } from "@/components/tree/StageGlyph";
 import { api } from "@/lib/api/client";
@@ -16,6 +17,9 @@ import { startingLearner } from "@/lib/api/learner";
 import { plantFor } from "@/lib/api/plant";
 import type { ApiConcept, ApiGarden } from "@/lib/api/types";
 import { loadRecent, type RecentEntry } from "@/lib/tree/recent";
+import { btn } from "@/lib/ui";
+import { currentAccount, signOut, type Account } from "@/lib/auth/account";
+import { turnOff } from "@/lib/reminders/push";
 
 const FOLDED = "learningto.sidebar-folded";
 
@@ -281,16 +285,49 @@ function Sidebar({ path, folded, onFold, onClose }: { path: string; folded: bool
   );
 }
 
-/** The learner at the foot of the sidebar. There are no accounts yet: the garden is kept in this browser. */
+/**
+ * The learner at the foot of the sidebar: a guest kept in this browser, or a garden saved to a Google sign-in
+ * (design-system "Bringing learners back"). Sign in, sign out and reminders live here, never as a pop-up.
+ */
 function Profile({ garden, folded }: { garden: ApiGarden | null; folded: boolean }) {
   const [open, setOpen] = useState(false);
+  const [account, setAccount] = useState<Account | null>(null);
+  const signIn = useSignIn();
   const id = useId();
-  const name = garden?.learner.name?.trim() || "Guest";
+  useEffect(() => setAccount(currentAccount()), []);
+  const name = account?.label || garden?.learner.name?.trim() || "Guest";
+  const learnerId = garden?.learner.id ?? null;
   return (
     <div className="relative mt-auto border-t border-rule px-2 py-2">
       {open && (
         <div id={`${id}-about`} className="reveal mb-2 rounded-lg bg-surface p-3 text-caption text-ink-2 shadow-(--shadow-pop)">
-          <p>Your garden is kept in this browser. There are no accounts yet, so clearing this site&apos;s data starts a new garden.</p>
+          {account ? (
+            <>
+              <p>Signed in as <span className="font-medium text-ink">{account.label}</span>. Your garden is saved to this account.</p>
+              <RemindersPlace learnerId={learnerId} />
+              <button
+                type="button"
+                className={`${btn.quiet} mt-1.5 min-h-6`}
+                onClick={async () => {
+                  await turnOff(learnerId).catch(() => undefined);
+                  signOut();
+                  window.location.assign("/");
+                }}
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <p>Your garden is kept in this browser, so clearing this site&apos;s data starts a new garden.</p>
+              {signIn && (
+                <>
+                  <p className="mt-1.5">Sign in to keep it on any device and get reminders.</p>
+                  <GoogleButton className="mt-2 text-caption" />
+                </>
+              )}
+            </>
+          )}
           {garden && <p className="mt-1.5">Time zone: {garden.learner.timezone}</p>}
         </div>
       )}
@@ -307,7 +344,7 @@ function Profile({ garden, folded }: { garden: ApiGarden | null; folded: boolean
         </span>
         <span className="app-side-label min-w-0">
           <span className="block truncate font-medium text-ink">{name}</span>
-          <span className="block truncate text-caption text-ink-3">Kept in this browser</span>
+          <span className="block truncate text-caption text-ink-3">{account ? "Saved to your account" : "Kept in this browser"}</span>
         </span>
       </button>
     </div>

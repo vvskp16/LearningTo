@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { LearnSaveOffer } from "@/components/account/Account";
 import { Loading, Problem } from "@/components/app/States";
 import { ExerciseSurface, useExerciseSurfaces } from "@/components/learn/ExerciseSurface";
 import { PlantCard } from "@/components/learn/PlantCard";
@@ -62,6 +63,8 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
       // The sidebar's Recent and Skills lists read the garden; tell them it has changed.
       if (next.concept) recordRecent(lid, next.concept.id, Date.parse(next.now));
       window.dispatchEvent(new Event("learningto:progress"));
+      // The learner ended the sitting: the save-and-remind offer may show (design-system "Bringing learners back").
+      if (command.operation === "move" && command.move === "stop") window.dispatchEvent(new Event("learningto:sitting-ended"));
       setNewFrom(before && known ? known + 1 : Infinity);
       setSnap(next);
       const solved = before && next.turns.find((t) => t.id > known && t.kind === "task");
@@ -223,6 +226,7 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
           {plant && plant.concept.id === snap.concept?.id && (
             <PlantCard concept={plant.concept} now={plant.now} waterKey={growth.water} pulseKey={growth.pulse} />
           )}
+          <LearnSaveOffer />
         </aside>
       </div>
     </Shell>

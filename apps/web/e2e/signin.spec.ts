@@ -1,0 +1,129 @@
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+
+// Bringing learners back (docs/design/design-system.md, founder's decision 2026-12-23; .reviews/bring-back/acceptance.json).
+// Sign-in runs against the browser test server's stand-in for Supabase Auth and Google (tests/workbench_server.py).
+
+const API = "http://127.0.0.1:3301/api";
+const STUB = "http://127.0.0.1:3302";
+
+async function solve(request: APIRequestContext, learner: string, concept: string) {
+  const item = await (await request.post(`${API}/learners/${learner}/practice`, { data: { concept_id: concept } })).json();
+  const { choice_id } = await (await request.get(`http://127.0.0.1:3301/test/answer/${item.id}`)).json();
+  expect((await request.post(`${API}/learners/${learner}/items/${item.id}/answer`, { data: { choice_id } })).ok()).toBe(true);
+}
+
+async function guest(page: Page): Promise<string> {
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("learningto.learner"))).not.toBeNull();
+  return (await page.evaluate(() => localStorage.getItem("learningto.learner")))!;
+}
+
+const offer = (page: Page) => page.getByRole("region", { name: "Save your garden" });
+const account = (page: Page) => page.locator(".app-side-link").filter({ hasText: /Kept in this browser|Saved to your account/ }).first();
+
+async function openAccount(page: Page) {
+  if (!(await account(page).isVisible())) await page.getByRole("button", { name: "Open the menu" }).click();
+  await account(page).click();
+}
+
+test("a first visit asks for nothing, and the browser is never asked about notifications", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { asked: number }).asked = 0;
+    const N = window.Notification;
+    if (N) N.requestPermission = async () => { (window as unknown as { asked: number }).asked++; return "default"; };
+  });
+  await guest(page);
+  await expect(offer(page)).toHaveCount(0);
+  await page.goto("/learn");
+  await expect(offer(page)).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { asked: number }).asked)).toBe(0);
+});
+
+test("after the first sitting the offer shows once on Home, and Not now is remembered", async ({ page }) => {
+  const learner = await guest(page);
+  await solve(page.request, learner, "add-two-digit-numbers");
+  await page.goto("/");
+  await expect(offer(page)).toBeVisible();
+  await expect(offer(page).getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await offer(page).getByRole("button", { name: "Not now" }).dblclick();
+  await expect(offer(page)).toHaveCount(0);
+  await page.reload();
+  await expect(offer(page)).toHaveCount(0);
+  await page.goto("/learn");
+  await page.goBack();
+  await expect(offer(page)).toHaveCount(0);
+  // Still reachable quietly from the account entry.
+  await openAccount(page);
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+});
+
+test("signing in keeps everything, and the old garden link stops working", async ({ page, browser }) => {
+  await page.request.get(`${STUB}/test/next-user?id=keeps-everything`);
+  const learner = await guest(page);
+  for (const c of ["lines-spaces", "treble-notes"]) await solve(page.request, learner, c);
+  await page.goto("/");
+  await offer(page).getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page.getByRole("heading", { name: "Your garden is saved" })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  const saved = await page.evaluate(() => localStorage.getItem("learningto.learner"));
+  expect(saved).not.toBe(learner);
+  const garden = await (await page.request.get(`${API}/learners/${saved}/garden`)).json();
+  const tried = garden.beds.flatMap((b: { concepts: { memory: unknown }[] }) => b.concepts).filter((c: { memory: unknown }) => c.memory);
+  expect(tried).toHaveLength(2);
+  await expect(page.getByRole("heading", { name: "Keep this garden" })).toHaveCount(0);
+  await expect(account(page)).toContainText("keeps-everything@example.com");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Your garden is saved" })).toHaveCount(0); // said once
+
+  const other = await browser.newPage();
+  await other.goto(`/?garden=${learner}`);
+  await expect(other.getByText(/That garden link no longer works/)).toBeVisible();
+  await other.close();
+});
+
+test("a second device opens the same garden with its own guest work merged in", async ({ page, browser }) => {
+  await page.request.get(`${STUB}/test/next-user?id=two-devices`);
+  const laptop = await guest(page);
+  await solve(page.request, laptop, "lines-spaces");
+  await page.goto("/");
+  await offer(page).getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page.getByRole("heading", { name: "Your garden is saved" })).toBeVisible();
+  const saved = await page.evaluate(() => localStorage.getItem("learningto.learner"));
+
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const phoneGuest = await guest(phone);
+  await solve(phone.request, phoneGuest, "add-two-digit-numbers");
+  await solve(phone.request, phoneGuest, "lines-spaces");
+  await phone.goto("/");
+  await offer(phone).getByRole("button", { name: "Continue with Google" }).click();
+  await expect(phone.getByText("What you did on this device was added to it.")).toBeVisible();
+  expect(await phone.evaluate(() => localStorage.getItem("learningto.learner"))).toBe(saved);
+  const garden = await (await phone.request.get(`${API}/learners/${saved}/garden`)).json();
+  expect(garden.beds.map((b: { skill: { id: string } }) => b.skill.id).sort()).toEqual(["mental-addition", "read-sheet-music"]);
+  await phone.close();
+});
+
+test("signing out returns this device to a fresh guest and keeps the account's garden", async ({ page }) => {
+  await page.request.get(`${STUB}/test/next-user?id=signs-out`);
+  const learner = await guest(page);
+  await solve(page.request, learner, "add-two-digit-numbers");
+  await page.goto("/");
+  await offer(page).getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page.getByRole("heading", { name: "Your garden is saved" })).toBeVisible();
+  const saved = await page.evaluate(() => localStorage.getItem("learningto.learner"));
+  await openAccount(page);
+  await expect(page.getByText("signs-out@example.com", { exact: false }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("learningto.learner"))).not.toBe(saved);
+  await expect(page.getByText("signs-out@example.com")).toHaveCount(0);
+  expect((await page.request.get(`${API}/learners/${saved}/garden`)).ok()).toBe(true);
+  await page.goBack();
+  await expect(page.getByText("signs-out@example.com")).toHaveCount(0);
+});
+
+test("a cancelled sign-in changes nothing", async ({ page }) => {
+  const learner = await guest(page);
+  await page.goto("/auth/callback?error=access_denied");
+  await expect(page.getByText("Sign-in was cancelled. Your garden is just as it was.")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("learningto.learner"))).toBe(learner);
+});

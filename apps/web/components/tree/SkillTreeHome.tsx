@@ -11,6 +11,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Loading, Problem } from "@/components/app/States";
 import { DemoClock } from "@/components/tree/DemoClock";
 import { KeepGarden } from "@/components/tree/KeepGarden";
+import { HomeAccount } from "@/components/account/HomeAccount";
+import { currentAccount } from "@/lib/auth/account";
 import { useReducedMotion } from "@/components/plant/look";
 import { api } from "@/lib/api/client";
 import { conceptCheckAt } from "@/lib/api/garden";
@@ -392,6 +394,8 @@ export function SkillTreeHome() {
   const panelSkill = !leafNode && (group.kind === "subarea" || group.kind === "topic") ? catalogSkill(group.skillId) : null;
   const shownSkillId = leafNode ? leafNode.skillId : panelSkill?.id;
   const started = garden.beds.some((b) => b.concepts.some((c) => c.memory));
+  // A garden saved to an account has no private link to keep (design-system "Bringing learners back").
+  const signedIn = typeof window !== "undefined" && currentAccount() !== null;
 
   return (
     <main className={"page page-main tree-main" + (night ? " tree-night" : "")} data-look={night ? "night" : undefined} data-peek={peek ? "true" : undefined}>
@@ -525,6 +529,7 @@ export function SkillTreeHome() {
         )}
 
         <div className="tree-side flex min-w-0 flex-col gap-4">
+          {garden.beds.length > 0 && <HomeAccount garden={garden} now={now} started={started} />}
           <div className={view === "list" || leafNode ? "hidden lg:block" : ""}>
             <GroupPanel
               tree={tree}
@@ -540,7 +545,7 @@ export function SkillTreeHome() {
           </div>
           <NextChecks days={nextCheckDays(garden, now)} />
           <RecentPanel tree={tree} recent={recent.slice(0, SHOWN)} leaves={leaves} now={now} onSelect={(id) => select(id, "panel")} />
-          {started && <KeepGarden id={garden.learner.id} />}
+          {started && !signedIn && <KeepGarden id={garden.learner.id} />}
           {garden.time_travel && garden.beds.length > 0 && <DemoClock busy={busy} onSkip={skip} />}
         </div>
         </div>

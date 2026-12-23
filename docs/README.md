@@ -75,6 +75,7 @@
 | Topic and takeaway | File |
 | --- | --- |
 | Development agent architecture. See shared role registration, parallel dispatch, review gates and host enforcement limits. | [`architecture/development-agents.md`](architecture/development-agents.md) |
+| Sign-in and reminders. How a guest garden is saved to Google sign-in and merged across devices, how the once-a-day phone reminder is sent, its settings, and the founder's setup steps. | [`architecture/sign-in-and-reminders.md`](architecture/sign-in-and-reminders.md) |
 | Tests. What exists in each layer, what it covers, and the rule that anything a learner can press gets a repeat-and-reload acceptance test; sequence tests and recorded break journeys. | [`architecture/testing.md`](architecture/testing.md) |
 | Quality loop. Catch problems before the founder does: acceptance scenarios written before the build by a separate agent, the stress set, sequence tests, a breaker reviewer that judges the live app or its video, conventions, calibration on misses and a weekly walkthrough. Portable to other repositories. | [`quality-loop/SKILL.md`](../.agents/skills/quality-loop/SKILL.md) |
 | Escape log. Every problem the founder found first, the layer that should have caught it and the guard its fix added; the escape rate heads the scorecard. CI checks each guard exists. | [`quality/escapes.md`](quality/escapes.md), [`check-escapes.mjs`](../scripts/check-escapes.mjs) |

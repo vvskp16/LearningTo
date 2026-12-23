@@ -176,3 +176,35 @@ class CoachTurn(Base):
     kind: Mapped[str] = mapped_column(String(16))  # text | hint | example | task
     body: Mapped[dict[str, Any]] = mapped_column(JSON)
     at: Mapped[datetime] = mapped_column(UTCDateTime())
+
+
+class Account(Base):
+    """A garden saved to a sign-in (design-system "Bringing learners back", 2026-12-23).
+
+    Only the sign-in provider's user id is kept here; the email stays with the sign-in service. One account
+    holds one garden, so a plan bought later can follow the person to any device.
+    """
+
+    __tablename__ = "accounts"
+
+    # The Supabase Auth user id (a UUID) behind a Google sign-in.
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    learner_id: Mapped[str] = mapped_column(
+        ForeignKey("learners.id", ondelete="CASCADE"), unique=True
+    )
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+
+
+class PushSubscription(Base):
+    """One device's reminders: the browser's push endpoint and its keys. Off means the row is gone."""
+
+    __tablename__ = "push_subscriptions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    learner_id: Mapped[str] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"), index=True)
+    endpoint: Mapped[str] = mapped_column(String(1024), unique=True)
+    p256dh: Mapped[str] = mapped_column(String(256))
+    auth: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    # The learner's own date of the last reminder sent, so a day brings at most one.
+    last_sent_on: Mapped[str | None] = mapped_column(String(10), nullable=True)

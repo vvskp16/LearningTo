@@ -1,0 +1,146 @@
+"""Saving a garden to a Google sign-in, and moving a guest garden into it.
+
+Design-system "Bringing learners back" (founder's decision, 2026-12-23). Guests stay as they are. Signing
+in links the guest's garden to the sign-in, under a new id, so the old private link stops opening it. Signing
+in on another device merges that device's guest garden into the account's: nothing is lost, and a concept
+practised on both devices is shown once.
+
+The sign-in itself happens between the browser, Google and Supabase Auth. The API is handed Supabase's
+access token once, asks Supabase who it belongs to, and keeps only that user id.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+import httpx
+from sqlalchemy import delete, select, update
+from sqlalchemy.orm import Session
+
+from ..config import get_settings
+from ..models import (
+    Account,
+    Attempt,
+    Bed,
+    CoachSession,
+    Learner,
+    Memory,
+    PushSubscription,
+    ServedItem,
+    WorkbenchRun,
+    new_id,
+)
+from .loop import Conflict, LoopError
+
+logger = logging.getLogger(__name__)
+
+
+class SignInError(LoopError):
+    status = 401
+
+
+def sign_in_enabled() -> bool:
+    s = get_settings()
+    return s.supabase_url is not None and s.supabase_publishable_key is not None
+
+
+def user_id_for(token: str) -> str:
+    """The Supabase Auth user behind an access token, asked of Supabase itself. Raises SignInError."""
+    s = get_settings()
+    if s.supabase_url is None or s.supabase_publishable_key is None:
+        raise Conflict("Sign-in isn't set up yet.", "sign-in-off")
+    key = s.supabase_publishable_key.get_secret_value()
+    try:
+        response = httpx.get(
+            f"{str(s.supabase_url).rstrip('/')}/auth/v1/user",
+            headers={"apikey": key, "Authorization": f"Bearer {token}"},
+            timeout=10,
+        )
+    except httpx.HTTPError as exc:
+        logger.warning("Supabase Auth unreachable (%s)", type(exc).__name__)
+        raise SignInError("Couldn't check your sign-in. Try again.", "sign-in-unavailable") from exc
+    if response.status_code != 200:
+        raise SignInError("That sign-in didn't work. Try again.", "sign-in-invalid")
+    user_id = response.json().get("id")
+    if not isinstance(user_id, str) or not user_id:
+        raise SignInError("That sign-in didn't work. Try again.", "sign-in-invalid")
+    return user_id
+
+
+def _has_work(session: Session, learner_id: str) -> bool:
+    return (
+        session.scalar(select(ServedItem.id).where(ServedItem.learner_id == learner_id).limit(1)) is not None
+        or session.scalar(select(Bed.id).where(Bed.learner_id == learner_id).limit(1)) is not None
+    )
+
+
+def merge_learner(session: Session, src: Learner, dst: Learner) -> None:
+    """Move everything of `src` into `dst`, then delete `src`.
+
+    A skill planted on both keeps the earlier planting. A concept remembered on both keeps the memory with
+    more held checks (then the later review); every answer from both is kept as evidence.
+    """
+    if src.id == dst.id:
+        return
+    s, d = src.id, dst.id
+    dst_beds = {b.skill_id: b for b in session.scalars(select(Bed).where(Bed.learner_id == d))}
+    for bed in session.scalars(select(Bed).where(Bed.learner_id == s)).all():
+        kept = dst_beds.get(bed.skill_id)
+        if kept is None:
+            bed.learner_id = d
+            continue
+        kept.planted_at = min(kept.planted_at, bed.planted_at)
+        session.delete(bed)
+    dst_mem = {m.concept_id: m for m in session.scalars(select(Memory).where(Memory.learner_id == d))}
+    for mem in session.scalars(select(Memory).where(Memory.learner_id == s)).all():
+        kept = dst_mem.get(mem.concept_id)
+        if kept is None:
+            mem.learner_id = d
+        elif (mem.checks, mem.last_review_at) > (kept.checks, kept.last_review_at):
+            session.delete(kept)
+            session.flush()
+            mem.learner_id = d
+        else:
+            session.delete(mem)
+    session.flush()
+    taken = set(session.scalars(select(WorkbenchRun.run_id).where(WorkbenchRun.learner_id == d)))
+    if taken:
+        session.execute(
+            delete(WorkbenchRun).where(WorkbenchRun.learner_id == s, WorkbenchRun.run_id.in_(taken))
+        )
+    for table in (ServedItem, Attempt, CoachSession, WorkbenchRun, PushSubscription):
+        session.execute(update(table).where(table.learner_id == s).values(learner_id=d))
+    session.flush()
+    # Deleted with a statement, not the ORM: the guest's loaded collections still list rows moved above.
+    session.execute(delete(Learner).where(Learner.id == s))
+    session.expire_all()
+
+
+def link(session: Session, guest: Learner, user_id: str) -> dict[str, Any]:
+    """Save this device's garden to the sign-in. Returns the garden the device should now use."""
+    account = session.get(Account, user_id)
+    own = session.scalar(select(Account).where(Account.learner_id == guest.id))
+    if own is not None and own.id != user_id:
+        raise Conflict("This garden is saved to another account. Sign out first.", "other-account")
+    if account is None:
+        # First sign-in: the garden moves to a new id, so the old private link stops opening it.
+        fresh = Learner(id=new_id(), name=guest.name, timezone=guest.timezone)
+        fresh.clock_offset_days = guest.clock_offset_days
+        session.add(fresh)
+        session.flush()
+        merge_learner(session, guest, fresh)
+        session.add(Account(id=user_id, learner_id=fresh.id))
+        session.flush()
+        return {"learner_id": fresh.id, "merged": False, "new_account": True}
+    if account.learner_id == guest.id:
+        return {"learner_id": guest.id, "merged": False, "new_account": False}
+    target = session.get(Learner, account.learner_id)
+    assert target is not None  # the account's garden is deleted with it
+    merged = _has_work(session, guest.id)
+    merge_learner(session, guest, target)
+    return {"learner_id": target.id, "merged": merged, "new_account": False}
+
+
+def is_saved(session: Session, learner_id: str) -> bool:
+    return session.scalar(select(Account.id).where(Account.learner_id == learner_id)) is not None
