@@ -18,7 +18,7 @@ import { plantFor } from "@/lib/api/plant";
 import type { ApiConcept, ApiGarden } from "@/lib/api/types";
 import { loadRecent, type RecentEntry } from "@/lib/tree/recent";
 import { btn } from "@/lib/ui";
-import { currentAccount, signOut, type Account } from "@/lib/auth/account";
+import { ACCOUNT_CHANGED, currentAccount, signOut, type Account } from "@/lib/auth/account";
 import { turnOff } from "@/lib/reminders/push";
 
 const FOLDED = "learningto.sidebar-folded";
@@ -165,7 +165,11 @@ function useGarden(path: string): { garden: ApiGarden | null; loaded: boolean; o
   useEffect(() => {
     const bump = () => setChanged((n) => n + 1);
     window.addEventListener("learningto:progress", bump);
-    return () => window.removeEventListener("learningto:progress", bump);
+    window.addEventListener(ACCOUNT_CHANGED, bump);
+    return () => {
+      window.removeEventListener("learningto:progress", bump);
+      window.removeEventListener(ACCOUNT_CHANGED, bump);
+    };
   }, []);
   useEffect(() => {
     let live = true;
@@ -294,7 +298,17 @@ function Profile({ garden, folded }: { garden: ApiGarden | null; folded: boolean
   const [account, setAccount] = useState<Account | null>(null);
   const signIn = useSignIn();
   const id = useId();
-  useEffect(() => setAccount(currentAccount()), []);
+  // The shell stays mounted across the sign-in callback's redirect, so re-read on every sign-in or sign-out.
+  useEffect(() => {
+    const read = () => setAccount(currentAccount());
+    read();
+    window.addEventListener(ACCOUNT_CHANGED, read);
+    window.addEventListener("storage", read);
+    return () => {
+      window.removeEventListener(ACCOUNT_CHANGED, read);
+      window.removeEventListener("storage", read);
+    };
+  }, []);
   const name = account?.label || garden?.learner.name?.trim() || "Guest";
   const learnerId = garden?.learner.id ?? null;
   return (

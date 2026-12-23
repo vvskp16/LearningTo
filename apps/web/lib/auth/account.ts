@@ -17,6 +17,10 @@ const OFFER = "learningto.offer";
 export type SignInConfig = { enabled: false } | { enabled: true; supabase_url: string; publishable_key: string };
 export type Account = { label: string };
 
+/** Fired on this window when this device signs in or out, so the menu and Home re-read who is signed in. */
+export const ACCOUNT_CHANGED = "learningto:account";
+const announce = () => window.dispatchEvent(new Event(ACCOUNT_CHANGED));
+
 let config: Promise<SignInConfig> | null = null;
 
 /** Whether sign-in is set up, and where to send the learner. Off quietly when the API can't say. */
@@ -91,6 +95,7 @@ export async function finishSignIn(code: string): Promise<SignedIn> {
   localStorage.setItem("learningto.learner", result.learner_id);
   localStorage.setItem(ACCOUNT, JSON.stringify({ label } satisfies Account));
   localStorage.setItem(OFFER, "done");
+  announce();
   return { learnerId: result.learner_id, merged: result.merged, newAccount: result.new_account, from };
 }
 
@@ -108,6 +113,7 @@ export function signOut(): void {
   localStorage.removeItem(ACCOUNT);
   localStorage.removeItem(OFFER);
   forgetLearner();
+  announce();
 }
 
 /** The save-and-remind offer: shown once after the first sitting, then only in quiet places. */
