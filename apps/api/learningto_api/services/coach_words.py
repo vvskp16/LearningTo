@@ -315,6 +315,7 @@ def thanks(text: str) -> bool:
     return (
         0 < len(words) <= 5
         and not declines(text)
+        and not {"no", "nope", "nah"} & set(words)
         and ("thanks" in words or "thank" in words or "thx" in words or "ty" in words)
     )
 
@@ -407,10 +408,17 @@ _ORDINAL_FORMS = {
 }
 
 
+_PICK_NEXT = {
+    *("one", "ones", "option", "choice", "answer"),
+    *("is", "looks", "seems", "sounds", "because", "it", "for"),
+}
+
+
 def picks_choice(reply: str, label: str) -> bool:
-    """names_choice, plus a choice picked by its everyday word: "the fourth one", "the 3rd option", "go with
-    the second", "number three". An ordinal that only orders steps or lines ("First, find a line", "the first
-    line", "which note is first?") is not a pick (review N8, F1, F2, 2026-12-23). Errs towards True."""
+    """names_choice, plus a choice picked by its everyday word: "the fourth one", "the first is right",
+    "First.", "number three". Errs towards True: an ordinal counts as a pick unless it plainly orders steps or
+    lines ("First, find a line", "the first line", "which note is first?", "the first, then the second").
+    A false alarm costs one rewrite; a miss can show the answer (review N8, F1, F2, 2026-12-23)."""
     if names_choice(reply, label):
         return True
     core = _core(_tokens(label))
@@ -422,14 +430,22 @@ def picks_choice(reply: str, label: str) -> bool:
         digit, cardinal, number = _ORDINAL_FORMS[word]
         ordinal = f"(?:{word}|{digit})"
         cardinal = f"(?:{cardinal}|{number})"
-    nouns = "|".join(["one", "option", "choice", "answer", *(t for t in _tokens(label) if t != word)])
     plain = re.sub(r"[’']", "", reply.casefold())
-    picked = r"(go with|go for|pick|choose|try|its|answer is|thats)\s+(the\s+)?"
-    return bool(
-        re.search(rf"\b{ordinal}\s+({nouns})\b", plain)
-        or re.search(rf"\b{picked}{ordinal}\b(?!\s+[a-z])", plain)
-        or re.search(rf"\b(number|option|choice)\s+{cardinal}\b", plain)
-    )
+    verbs = r"go with|go for|pick|choose|try|its|answer is|thats"
+    if re.search(rf"\b(number|option|choice)\s+{cardinal}\b|\b({verbs})\s+{cardinal}\b(?!\s+[a-z])", plain):
+        return True
+    nouns = _PICK_NEXT | set(_tokens(label))
+    for found in re.finditer(rf"\b{ordinal}\b", plain):
+        before, after = plain[: found.start()], plain[found.end() :]
+        follow = re.match(r"\s*([a-z]+|[^\sa-z])?", after).group(1) or ""
+        if follow == "?" or re.match(r"\s*,\s*then\b", after) or re.search(r"\bthen\s+(the\s+)?$", before):
+            continue  # a question, or steps in order
+        if follow == "," and re.search(r"(^|[.!?:;]\s*)$", before):
+            continue  # "First, find a line"
+        if follow.isalpha() and follow not in nouns:
+            continue  # "the first line", "the first step"
+        return True
+    return False
 
 
 def gives_away(reply: str, answer_label: str) -> bool:

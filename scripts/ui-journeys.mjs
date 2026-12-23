@@ -55,18 +55,19 @@ async function answer({ page }, right, { double = false } = {}) {
 }
 
 /** The coach's fixed lines for talk it did not take in: small talk should never get one (founder's report). */
-export const FIXED = /I didn't follow that|I don't have an answer to that in this lesson|I can't do that here/;
+export const FIXED =
+  /I didn't follow that|I don't have an answer to that in this lesson|I may not have an answer to exactly that|I can't do that here/;
 
 /** Type to the coach and wait for its answer; fail if what it added is a fixed line. */
 async function say({ page }, text) {
-  const log = page.getByRole("log", { name: "Conversation" });
-  const before = (await log.innerText()).length;
   const input = page.locator("#coach-say");
   await input.fill(text);
   await Promise.all([page.waitForResponse((r) => r.url().endsWith("/coach/commands")), input.press("Enter")]);
   await page.waitForLoadState("networkidle");
-  const added = (await log.innerText()).slice(before);
-  if (FIXED.test(added)) throw new Error(`"${text}" got a fixed line: ${added.trim().split("\n").pop()}`);
+  // The coach's reply is the last line of the conversation, whatever folded away above it (review N1).
+  const lines = (await page.getByRole("log", { name: "Conversation" }).innerText()).split("\n").filter((l) => l.trim());
+  const reply = lines.at(-1) ?? "";
+  if (FIXED.test(reply)) throw new Error(`"${text}" got a fixed line: ${reply}`);
 }
 
 /** Next steps sit on one row of chips (founder's report, 2026-12-23: tall cards that wrapped). */

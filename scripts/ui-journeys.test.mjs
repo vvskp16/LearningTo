@@ -38,6 +38,7 @@ test("notices piling up are found even when each says something different (escap
 test("the chat journey's guard knows the coach's fixed lines, and not its replies (review F4)", () => {
   assert.ok(FIXED.test("I don't have an answer to that in this lesson. The key idea is above."));
   assert.ok(FIXED.test("I didn't follow that. You can answer the problem, ask for a hint."));
+  assert.ok(FIXED.test("I may not have an answer to exactly that."));
   assert.ok(!FIXED.test("Okay. Have a go at this one when you're ready."));
   assert.ok(JOURNEYS.some((j) => j.id === "learn-chat"));
 });

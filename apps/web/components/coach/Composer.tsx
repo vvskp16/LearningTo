@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import type { CoachMove } from "@/lib/api/coach";
+import { chipGroups } from "@/lib/coach/chips";
 import { StageIcon } from "@/components/tree/StageGlyph";
 import { btn } from "@/lib/ui";
 
@@ -63,11 +64,7 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
       window.removeEventListener("resize", mark);
     };
   }, [moves]);
-  const here = moves.filter((move) => move.group !== "place");
-  const places = moves.filter((move) => move.group === "place");
-  // The coach's order decides which group leads: places when the learner asked to go somewhere, this problem's
-  // moves otherwise, as when a shaky earlier topic is offered after Skip (review F7, 2026-12-23).
-  const placesFirst = moves[0]?.group === "place";
+
   const choices = moves.length > 0 && (centred ? (
     // The first choices of a sitting explain themselves, under the input in the middle of the page.
     <div className="coach-starts">
@@ -84,10 +81,9 @@ export function Composer({ centred = false, notice, support, moves, solving, bus
     // Mid-way, next steps are one row of small chips above the input, as in the chat apps (founder's report,
     // 2026-12-23). The group of the coach's first move leads, and a hairline parts the two (review M1, N11, F7).
     <div ref={row} className="coach-chips">
-      {(placesFirst ? [places, here] : [here, places]).map((group, i, both) => group.length > 0 && (
-        <div key={group === places ? "place" : "here"} role="group" aria-label={group === places ? "Go to" : "This problem"}
-          className={`coach-chip-group${i === 1 && both[0].length ? " coach-chip-after" : ""}`}>
-          {group.map(chip)}
+      {chipGroups(moves).map((group) => (
+        <div key={group.name} role="group" aria-label={group.name} className={`coach-chip-group${group.after ? " coach-chip-after" : ""}`}>
+          {group.moves.map(chip)}
         </div>
       ))}
     </div>
