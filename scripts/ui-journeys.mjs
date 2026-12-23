@@ -70,6 +70,30 @@ export function stackedNotices(lines) {
 const toggles = (levels, { open }) =>
   levels.map((level) => ({ name: `Help: ${level}`, adds: open ? 2 : 1, run: (ctx) => setHelp(ctx, level) }));
 
+/** A learner with one concept solved five days ago, so a check is ready on Home (demo clock, time travel on). */
+async function checkReady(ctx) {
+  await startLearning(ctx);
+  await answer(ctx, true);
+  const { page, base } = ctx;
+  const learner = await page.evaluate(() => localStorage.getItem("learningto.learner"));
+  await page.request.post(`${base}/api/learners/${learner}/clock`, { data: { days: 5 } });
+  await page.addInitScript(() => sessionStorage.setItem("learningto.entered", "1"));
+  await page.goto(`${base}/`);
+  await page.getByRole("link", { name: /^Start \d checks?$/ }).waitFor();
+}
+
+/** Pause, choosing how long (design-system "Calm check list"): the length replaces Pause in place. */
+async function pauseFor({ page }, name, length) {
+  await page.getByRole("button", { name, exact: true }).first().click();
+  await page.getByRole("button", { name: new RegExp(`for a ${length}$`) }).first().click();
+  await page.waitForLoadState("networkidle");
+}
+
+async function undo({ page }) {
+  await page.getByRole("status").getByRole("button", { name: "Undo" }).first().click();
+  await page.waitForLoadState("networkidle");
+}
+
 export const JOURNEYS = [
   {
     id: "learn-help",
@@ -105,6 +129,27 @@ export const JOURNEYS = [
       { name: "Right answer, Check double-clicked", adds: 2, run: (ctx) => answer(ctx, true, { double: true }) },
       { name: "Next one, double-clicked", adds: 2, run: ({ page }) => page.getByRole("button", { name: "Next one" }).dblclick() },
       { name: "Reload", same: true, run: ({ page }) => page.reload() },
+    ],
+  },
+  {
+    id: "calm-checks",
+    title: "Home and skill page: pause a check or a whole skill, undo, again",
+    why: "Pause now asks how long, and a whole skill can be paused or removed (calm check list, 2026-12-23); a status line must replace itself, never pile up.",
+    steps: [
+      { name: "A check is ready on Home", run: checkReady },
+      { name: "Pause the check for a month", run: (ctx) => pauseFor(ctx, "Pause Two-digit addition", "month") },
+      { name: "Undo", run: undo },
+      { name: "Pause the check for a week", run: (ctx) => pauseFor(ctx, "Pause Two-digit addition", "week") },
+      { name: "Undo again", run: undo },
+      { name: "Reload", same: true, run: ({ page }) => page.reload() },
+      { name: "Open the skill page", moves: true, run: ({ page, base }) => page.goto(`${base}/skills/mental-addition`) },
+      { name: "Pause the skill for a month", run: (ctx) => pauseFor(ctx, "Pause skill Mental addition", "month") },
+      { name: "Undo", run: undo },
+      { name: "Remove the skill: warning, Keep it", run: async ({ page }) => {
+        await page.getByRole("button", { name: "Remove skill Mental addition from recall" }).click();
+        await page.getByRole("button", { name: "Keep it" }).click();
+      } },
+      { name: "Back to Home", moves: true, run: ({ page }) => page.goBack() },
     ],
   },
   {
