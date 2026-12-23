@@ -118,7 +118,9 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 .tree-today-action { box-shadow: none; }
 
 /* ---- map: the planet's window, with no frame around it */
-.tree-layout { --scene-h: clamp(720px, calc(100vh - 190px), 780px); }
+/* The map fits the window: it gives up height before the page makes a learner scroll to see the whole globe,
+   down to a floor where the islands can still be tapped (design-system "Fit any window"). */
+.tree-layout { --scene-h: max(20rem, min(780px, calc(100dvh - 12rem))); }
 .tree-map-wrap { position: relative; }
 .tree-map {
   position: relative;
@@ -130,7 +132,7 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   cursor: grab;
   user-select: none;
 }
-@media (max-width: 639px) { .tree-layout { --scene-h: clamp(380px, 56vh, 480px); } .tree-map { border-radius: 20px; } }
+@media (max-width: 639px) { .tree-layout { --scene-h: clamp(18.75rem, 56dvh, 30rem); } .tree-map { border-radius: 20px; } }
 .tree-map:active { cursor: grabbing; }
 
 .tree-map[data-pan="true"]:focus-visible { outline: 2px solid var(--color-grow); outline-offset: -2px; }
@@ -362,10 +364,10 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
 /* ---- wide screens: the planet keeps the left and a quiet column fills the right, so nothing floats over the
    scene and today's task is on the first screen. */
 @media (min-width: 1024px) {
-  .tree-night .tree-top { grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 400px); gap: 28px; }
-  .tree-night .tree-layout { --scene-h: clamp(560px, calc(100vh - 230px), 820px); }
+  .tree-night .tree-top { grid-template-columns: minmax(0, 1fr) clamp(360px, 28vw, 400px); gap: 28px; }
+  .tree-night .tree-layout { --scene-h: max(20rem, min(820px, calc(100dvh - 14.5rem))); }
   .tree-night .tree-layout[data-view="tree"] {
-    display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 400px); grid-template-areas: none;
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(360px, 28vw, 400px); grid-template-areas: none;
     gap: 28px; align-items: start;
   }
   .tree-night .tree-layout[data-view="tree"] .tree-browser { grid-column: 1; grid-row: 1; }
@@ -381,4 +383,10 @@ details[open] > .tree-disclosure::before { transform: rotate(45deg); }
   .tree-night .tree-layout[data-view="tree"] .tree-pane .tree-info[data-glass] .tree-glass-card { max-height: none; overflow: visible; }
   .tree-night .tree-layout[data-view="tree"] .tree-pane .tree-side { gap: 16px; }
   .tree-night .tree-hud { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+}
+
+/* Between phone and desktop the map takes the full width, and what to do now sits beside the browse cards under
+   it, so neither is stretched across a tablet or a half-screen window. */
+@media (min-width: 700px) and (max-width: 1023px) {
+  .tree-layout[data-view="tree"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "browser browser" "today side"; align-items: start; }
 }

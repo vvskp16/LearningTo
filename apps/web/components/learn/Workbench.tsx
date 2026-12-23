@@ -234,7 +234,7 @@ function PlantFirst({ gate, busy, error, onPlant }: { gate: Gate; busy: boolean;
           ← {gate.skillTitle}
         </Link>
       </nav>
-      <section aria-labelledby="plant-first-h" className="card-flush mt-3 max-w-2xl overflow-hidden">
+      <section aria-labelledby="plant-first-h" className="card-flush mx-auto mt-3 max-w-2xl overflow-hidden">
         <div className="border-b border-rule px-(--card-pad) py-3 sm:py-4">
           <p className="eyebrow text-ink-3">Practice · help allowed</p>
           <h1 id="plant-first-h" className="mt-1 font-display text-2xl font-bold md:text-3xl">{gate.conceptTitle}</h1>

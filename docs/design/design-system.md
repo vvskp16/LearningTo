@@ -225,6 +225,28 @@ What the tests refuse:
   - 1024 px and up: main plus side column.
   - Reading text never wider than about 70 characters.
 
+### Fit any window (decision, 2026-12-23)
+
+*Decision.* The founder reported that widgets did not resize to a good width and asked for strong UX standards to be applied without further questions. Learners drag, split, zoom and rotate a window that is already open, so every screen must work at any size from 320 × 568 to 1920 px wide, including short and landscape windows, without a reload. These rules bind all UI work; `e2e/resize.spec.ts` checks the first four and the last on every page.
+
+| Rule | How to build it |
+| --- | --- |
+| No sideways scroll at any width down to 320 px | Grid tracks use `minmax(0, …)`; flex children that hold text get `min-width: 0` |
+| A picture that is one object (the garden map) fits the window's height, with a floor of 20rem | Size it from `100dvh`, never a fixed pixel height |
+| A field a learner types in is at least 160 px wide | When its box is narrow, the field takes its own row and the menu and button go under it |
+| The open problem's answer button stays above the input when the window changes size | `useStayAtFoot`; give pictures less height in short windows |
+| A part adapts to the room it has, not to the screen it is on | Container queries for parts that sit in columns or beside the sidebar (the growth stages, the input) |
+| Two columns only while both have room; an empty column is not kept | Between 700 and 1023 px cards under the map sit two to a row; the talk is centred when nothing sits beside it |
+| A lone card (an empty or gate state) is centred | `mx-auto` with its text measure |
+| Page titles wrap evenly | `text-wrap: balance` on `.page-title` |
+
+- *Why:*
+  - Content must reflow at 320 CSS px without scrolling in two directions, which is also what 400% zoom on a desktop gives ([WCAG 2.2, Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow)).
+  - `vh` ignores a phone's moving browser bars; `dvh` follows the height actually visible ([web.dev, viewport units](https://web.dev/blog/viewport-units)).
+  - A screen-width breakpoint cannot know that a sidebar or a second column has taken part of the screen; a container query measures the part's own box ([MDN, container queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries)).
+- *Adds to the layout standard above;* it changes none of its widths, gutters or card rules. It narrows proposed rule P8: the middle range may use two columns for cards under a full-width map.
+- *Watch:* at 320 px the home page's title, search and breadcrumb fill most of the first screen before the map. A redesign could fold them.
+
 ## App shell and motion (decision, founder's request, 2026-12-22)
 
 *Decision.* The founder asked for a layout like ChatGPT, Claude and Gemini, and for no screen to snap open. Code: `components/app/AppShell.tsx`, `app/template.tsx`, `app/world.css`, `components/coach/Composer.tsx`. Acceptance tests: `e2e/shell.spec.ts`.

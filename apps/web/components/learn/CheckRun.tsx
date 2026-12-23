@@ -190,7 +190,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
     const retry = !!problem.resend || problem.code === "invalid-exercise";
     return (
       <Shell>
-        <div className="card my-10 max-w-2xl">
+        <div className="card mx-auto my-10 max-w-2xl">
           <h1 className="font-display text-2xl font-bold">Not now</h1>
           <p className="mt-2 text-ink-2">{problem.message}</p>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -301,7 +301,7 @@ function Idle({ idle, done }: { idle: CheckIdle & { now: number }; done: number 
     when = `The next check opens ${opensWhen(idle.next, idle.now)}.`;
   }
   return (
-    <div className="card my-10 max-w-2xl">
+    <div className="card mx-auto my-10 max-w-2xl">
       <h1 className="font-display text-2xl font-bold">{heading}</h1>
       <p className="mt-2 text-ink-2">{detail}</p>
       {when && <p className="mt-2 font-medium text-ink">{when}</p>}
@@ -333,7 +333,7 @@ type Soon = { title: string | null; opens: number | null; now: number; due: numb
 function TooSoon({ soon, busy, onNext }: { soon: Soon; busy: boolean; onNext: () => void }) {
   const what = soon.title ?? "this concept";
   return (
-    <div className="card my-10 max-w-2xl">
+    <div className="card mx-auto my-10 max-w-2xl">
       <h1 className="font-display text-2xl font-bold">
         {soon.voided ? "That check was closed" : `A check on ${what} opens later`}
       </h1>
