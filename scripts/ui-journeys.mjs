@@ -335,6 +335,10 @@ export const JOURNEYS = [
         await page.goto(`${base}/`);
         await page.waitForLoadState("networkidle");
       } },
+      { name: "Learn: the coach's opening with the skill paused", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/learn`);
+        await page.waitForLoadState("networkidle");
+      } },
       { name: "The skill page: Bring it back", moves: true, run: async ({ page, base }) => {
         await page.goto(`${base}/skills/read-sheet-music`);
         await page.getByRole("button", { name: /^Bring it back/ }).first().click();
@@ -350,6 +354,15 @@ export const JOURNEYS = [
         await page.waitForLoadState("networkidle");
       } },
       { name: "Undo after remove", run: undo },
+      { name: "Remove it again, anyway", run: async ({ page }) => {
+        await page.getByRole("button", { name: "Remove Mental addition from recall", exact: true }).first().click();
+        await page.getByRole("button", { name: "Remove anyway" }).first().click();
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Learn: the coach's opening with Mental addition removed", moves: true, run: async ({ page, base }) => {
+        await page.goto(`${base}/learn`);
+        await page.waitForLoadState("networkidle");
+      } },
       { name: "A learner whose skill has held: Home", moves: true, run: (ctx) => seeded(ctx, "held") },
       { name: "Their skill page", moves: true, run: async ({ page, base }) => {
         await page.goto(`${base}/skills/read-sheet-music`);

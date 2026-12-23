@@ -576,8 +576,9 @@ function TodayCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [learnerId, garden]);
   const suggested = garden.beds.map((b) => b.concepts.find((c) => c.suggested)).find((c) => c !== undefined);
+  // The next check still to come: a check that is ready now (an away skill's) is not "next" (review N14).
   const nextDue = garden.beds
-    .flatMap((b) => b.concepts.map((c) => conceptCheckAt(c, b)))
+    .flatMap((b) => b.concepts.filter((c) => !c.due).map((c) => conceptCheckAt(c, b)))
     .filter((d): d is number => d !== null)
     .sort((a, b) => a - b)[0];
   const dueConcepts = garden.due.flatMap(
