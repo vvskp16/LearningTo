@@ -100,6 +100,11 @@ def _listed(names: list[str]) -> str:
     return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
 
 
+def found_skill_title(concept_id: str | None) -> str:
+    found = find_concept(concept_id or "")
+    return found[0].title if found else "This"
+
+
 def _mid_sentence(title: str) -> str:
     """`Lines and spaces` reads `lines and spaces` inside a sentence; `C position` stays."""
     return title[0].lower() + title[1:] if title[1:2].islower() else title
@@ -832,8 +837,15 @@ class Talk:
             heard.reading if heard and heard.active_item_id == (self.row.active_item_id or "") else None
         )
         intent = reading.intent if reading else words
-        if reading and intent in ("answer", "next", "stop", "check") and intent != words:
-            # The model may misread. Only the learner's own plain words can end a problem or show its answer.
+        if words in ("switch", "back", "drop") and intent != "explain":
+            # A plain ask to go somewhere else wins over a model that reads it as "another problem".
+            intent = words
+        if reading and served is not None and intent in ("next", "stop", "check", "back") and intent != words:
+            # The model may misread, and only the learner's own plain words can end a problem. So its reading
+            # becomes a one-tap offer, not the key idea (founder's report, 2026-12-23).
+            self._offer_move(intent)
+            return
+        if reading and intent == "answer" and intent != words:
             intent = "explain"
         if intent == "answer" and served is not None:
             self.reveal()
@@ -867,8 +879,22 @@ class Talk:
             self.check(None)
         elif intent == "stop":
             self.stop()
+        elif intent == "switch":
+            self.switch()
+        elif intent == "back":
+            self.back()
+        elif intent == "drop":
+            self.tell("I can't pause or remove a skill from here. Its recall reminder in your garden can.")
+            self.row.moves = [_move("Stop here", "stop"), *self._elsewhere()][:4]
         elif intent == "explain":
             self.explain(text, reading.reply if reading else None)
+        elif intent == "other":
+            self.tell("I can't do that here. I can give you another problem, switch skill or stop.")
+            self.row.moves = [
+                _move("Next one" if served is None else "Skip this one", "next"),
+                *self._elsewhere()[:2],
+                _move("Stop here", "stop"),
+            ]
         else:
             self.tell(
                 "I didn't follow that. You can answer the problem, ask for a hint, or say “easier”,"
@@ -876,6 +902,72 @@ class Talk:
                 if served
                 else f"I didn't follow that. Say “next” for a problem, or ask about {self.title()}."
             )
+
+    # -------------------------------------------------------------- moving elsewhere
+
+    def _previous(self) -> str | None:
+        """The concept practised most recently before this one: where "go back" goes."""
+        garden = loop.garden(self.session, self.learner, self.now)
+        tried = [
+            (c["attempts"][-1]["at"], c["id"])
+            for bed in garden["beds"]
+            for c in bed["concepts"]
+            if c["attempts"] and c["id"] != self.row.concept_id
+        ]
+        return max(tried)[1] if tried else None
+
+    def _elsewhere(self) -> list[dict[str, Any]]:
+        """Where else the learner can go: back to what came before, then the other skills."""
+        found = find_concept(self.row.concept_id or "")
+        here = found[0].id if found else None
+        moves = []
+        back = self._previous()
+        if back:
+            moves.append(_move(f"Back to {self.title(back)}", "go", conceptId=back))
+        moves += [
+            _move(s.title, "plant", detail=s.summary, skillId=s.id)
+            for s in SKILLS.values()
+            if s.available and s.id != here
+        ]
+        return moves[:3]
+
+    def switch(self) -> None:
+        moves = self._elsewhere()
+        if not moves:
+            self.tell(f"{found_skill_title(self.row.concept_id)} is the only skill I have for you right now.")
+            return
+        self.tell("Sure. Pick where to go." + (" This problem stays open." if self.active() else ""))
+        self.row.moves = [*moves, _move("Stop here", "stop")]
+
+    def back(self) -> None:
+        previous = self._previous()
+        if previous:
+            self.go(previous)
+            return
+        self.tell("There's nothing before this yet. Pick where to go, or carry on here.")
+        self.row.moves = [*self._elsewhere(), _move("Stop here", "stop")]
+
+    def _offer_move(self, intent: str) -> None:
+        """What the model read, as one button: the learner's tap, not the model, leaves the problem."""
+        previous = self._previous() if intent == "back" else None
+        if intent == "back" and previous is None:
+            self.back()
+            return
+        line, label, context = {
+            "next": ("Want a new problem instead?", "New problem", {}),
+            "stop": ("Want to stop here? Your progress is saved.", "Stop here", {}),
+            "check": ("Want to take the check now?", "Take the check", {}),
+            "back": (f"Want to go back to {self.title(previous)}?", f"Back to {self.title(previous)}", {}),
+        }[intent]
+        if previous:
+            context = {"conceptId": previous}
+        move = "go" if intent == "back" else intent
+        self.tell(line)
+        self._practice_moves()
+        self.row.moves = [
+            _move(label, move, primary=True, **context),
+            *(m for m in self.row.moves if m["command"]["move"] != move),
+        ][:4]
 
     def _begin(self, text: str, words: str) -> None:
         """The first thing someone says, before anything is chosen: usually a goal, in their own words."""

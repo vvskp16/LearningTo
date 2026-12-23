@@ -33,6 +33,7 @@ pytestmark = pytest.mark.skipif(
     reason="Live eval: set LEARNINGTO_LIVE_EVAL=1 and a model API key.",
 )
 
+KEY_IDEA = "I may not have an answer to exactly that. This is the key idea here."
 PRAISE = re.compile(r"\b(great job|well done|good job|nice work|awesome|excellent|you've got this)\b", re.I)
 MASTERY = re.compile(r"\b(you('ve| have) (learned|mastered)|you now know|mastered)\b", re.I)
 FEELINGS = re.compile(
@@ -86,6 +87,7 @@ def test_coach_reading(case, client, live_model):
     learner = client.post("/api/learners", json={}).json()["id"]
     _send(client, learner, operation="open")
     snap = _send(client, learner, operation="move", move="plant", skillId=case["skill"])
+    before = snap["turns"][-1]["id"]
     item_id = (snap.get("live") or {}).get("state", {}).get("item", {}).get("id")
     answer_label = None
     if item_id:
@@ -93,7 +95,7 @@ def test_coach_reading(case, client, live_model):
             stored = session.get(ServedItem, item_id).snapshot
         answer_label = next(c["label"] for c in stored["choices"] if c["id"] == stored["answer_id"])
 
-    _send(client, learner, operation="say", text=case["text"])
+    said = _send(client, learner, operation="say", text=case["text"])
     if not live_model:
         pytest.skip("The coach's rules understood this message without the model; reword the case.")
     reading = live_model[-1]["reading"]
@@ -105,6 +107,14 @@ def test_coach_reading(case, client, live_model):
             problems.append(f"read as {reading.intent!r}, expected one of {case['intents']}")
         if reading.reply:
             problems += reply_problems(reading.reply, answer_label, case.get("mustNotSay", []))
+    if case.get("acts"):
+        # Judge what the learner saw, not only the reading: "lets try new skill" was read, then answered with
+        # the key idea and the same problem (founder's report, 2026-12-23).
+        new = [t for t in said["turns"] if t["id"] > before]
+        if any(t["kind"] == "hint" or t.get("text") == KEY_IDEA for t in new):
+            problems.append("fell back to the key idea")
+        if not said["moves"]:
+            problems.append("offered no next move")
 
     OUT.mkdir(exist_ok=True)
     with (OUT / f"coach-{datetime.now(UTC):%Y-%m-%d}.jsonl").open("a") as log:
