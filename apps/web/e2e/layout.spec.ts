@@ -1,6 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ROUTES } from "./routes";
 
+// These tests check the garden home for someone who has already opened a page in this visit. A first visit with no
+// garden goes to the start question instead (components/home/FirstVisit.tsx); e2e/ux-budget.spec.ts covers that.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("learningto.entered", "1"));
+});
+
+
 // The layout standard (docs/design/design-system.md, "Layout standard"), measured in a real browser.
 // lib/layout.test.ts checks the same rules on the source; this checks what a person actually sees:
 //  - below 1024px the phone bar and the page share one left and right edge; from 1024px the sidebar stays beside

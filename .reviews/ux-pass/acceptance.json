@@ -1,0 +1,127 @@
+{
+  "author": { "id": "acceptance-1", "role": "acceptance-writer" },
+  "goal": "\"we got to fix the ui ux / they are clean but not best ux with spaces, text, no of buttons or clicks and so on\" (Sravan, 2026-12-22)",
+  "definitions": {
+    "widths": "Phone is 390 x 844; desktop is 1440 x 813. Every scenario holds at both unless it names one.",
+    "primary button": "A button styled as the screen's primary action (leaf green, lib/ui.ts primary). Counted when any part of it is inside the viewport.",
+    "actions": "Buttons and links in the page (not the sidebar or phone bar) other than the answer choices, the input and its Send button. The help-level menu by the input counts as one action only when it sits outside the input's own box.",
+    "coach words since the learner's last action": "Words in coach messages and notices added to the page after the learner's last press or send, not counting the problem's own question and choices, and not counting text folded behind a tap until it is opened.",
+    "fully in view": "The element's whole box lies inside the viewport without scrolling.",
+    "does not move": "The element's top edge is at the same y position, to the pixel, before and after the action, measured once motion has finished.",
+    "steady page": "The sidebar (from 1024 px) or the phone bar (below 1024 px) does not move, there is no empty band at the top of the page, and the input is fully in view after the action."
+  },
+  "scenarios": [
+    {
+      "id": "A1",
+      "given": "A new guest learner with nothing planted opens the app for the first time, at 390 x 844 and at 1440 x 813",
+      "when": "They start a skill from the first screen they see, pick an answer to the first problem and press Check",
+      "then": "From the first screen to the first answer checked takes at most 3 clicks (start a skill, pick, Check), with no screen in between that needs its own click (no separate Plant then Start practice, no 'Opening your conversation' step to get past). Every screen on the way shows exactly one primary button in view, or none while nothing can be done yet; there are never two buttons with the same label. No explainer or block of text above the first action: at most 40 words in view on the first screen before the learner acts. After starting, the skill shows once under Skills and its concept under Recent in the sidebar.",
+      "stress": {
+        "twice": "Going back and starting the same skill again opens the same conversation where it was left; the skill is not planted twice and Skills lists it once",
+        "toggle-back": "Choosing one skill, then another, then the first again before starting leaves only the last choice marked and still exactly one primary button",
+        "back": "Back from the first problem returns to the first screen showing the skill as started with one primary button to continue it (not two 'Start practice'); Forward returns to the same problem with nothing added",
+        "reload": "Reloading on the first problem shows the same problem, nothing added to the conversation, choices and Check fully in view",
+        "double-click": "A double-click on the start action plants once and opens one problem; one entry under Skills and one under Recent",
+        "slow-network": "With a 2 s delay on requests the start action shows it is busy and a second press is ignored; when the problem arrives the page does not jump and no extra click is needed"
+      }
+    },
+    {
+      "id": "A2",
+      "given": "A growing learner on /learn with earlier turns in the conversation, at 390 x 844 and at 1440 x 813",
+      "when": "A new problem opens and they pick an answer and press Check",
+      "then": "When the problem opens, all its choices and Check are fully in view without scrolling at both widths, and the input is fully in view. Earlier turns are folded to one line each (or one line in all), not shown in full above the problem. Exactly one primary button is in view (Check). Besides the choices and the input there are at most 2 actions (Hint and Skip); there is no 'Help with each problem' panel. At most 40 coach words since the learner's last action and no coach paragraph over 2 sentences. Choices sit 8 to 12 px apart and Check sits within 24 px of the last choice (the spec's spacing scale); no empty band taller than 64 px anywhere between the newest turn and the input.",
+      "stress": {
+        "twice": "Pressing Check a second time after the answer is checked records nothing more; one feedback line, one answer in the record",
+        "toggle-back": "Switching the picked choice A, B, A five times leaves one choice marked, adds nothing to the conversation and keeps Check fully in view",
+        "back": "Leaving for the garden and pressing Back shows the same open problem with choices and Check fully in view and nothing added",
+        "reload": "A reload shows the same problem, nothing added, earlier turns still folded, choices and Check fully in view",
+        "double-click": "A double-click on a choice marks it once and does not submit; a double-click on Check checks once",
+        "slow-network": "With a 2 s delay Check shows it is busy, the choices cannot change and a second press is ignored; nothing on the page moves while it waits"
+      }
+    },
+    {
+      "id": "A3",
+      "given": "A growing learner partway through a problem on /learn, nothing picked yet, at 390 x 844 and at 1440 x 813",
+      "when": "They press Hint, then press it again, then again",
+      "then": "There is one Hint button and it escalates: the first press shows a hint of at most 2 sentences, the second shows the worked example, the third shows the answer, and the button's label says what the next press gives. No other help control appears beside it (help is not in three places at once). After each press: at most 40 coach words since that press, still at most 2 actions besides the choices and the input, exactly one primary button in view, choices and Check fully in view (the hint may fold earlier text but never pushes Check out of view), and the page is steady: the sidebar or phone bar does not move and the input stays fully in view.",
+      "stress": {
+        "twice": "Each press shows the next step, never the same hint again; after the answer is shown a further press adds nothing (the button is gone or says there is no more)",
+        "toggle-back": "Folding and opening a shown hint or worked example five times shows it once and does not move the ladder on a step",
+        "back": "Leaving for the garden and pressing Back shows the same step reached, not reset to the start and not moved on",
+        "reload": "A reload shows the same step reached, each step's text once",
+        "double-click": "A double-click on Hint moves on one step, not two",
+        "slow-network": "With a 2 s delay Hint shows it is busy and a second press waits; one step is added, and nothing on the page moves while it waits"
+      }
+    },
+    {
+      "id": "A4",
+      "given": "A growing learner on /learn with a problem open, at 390 x 844 and at 1440 x 813 (escape E-1's surface)",
+      "when": "They open the help-level menu by the input and change the level for the next problems, then change it back and forth",
+      "then": "Help level is one menu by the input that shows the current value; there is no three-option 'Help with each problem' panel anywhere on the page. A change takes effect at once with no Save. The conversation shows at most one short line about it (at most 12 words) for the latest choice; an earlier line about help is replaced, not added to. The problem's choices, Check and the input stay fully in view and the page is steady.",
+      "stress": {
+        "twice": "Choosing the level already set adds nothing to the conversation",
+        "toggle-back": "Back and forth five times leaves one line, for the latest choice, and the menu shows that choice",
+        "back": "Leaving for the garden and pressing Back shows the menu with the latest level and the same single line",
+        "reload": "A reload shows the latest level in the menu and the same single line, nothing added",
+        "double-click": "A double-click on a level counts once",
+        "slow-network": "With a 2 s delay the menu shows it is saving; after quick changes the menu and the one line both end on the last level picked"
+      }
+    },
+    {
+      "id": "A5",
+      "given": "A growing learner on /learn who has picked the right answer to a practice problem, at 390 x 844 and at 1440 x 813",
+      "when": "They press Check, read the feedback, then press Next one",
+      "then": "After Check: a feedback headline of at most 12 words; the working is folded behind one tap; at most 40 coach words since Check and no coach paragraph over 2 sentences; no scheduling note in the conversation (nothing like 'Next check opens Friday 25 Dec.'); at most 3 actions, exactly one of them primary (Next one). After Next one: the page is steady, the sidebar's top (at 1440) or the phone bar (at 390) does not move, there is no empty band at the top of the page (baseline: a 54 px jump), and the new problem's choices and Check are fully in view, with the finished problem folded to one line.",
+      "stress": {
+        "twice": "Pressing Next one twice in a row opens one new problem, not two",
+        "toggle-back": "Opening and folding the working five times shows it once, adds nothing and leaves Next one the only primary button",
+        "back": "After Next one, leaving for the garden and pressing Back shows the new problem with choices and Check in view and the sidebar in the same place",
+        "reload": "Reloading on the feedback shows the same headline with the working folded, one primary button, nothing added",
+        "double-click": "A double-click on Next one opens one new problem",
+        "slow-network": "With a 2 s delay Next one shows it is busy and a second press is ignored; when the problem arrives the sidebar or phone bar does not move and the input stays in view"
+      }
+    },
+    {
+      "id": "A6",
+      "given": "A growing learner on /learn who has picked a wrong answer to a practice problem, at 390 x 844 and at 1440 x 813",
+      "when": "They press Check",
+      "then": "A feedback headline of at most 12 words that says it is not right without blame; the working is folded behind one tap; at most 40 coach words since Check, counting any note about help for the next one, and no coach paragraph over 2 sentences; no scheduling note in the conversation; at most 3 actions, exactly one primary; the input fully in view and the page steady (the sidebar or phone bar does not move).",
+      "stress": {
+        "twice": "Pressing Check again after the feedback adds nothing; one answer recorded",
+        "toggle-back": "Opening and folding the working five times shows it once and adds nothing",
+        "back": "Leaving for the garden and pressing Back shows the same feedback, working folded, nothing added",
+        "reload": "A reload shows the same feedback, working folded, one primary button, nothing added",
+        "double-click": "A double-click on Check checks once and shows one feedback",
+        "slow-network": "With a 2 s delay Check shows it is busy and a second press is ignored; the feedback arrives once and nothing moves"
+      }
+    },
+    {
+      "id": "A7",
+      "given": "A lapsed learner on /learn with a check open for a concept that has faded, at 390 x 844 and at 1440 x 813 (the founder's screenshot)",
+      "when": "They answer the check wrong and press Check",
+      "then": "In view after Check: at most 40 coach words (baseline about 190), a headline of at most 12 words, the answer's working folded behind one tap, no coach paragraph over 2 sentences, no 'The next one ...' line at all and no line said twice, and no scheduling note (nothing like 'the next check comes a day after that'). At most 3 actions, exactly one primary; no 'Help with each problem' panel. The input is fully in view and no empty band taller than 64 px sits between the feedback and the input.",
+      "stress": {
+        "twice": "Pressing the primary action twice opens one thing (one next check or one practice problem)",
+        "toggle-back": "Opening and folding the working five times shows it once and adds nothing",
+        "back": "Leaving for the garden and pressing Back shows the same short feedback, nothing added",
+        "reload": "A reload shows the same feedback and still no repeated lines (the six-line repeat of the screenshot cannot return)",
+        "double-click": "A double-click on Check records one check and shows one feedback",
+        "slow-network": "With a 2 s delay Check shows it is busy and a second press is ignored; one feedback arrives and the page stays steady"
+      }
+    },
+    {
+      "id": "A8",
+      "given": "A growing learner at 1440 x 813 with the sidebar open, and the same learner at 390 x 844 with the drawer closed, on /learn",
+      "when": "They practise a concept they have not opened before (answer one problem), go to Your garden, then come back by choosing that concept under Recent",
+      "then": "The concept shows under Recent in the sidebar as soon as its first problem opens, without a reload (baseline: Recent kept saying 'The concepts you work on show here.'). Choosing it opens the conversation where it was left, earlier turns folded, the input fully in view and one primary button. Through the whole run, after every press (Check, Hint, Next one, the place links, the Recent link) the sidebar's top at 1440 and the phone bar at 390 do not move and the input stays fully in view on /learn.",
+      "stress": {
+        "twice": "Choosing the same Recent entry twice opens the same conversation once; Recent lists the concept once",
+        "toggle-back": "Switching between two Recent concepts five times opens each where it was left, Recent lists each once with the latest on top, and the sidebar does not move",
+        "back": "Back after opening from Recent returns to the garden with the sidebar unchanged; Forward returns to the same conversation",
+        "reload": "After a reload Recent still lists the concept and the sidebar keeps its open or rail choice",
+        "double-click": "A double-click on a Recent entry opens it once and adds nothing",
+        "slow-network": "With a 2 s delay the Recent entry appears without needing a reload, and the sidebar does not shift while data loads"
+      }
+    }
+  ]
+}

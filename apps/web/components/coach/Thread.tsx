@@ -10,14 +10,38 @@ type Task = Extract<CoachTurn, { kind: "task" }>;
  * solved alone, a single leaf for one solved with help, a bud for one not there yet, a flower for a check that held.
  * Each mark's meaning is also in the words beside it.
  */
-export function Thread({ turns, now, pending, newFrom }: { turns: CoachTurn[]; now: number; pending: string | null; newFrom: number }) {
+export function Thread({ turns, now, pending, newFrom, elsewhere }: {
+  turns: CoachTurn[];
+  now: number;
+  pending: string | null;
+  newFrom: number;
+  /** Turns shown somewhere else on the page (the help for the open problem, beside it on wide screens). */
+  elsewhere?: ReadonlySet<number>;
+}) {
+  // Everything before the last finished problem folds to one line, so the problem in hand, its help and the reply
+  // to the last answer are all that is open (UX pass 2026-12-22: earlier turns fold; the problem stays in view).
+  const cut = turns.findLastIndex((turn) => turn.kind === "task");
+  const earlier = cut > 0 ? turns.slice(0, cut) : [];
+  const shown = (cut > 0 ? turns.slice(cut) : turns).filter((turn) => !elsewhere?.has(turn.id));
+  const row = (turn: CoachTurn) => (
+    <div key={turn.id} id={`turn-${turn.id}`} tabIndex={-1} data-new={turn.id >= newFrom || undefined} className="outline-none">
+      <Turn turn={turn} now={now} />
+    </div>
+  );
   return (
     <div role="log" aria-label="Conversation" className="coach-thread">
-      {turns.map((turn) => (
-        <div key={turn.id} id={`turn-${turn.id}`} tabIndex={-1} data-new={turn.id >= newFrom || undefined} className="outline-none">
-          <Turn turn={turn} now={now} />
-        </div>
-      ))}
+      {earlier.length > 0 && (
+        <details className="coach-earlier group">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-ui text-ink-2 [&::-webkit-details-marker]:hidden">
+            <span className="text-link underline-offset-4 group-hover:underline">
+              <span className="group-open:hidden">Show earlier</span><span className="hidden group-open:inline">Hide earlier</span>
+            </span>
+            <span>{earlier.length === 1 ? "1 message" : `${earlier.length} messages`}</span>
+          </summary>
+          <div className="coach-thread pt-2">{earlier.map(row)}</div>
+        </details>
+      )}
+      {shown.map(row)}
       {pending !== null && (
         <>
           <Said text={pending} />
@@ -28,7 +52,7 @@ export function Thread({ turns, now, pending, newFrom }: { turns: CoachTurn[]; n
   );
 }
 
-function Turn({ turn, now }: { turn: CoachTurn; now: number }) {
+export function Turn({ turn, now, narrow = false }: { turn: CoachTurn; now: number; narrow?: boolean }) {
   if (turn.kind === "text" && turn.role === "learner") return <Said text={turn.text} />;
   if (turn.kind === "text") {
     return (
@@ -50,16 +74,18 @@ function Turn({ turn, now }: { turn: CoachTurn; now: number }) {
   }
   if (turn.kind === "example") {
     return (
-      <section aria-label="Worked example" className="grid max-w-2xl gap-x-8 gap-y-3 rounded-lg bg-help-bg px-4 py-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:px-5">
-        <div className="sm:w-56">
-          <p className="font-semibold text-help">Here is one worked out</p>
+      <section aria-label="Worked example" className={`grid max-w-2xl gap-x-8 gap-y-3 rounded-lg bg-help-bg px-4 py-4 ${narrow ? "" : "sm:grid-cols-[auto_minmax(0,1fr)] sm:px-5"}`}>
+        <div className={narrow ? "" : "sm:w-56"}>
+          <p className="font-semibold text-help">Worked example</p>
           <p className="mt-1 text-ink">{turn.prompt}</p>
           <div className="mt-2"><Figure kind={turn.figure_kind} figure={turn.figure} /></div>
         </div>
         <div>
-          <p className="font-semibold text-ink">{turn.idea.title}</p>
-          <Steps steps={[...turn.idea.steps, ...turn.steps]} />
-          <p className="mt-3 text-ink">Answer: <strong className="font-semibold">{turn.answer}</strong></p>
+          {/* No idea when the key idea already shows for this problem, so it isn't said twice. */}
+          {turn.idea && <p className="font-semibold text-ink">{turn.idea.title}</p>}
+          <Steps steps={[...(turn.idea?.steps ?? []), ...turn.steps]} />
+          {/* Say the answer once: when the last step already ends on it, a separate line only repeats it. */}
+          {!endsOn(turn.steps.at(-1), turn.answer) && <p className="mt-3 text-ink">Answer: <strong className="font-semibold">{turn.answer}</strong></p>}
         </div>
       </section>
     );
@@ -87,7 +113,7 @@ function Receipt({ task, now }: { task: Task; now: number }) {
   return (
     <div className="relative max-w-2xl">
       <Mark task={task} />
-      <details className="group" open={missed}>
+      <details className="group">
         <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-0.5 rounded-lg py-1 [&::-webkit-details-marker]:hidden">
           <span className="text-lg font-semibold text-ink">{checkMiss ? `The answer was ${task.answer}` : task.answer}</span>
           <span className={`font-medium ${missed ? "text-attn" : "text-grow"}`}>{verdict(task)}</span>
@@ -99,12 +125,13 @@ function Receipt({ task, now }: { task: Task; now: number }) {
           <Figure kind={task.figure_kind} figure={task.figure} />
           {missed && task.why && <p className="mb-1 text-ink">{task.why}</p>}
           <Steps steps={task.steps} />
+          {/* When it comes back, and why a seen problem doesn't count, sit with the working, not in the talk. */}
+          {opens && <p className="mt-1 text-ui text-ink-3">Next check opens {opens}.</p>}
+          {task.purpose === "check" && task.correct && task.fresh === false && (
+            <p className="mt-1 text-ui text-ink-3">You had seen this problem before, so it doesn&apos;t count towards growth.</p>
+          )}
         </div>
       </details>
-      {opens && <p className="text-ui text-ink-3">Next check opens {opens}.</p>}
-      {task.purpose === "check" && task.correct && task.fresh === false && (
-        <p className="text-ui text-ink-3">You had seen this problem before, so it doesn&apos;t count towards growth.</p>
-      )}
     </div>
   );
 }
@@ -131,4 +158,11 @@ function Mark({ task }: { task: Task }) {
       {kind === "flower" && <>{[0, 72, 144, 216, 288].map((turn) => <ellipse key={turn} className="petal" cx="0" cy="-6.5" rx="4" ry="5.5" transform={`rotate(${turn})`} />)}<circle className="heart" r="3" /></>}
     </svg>
   );
+}
+
+/** Whether a step's last word is the answer ("… = 75." for 75), so the example need not state it again. */
+export function endsOn(step: string | undefined, answer: string): boolean {
+  if (!step) return false;
+  const last = step.trim().replace(/[.!]$/, "").split(/\s+/).at(-1);
+  return last === answer;
 }

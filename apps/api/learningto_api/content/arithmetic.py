@@ -8,6 +8,10 @@ from itertools import chain
 from .items import ConceptSpec, HelpRung, Item, SkillSpec, build_choices, make_item
 
 
+def _count(n: int, unit: str) -> str:
+    """'1 ten', '3 tens', '0 ones': a walk-through reads as a sentence (review F10, 2026-12-22)."""
+    return f"{n} {unit}" if n == 1 else f"{n} {unit}s"
+
 def generate_addition(rng: random.Random, seed: int) -> Item:
     left, right = sorted(rng.sample(range(12, 49), 2))
     total = left + right
@@ -23,14 +27,16 @@ def generate_addition(rng: random.Random, seed: int) -> Item:
             (str(total + 10), "Count the tens again and check whether you added an extra one."),
         )),
         (
-            HelpRung("key-idea", "Split tens and ones", ("Add the tens and the ones separately, then combine them.",)),
+            HelpRung("key-idea", "Split tens and ones", ("Add tens to tens and ones to ones.",)),
             HelpRung("walkthrough", "Start with the place values", (
-                f"Split {left} into {left // 10} tens and {left % 10} ones.",
-                f"Split {right} into {right // 10} tens and {right % 10} ones, then combine the two parts.",
+                f"Split {left} into {_count(left // 10, 'ten')} and {_count(left % 10, 'one')}.",
+                f"Split {right} into {_count(right // 10, 'ten')} and {_count(right % 10, 'one')},"
+                " then combine the two parts.",
             )),
             HelpRung("solution", "Combine the two sums", (
-                f"The tens add to {(left // 10 + right // 10) * 10}.",
-                f"The ones add to {left % 10 + right % 10}. Together they make {total}.",
+                f"Tens: {left // 10 * 10} + {right // 10 * 10} = {(left // 10 + right // 10) * 10}.",
+                f"Ones: {left % 10} + {right % 10} = {left % 10 + right % 10}.",
+                f"Together: {(left // 10 + right // 10) * 10} + {left % 10 + right % 10} = {total}.",
             )),
         ),
         figure_kind="text",

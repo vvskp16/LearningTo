@@ -97,13 +97,13 @@ def test_new_concept_shows_an_example_then_a_different_problem(talk):
 
 def test_solving_after_the_example_fades_it_and_two_alone_moves_on(client, learner, talk):
     snap = solve(client, learner, talk)
-    task = snap["turns"][-2]
-    assert task["kind"] == "task" and task["outcome"] == "alone" and task["next_due_at"]
+    task = [t for t in snap["turns"] if t["kind"] == "task"][-1]
+    assert task["outcome"] == "alone" and task["next_due_at"]
     assert snap["support"]["level"] == ALONE and snap["live"] is None
     snap = move(client, learner, "next")
     assert sum(t["kind"] == "example" for t in snap["turns"]) == 1
     snap = solve(client, learner, snap)
-    assert "two in a row on your own" in snap["turns"][-1]["text"]
+    assert "two in a row on your own" in snap["turns"][-1]["text"].lower()
 
 
 def test_two_misses_in_a_row_add_help_and_one_does_not(client, learner, talk):
@@ -133,12 +133,36 @@ def test_asking_for_a_hint_moves_nothing_and_counts_as_help(client, learner, tal
 
 def test_changing_help_never_takes_the_open_problem_away_and_is_confirmed(client, learner, talk):
     open_id = talk["live"]["state"]["item"]["id"]
-    for level, words in ((STARTED, "key idea"), (ALONE, "no help unless you ask"), (SHOWN, "worked out")):
+    for level, words in ((STARTED, "key idea"), (ALONE, "no help"), (SHOWN, "worked")):
         snap = send(client, learner, "support", level=level)
         assert snap["live"]["state"]["item"]["id"] == open_id
         assert snap["support"] == {"level": level, "chosen": True, "reason": "You chose this."}
         said = [t for t in snap["turns"] if t["id"] > talk["turns"][-1]["id"] and t["kind"] == "text"]
-        assert words in said[-1]["text"]
+        assert words in said[-1]["text"].lower()
+
+
+def test_changing_help_back_and_forth_leaves_one_short_notice_and_says_nothing_twice(client, learner, talk):
+    """The founder's sequence on an open problem (review F2, 2026-12-22): captions come once with the help
+    they introduce, and what the setting means from here is a single notice of at most 12 words."""
+    start = talk["turns"][-1]["id"]
+    for level in (STARTED, ALONE, STARTED, SHOWN, ALONE, SHOWN, STARTED, ALONE):
+        snap = send(client, learner, "support", level=level)
+    said = [t["text"] for t in snap["turns"] if t["id"] > start and t["kind"] == "text"]
+    notices = [line for line in said if line.startswith(("The next one", "No help from here"))]
+    assert len(notices) <= 1, said
+    assert all(len(n.split()) <= 12 for n in notices)
+    sentences = [x.strip() for line in said for x in line.split(".") if x.strip()]
+    assert len(sentences) == len(set(sentences)), said
+
+
+def test_a_help_change_after_a_solve_replaces_the_plan_it_announced(client, learner, talk):
+    """Review N8: after "The next one comes with ...", changing help leaves one line about the next one."""
+    snap = solve(client, learner, move(client, learner, "hint"))
+    for level in (STARTED, ALONE, SHOWN, ALONE):
+        snap = send(client, learner, "support", level=level)
+    last = max(i for i, t in enumerate(snap["turns"]) if t["kind"] == "task")
+    said = [t["text"] for t in snap["turns"][last + 1 :] if t["kind"] == "text"]
+    assert sum(line.startswith("The next one") for line in said) == 1, said
 
 
 def test_an_example_is_solved_the_same_way_as_the_problem_below_it(client, learner):
@@ -174,7 +198,7 @@ def test_only_asking_for_the_answer_shows_it(client, learner, talk):
     snap = send(client, learner, "say", text="show me the answer")
     assert snap["turns"][-1]["rung"] == 3
     snap = solve(client, learner, snap)
-    assert "from start to finish" in snap["turns"][-1]["text"]
+    assert any("from start to finish" in t.get("text", "") for t in snap["turns"][-2:])
 
 
 def test_a_question_opens_one_step_then_admits_it_has_no_answer(client, learner, talk):
@@ -282,7 +306,7 @@ def test_choices_submit_through_the_same_surface_and_stale_ones_are_refused(clie
     }}
     key = uuid4().hex
     first = raw(client, learner, action, key)
-    assert first.json()["turns"][-2]["outcome"] == "alone"
+    assert [t for t in first.json()["turns"] if t["kind"] == "task"][-1]["outcome"] == "alone"
     assert raw(client, learner, action, key).json() == first.json()
     late = raw(client, learner, action)
     assert late.status_code == 409 and late.json()["code"] == "stale-problem"

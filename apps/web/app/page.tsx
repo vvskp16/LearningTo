@@ -1,3 +1,4 @@
+import { FirstVisit } from "@/components/home/FirstVisit";
 import { SkillTreeHome } from "@/components/tree/SkillTreeHome";
 
 /**
@@ -7,6 +8,7 @@ import { SkillTreeHome } from "@/components/tree/SkillTreeHome";
 export default function Home() {
   return (
     <div className="tree-shell">
+      <FirstVisit />
       <SkillTreeHome />
     </div>
   );

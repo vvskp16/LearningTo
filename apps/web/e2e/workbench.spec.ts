@@ -1,5 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// These tests check the garden home for someone who has already opened a page in this visit. A first visit with no
+// garden goes to the start question instead (components/home/FirstVisit.tsx); e2e/ux-budget.spec.ts covers that.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("learningto.entered", "1"));
+});
+
+
 const addition = "add-two-digit-numbers";
 const figure = /^\d+ \+ \d+$/;
 const workbenchUrl = /\/api\/learners\/[a-f\d]+\/workbench\/commands$/;

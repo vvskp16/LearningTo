@@ -3,6 +3,12 @@ import { expect, test } from "@playwright/test";
 // The app shell (docs/design/design-system.md, "App shell" and "Motion", 2026-12-22): a sidebar on every page,
 // a drawer on phones, pages that fade in rather than cut, and nothing doubled however often it is opened.
 
+// These tests are about the shell on every page, not the first visit (a brand-new visitor to "/" is sent to /learn,
+// see ux-budget.spec.ts A1), so the tab counts as already entered.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("learningto.entered", "1"));
+});
+
 test("the sidebar is on every page, marks where you are, and folds to a rail that stays folded", async ({ page }) => {
   await page.goto("/garden");
   const side = page.getByRole("complementary", { name: "LearningTo" });

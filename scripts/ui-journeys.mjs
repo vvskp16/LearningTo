@@ -21,10 +21,10 @@ async function startLearning({ page, base }) {
   await page.locator("#coach-now h2").first().waitFor();
 }
 
-/** Choose a help level, on the panel beside the conversation or, on a phone, through the Change button. */
+/** Choose a help level from the menu inside the input (UX pass 2026-12-22). */
 async function setHelp({ page }, level) {
   const group = page.getByRole("group", { name: "Help with each problem" });
-  if (!(await group.first().isVisible())) await page.getByRole("button", { name: "Change" }).click();
+  if (!(await group.first().isVisible())) await page.getByRole("button", { name: /^Help with each problem/ }).click();
   await group.first().getByRole("button", { name: level }).click();
   await page.waitForLoadState("networkidle");
 }
@@ -32,8 +32,12 @@ async function setHelp({ page }, level) {
 /** Click a link in the page's navigation, as a learner does, so client-side transitions run. */
 async function follow({ page }, name) {
   const menu = page.getByRole("button", { name: "Open the menu" });
-  if (await menu.isVisible().catch(() => false)) await menu.click();
-  await page.getByRole("link", { name }).first().click();
+  const drawer = await menu.isVisible().catch(() => false);
+  if (drawer) await menu.click();
+  // With the drawer open the page behind is inert, so the link must come from the drawer. Names match exactly, so
+  // "Learn" is not "LearningTo".
+  const scope = drawer ? page.getByRole("dialog") : page;
+  await scope.getByRole("link", { name, exact: typeof name === "string" }).locator("visible=true").first().click();
   await page.waitForLoadState("networkidle");
 }
 
@@ -55,7 +59,7 @@ async function answer({ page }, right, { double = false } = {}) {
  * from here…", "The worked example is above…". A help change replaces its own notice, so more than one in a row
  * means they are piling up (escape E-1: the old coach added a different notice per click, so no two were equal).
  */
-export const NOTICE = /^(The next one |From the next one|No help from here|The worked example is above)/;
+export const NOTICE = /^(The next one |No help from here)/;
 export function stackedNotices(lines) {
   let run = 0;
   for (let i = lines.length - 1; i >= 0 && NOTICE.test(lines[i]); i -= 1) run += 1;
@@ -108,7 +112,11 @@ export const JOURNEYS = [
     title: "Moving between pages, Back and Forward",
     why: "Every page change should show a transition and land where the learner left off (escape E-2).",
     steps: [
-      { name: "Home", run: ({ page, base }) => page.goto(`${base}/`) },
+      // A visitor who has already been in (a brand-new one is sent to Learn on their first visit to "/").
+      { name: "Home", run: async ({ page, base }) => {
+        await page.addInitScript(() => sessionStorage.setItem("learningto.entered", "1"));
+        await page.goto(`${base}/`);
+      } },
       { name: "Learn, from the menu", moves: true, run: (ctx) => follow(ctx, "Learn") },
       { name: "Garden, from the menu", moves: true, run: (ctx) => follow(ctx, /Your garden|How skills grow/) },
       { name: "Back", moves: true, run: ({ page }) => page.goBack() },

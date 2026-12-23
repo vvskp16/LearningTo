@@ -9,11 +9,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ENTERED } from "@/components/home/FirstVisit";
 import { StageIcon } from "@/components/tree/StageGlyph";
 import { api } from "@/lib/api/client";
 import { startingLearner } from "@/lib/api/learner";
 import { plantFor } from "@/lib/api/plant";
 import type { ApiConcept, ApiGarden } from "@/lib/api/types";
+import { loadRecent, type RecentEntry } from "@/lib/tree/recent";
 
 const FOLDED = "learningto.sidebar-folded";
 
@@ -38,6 +40,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const side = useRef<HTMLElement>(null);
   const skip = skipFor(path);
 
+  // Mark the visit as entered after the first page's own effects have run (they run before this one), so only
+  // that first page can tell it is the first (components/home/FirstVisit.tsx).
+  useEffect(() => {
+    try { sessionStorage.setItem(ENTERED, "1"); } catch { /* Private browsing: every page is then a later one. */ }
+  }, []);
   useEffect(() => {
     const saved = localStorage.getItem(FOLDED);
     setPref(saved === "1" ? "fold" : saved === "0" ? "open" : null);
@@ -144,40 +151,57 @@ function Brand() {
 }
 
 /** The garden kept in this browser, read without creating one: a first visit shows the sidebar empty. */
-function useGarden(path: string): { garden: ApiGarden | null; loaded: boolean } {
+function useGarden(path: string): { garden: ApiGarden | null; loaded: boolean; opened: RecentEntry[] } {
   const [garden, setGarden] = useState<ApiGarden | null>(null);
+  const [opened, setOpened] = useState<RecentEntry[]>([]);
   const [loaded, setLoaded] = useState(false);
+  // Re-read on a page change and whenever a page says the learner's progress changed (the coach does after every
+  // reply), so a concept worked on shows under Recent straight away (UX pass 2026-12-22, scenario A8).
+  const [changed, setChanged] = useState(0);
+  useEffect(() => {
+    const bump = () => setChanged((n) => n + 1);
+    window.addEventListener("learningto:progress", bump);
+    return () => window.removeEventListener("learningto:progress", bump);
+  }, []);
   useEffect(() => {
     let live = true;
     void startingLearner()
-      .then((id) => (id ? api.garden(id) : null))
+      .then((id) => {
+        if (id && live) setOpened(loadRecent(id));
+        return id ? api.garden(id) : null;
+      })
       .then((g) => live && setGarden(g))
       .catch(() => { /* The sidebar's lists are a convenience; the places above them always work. */ })
       .finally(() => live && setLoaded(true));
     return () => {
       live = false;
     };
-  }, [path]);
-  return { garden, loaded };
+  }, [path, changed]);
+  return { garden, loaded, opened };
 }
 
-/** Concepts worked on, newest first. */
-function recent(garden: ApiGarden | null): { concept: ApiConcept; skill: string; last: number }[] {
+/** Concepts worked on or opened in this browser, newest first. */
+function recent(garden: ApiGarden | null, opened: RecentEntry[]): { concept: ApiConcept; skill: string; last: number }[] {
   if (!garden) return [];
+  const when = new Map(opened.map((e) => [e.conceptId, e.at]));
   return garden.beds
     .flatMap((b) =>
       b.concepts
-        .filter((c) => c.attempts.length > 0)
-        .map((c) => ({ concept: c, skill: b.skill.title, last: Math.max(...c.attempts.map((a) => Date.parse(a.at))) })),
+        .filter((c) => c.attempts.length > 0 || when.has(c.id))
+        .map((c) => ({
+          concept: c,
+          skill: b.skill.title,
+          last: Math.max(when.get(c.id) ?? 0, ...c.attempts.map((a) => Date.parse(a.at))),
+        })),
     )
     .sort((a, b) => b.last - a.last)
     .slice(0, 6);
 }
 
 function Sidebar({ path, folded, onFold, onClose }: { path: string; folded: boolean; onFold: (f: boolean) => void; onClose: () => void }) {
-  const { garden, loaded } = useGarden(path);
+  const { garden, loaded, opened } = useGarden(path);
   const now = garden ? Date.parse(garden.now) : 0;
-  const lately = recent(garden);
+  const lately = recent(garden, opened);
   const severalSkills = new Set(lately.map((r) => r.skill)).size > 1;
   const skills = garden?.beds.filter((b) => b.planted) ?? [];
   const id = useId();
