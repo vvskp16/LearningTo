@@ -110,6 +110,23 @@ async function undo({ page }) {
   await page.waitForLoadState("networkidle");
 }
 
+/** A guest who has finished a first sitting, on Home, where the save offer shows (sign-in, 2026-12-23). */
+async function readyToSave(ctx) {
+  await startLearning(ctx);
+  await answer(ctx, true);
+  const { page, base } = ctx;
+  await page.addInitScript(() => sessionStorage.setItem("learningto.entered", "1"));
+  await page.goto(`${base}/`);
+  await page.getByRole("region", { name: "Save your garden" }).waitFor();
+}
+
+/** The account entry at the foot of the menu, opened (the drawer first on a phone). */
+async function openAccount({ page }) {
+  const entry = page.locator(".app-side-link").filter({ hasText: /Kept in this browser|Saved to your account/ }).first();
+  if (!(await entry.isVisible())) await page.getByRole("button", { name: "Open the menu" }).click();
+  await entry.click();
+}
+
 export const JOURNEYS = [
   {
     id: "learn-help",
@@ -193,6 +210,25 @@ export const JOURNEYS = [
       { name: "Pause the skill for a month: said once", run: (ctx) => pauseFor(ctx, "Pause skill Read sheet music", "month") },
       { name: "Undo", run: undo },
       { name: "Back to Home", moves: true, run: ({ page }) => page.goBack() },
+    ],
+  },
+  {
+    id: "sign-in",
+    title: "Save the garden with Google, see it said once, sign out",
+    why: "Sign-in and reminders (founder's decision 2026-12-23): the offer shows once after the first sitting, saving is said once, and signing out leaves a fresh guest.",
+    steps: [
+      { name: "Home after the first sitting: the save offer", run: readyToSave },
+      { name: "Continue with Google", moves: true, run: async ({ page }) => {
+        await page.getByRole("region", { name: "Save your garden" }).getByRole("button", { name: "Continue with Google" }).click();
+        await page.getByRole("heading", { name: "Your garden is saved" }).waitFor();
+      } },
+      { name: "Reload: said once", same: true, run: ({ page }) => page.reload() },
+      { name: "Open the account", run: openAccount },
+      { name: "Sign out", moves: true, run: async ({ page }) => {
+        await page.getByRole("button", { name: "Sign out" }).click();
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Back", moves: true, run: ({ page }) => page.goBack() },
     ],
   },
   {

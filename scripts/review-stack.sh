@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Serve the app for UI review with seeded learners on a throwaway database.
-#   API  http://127.0.0.1:3311  (tests/review_server.py: temporary SQLite, seeded "new", "growing", "lapsed")
+#   API  http://127.0.0.1:3311  (tests/review_server.py: temporary SQLite, seeded "new", "growing", "day30", "lapsed";
+#        a stand-in for Supabase Auth and Google sign-in on 3312)
 #   Web  http://localhost:3100  (next dev, or a production build with --prod)
 # Learner ids go to .ui-shots/learners.json for `node scripts/ui-shot.mjs --seed=<name>`.
 # Your own data in apps/api/learningto.db is never read or written. Stop with Ctrl-C (or kill the job).
