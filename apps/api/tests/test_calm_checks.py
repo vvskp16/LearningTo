@@ -8,6 +8,7 @@ whole skill can be paused for a week or a month or removed, and brought back, wi
 from __future__ import annotations
 
 from datetime import datetime
+from uuid import uuid4
 
 import pytest
 from test_loop import answer, answer_key, practise
@@ -95,12 +96,98 @@ def test_away_starts_two_weeks_after_the_learner_moved_on(client, learner, clock
     solve(client, learner, SUM)
     clock.advance(AWAY_AFTER.days - 1)
     solve(client, learner, MUSIC_CONCEPTS[0])  # still learning, elsewhere
-    g = garden(client, learner)
-    assert g["away"] == [] and SUM in due_ids(client, learner)
     clock.advance(1)
+    g = garden(client, learner)
+    assert g["away"] == [] and SUM in due_ids(client, learner)  # moved on 13 days ago
     solve(client, learner, MUSIC_CONCEPTS[1])
+    clock.advance(1)
     g = garden(client, learner)
     assert [a["skill_id"] for a in g["away"]] == [ADDITION] and SUM not in due_ids(client, learner)
+
+
+def test_a_run_after_a_break_keeps_the_other_checks_due_not_away(client, learner, clock):
+    # Review F6: answering the first check of a return run doesn't make the other skill "away".
+    solve(client, learner, SUM)
+    solve(client, learner, MUSIC_CONCEPTS[0])
+    clock.advance(60)
+    first = due_ids(client, learner)
+    assert sorted(first) == sorted([SUM, MUSIC_CONCEPTS[0]])
+    item = client.post(f"/api/learners/{learner}/checks", json={"concept_id": MUSIC_CONCEPTS[0]}).json()
+    answer(client, learner, item["id"], answer_key(item["id"])[0])
+    g = garden(client, learner)
+    assert g["away"] == [] and due_ids(client, learner) == [SUM]
+
+
+def test_an_opened_but_unanswered_check_changes_nothing_on_home(client, learner, clock):
+    # Review F4: pressing Recall on the away row and coming Back leaves Home as it was.
+    day30(client, learner, clock)
+    before = garden(client, learner)
+    r = client.post(f"/api/learners/{learner}/checks", json={"concept_id": SUM})
+    assert r.status_code == 201, r.text
+    after = garden(client, learner)
+    assert after["away"] == before["away"] and after["due"] == before["due"]
+    assert after["waiting"] == before["waiting"]
+
+
+def test_a_paused_or_removed_skill_suggests_nothing_new(client, learner, clock):
+    # Review F3: the coach and Home's "Up next" never lead into a resting skill.
+    solve(client, learner, MUSIC_CONCEPTS[0])
+    solve(client, learner, SUM)
+    plot = lambda: next(b for b in garden(client, learner)["beds"] if b["skill"]["id"] == MUSIC)  # noqa: E731
+    assert plot()["suggested"] is not None
+    assert skill_nudge(client, learner, "pause", length="month").status_code == 200
+    assert plot()["suggested"] is None
+    assert skill_nudge(client, learner, "resume").status_code == 200
+    assert plot()["suggested"] is not None
+    assert skill_nudge(client, learner, "remove", confirm=True).status_code == 200
+    assert plot()["suggested"] is None
+    opening = coach(client, learner, operation="open")
+    music = {c["id"] for c in plot()["concepts"]}
+    assert opening["concept"] is None or opening["concept"]["id"] not in music
+    assert not [m for m in opening["moves"] if m["command"].get("conceptId") in music]
+
+
+def coach(client, learner, **command):
+    r = client.post(
+        f"/api/learners/{learner}/coach/commands", json=command, headers={"Idempotency-Key": uuid4().hex}
+    )
+    assert r.is_success, r.text
+    return r.json()
+
+
+def answer_coach_check(client, learner, view):
+    item = view["live"]["state"]["item"]["id"]
+    return coach(client, learner, operation="action", version="1.0", action={
+        "name": "submit-answer", "surfaceId": f"exercise-{item}", "sourceComponentId": "choices",
+        "timestamp": "2026-01-05T09:00:00Z", "context": {"itemId": item, "choiceId": answer_key(item)[0]},
+    })
+
+
+def test_a_run_started_for_three_checks_ends_after_three(client, learner, clock):
+    # Review F1: with twelve ready, "Start 3 checks" asks three and then ends, on Home's run and the coach's.
+    for c in MUSIC_CONCEPTS:
+        solve(client, learner, c)
+    solve(client, learner, SUM)
+    clock.advance(5)
+    g = garden(client, learner)
+    assert len(g["due"]) == 3 and g["waiting"] == 3
+    view = coach(client, learner, operation="open")
+    assert "3 more can wait." in view["turns"][-1]["text"]
+    start = view["moves"][0]
+    assert start["label"] == "Start 3 checks"
+    asked = []
+    view = coach(client, learner, **start["command"])
+    for n in range(3):
+        asked.append(view["concept"]["id"])
+        view = answer_coach_check(client, learner, view)
+        labels = [m["label"] for m in view["moves"]]
+        left = 2 - n
+        expected = "Next check" if left == 1 else f"Next check, {left} left"
+        assert (expected in labels) == (left > 0), labels
+        if left:
+            step = next(m for m in view["moves"] if m["label"] == expected)
+            view = coach(client, learner, **step["command"])
+    assert asked == [d["concept_id"] for d in g["due"]]
 
 
 def test_back_from_a_break_with_everything_gets_capped_checks_not_away_rows(client, learner, clock):

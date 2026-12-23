@@ -33,13 +33,14 @@ from __future__ import annotations
 import random
 import re
 import secrets
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi.encoders import jsonable_encoder
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
@@ -71,6 +72,8 @@ SAME_PAUSE = timedelta(hours=1)
 # not used for AWAY_AFTER with checks due is offered once, as an away skill, instead of its checks.
 DUE_LIMIT = 3
 AWAY_AFTER = timedelta(days=14)
+# Activity this recent is the learner's current sitting, which never decides whether another skill is away.
+SITTING = timedelta(hours=6)
 # Removing a concept with fewer held checks than this asks the learner to confirm first: most learners drop
 # an item after one correct recall, which costs recall (Kornell & Bjork 2008; design-system "Nudge, never
 # force").
@@ -319,7 +322,8 @@ def skill_plot(session: Session, learner: Learner, skill: SkillSpec, now: dateti
     states = concept_states(session, learner, skill, bed.planted_at if bed else now, bed_resting(bed, now))
     solved = {s.spec.id for s in states if s.memory is not None}
     ready = {s.spec.id: all(p in solved for p in s.spec.prerequisites) for s in states}
-    suggestion = next(
+    # A paused or removed skill suggests nothing new: the learner asked it to rest (review F3, 2026-12-23).
+    suggestion = None if bed_resting(bed, now) else next(
         (
             s.spec.id
             for s in sorted(states, key=lambda s: (s.spec.col, s.spec.row))
@@ -350,7 +354,8 @@ def skill_plot(session: Session, learner: Learner, skill: SkillSpec, now: dateti
         "remove_needs_confirm": any(
             s.memory is not None and s.memory.checks < SAFE_REMOVE_CHECKS for s in states
         ),
-        # The last time the learner did anything in this skill: planted it, opened or answered a problem.
+        # The last time the learner did anything in this skill: planted it or answered a problem. Opening a
+        # problem doesn't count, so pressing Recall on an away row doesn't reshape Home (review F4).
         "last_used_at": _last_used(session, learner, skill, bed.planted_at if bed else None),
     }
 
@@ -360,12 +365,30 @@ def _last_used(
 ) -> datetime | None:
     ids = [c.id for c in skill.concepts]
     served = session.scalar(
-        select(ServedItem.served_at)
-        .where(ServedItem.learner_id == learner.id, ServedItem.concept_id.in_(ids))
-        .order_by(ServedItem.served_at.desc())
+        select(ServedItem.resolved_at)
+        .where(
+            ServedItem.learner_id == learner.id,
+            ServedItem.concept_id.in_(ids),
+            ServedItem.resolved_at.is_not(None),
+        )
+        .order_by(ServedItem.resolved_at.desc())
         .limit(1)
     )
     times = [t for t in (served, planted_at) if t is not None]
+    return max(times) if times else None
+
+
+def _last_sitting(session: Session, learner: Learner, beds: Sequence[Bed], now: datetime) -> datetime | None:
+    """The learner's last activity before this sitting: an answered problem or a planted skill."""
+    before = now - SITTING
+    answered = session.scalar(
+        select(func.max(ServedItem.resolved_at)).where(
+            ServedItem.learner_id == learner.id,
+            ServedItem.resolved_at.is_not(None),
+            ServedItem.resolved_at <= before,
+        )
+    )
+    times = [t for t in [answered, *(b.planted_at for b in beds)] if t is not None and t <= before]
     return max(times) if times else None
 
 
@@ -375,10 +398,11 @@ def garden(session: Session, learner: Learner, now: datetime) -> dict[str, Any]:
     # Calm check list: a skill left behind for two weeks while the learner kept going elsewhere is offered
     # once as an away skill, not check by check. A learner back from a break with everything is not "away"
     # from any one skill: they get their checks, capped.
+    # "Kept going elsewhere" is measured up to the learner's last earlier sitting, never this one: a learner
+    # back from a break who answers one check is not suddenly away from the rest (review F6).
     away: list[dict[str, Any]] = []
     in_use = []
-    used = [p["last_used_at"] for p in plots if p["last_used_at"] is not None]
-    latest = max(used) if used else None
+    latest = _last_sitting(session, learner, beds, now)
     for p in plots:
         due_here = [c for c in p["concepts"] if c["due"]]
         last = p["last_used_at"]
@@ -790,8 +814,8 @@ def answer_skill_nudge(
             states = concept_states(session, learner, skill, bed.planted_at)
             if any(s.memory is not None and s.memory.checks < SAFE_REMOVE_CHECKS for s in states):
                 raise Conflict(
-                    "Some of this skill hasn't been recalled after a break more than once. People who drop "
-                    "a skill this early tend to remember it less well later. Remove it anyway?",
+                    "You've recalled this skill only once or not yet after a break. People who drop a "
+                    "skill this early tend to remember it less well later. Remove it anyway?",
                     "confirm-remove",
                 )
         if bed.removed_at is None:

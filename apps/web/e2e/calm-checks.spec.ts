@@ -89,6 +89,11 @@ test("a whole skill is paused or removed from its page, with a warning, and brou
   await expect(page.getByRole("button", { name: "Remove skill Read sheet music from recall" })).toBeFocused();
   await page.getByRole("button", { name: "Remove skill Read sheet music from recall" }).click();
   await page.getByRole("button", { name: "Remove anyway" }).click();
+  // Said once, with Undo (review F2); after a reload the page says it with Bring it back instead.
+  await expect(page.getByText(/out of recall/)).toHaveCount(1);
+  await expect(page.getByRole("status").filter({ hasText: "Read sheet music is out of recall" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/out of recall/)).toHaveCount(1);
   await expect(page.getByText(/^This skill is out of recall/)).toBeVisible();
   await expect(page.getByRole("link", { name: /^Start \d checks?$/ })).toHaveCount(0);
   await expect(page.getByText(/\d of 12 concepts growing/)).toBeVisible(); // progress kept
@@ -103,7 +108,8 @@ test("a whole skill is paused or removed from its page, with a warning, and brou
 
   await page.getByRole("button", { name: "Pause skill Read sheet music" }).click();
   await page.getByRole("button", { name: /pause Read sheet music for a week/ }).click();
-  await expect(page.getByText(/^This skill is paused until/)).toBeVisible();
+  await expect(page.getByText(/paused until/)).toHaveCount(1);
+  await expect(page.getByRole("status").filter({ hasText: "Read sheet music is paused until" })).toBeVisible();
   await page.getByRole("status").getByRole("button", { name: "Undo" }).click();
   await expect(page.getByRole("button", { name: "Pause skill Read sheet music" })).toBeVisible();
   await page.goto("/");
@@ -123,4 +129,44 @@ test("a single concept can be paused for a month", async ({ page }) => {
   await expect(card.getByText("1 more can wait.")).toBeVisible();
   await page.reload();
   await expect(card.getByText("1 more can wait.")).toBeVisible();
+});
+
+test("Start 3 checks asks three and ends, however many more are ready", async ({ page }) => {
+  // Review F1: the run used to refill itself from the capped list after every answer.
+  await day30(page);
+  await today(page).getByRole("link", { name: "Start 3 checks" }).click();
+  for (let n = 1; n <= 3; n++) {
+    await expect(page.getByText(`Check ${n} of 3`)).toBeVisible();
+    await page.locator("fieldset label:has(input:enabled)").first().click();
+    await page.getByRole("button", { name: "Check answer" }).click();
+    if (n < 3) {
+      const next = page.getByRole("button", { name: `Next check · ${3 - n} left` }).first();
+      await expect(next).toBeVisible();
+      await next.click();
+    }
+  }
+  await expect(page.getByRole("button", { name: /^Next check/ })).toHaveCount(0);
+  await page.goto("/");
+  await expect(today(page).getByRole("link", { name: /^Start 2 checks$/ })).toBeVisible();
+});
+
+test("Recall on the away row, then Back, leaves Home as it was", async ({ page }) => {
+  // Review F4: opening a check is not using the skill; only an answer is.
+  await day30(page);
+  await away(page).getByRole("link", { name: /^Recall/ }).click();
+  await expect(page.getByText("Check 1 of 1")).toBeVisible();
+  await page.goBack();
+  await expect(away(page)).toHaveCount(1);
+  await expect(today(page).getByText("2 more can wait.")).toBeVisible();
+});
+
+test("a skill page starts at most three checks, all from that skill", async ({ page }) => {
+  // Review F5: the skill page's button used to start Home's run, from any skill, uncapped.
+  await day30(page);
+  await page.goto("/skills/mental-addition");
+  await page.getByRole("link", { name: "Start 1 check" }).click();
+  await expect(page.getByText("Check 1 of 1")).toBeVisible();
+  await expect(page.getByText("Two-digit addition").first()).toBeVisible(); // Mental addition's check, not a note
+  await page.goto("/skills/read-sheet-music");
+  await expect(page.getByRole("link", { name: "Start 3 checks" })).toBeVisible();
 });
