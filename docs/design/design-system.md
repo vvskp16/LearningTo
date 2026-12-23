@@ -13,6 +13,7 @@ Status: living specification, v0.1. Approved items describe what the app does to
 - **Daybreak look (approved 2026-12-18).** Warm paper pages, white cards, leaf green (`--color-action` in `app/world.css`) for the one primary action, Fraunces display type, a header with no band. Where an older rule below says saffron, read leaf green.
 - **Learn is the core screen (implemented for review).** One conversation holds problems, help and checks. Its rules are in [Learn: the adaptive conversation](2026-12-learn-chat.md).
 - **One stage vocabulary (approved).** Every screen takes stage words from `apps/web/lib/plant/stage-words.ts`: a picture name plus what it proves. See [Stage vocabulary](#stage-vocabulary-approved-2026-12-16).
+- **Bringing learners back (decision, 2026-12-23).** Guest first; after the first sitting one offer to save the garden with Google sign-in and get phone reminders, at most one a day, only when a check is ready. Being built; see [Bringing learners back](#bringing-learners-back-phone-reminders-and-google-sign-in-decision-2026-12-23).
 - **Known defects.** Several labels are 11–12 px.
 - **References.** For maintenance, the running app, captured in a real browser (`scripts/ui-shot.mjs`, or CI's `screens` artifact on a pull request). There are no approved visual baselines since 2026-12-18. The founder's verdicts on real screens are in [`design/calibration/`](../../design/calibration/README.md). Farm, orchard, valley and tree studies are historical and are not design references.
 
@@ -76,6 +77,24 @@ The founder agreed these in review of the [LearningTo two-map research](https://
 - **Recall targets the misconception.** A nudge asks about the specific thing the learner got wrong, not about the skill in general.
   - *As built (implemented for review, 2026-12-22):* each wrong choice's feedback maps to a named slip (`apps/api/learningto_api/content/slips.py`; a test fails if new feedback maps to none). The nudge says "Last time you …" for the latest slip since the last held check, and the check it starts prefers an unseen problem that offers the same trap. The rule that corrects the slip is shown only after the check, so the check stays unaided.
   - *Why:* naming and refuting a misconception beats ordinary explanation ([Schroeder & Kucera 2022](https://link.springer.com/article/10.1007/s10648-021-09656-z): g = 0.41, 0.28 after a bias check; little evidence past a month). Recall itself is among the strongest ways to learn ([Adesope, Trevisan & Sundararajan 2017](https://education.wsu.edu/documents/2018/01/rethinking-use-tests.pdf/): 118 studies, g = 0.61). Aiming the recall at the misconception combines the two.
+
+## Bringing learners back: phone reminders and Google sign-in (decision, 2026-12-23)
+
+*Decision.* The founder's choice ("Yes, Google sign-in", 2026-12-23), after the day walk found that nothing brings a learner back and that the garden lives in one browser, so opening LearningTo on a phone starts a brand-new learner. Payments are planned later, so the account must be able to hold a plan. Building in progress on its own pull request; nothing here is live yet.
+
+- **Guest first.** The first visit asks for nothing: no sign-in, no notification permission. Learners start as guests, as today.
+- **One offer, after the first sitting.** When the first sitting ends, one calm offer appears in the page: "Save your garden and get reminders", with Google sign-in and "Not now". "Not now" is remembered; afterwards the offer lives only in quiet places (the account entry in the sidebar, at most one plain line on Home), never as a pop-up.
+- **The garden moves into the account.** Signing in keeps everything the guest did. Signing in on another device opens the same garden there, and that device's small guest garden is merged in, with nothing lost or shown twice. Signing out returns that device to a fresh guest; the account's garden is kept. Once a garden is in an account, its old private link stops opening it.
+- **Reminders are phone notifications, asked for only after a press.** The browser's permission prompt shows only after the learner presses a button for reminders, and the question names the day of the first reminder. A reminder comes at most once a day, at a fixed morning time, only when a check is ready; its text names no skill, concept or person, and tapping it opens Home. Turning reminders off takes one tap. On iPhone, notifications need LearningTo added to the Home Screen first, so the option says so in one line instead of showing a button that does nothing.
+- **Personal data stays small.** LearningTo keeps the sign-in provider's user id with the garden; the email stays with the sign-in service. Collecting it needs consent wording and a way to delete the account, which the founder approves before launch.
+- *Why:*
+  - Asking for notification permission on page load gets it blocked; asking after the learner shows interest, with context, works better ([web.dev, Permission UX](https://web.dev/articles/push-notifications-permissions-ux)).
+  - Web push works on iPhone only for web apps added to the Home Screen, from iOS 16.4 ([WebKit, Web Push for Web Apps on iOS and iPadOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)).
+  - Google sign-in needs no email service of our own: Supabase's built-in email sender reaches only the project's own team, at 2 messages an hour, and is not meant for production ([Supabase, Custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp)).
+  - The free Vercel plan runs scheduled jobs once a day within an hour's window, which sets the fixed morning time ([Vercel, cron job limits](https://vercel.com/docs/cron-jobs/usage-and-pricing)).
+  - Storing learners' emails brings consent and deletion duties under India's [Digital Personal Data Protection Act, 2023](https://www.indiacode.nic.in/bitstream/123456789/22037/2/a2023-22.pdf).
+  - A plan that has to follow a person across devices can't ride on a shareable link: anyone holding the link would hold the plan.
+- *Watch:* whether a reminder that goes unanswered for many days should ease off is open; and in iPhone Safari a Home Screen copy keeps its own storage, so a guest should save the garden before adding it.
 
 ## Visual identity
 
