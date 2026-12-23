@@ -43,7 +43,8 @@ export const isLegacy = (path) => {
 };
 
 // A review of the running UI must come from a live run (.claude/agents/breaker.md): the reviewer's own browser, the
-// CI recordings of the break journeys, or the preview. Stills cannot show text piling up or a page with no transition.
+// CI recordings of the break journeys ("preview" stays valid for records made before pull request previews were
+// turned off on 2026-12-23). Stills cannot show text piling up or a page with no transition.
 export const LIVE_SOURCES = ["local-browser", "ci-recording", "preview"];
 
 export function checkLive(review, followup) {

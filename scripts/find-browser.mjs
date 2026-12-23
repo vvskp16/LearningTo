@@ -26,7 +26,7 @@ if (found) {
       process.env.PLAYWRIGHT_DOWNLOAD_HOST?.includes("127.0.0.1")
         ? "This environment blocks browser downloads (PLAYWRIGHT_DOWNLOAD_HOST), so npx playwright install will fail here."
         : "Try: (cd apps/web && npx playwright install chromium)",
-      "Use the CI screens artifact or the pull request's preview instead (.claude/agents/visual-reviewer.md#getting-a-real-browser).",
+      "Use the CI screens artifact or the ui-shots/pr-<number> recordings instead (.claude/agents/visual-reviewer.md#getting-a-real-browser).",
     ].join("\n"),
   );
   process.exitCode = 1;
