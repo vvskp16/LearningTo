@@ -40,8 +40,7 @@ export function HomeAccount({ garden, now, started }: { garden: ApiGarden; now: 
 
   if (saved) {
     const next = garden.beds
-      .flatMap((b) => b.concepts)
-      .map(conceptCheckAt)
+      .flatMap((b) => b.concepts.map((c) => conceptCheckAt(c, b)))
       .filter((t): t is number => t !== null)
       .sort((a, b) => a - b)[0];
     return (
