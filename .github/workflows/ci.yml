@@ -31,7 +31,7 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
       - name: Verify agent workflow and review checks
         working-directory: .
-        run: node --test scripts/agent-workflow.test.mjs scripts/review-check.test.mjs scripts/ui-review-check.test.mjs scripts/check-pr-records.test.mjs scripts/ui-journeys.test.mjs scripts/check-escapes.test.mjs scripts/standards-check.test.mjs
+        run: node --test scripts/agent-workflow.test.mjs scripts/review-check.test.mjs scripts/ui-review-check.test.mjs scripts/check-pr-records.test.mjs scripts/ui-journeys.test.mjs scripts/check-escapes.test.mjs scripts/standards-check.test.mjs scripts/skill-compile.test.mjs
       - name: Every escape left a guard behind
         working-directory: .
         run: node scripts/check-escapes.mjs
