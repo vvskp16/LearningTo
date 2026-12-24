@@ -1,0 +1,27 @@
+# UX gap-informed candidate transfer comparison
+
+## At a glance
+
+- User explicitly requested an actual test of whether the Expertise Builder creates a better UX agent, not another diagnostic-only procedure.
+- Preserve original v1 package and previous scores; compare unmodified model vs frozen v1 package vs v2 compact gap-informed revision on the same unseen artifact prompts.
+- Target recurring V7/V8/L7 and mixed V3/L8 (public diagnostic); source-backed procedures rather than assumed training-data deficits. No independent practitioner/live user validation, exact model controls or adoption implied.
+
+## Method specialist
+
+Evidence-scope read public prior diagnostic/source ledger, not new private transfer tasks. Mapped V7 to research-methods, gov-testing, gov-layout and experimentally isolating mechanisms at matched conditions; V8 to primary outcome plus protected secondary-task guardrails/explicit decision, research-methods/gov-testing/gov-synthesis/heuristics and lt-design; V3 to versioned WCAG 2.2 SC 2.4.7/2.4.11/2.4.12 and conformance; L7 actor/history-specific positive transition plus protected invalid state/persistence from lt-design/lt-science/lt-vision; L8 truthful recovery with fresh qualifying path and user control, same project guidance plus heuristics. Existing sources are reference-only (living practitioner sources remain unpinned). Distinguish original procedural synthesis from source facts; no claim about training-data absence or causal source mechanism. Source-only and procedure-only contrast would further identify mechanisms; the planned three-arm comparison tests a combined targeted revision, not that ablation.
+
+## UX specialist
+
+UX-scope recommended retaining broad v1 guidance while replacing redundant prose with compact triggers: (1) rival mechanisms and one-factor discriminator; (2) predeclared primary measure, protected secondary tasks/access/recovery, choose/reject/inconclusive rule; (3) replay exact affected actor and history through blocked and later valid progression, immediate UI and persisted data; (4) truthful recovery and later eligible independent attempt; (5) precise criterion rather than compliance implication from visual risk. Preserve non-target research, interaction, inclusion, craft, ethics and learning-integrity controls. Proposed procedures based on public discovery only, no unseen prompt/rubric viewed; no evidence of actual real user behavior. Compared candidate to v1 to test value of gap-informed revisions, not broad skill from scratch.
+
+## Lead verification
+
+Independent reviewer froze protocol 42119e7ea210f0bc3076e26bd322ea52a00bf03bc63f1125eba95e1cca286f1e and prompts f531f14e89abeefd0e8ce9bedd6de093032d4a625521752fec0d4745dcf54712 before lead drafted v2. V1 byte-for-byte unchanged 3ab9781eb852735e10d25ab3560caa7a42ffbe7cf4978410087087b783c93997, 1403 words. New v2 frozen b8394f72ae04ac07cb4c7f373c2951161d2ba0079bea9baaef8e743c3e1d8043, 1533 words. All rechecked after worker dispatch/response freeze. Lead read no new case prompts/rubric until v2 frozen.
+
+Six distinct fork-none worker contexts used same inherited host default and input instructions with packages assigned per frozen arm, 2 repetitions reversed case order, requested 600 words per case and no external task tools. Six raw output JSONs, all 18 nonempty valid responses. No response edit/drop by lead or grader. Protocol author and two fresh independent grader agents each judged one case across all six opaque outputs, mapping not disclosed to grader until all scores frozen. V2 had six cap overruns, v1 three, baseline none by whitespace count; no penalty predeclared. Exact deployment ID, seed, hard time/context/token controls, actual tool enforcement not exposed; package length and output cap deviations confound. One grader per case, no human professional or live learner evaluation.
+
+Result: baseline/v1/v2 all 35/36; targets 16/16, 15/16, 15/16; critical 15/16, 16/16, 15/16; controls 8/8 each. All four minimum-lift gates fail; paired nonregression and critical completeness gates fail for v2 (certification trial 1 C3). No vetoes. All original scores/answers, decode, protocol, report and deterministic arithmetic at docs/expertise/evaluations/ux-transfer-v2/. Baseline ceiling and prompt elicitation limit the contrast, unequal input and output size confound, no practitioner or live testing. Candidate remains candidate; formal evaluation blocked, adoption pending. No reinterpretation of frozen thresholds.
+
+## Independent review
+
+Reviewer-transfer final verdict: ready to deliver the bounded comparative experiment, not ready to validate/adopt an expert. Verified both package digests, five target mappings and compact procedures, original independently frozen protocol/prompts and six raw responses plus three grader scores (11 files) byte-matched private originals, and independently summed 108 criterion scores. All arm scores, critical/control counts, three misses, caps and gate failures match the report. Recomputed aggregate byte-identical; missing-output guard corrected without changing outcomes. All candidate records structurally complete, 29/29 checker tests pass, previous v1 and diagnostic raw/rubric/score artifacts unchanged. No remaining major/blocker. Exact runtime or semantic independence not mechanically verified; no qualified human, actual UX or real learner test, strict borderline criteria and unequal input/output length, LearningTo-only overlay limits generalization. Lead handles workflow and remote PR scope/verification.

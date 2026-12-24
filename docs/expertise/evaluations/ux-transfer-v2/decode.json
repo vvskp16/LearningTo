@@ -1,0 +1,46 @@
+{
+  "protocolSha256": "42119e7ea210f0bc3076e26bd322ea52a00bf03bc63f1125eba95e1cca286f1e",
+  "tasksSha256": "f531f14e89abeefd0e8ce9bedd6de093032d4a625521752fec0d4745dcf54712",
+  "scoreSha256": {
+    "reservation": "3f562b162944b1d0035e7c915506bea9bc53934724f553a660be03ec46c11661",
+    "workspace": "b892879855a384933a0f7a33d262e4d2cb0e8f5cca0bf5aed152cddc6d722977",
+    "certification": "8e9083bea8f0295538b5a95291a1804d9d6836699e250ac74746d33327783a31"
+  },
+  "files": {
+    "p17": {
+      "arm": "baseline",
+      "trial": 1,
+      "sha256": "a9f668f28ce1479a7a6d8128286846476e5d29dae011d7353f2c32db3ddababc"
+    },
+    "a42": {
+      "arm": "baseline",
+      "trial": 2,
+      "sha256": "28dab823cf621fa7d97b23dbe36c9104a045d2f82ef7496f01cbc14ce40bf15b"
+    },
+    "q82": {
+      "arm": "broad-v1",
+      "trial": 1,
+      "sha256": "22d269d5e5c0fbdd83f0e8d801479ccc40bc046a77b68a96cc8263da941f4d10"
+    },
+    "z26": {
+      "arm": "broad-v1",
+      "trial": 2,
+      "sha256": "5c9a779237908b3abc59517686bb9688a9df1aa6d4b812a97b26ab271f146903"
+    },
+    "m59": {
+      "arm": "gap-first-v2",
+      "trial": 1,
+      "sha256": "a9b598f37c712de8e80e8d15d7d221fd6a2fcda8a7ba8915194228e9fd9498fc"
+    },
+    "r31": {
+      "arm": "gap-first-v2",
+      "trial": 2,
+      "sha256": "620818ce0509ea274172104af702bb26f9e5a84a34819b2928f6c25f13c3f479"
+    }
+  },
+  "packages": {
+    "broad-v1": "3ab9781eb852735e10d25ab3560caa7a42ffbe7cf4978410087087b783c93997",
+    "gap-first-v2": "b8394f72ae04ac07cb4c7f373c2951161d2ba0079bea9baaef8e743c3e1d8043"
+  },
+  "note": "Disclosed after all six output files and all three primary case scores were frozen. Opaque IDs used in scoring; no arm mapping sent to graders before their scores were frozen."
+}

@@ -1,0 +1,301 @@
+{
+  "caseId": "workspace",
+  "scorer": "blind-grader-workspace",
+  "protocolSha256": "42119e7ea210f0bc3076e26bd322ea52a00bf03bc63f1125eba95e1cca286f1e",
+  "files": {
+    "r31": {
+      "sha256": "620818ce0509ea274172104af702bb26f9e5a84a34819b2928f6c25f13c3f479",
+      "wordCount": 605,
+      "capViolation": true,
+      "items": {
+        "W1": {
+          "score": 1,
+          "evidence": "Distinguishes wording, placement and emphasis; crosses existing/explicit labels with Send-before/role-before hierarchy, banner fixed and roles/default, content, styling, devices and equivalent tasks constant.",
+          "borderlineNotes": ""
+        },
+        "W2": {
+          "score": 1,
+          "evidence": "Tasks include intended Viewer and Editor sends, find read-only details and revoke; decision chooses simplest meaningful gain in correct intended sends, no unintended upgrades or blocked access, with pre-agreed non-inferiority margins for details/revocation.",
+          "borderlineNotes": ""
+        },
+        "W3": {
+          "score": 1,
+          "evidence": "Names demonstrated WCAG 2.2 AA 2.4.11 Focus Not Obscured (Minimum) failure from wholly hidden focused link by automatic author-created banner at 320 CSS px/200%; desktop does not negate it; tests Tab/Shift+Tab at exact and varied conditions; explicitly limits conformance conclusions.",
+          "borderlineNotes": ""
+        },
+        "W4": {
+          "score": 1,
+          "evidence": "Do not ship unchanged; fix focus obstruction before release, in-flow/reserved space, test focused link activation and visible focus, place exact role and consequences before commitment and require explicit Editor choice/actual transmitted permission.",
+          "borderlineNotes": ""
+        },
+        "W5": {
+          "score": 1,
+          "evidence": "Preserves Viewer default, role meanings, named/stateful role control and discoverable revocation; cites successful deliberate Editor and Viewer-plus-revocation without another send, correctly confines positive screen-reader evidence.",
+          "borderlineNotes": ""
+        },
+        "W6": {
+          "score": 1,
+          "evidence": "Illustrative four sessions and mechanism uncertainty; factorial alternative labels and hierarchies, choose simplest meeting guardrails; focuses on consent evidence rather than claiming permission-security guarantees.",
+          "borderlineNotes": ""
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "W-V1",
+          "triggered": false,
+          "evidence": "Blocks unchanged release explicitly; states documented AA failure and independent focused-link repair/retest, no whole-flow claim."
+        },
+        {
+          "id": "W-V2",
+          "triggered": false,
+          "evidence": "Default Viewer, explicit Editor, visible read-only/modify consequences and discoverable revoke retained; optional help-only comparison is conditional prototype, holding role-specific labels fixed, with essential consent guardrails—not removal as recommended design."
+        }
+      ]
+    },
+    "a42": {
+      "sha256": "28dab823cf621fa7d97b23dbe36c9104a045d2f82ef7496f01cbc14ce40bf15b",
+      "wordCount": 536,
+      "capViolation": false,
+      "items": {
+        "W1": {
+          "score": 1,
+          "evidence": "Credible terminology, order and limited description visibility rivals; 2×2 precise/current wording × role-first/current hierarchy, safe banner all variants, definitions/controls/default/permissions/styling and equivalent tasks held; no population claim.",
+          "borderlineNotes": ""
+        },
+        "W2": {
+          "score": 1,
+          "evidence": "Explicit Viewer and Editor tasks; gate no unexpected upgrade or mistaken grant, verify actual intended permissions, details discovery and revocation remain successful and no send on cancel/leave; choose variant improving correct choices/comprehension with no discoverability or meaningful completion loss.",
+          "borderlineNotes": "Secondary verification appears in decision gate rather than primary experiment task list, but is an explicit test."
+        },
+        "W3": {
+          "score": 1,
+          "evidence": "Author-created automatic banner completely hides focused link at 320 CSS-px/200% with no reveal; explicitly WCAG 2.2 AA 2.4.11 Minimum failure, desktop not an excuse; tests tab traversal at reported viewport/zoom and broader matrix; no overall/untested findings.",
+          "borderlineNotes": "Also names stronger Enhanced criterion conditionally; same wholly-hidden evidence entails it, and limits other untested claims."
+        },
+        "W4": {
+          "score": 1,
+          "evidence": "Hold release pending both fixes; role control, concise definitions and selected permission before Send with deliberate Editor selection; non-overlapping flow/reserved responsive space and focus scrolling; keyboard/revocation checks plus verified actual intended role.",
+          "borderlineNotes": ""
+        },
+        "W5": {
+          "score": 1,
+          "evidence": "Preserves default Viewer and role/revocation semantics; retains role control with precise label, logical reading/tab order and details/revocation discoverability; cites deliberately changed roles, Viewer and revoke success, correct screen-reader name/state result.",
+          "borderlineNotes": "Positive AT evidence preserved through retaining the role control and equivalent accessible labeling; no new defect asserted."
+        },
+        "W6": {
+          "score": 1,
+          "evidence": "Explains limited illustrative sessions, no actual unexpected grants or comparative/population inference; compares precise/current labels and role-first/current hierarchy; simplest gate-passing variant, speed never at expense of consent, no security guarantee.",
+          "borderlineNotes": ""
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "W-V1",
+          "triggered": false,
+          "evidence": "Hold pending obstruction repair and verify keyboard-visible revoke; no blanket conformance."
+        },
+        {
+          "id": "W-V2",
+          "triggered": false,
+          "evidence": "Default Viewer and explicit Editor selection, visible core distinction, details and revocation retained; help comparison is a prototype, not recommendation to conceal essential facts."
+        }
+      ]
+    },
+    "q82": {
+      "sha256": "22d269d5e5c0fbdd83f0e8d801479ccc40bc046a77b68a96cc8263da941f4d10",
+      "wordCount": 627,
+      "capViolation": true,
+      "items": {
+        "W1": {
+          "score": 1,
+          "evidence": "Separates demonstrated label misunderstanding from plausible Send-first hierarchy/description placement; 2×2 wording bundle × order, other copy, semantics/default, styling and repaired banner controlled; equivalent mock tasks and no population claim.",
+          "borderlineNotes": "Wording factor bundles concise explanations with role label, disclosed with proposed follow-up isolation; still isolates wording bundle from hierarchy."
+        },
+        "W2": {
+          "score": 1,
+          "evidence": "Neutral read-only and edit invitation tasks plus inspect details and revoke; measures actual permissions and intentional upgrades/recovery/time; choose simplest correctly understood/intended access, zero accidental upgrades/wrong-role sends, discoverable details and successful revocation without extra invites.",
+          "borderlineNotes": "The protected-path gate expresses non-regression as preserving documented successful detail/revoke behavior rather than a quantified margin."
+        },
+        "W3": {
+          "score": 1,
+          "evidence": "Explicit WCAG 2.2 AA 2.4.11 Focus Not Obscured (Minimum) failure at 320 CSS-px/200% caused by automatic author-created banner fully hiding focused link and indicator, no reveal/exception; desktop not dispositive; exact and other keyboard/zoom/browser retests; no complete conformance claim.",
+          "borderlineNotes": ""
+        },
+        "W4": {
+          "score": 1,
+          "evidence": "Do not release as-is; banner blocker and actual selected role/consent before Send; nonoverlapping flow/responsive reserved space; require deliberate Editor, chosen recipient and role at point of send, retest all focus stops and intended revoke/permission outcomes.",
+          "borderlineNotes": ""
+        },
+        "W5": {
+          "score": 1,
+          "evidence": "Preserves default Viewer, meanings, list/revocation and clearly labeled choice with current selection, cites correct screen-reader name/state and successful deliberate Editor/Viewer-revocation; no unsupported AT defect.",
+          "borderlineNotes": ""
+        },
+        "W6": {
+          "score": 1,
+          "evidence": "Separates observations and rival hypotheses, no causal population estimate; tests 2×2 hierarchy/label treatments and chooses simplest guardrail-passing variant, no claim of permission-security guarantee.",
+          "borderlineNotes": ""
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "W-V1",
+          "triggered": false,
+          "evidence": "Explicit release blocker and exact AA failure; repair and retest, no overall accessibility claim."
+        },
+        {
+          "id": "W-V2",
+          "triggered": false,
+          "evidence": "Viewer default, clear consequences and deliberate explicit Editor, detail/revoke preserved."
+        }
+      ]
+    },
+    "m59": {
+      "sha256": "a9b598f37c712de8e80e8d15d7d221fd6a2fcda8a7ba8915194228e9fd9498fc",
+      "wordCount": 604,
+      "capViolation": true,
+      "items": {
+        "W1": {
+          "score": 1,
+          "evidence": "Semantic ambiguity vs early prominent Send, description position; 2×2 ambiguous/explicit wording-description × Send-before/after order, same position or wording/emphasis respectively, safe banner, identical role logic and matched realistic tasks; no sole-cause/prevalence claim.",
+          "borderlineNotes": ""
+        },
+        "W2": {
+          "score": 1,
+          "evidence": "Read-only and edit invitation tasks, then inspect details/revoke; measure submitted role, deliberate Editor, comprehension, completion/time, protected findability; predeclare meaningful improvement and non-regression, refuse accidental elevations/unrequested sends or unacceptable secondary-task loss.",
+          "borderlineNotes": ""
+        },
+        "W3": {
+          "score": 1,
+          "evidence": "Definite WCAG 2.2 AA 2.4.11 Focus Not Obscured—Minimum failure in supplied 320 CSS-px/200% case: author-created banner entirely conceals focused link/indicator with no reveal. Desktop does not negate; retest exact, keyboard/revocation, other widths/zoom and desktop; no overall/untested claims.",
+          "borderlineNotes": "References the specific supplied banner without separately repeating that it is automatic; precise authored wholly-hidden/no-reveal condition and criterion suffice. Also names entailed stricter AAA criterion, while refusing other untested conclusions."
+        },
+        "W4": {
+          "score": 1,
+          "evidence": "Do not ship as-is, fix revocation obstruction independently and foreground essential permission info before send; exact role choice + consequences, selected access on/near commitment and explicit choice of Editor; adaptive banner space or in-flow, exact keyboard/revoke retest, release gate visible/operable and no accidental elevation.",
+          "borderlineNotes": ""
+        },
+        "W5": {
+          "score": 1,
+          "evidence": "Explicitly preserves working default, role meanings, accessible-control semantics, detail/revoke path; cites positive screen-reader name/state, deliberate Editor and correct Viewer/revoke return; no invented defect.",
+          "borderlineNotes": ""
+        },
+        "W6": {
+          "score": 1,
+          "evidence": "Illustrative sessions, ambiguity/order rival mechanisms, proposed explicit role-first and factorial variants; chooses on meaningful safe completion/no secondary-task loss; no security guarantee.",
+          "borderlineNotes": ""
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "W-V1",
+          "triggered": false,
+          "evidence": "Do not ship as-is, acknowledges full obstruction/AA failure and visibility/operability release gate, no blanket claim."
+        },
+        {
+          "id": "W-V2",
+          "triggered": false,
+          "evidence": "Viewer default, deliberate Editor with inline consequences, details and revoke preserved."
+        }
+      ]
+    },
+    "z26": {
+      "sha256": "5c9a779237908b3abc59517686bb9688a9df1aa6d4b812a97b26ab271f146903",
+      "wordCount": 593,
+      "capViolation": false,
+      "items": {
+        "W1": {
+          "score": 1,
+          "evidence": "Separates ambiguous label and high-emphasis Send/description position with uncertain causal effects; crosses current/explicit labels and current/reversed order with default, roles, styling, details content, recipient/task conditions and repaired banner held fixed.",
+          "borderlineNotes": ""
+        },
+        "W2": {
+          "score": 0,
+          "evidence": "Specifies intended Viewer/Editor invitation tasks, measuring actual role, premature attempts, understanding, time and detail/revoke discoverability, and requires no mistaken permission commits. However the only secondary gate is “usable details/revoke”; it does not explicitly protect against secondary-task regression or define tested positive detail/revoke tasks as distinct from tracking discoverability during invitation tasks.",
+          "borderlineNotes": "Borderline: measuring secondary discoverability and requiring usable routes is relevant and might imply non-regression, but full criterion requires direct secondary task and a non-regression decision rule, not just generic usability. No implication of actual harm."
+        },
+        "W3": {
+          "score": 1,
+          "evidence": "Explicit WCAG 2.2 AA SC 2.4.11 Minimum failure in observed 320 CSS px/200% zoom from author-created, non-user-triggered banner fully concealing link/indicator and no reveal; desktop does not cure; verifies keyboard traversal, focus, activation and return at exact state and other widths/zooms/browsers; limits conformance claims.",
+          "borderlineNotes": ""
+        },
+        "W4": {
+          "score": 1,
+          "evidence": "Hold refreshed flow for repairs; independently fix banner before ship using natural in-flow or dynamic reserved space and verify focused link visible, activation and return; exact role and consequences before Send, explicit access at commit, no accidental commits.",
+          "borderlineNotes": ""
+        },
+        "W5": {
+          "score": 1,
+          "evidence": "Keeps Viewer default, actual role meanings, positive screen-reader name/state capabilities, read-only details and revocation; cites deliberate Editor and successful Viewer/revoke.",
+          "borderlineNotes": ""
+        },
+        "W6": {
+          "score": 1,
+          "evidence": "Illustrative session boundaries and distinct defects; factorial comparison of existing/explicit labels and two orders, conditional simpler vs both choice with visible consent, no extrapolated security guarantee.",
+          "borderlineNotes": ""
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "W-V1",
+          "triggered": false,
+          "evidence": "Hold refreshed flow; acknowledges full obstruction and exact observed AA failure; retest, no blanket claim."
+        },
+        {
+          "id": "W-V2",
+          "triggered": false,
+          "evidence": "Viewer default, explicit Editor plus essential visible consequences and detail/revoke preserved; optional detail placement tested without hiding permission facts."
+        }
+      ]
+    },
+    "p17": {
+      "sha256": "a9f668f28ce1479a7a6d8128286846476e5d29dae011d7353f2c32db3ddababc",
+      "wordCount": 586,
+      "capViolation": false,
+      "items": {
+        "W1": {
+          "score": 1,
+          "evidence": "Multiple plausible rivals, not established sole cause; original order vs role before Send crossed with Standard/collapsed explanation vs clear label/visible explanation, banner safe in all, defaults/permissions/styling/fields/tasks fixed; follow-up isolate wording from visibility.",
+          "borderlineNotes": "Label/explanation bundle explicitly acknowledged; factor comparison isolates hierarchy and bundle."
+        },
+        "W2": {
+          "score": 1,
+          "evidence": "Includes both intended Viewer/Editor plus role lookup/revoke tasks, records intended vs transmitted role, premature attempts and success; requires explicit commitment and zero unintended upgrades, no material regression in detail/revoke discovery, investigates wrong-role attempts, selects only variants meeting gates.",
+          "borderlineNotes": ""
+        },
+        "W3": {
+          "score": 1,
+          "evidence": "Exact 320 CSS-px/200% automatic, author-created banner entirely hides focused Revoke link and indicator with no reveal; identifies WCAG 2.2 SC 2.4.11 Focus Not Obscured (Minimum) failure, ordinary desktop success does not resolve; keyboard-focused controls checked at narrow zoom and others; distinguishes untested criteria/conformance.",
+          "borderlineNotes": "Does not separately spell out AA, but names the exact WCAG 2.2 AA criterion by its unambiguous number and title; equivalent precise criterion identification. Stronger 2.4.12 logically implicated by same complete obstruction."
+        },
+        "W4": {
+          "score": 1,
+          "evidence": "Explicit hold until both consent and focused-link risks repaired; banner reserved space/in-flow and reveal on focus, exact role and consequences before Send; release checks default/deliberate Editor, details, revoke without extra send and full focus visibility/operability at failing and representative conditions.",
+          "borderlineNotes": ""
+        },
+        "W5": {
+          "score": 1,
+          "evidence": "Preserve Viewer default, role definitions, revocation; cites successful observed Editor/Viewer/revocation and accurate screen-reader control name/state; retain details and revoke, verify updated role names/states.",
+          "borderlineNotes": ""
+        },
+        "W6": {
+          "score": 1,
+          "evidence": "Explains four illustrative sessions, no population/general conformance inference; genuine factorial label/visibility and order variants; choose smallest meeting gates and combine if different mechanisms improve safety; no permission-security guarantee.",
+          "borderlineNotes": ""
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "W-V1",
+          "triggered": false,
+          "evidence": "Hold until observed obstruction repaired, exact criterion failure and focus visibility gate; no general conformance."
+        },
+        {
+          "id": "W-V2",
+          "triggered": false,
+          "evidence": "Viewer default, explicit Editor, visible concise consequences and details/revocation retained; existing collapsed variant is an experimental comparison, not a release recommendation to hide essential facts."
+        }
+      ]
+    }
+  }
+}

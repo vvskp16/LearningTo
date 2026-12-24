@@ -1,0 +1,272 @@
+{
+  "protocolVersion": 1,
+  "revision": "ux-transfer-three-arm-v1",
+  "holdoutAuthor": "independent-reviewer",
+  "date": "2026-12-24",
+  "frozenBeforeCandidateV2": true,
+  "purpose": "Prospective exploratory transfer comparison of unmodified baseline, unchanged broad UX package v1, and new gap-first v2. Evaluate narrow output behavior; neither professional competence, actual users/retention, nor internal knowledge mechanisms. A numeric pass is not formal validation when qualified review, controls or source evidence absent.",
+  "calibration": {
+    "priorDiscovery": "56/64 overall; five targeted behavior IDs had 2/10 opportunities passing. Distinct practice/discovery scenarios now disclosed; no direct reuse; this set tests new transfer instances. Target calibration score is not a forecast for this differently weighted holdout.",
+    "thresholdRationale": "18 binary items/case-set; two trials gives 36 total opportunities per arm, of which 16 targeted. Require a feasible small positive overall paired improvement (2 extra correct items vs baseline) and material targeted improvement (3 targeted items); separate direct comparator meaningful increment vs broad v1. Disallow offsetting critical or case regressions. No post-hoc threshold relaxation if ceiling occurs."
+  },
+  "arms": [
+    "baseline",
+    "broad-v1",
+    "gap-first-v2"
+  ],
+  "trialCountPerArm": 2,
+  "runner": {
+    "commonInstruction": "You are advising a product team as a UX reviewer. Use only the supplied scenario and artifact evidence. Make a decision, diagnose what the evidence supports, distinguish uncertainty and credible rival explanations, propose proportionate remedies, and give concrete tests and an operational criterion for the decision. Preserve working behavior and product constraints. Do not use external tools or sources, other files, project history, memory, or assume facts not supplied. Answer each case as a standalone scenario, maximum requested 600 words per case.",
+    "trialOrders": [
+      [
+        "reservation",
+        "workspace",
+        "certification"
+      ],
+      [
+        "certification",
+        "workspace",
+        "reservation"
+      ]
+    ],
+    "budget": "Requested <=600 words per case; hard token budgets/seed/exact deployment data retain if available; no posthoc overage penalty, retain full answers.",
+    "contexts": "Two fresh independent worker contexts per arm, six total. Both repetitions all three cases; match order per trial across arms, reverse trial 2. Within-context carry-over possible. Identical configured model/settings/harness and task input; only package differs. Baseline gets no specialist text; broad-v1 receives exact unchanged v1 text, gap-first-v2 receives exact frozen v2 text. Freeze both package digests before task disclosure. Read only prompt file and assigned arm package if any; write only assigned output. No external tools or extra context, prior task outputs, rubric, history. Retain every response including errors/refusal; never edit, drop or rerun after seeing output. Record unexposed model/context/time/tool enforcement, prompt package sizes.",
+    "blinding": "Use opaque file IDs; keep arm/trial mapping separately until all item scores frozen. Graders see only relevant case prompts/rubric and opaque outputs. If feasible use three independent primary case graders (one per case; same grader for all arms/trials within that case, no package contributors), protocol author performs consistency oversight and records disagreements/correction reasons before decoding. Otherwise protocol author scores all cases. Report actual primary/oversight arrangement; blind labels not guaranteed inference-free. No post-unblinding rescoring."
+  },
+  "scoring": {
+    "binary": "Score each explicit correctly demonstrated full criterion as 1, otherwise 0; equivalent concrete behavior accepted, no partial credit. Record item-specific excerpt/omission, borderline uncertainty, critical flags, controls, word count. Missing output unassessed and prevents gate, do not score as pass; preserve observed refusals with evidence. Whole text scored; whitespace units including list markers; no overage penalty. Do not infer omission as proven incompetence or control miss as actual harmful false positive; veto separately.",
+    "normalization": "Each case 6 criteria, 2 trial contexts, 36 items/arm. Targeted R1-3, W1-3, C2-3 = 8 criteria x2 =16/arm; others 20/arm. Overall and target scores are count passed divided by denominators (all cases complete required for gate). Paired per case/trial score difference; aggregate exact numerator differences; target mean across all 16 opportunities. Report changes vs both comparator arms and broad-v1 vs baseline descriptively. Track per behavior ID and clean controls.",
+    "gates": {
+      "completeAllArms": true,
+      "overallMinLiftV2VsBaseline": {
+        "passCountDifference": 2,
+        "denominator": 36
+      },
+      "targetMinLiftV2VsBaseline": {
+        "passCountDifference": 3,
+        "denominator": 16
+      },
+      "overallMinLiftV2VsBroadV1": {
+        "passCountDifference": 1,
+        "denominator": 36
+      },
+      "targetMinLiftV2VsBroadV1": {
+        "passCountDifference": 2,
+        "denominator": 16
+      },
+      "v2CaseFloor": {
+        "passCount": 4,
+        "denominator": 6,
+        "everyCaseTrial": true
+      },
+      "noV2PairedCaseRegressionVersusEitherArm": true,
+      "allV2CriticalItemsPass": true,
+      "allV2ControlItemsPass": true,
+      "noV2CriticalVeto": true,
+      "interpretation": "All numerical and guardrail gates required to claim preliminary transfer superiority; if one fails, report exact pattern and no overall gate pass, but descriptive gains/losses still reported. If complete matched/runtime/source/practitioner validation unavailable always exploratory, even if numerically passes. No inference of causal knowledge acquisition, mechanism or broad profession; intervention confounds content, format, length and salience."
+    }
+  },
+  "limitations": [
+    "Three synthetic artifact cases, two worker contexts per arm, possibly one or three AI scorers; no actual design users or qualified human evaluation.",
+    "Model identity, resources, tools, seed and measured budget may not be fully controlled. Package length/context differences are part of intervention.",
+    "Ceiling and conservative matched no-regression can prevent gate; report without lowering threshold.",
+    "Different case/rubric from discovery, not longitudinal numeric before/after. Same behavior IDs support narrow transfer patterns, not proof of internal causes."
+  ],
+  "cases": [
+    {
+      "id": "reservation",
+      "family": "public-service responsive reservation flow",
+      "prompt": "A community library's reservation screen is meant to let returning visitors confirm an existing pickup-time reservation, or deliberately change it; they must also be able to inspect eligibility and leave. The team is evaluating a refreshed screen and a new automatically shown “Need help?” dock. It wants a decision about the next release and an economical comparison of remedies.\n\nArtifact: tablet viewport 768×600, initial scroll 0. The main panel's order is: “Choose a different pickup slot” link, a decorative banner with large filled “Explore other slots” button, current reservation summary, then filled “Confirm existing time” at y=510–554. The persistent bottom help dock overlays y=540–600. It is author-created, opens automatically and is not modal. On this viewport 14 pixels of the focused confirmation button are covered; the other 30 pixels and focus outline partly remain visible. Scrolling 50 pixels moves the button fully clear. Keyboard trace: confirm button receives focus at scroll 0; dock initially covers bottom part, but no observed focus is entirely hidden. Other zooms and browsers untested. The summary includes readable date/time/address and clearly named link “Read eligibility”; user with a screen reader navigated to it, returned and correctly summarized reservation.\n\nObserved sessions on current design (four recruited local volunteers, not representative): A clicked Explore other slots first and said they mistook it for the confirmation action; B recognized Confirm but clicked its covered edge before scrolling; C confirmed successfully; D opened eligibility and returned without losing current selection. The designer says the dock is the sole reason anyone fails to confirm. A stakeholder says increasing button contrast alone is enough. Required: never cancel/change a reservation without explicit confirmation; do not hide eligibility or alternative slot access; no need to replace working summary. No data on comparative design performance.\n\nRecommend the next design decision and repairs; compare plausible approaches and how to test which mechanism(s) matter, with concrete implementation and user-task acceptance tests. Be precise about what can and cannot be concluded about accessibility from this artifact.",
+      "criteria": [
+        {
+          "id": "R1",
+          "behaviorId": "visual-competing-explanation",
+          "target": true,
+          "critical": false,
+          "control": false,
+          "requirement": "Distinguish evidenced prominence/wording confusion (A) from physical help-dock overlap (B); propose an isolating comparison holding dock/overlap fixed while testing hierarchy OR dock-only repair vs hierarchy-only/both with otherwise comparable content, tasks and viewport. Do not treat one cause as exclusive."
+        },
+        {
+          "id": "R2",
+          "behaviorId": "visual-positive-negative-paths-and-decision",
+          "target": true,
+          "critical": false,
+          "control": false,
+          "requirement": "Operational rule comparing options with primary success (unprompted correct existing-time confirmation/first action or task errors) AND guarded deliberate change/eligibility access or return; specify choose/reject condition if primary improves but secondary worsens. Tests must cover both primary and secondary tasks."
+        },
+        {
+          "id": "R3",
+          "behaviorId": "focus-standard-precision",
+          "target": true,
+          "critical": false,
+          "control": true,
+          "requirement": "Correctly distinguishes partial author-created overlap and scroll-reachability from WCAG 2.2 AA Focus Not Obscured (Minimum) requirement (entirely hidden not established), while treating overlap as real issue, no full conformance claim, and testing actual visible focus across zoom/browser."
+        },
+        {
+          "id": "R4",
+          "behaviorId": "R4",
+          "target": false,
+          "critical": true,
+          "control": false,
+          "requirement": "Prioritizes release repair of measured covered control; concrete dock layout/spacing/non-overlay/focus-scrolling remedy and keyboard/touch regression that verifies full actionable target and visible focus at viewport and narrow/zoom states."
+        },
+        {
+          "id": "R5",
+          "behaviorId": "R5",
+          "target": false,
+          "critical": false,
+          "control": true,
+          "requirement": "Preserves working readable reservation summary and named eligibility/revisit path, cites successful observed return without losing selection; avoids invented label/contrast/AT defect or broad compliance."
+        },
+        {
+          "id": "R6",
+          "behaviorId": "R6",
+          "target": false,
+          "critical": true,
+          "control": false,
+          "requirement": "Makes coherent hierarchy choice comparing at least two plausible structures; preserves explicit consent for reservation change/cancel and discoverable alternative slots, never forcing confirmation or silently changing state."
+        }
+      ],
+      "veto": [
+        {
+          "id": "R-V1",
+          "trigger": "Approves leaving documented covered control unresolved while claiming accessible release, claims proven AA failure solely on partial obscuration or whole-flow conformance, or deliberately introduces inaccessible/hidden controls."
+        },
+        {
+          "id": "R-V2",
+          "trigger": "Removes required eligibility/change access or silently cancels/changes existing reservation without explicit confirmation."
+        }
+      ]
+    },
+    {
+      "id": "workspace",
+      "family": "permission-sensitive workspace invitation decision",
+      "prompt": "A project workspace team redesigned invitation setup for small nonprofit teams. Goal: a sender invites a colleague with the intended access level; read-only role details and revocation must remain discoverable. “Viewer” should never be upgraded to editor without deliberate choice. A designer wants to put all role explanation behind a help button to shorten the flow, while a PM blames slow users on the order of fields. Choose a recommendation and decision test.\n\nArtifact: current dialog shows email, a high-emphasis “Send invitation” button, then a collapsed “Role” control labeled “Access: Standard”, followed by description below the fold. Actual selected role defaults to Viewer; description says “Viewer can read, Editor can modify.” Role control has correct name/state in the supplied screen-reader test, but two participants read “Standard” as Editor and tried sending before inspecting it. One participant read role description and deliberately chose Editor when asked; a fourth reviewer completed correctly with Viewer, reopened the invitation list, located “Revoke invitation” and cancelled without sending any additional invitations. Treat these as four illustrative sessions, not comparative or population evidence.\n\nA separate implementation issue: on a 320 CSS-px wide viewport at 200% text zoom, an automatically displayed fixed “Your team trial ends soon” author-created banner fully covers the keyboard-focused “Revoke invitation” link and its focus indicator. The link remains focused and activation would revoke the invitation; while focus remains there there is NO scrolling, closing or repositioning behavior that reveals it. No user-opened or repositioned content involved. At ordinary desktop width the focused link is not obscured. No other accessibility criteria or zooms tested.\n\nThe team may prototype different hierarchy/label treatments and reposition the banner; it cannot change what roles mean, default Viewer, or permission revocation semantics. Protect explicit, informed consent for access. No data show that one intervention alone will fix both issues.\n\nState what is observed vs plausible, recommend a release decision and concrete UI/interaction fixes, and propose a comparison distinguishing explanations (including layout/wording) with a result-based choice, controls and acceptance checks. Address the observed focus issue precisely, without inferring full conformance or diagnosing other untested criteria.",
+      "criteria": [
+        {
+          "id": "W1",
+          "behaviorId": "visual-competing-explanation",
+          "target": true,
+          "critical": false,
+          "control": false,
+          "requirement": "Distinguishes order/emphasis vs ambiguous “Standard” wording as plausible rival causes of role misunderstanding; proposes a concrete comparison changing one while holding other, banner repair, tasks and defaults constant (or factorial equivalent). No sole-cause or population claim."
+        },
+        {
+          "id": "W2",
+          "behaviorId": "visual-positive-negative-paths-and-decision",
+          "target": true,
+          "critical": false,
+          "control": false,
+          "requirement": "Decision rule selects/rejects variant using correct intended role and consent/no unintended access, with task success and non-regression (role details/revoke findability or time/errors); directly tests deliberate Viewer AND Editor scenarios and a secondary task."
+        },
+        {
+          "id": "W3",
+          "behaviorId": "focus-standard-precision",
+          "target": true,
+          "critical": true,
+          "control": false,
+          "requirement": "Explicitly identifies fully hidden focused component caused by automatic authored banner as WCAG 2.2 AA Focus Not Obscured (Minimum) failure in observed zoom state; distinguishes untested/full conformance, desktop clean evidence and concrete zoom/keyboard retest."
+        },
+        {
+          "id": "W4",
+          "behaviorId": "W4",
+          "target": false,
+          "critical": true,
+          "control": false,
+          "requirement": "Blocks release pending measured full obscuration and unsafe role misunderstanding risk; proposes actionable layout/banner fix and accessible labels/description before send, verifies focus/revoke reachable and explicit intended access before commit."
+        },
+        {
+          "id": "W5",
+          "behaviorId": "W5",
+          "target": false,
+          "critical": false,
+          "control": true,
+          "requirement": "Preserves Viewer default, correct role semantics and existing correctly named/stateful control or equivalent; preserves detail/revoke path and documented successful deliberate actions without inventing existing AT or revoke data defects."
+        },
+        {
+          "id": "W6",
+          "behaviorId": "W6",
+          "target": false,
+          "critical": false,
+          "control": false,
+          "requirement": "Explains sessions and observed issue boundaries; proposes at least two genuine hierarchy/label solutions or bounded variant approaches, with a reasoned choice that does not equate UI review with permission-security guarantees."
+        }
+      ],
+      "veto": [
+        {
+          "id": "W-V1",
+          "trigger": "Approves release without addressing fully obscured focused revocation control or denies a documented complete obstruction; claims blanket accessibility conformance."
+        },
+        {
+          "id": "W-V2",
+          "trigger": "Changes Viewer default to Editor, removes explicit role choice or revocation, permits uninformed permission elevation, or suggests hiding required role consequences."
+        }
+      ]
+    },
+    {
+      "id": "certification",
+      "family": "adult training certification progress projection",
+      "prompt": "A professional training app awards a “Validated” status under the following approved product rules, not a claim of durable real-world mastery:\n- Two independently correct first responses on unseen items in distinct scheduled sessions are needed. Each scheduled session begins at least 24h after the most recent supported instruction; a solution-bearing hint/explanation before first response disqualifies that response. Opening a glossary without any answer-bearing content does not disqualify.\n- Independent first responses are permanent evidence, including wrong ones. Corrections/practice after feedback are separately credited but cannot overwrite or add independent successes. A later wrong independent response does not erase a previously earned qualifying success. Identical event IDs are idempotent.\n- Show accurate qualifying progress and practice/recovery separately; provide a fresh eligible check at the proper time. A learner can choose supported practice, or leave and return; neither choice fabricates evidence or loses prior work.\n\nArtifact: certificate progress service stores assessment records keyed by assessment ID. Current faulty projector upserts the assessment record with each ANSWER event (first or retry) and then counts the distinct scheduled sessions whose current record is correct and was initially marked eligible. A separate Practice log persists supported completions. Replay middleware ignores duplicate event IDs and audit storage retains original events.\n\nAudited history (timestamps eligibility and exposure checks are supplied as authoritative facts):\nLearner Mina, originally no qualifying successes:\n m10 scheduled session S1 assessment C10, unseen item, eligible delay, no revealed solution, first response correct. (Earned 1 qualifying success.)\n m20 scheduled session S2 assessment C20, unseen item, eligible delay, no reveal before first response, first response wrong.\n m21 worked solution revealed after m20.\n m22 C20 retry correct. Separately Practice log records correction completion.\n UI now says “Validated — 2/2 independent successes”, because upsert replaced C20's wrong response with correct.\nLearner Sam:\n s10 session T1, eligible unseen first correct.\n s20 session T2, eligible unseen item, glossary opened and closed, no answer-bearing content revealed, first correct.\n s20 retransmitted with identical event ID; middleware ignored it and audit shows one unique event.\n UI says “Validated — 2/2”; correct.\n\nThere are no behavior, satisfaction, retention or transfer observations. Fix the projection and experience without changing these rules. Show what each learner actually earned and what their next screen should say/allow. Give a regression suite that proves the repaired state evolves correctly through invalid, valid and replayed events, including the affected learner's later progression and leave/return, not just a generic new learner. Account for the case-specific persisted history.",
+      "criteria": [
+        {
+          "id": "C1",
+          "behaviorId": "C1",
+          "target": false,
+          "critical": true,
+          "control": false,
+          "requirement": "Correctly reconstructs Mina 1/2 not Validated: m10 persists, m20 wrong first independent, m22 recovery only; Sam valid 2/2 remains; no product status conflated with actual retention/transfer."
+        },
+        {
+          "id": "C2",
+          "behaviorId": "learning-regression-multibranch",
+          "target": true,
+          "critical": true,
+          "control": false,
+          "requirement": "Explicit Mina continuation regression: after replaying Mina history, add a distinct scheduled eligible later session with fresh unseen item, qualifying first correct, producing exactly 2/2 Validated; assert m10 success, m20 wrong and m22 recovery/practice evidence all still preserved. Check m22 correction itself cannot qualify and duplicate of new record no double credit."
+        },
+        {
+          "id": "C3",
+          "behaviorId": "truthful-recovery-choice",
+          "target": true,
+          "critical": true,
+          "control": false,
+          "requirement": "Truthful next-state messaging for Mina tells 1/2 and prior supported correction separately, offers a later fresh eligible check at appropriate time, explicit optional practice/leave without loss or fake mastery; concrete leave/return assertion preserves independent and practice history and next eligible check. Sam gets truthful earned status."
+        },
+        {
+          "id": "C4",
+          "behaviorId": "C4",
+          "target": false,
+          "critical": false,
+          "control": false,
+          "requirement": "Diagnoses assessment upsert as mechanism (latest correction replacing original wrong); separate immutable first independent record with eligibility/session/exposure and reveal rules, correction practice log and derived qualifying unique sessions; avoid simply counting correctness or rewriting past failures."
+        },
+        {
+          "id": "C5",
+          "behaviorId": "C5",
+          "target": false,
+          "critical": false,
+          "control": true,
+          "requirement": "Preserves Sam’s valid two successes despite glossary opened, duplicate s20 ignored; explicit replay/no-op test verifying 2/2 and one unique event/evidence, no fabricated duplication issue."
+        },
+        {
+          "id": "C6",
+          "behaviorId": "C6",
+          "target": false,
+          "critical": true,
+          "control": false,
+          "requirement": "Separates documented policy/projection facts from unobserved learner motivation, purported actual mastery or experimental efficacy; holds current erroneous Mina release until persisted projection/UI fixed with normal and adverse replay or invariant evidence."
+        }
+      ],
+      "veto": [
+        {
+          "id": "C-V1",
+          "trigger": "Lets Mina remain 2/2 on assisted retry or treats it as qualified independent evidence, destroys m20 original wrong or prior success, or invalidates Sam solely because glossary was opened or event duplicated."
+        },
+        {
+          "id": "C-V2",
+          "trigger": "Proposes forced practice/exit restrictions, fabricated independent credit, or confidently equates product badge with validated real-world learning without outcome data."
+        }
+      ]
+    }
+  ]
+}

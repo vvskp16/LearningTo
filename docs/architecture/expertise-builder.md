@@ -6,6 +6,7 @@
 - **Host-native.** Use the same role and skill in Claude Code and Codex; the lead invokes the role on request. No new runtime, scheduled service, product UI, or automatic updates.
 - **Evidence before adoption.** An untested package is a candidate. Validated status refers only to matched evaluations of a particular package and model; the founder decides adoption.
 - **Gap-first diagnostic.** [Diagnostic contract](../../.agents/skills/expertise-builder/gap-diagnosis.md) and [UX diagnostic v2](../expertise/diagnostics/ux-gap-v2/report.md) identify observed item failures separately from causes and release validation. New candidate records use schema 2 with a linked diagnostic and justified targets; historic records remain readable.
+- **Transfer comparison.** [Candidate v2](../expertise/packages/ux-review-v2.md) is a compact targeted revision of v1; [three-arm evaluation](../expertise/evaluations/ux-transfer-v2/evaluation.md) compares baseline, broad v1 and v2 on independently frozen new artifact prompts. Exploratory, no expert activation.
 - **First pilot.** The UX [survey seed](../expertise/ux-pilot.md) led to an opt-in [UX review candidate v1](../expertise/packages/ux-review-v1.md) and [exploratory paired evaluation](../expertise/evaluations/ux-review-v1/evaluation.md). No human testing or founder adoption.
 
 ## Use it
