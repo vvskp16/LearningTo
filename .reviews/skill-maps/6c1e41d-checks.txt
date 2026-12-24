@@ -1,0 +1,28 @@
+Local checks at 6c1e41d (2026-12-24). GitHub Actions cannot run on this repository (billing), so these local runs are the only evidence.
+API  uv run --locked pytest              : 337 passed (exit 0)
+API  uv run --locked ruff check .        : All checks passed!
+Web  npm test                            : 26 files, 222 tests passed
+Web  npm run typecheck                   : exit 0
+Web  npx playwright test e2e/skill-map.spec.ts (PLAYWRIGHT_CHROMIUM_EXECUTABLE=/tmp/chromium, review stack stopped first): 5 passed
+UI   node scripts/ui-shot.mjs /skills/read-sheet-music --seed=growing|new --widths=390,1440 --states --mutating --dpr=2:
+     failures none; text under 13px 0, contrast below AA 0, targets under 24px 0, images without alt 0 (both seeds, both widths)
+
+Guard check: 6c1e41d's e2e/skill-map.spec.ts run against b53dc65 in a scratch worktree (removed after):
+  4 passed, 1 failed: "a learner's wrong links in Rhythm go round the plants" -> "vines through: Dotted notes, a plant, a plant".
+  The new guard catches R1's case. It does not look at vines drawn over each other (n7).
+
+Live (6c1e41d-live.json, my own Playwright on scripts/review-stack.sh --prod):
+  Every possible wrong link drawn alone: 28 inside a bed + 9 cross-bed, at 390 and 1440: 0 through a plant or a name, 0 orphan ends.
+  Bed combinations (closed / The staff / Rhythm / The staff+Sharps / all) at 390 and 1440, fresh learner with right and wrong links: 0 crossings, 0 orphan ends.
+  Live resize 1440>1280>1100>1024>1023>900>768>600>480>420>390>360>390>600>1024>1440, no reload, all beds open and only The staff open:
+    0 orphan ends at 60 ms and after 800 ms, 0 crossings, svg = map box, no sideways scroll, side by side from 1024, stacked at 1023.
+  Many links at once (12 links incl. the e2e set and cross-bed matched / missing / wrong): 0 crossings, 0 orphan ends, but vines draw over each other (n7):
+    e2e set (3 wrong in Rhythm): Time signatures<-Note values and Ties<-Note values share 318 px (390) / 522 px (1440) of one route;
+      Note values<-Ties shares 114 px with each, on the same bed-margin lane.
+    Staff->Sharps with one matched, one missing, one wrong: the dashed missing vine and the solid wrong vine share all 428 px (same lane);
+      3 pairs of tips stacked at the Sharps and keys edge (the cross hides the green and dashed tips).
+    Staff->Sharps with one matched, one missing: separate lanes (0 px shared), tips still stacked at one point.
+  Pick words: "Lines and spaces is a starting point. ..." (n5); "You said Treble clef notes builds on Bass clef notes; the skill's map doesn't have that link." (n2).
+  Builder: heading focused on open, focus back on the bed's picker button on close; unchecked toggles survive close and Hide/Compare; check verdict
+    "1 link matches, 2 not in the skill's map, 3 missing. Your links are saved."
+  Motion: vines and leaf/tip markers fade in together (opacity ~0.3 at 80 ms); 24 sway + 12 vine animations; reduced-motion rule unchanged.

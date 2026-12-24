@@ -48,7 +48,7 @@ from ..content.items import ConceptSpec, Item, SkillSpec, UnverifiedItem, genera
 from ..content.slips import Slip, offers, slip_for
 from ..fsrs import Memory as FsrsMemory
 from ..fsrs import Rating, Scheduler, retrievability
-from ..models import Attempt, Bed, Learner, Memory, ServedItem
+from ..models import Attempt, Bed, Learner, MapLink, Memory, ServedItem
 
 DAY = timedelta(days=1)
 MIN_CHECK_GAP = DAY
@@ -318,6 +318,15 @@ def skill_plot(session: Session, learner: Learner, skill: SkillSpec, now: dateti
             for a in skill.areas
         ],
         "edges": [{"from": p, "to": c.id} for c in skill.concepts for p in c.prerequisites],
+        # The links the learner built in their own map, in the same shape as `edges`.
+        "my_links": [
+            {"from": link.builds_on, "to": link.concept_id}
+            for link in session.scalars(
+                select(MapLink)
+                .where(MapLink.learner_id == learner.id, MapLink.skill_id == skill.id)
+                .order_by(MapLink.concept_id, MapLink.builds_on)
+            )
+        ],
         "due_count": sum(1 for c in concepts if c["due"]),
         "suggested": suggestion,
     }
@@ -916,3 +925,44 @@ def _resolve_check(
         "next": "another-check" if correct else "practise",
     }
     return _decide(session, served, item, choice_id, result)
+
+
+# ------------------------------------------------------------------ the learner's map
+
+MAX_MAP_LINKS = 200
+
+
+def save_map(
+    session: Session, learner: Learner, skill_id: str, block: str | None, links: list[tuple[str, str]],
+    now: datetime,
+) -> dict[str, Any]:
+    """Replace the learner's links whose concept sits in `block` (an area id), or all of them for the skill.
+
+    A link is (concept, what it builds on), both concepts of this skill. The learner's links are what they
+    believe; comparing them with the skill's map is the web app's job and changes no evidence.
+    """
+    skill = get_skill(skill_id)
+    if skill is None:
+        raise NotFound("No such skill.", "skill-not-found")
+    area = next((a for a in skill.areas if a.id == block), None) if block else None
+    if block and area is None:
+        raise NotFound("No such block in this skill.", "block-not-found")
+    scope = set(area.concepts) if area else set(skill.by_id)
+    clean = {(c, b) for c, b in links}
+    if len(clean) > MAX_MAP_LINKS:
+        raise LoopError("Too many links.", "too-many-links")
+    for c, b in clean:
+        if c not in skill.by_id or b not in skill.by_id or c == b:
+            raise LoopError("Link two different concepts of this skill.", "bad-link")
+        if c not in scope:
+            raise LoopError("Each link must start in the block you are building.", "bad-link")
+    for old in session.scalars(
+        select(MapLink).where(MapLink.learner_id == learner.id, MapLink.skill_id == skill.id)
+    ):
+        if old.concept_id in scope:
+            session.delete(old)
+    session.flush()
+    for c, b in sorted(clean):
+        session.add(MapLink(learner_id=learner.id, skill_id=skill.id, concept_id=c, builds_on=b, at=now))
+    session.flush()
+    return skill_plot(session, learner, skill, now)

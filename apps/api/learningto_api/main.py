@@ -109,6 +109,17 @@ class NudgeBody(BaseModel):
     confirm: bool = False
 
 
+class MapLinkBody(BaseModel):
+    concept: str = Field(min_length=1, max_length=64)
+    builds_on: str = Field(min_length=1, max_length=64)
+
+
+class MapBody(BaseModel):
+    # The area being built; its concepts' links are replaced. Omit to replace every link for the skill.
+    block: str | None = Field(default=None, max_length=64)
+    links: list[MapLinkBody] = Field(default_factory=list, max_length=200)
+
+
 class ClockBody(BaseModel):
     days: float = Field(ge=0, le=400)
 
@@ -210,6 +221,20 @@ def get_plot(learner_id: str, skill_id: str, session: SessionDep, now: NowDep) -
     if skill is None:
         raise HTTPException(404, "No such skill.")
     return loop.skill_plot(session, learner, skill, loop.learner_now(learner, now))
+
+
+@app.put("/api/learners/{learner_id}/skills/{skill_id}/map")
+def save_map(
+    learner_id: str, skill_id: str, body: MapBody, session: SessionDep, now: NowDep
+) -> dict[str, Any]:
+    """Keep the links the learner built in their own map of this skill (guided building)."""
+    learner = lock_learner(session, learner_id)
+    plot = loop.save_map(
+        session, learner, skill_id, body.block, [(link.concept, link.builds_on) for link in body.links],
+        loop.learner_now(learner, now),
+    )
+    session.commit()
+    return plot
 
 
 @app.post("/api/learners/{learner_id}/practice", status_code=201)

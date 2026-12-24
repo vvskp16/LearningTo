@@ -131,3 +131,50 @@ html { scrollbar-gutter: stable; }
 @layer components {
   .eyebrow { font-size: var(--text-caption); line-height: var(--text-caption--line-height); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 }
+
+/* The skill page's garden map: beds of soil, plants that sway a little, vines that grow in when drawn. */
+.map-bed {
+  background: color-mix(in srgb, var(--soil-dry) 38%, var(--color-surface));
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--soil-line) 45%, transparent);
+}
+.map-sway {
+  transform-origin: 50% 100%;
+  animation: map-sway 6s ease-in-out infinite;
+}
+@keyframes map-sway {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(3.5deg); }
+}
+/* A vine and its tip fade in together, so no tip waits at a plant before its vine (review R7). */
+.map-vine {
+  animation: map-vine 0.7s ease-out both;
+}
+@keyframes map-vine {
+  from { opacity: 0; }
+}
+/* Each plant in an open bed stands on its own small mound of soil, so a bed reads as a planted garden. */
+.map-soil::before {
+  content: "";
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  bottom: -4px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--soil-line) 70%, transparent), transparent 70%);
+  pointer-events: none;
+}
+/* A concept not started in "Your map": amber soil under its seed, the gap's one colour (review R2). */
+.map-bare::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -3px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-attn);
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-sway, .map-vine { animation: none; }
+}

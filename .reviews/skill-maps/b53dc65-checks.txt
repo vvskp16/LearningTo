@@ -1,0 +1,25 @@
+Local checks at b53dc65 (2026-12-24). GitHub Actions cannot run on this repository (billing), so these local runs are the only evidence.
+API  uv run --locked pytest -q          : 337 passed (exit 0)
+API  uv run --locked ruff check .       : All checks passed!
+Web  npm test                           : 26 files, 221 tests passed
+Web  npm run typecheck                  : exit 0
+Web  npx playwright test e2e/skill-map.spec.ts (PLAYWRIGHT_CHROMIUM_EXECUTABLE=/tmp/chromium): 4 passed
+UI   node scripts/ui-shot.mjs /skills/read-sheet-music --seed=growing|new --widths=390,1440 --states --mutating --dpr=2: failures none; text under 13px 0, contrast below AA 0, targets under 24px 0, images without alt 0 (both seeds, both widths)
+
+Guard check: b53dc65's e2e/skill-map.spec.ts run against 0bf3b7c in a scratch worktree (removed after):
+  at 390px no vine crosses a word or a plant      : FAILED on 0bf3b7c ("vines through: a plant" x6) -> the guard catches the R1 phone case
+  at 1440px no vine crosses a word or a plant     : PASSED on 0bf3b7c, although vines crossed bed titles and details at 1440 there.
+      The guard reads bed titles through [data-bed], which 0bf3b7c did not have, and only tests every bed open.
+  builder focus / drafts                          : FAILED on 0bf3b7c (heading not focused) -> catches R4
+  The guard never builds a wrong link, so it cannot see R1's remaining case (below).
+
+Live (b53dc65-live.json):
+  Skill's map and Your map, beds closed / The staff / Rhythm / The staff+Sharps / all open, at 390 and 1440: 0 orphan vine ends; skill's map 0 crossings in every combination.
+  Live resize 1440>1280>1100>1024>1023>900>768>600>480>420>390>360>390>600>1024>1440, no reload: 0 orphan ends at 60 ms and after 800 ms, svg = map box, no sideways scroll, side by side from 1024, stacked at 1023.
+  Every possible wrong link inside a bed, saved alone (28): 4 run through another plant and its name at both 390 and 1440, all in Rhythm:
+    Note values builds on Time signatures -> through Rests; Note values builds on Ties -> through Dotted notes;
+    Time signatures builds on Note values -> through Rests; Ties builds on Note values -> through Dotted notes.
+  Keyboard: builder heading focused on open; focus returns to the bed's picker button with a visible 3 px ring (:focus-visible) on close (390, Enter).
+  Drafts: three unchecked toggles survive Close the builder and Hide the maps / Compare maps.
+  Kit: The staff offers "Sharps, flats, naturals (other bed)" (a decoy); Rhythm offers "Lines and spaces (other bed)" (real) and "Treble clef notes (other bed)" (decoy).
+  Motion: vines and tips fade in together (both at opacity ~0.3 at 80 ms); 24 sway and 12 vine animations running; the reduced-motion rule (.map-sway, .map-vine { animation: none }) is unchanged (not re-measured live at b53dc65).

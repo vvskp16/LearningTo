@@ -25,7 +25,7 @@ export async function responseError(res: Response): Promise<ApiError> {
   return new ApiError(detail, res.status, code);
 }
 
-async function call<T>(path: string, init?: { method?: "GET" | "POST"; body?: unknown }): Promise<T> {
+async function call<T>(path: string, init?: { method?: "GET" | "POST" | "PUT"; body?: unknown }): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
@@ -54,6 +54,9 @@ export const api = {
    * and the warning to show, until it is sent again with `confirm`. */
   nudge: (lid: string, conceptId: string, action: NudgeAction, confirm = false) =>
     call<ApiPlot>(`/learners/${lid}/concepts/${conceptId}/nudge`, { method: "POST", body: { action, confirm } }),
+  /** Keep the learner's own links for one block of a skill's map (guided building). */
+  saveMap: (lid: string, skillId: string, block: string, links: { concept: string; builds_on: string }[]) =>
+    call<ApiPlot>(`/learners/${lid}/skills/${skillId}/map`, { method: "PUT", body: { block, links } }),
   advanceClock: (lid: string, days: number) =>
     call<{ offset_days: number; now: string }>(`/learners/${lid}/clock`, { method: "POST", body: { days } }),
 };
