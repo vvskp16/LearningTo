@@ -1,5 +1,7 @@
 {
   "enabledPlugins": {
+    "ux-grandmaster@synced": true,
+    "ux-ui-audit@synced": true,
     "bio-research@synced": false,
     "clangd-lsp@synced": false,
     "desktop-commander@synced": false,

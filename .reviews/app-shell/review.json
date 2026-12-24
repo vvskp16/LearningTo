@@ -1,0 +1,268 @@
+{
+  "reviewer": { "id": "visual-reviewer-pr25", "role": "visual-reviewer" },
+  "revision": "255c59f",
+  "verdict": "Needs changes: walkthrough passed, 3 Majors (the Learn input still sits mid-page on a short conversation at 390; the CI states that would show the docked input now fail, so it has no screen evidence; design 3.00, below the 3.5 bar: quality 3, originality 3, craft 3, function 3), 13 Minors.",
+  "browser": "No local browser in this session. Used the CI screens for this exact revision (real Chromium in CI), unpacked at .ui-shots/pr25 (new/, growing/, tour/), widths 390 and 1440 only. Motion cannot be judged from stills: S6 is judged from app/template.tsx, app/world.css, app/coach.css and e2e/shell.spec.ts. No target image exists for these screens; no before shots compared. No /practice route in the CI set.",
+  "imagesOpened": [
+    "growing/home@growing-1440-view.png",
+    "growing/home@growing-1440~sidebar-folded-view.png",
+    "growing/home@growing-1440~sidebar-folded-full.png",
+    "growing/home@growing-390-view.png",
+    "growing/home@growing-390~menu-open-view.png",
+    "growing/learn@growing-1440-view.png",
+    "growing/learn@growing-1440-full.png",
+    "growing/learn@growing-390-view.png",
+    "growing/learn@growing-390~started-full.png",
+    "growing/skills-read-sheet-music@growing-1440-view.png",
+    "growing/skills-read-sheet-music@growing-390-view.png",
+    "growing/garden@growing-1440-view.png",
+    "growing/check@growing-1440-view.png",
+    "growing/check@growing-390-view.png",
+    "new/home@new-1440-view.png",
+    "new/home@new-1440~sidebar-folded-view.png",
+    "new/home@new-390-view.png",
+    "new/home@new-390~menu-open-view.png",
+    "new/learn@new-1440-view.png",
+    "new/learn@new-1440~keyboard-focus-view.png",
+    "new/learn@new-390-view.png",
+    "new/learn@new-390~keyboard-focus-view.png",
+    "new/skills-read-sheet-music@new-1440-view.png",
+    "new/garden@new-390-view.png",
+    "new/check@new-1440-view.png",
+    "new/check@new-390-view.png",
+    "design/calibration/2026-12-17-painted-tree.webp",
+    "design/calibration/2026-12-18-island-focused.webp",
+    "design/calibration/2026-12-18-daybreak-skill-page.webp"
+  ],
+  "reportsRead": [
+    "new/report@new.md",
+    "new/report@new.json",
+    "growing/report@growing.md",
+    "growing/report@growing.json",
+    "growing/home@growing-1440.aria.yml",
+    "tour/home@growing-1440.md",
+    "tour/learn@growing-390.md",
+    "tour/learn@growing-1440.md"
+  ],
+  "walkthrough": {
+    "status": "passed",
+    "evidence": "Brief: move between the app's places and start learning, as a new learner and as a growing learner, at 1440 and 390. First action found at 1440: the sidebar on the left (Learn, Your garden, How skills grow, Recent with each concept's plant, Skills, Guest at the foot), the current place shown as a raised white row (new/home@new-1440-view.png, growing/skills-read-sheet-music@growing-1440-view.png marks Read sheet music under Skills). At 390: the menu button at top left opens the sidebar as a 320 px drawer over a scrim (home@growing-390~menu-open-view.png); e2e/shell.spec.ts passed in CI for Escape, scrim and link closing and focus returning to the menu, three times over. New learner, Learn: one question, the input centred, the two skills as choices under it, at both widths (new/learn@new-1440-view.png, new/learn@new-390-view.png); the keyboard reaches the input and then the choices (tour order, keyboard-focus shot). Growing learner, Learn at 390: the coach line, Start the check (primary) and Practise instead, then the raised rounded input, which sits directly under the choices in the middle of the screen with empty page below it, not at the foot (growing/learn@growing-390-view.png, UX-1). Start the check opens the check with the conversation folded away and an exit (learn@growing-390~started-full.png). Every page keeps one sidebar, the skip link is Tab 1 on every page in the tour, all stops have rings except the centred input (focus-within ring on its form, judged fine by eye). The places can be reached and learning started at both widths and by keyboard; the composer placement and the evidence for it are the open problems."
+  },
+  "findings": [
+    {
+      "id": "UX-1",
+      "severity": "major",
+      "heuristic": "4 Consistency and standards (external convention); spec 'App shell and motion: once the conversation starts, the input docks at the foot of the screen'",
+      "title": "Once the conversation has started, the Learn input still floats mid-page when the conversation is short",
+      "route": "/learn, growing learner, 390 (and any width with a short conversation)",
+      "observation": "The growing learner's /learn at 390 shows 'Learn', one coach line, Start the check, Practise instead, then the raised input at y 460 to 518 with about 320 px of empty page under it. .coach-dock is position: sticky; bottom: 0 (app/coach.css), which only reaches the foot once the page overflows; on a short conversation it sits right after the content. This is the exact thing the founder named: ours sat 'at the bottom on some pages and the middle on others'. ChatGPT, Claude and Gemini keep the input at the foot of the viewport as soon as a conversation exists, whatever its length.",
+      "steps": "Seed growing, open /learn at 390 x 844 before starting the check.",
+      "impact": "The founder's specific complaint is still visible on the first screen a returning learner sees on a phone; the input moves between the middle and the foot depending on how much has been said.",
+      "evidence": ".ui-shots/pr25/growing/learn@growing-390-view.png; apps/web/app/coach.css .coach-dock (position: sticky; bottom: 0)",
+      "nextAction": "Make the non-empty Learn page a column at least the viewport tall (min-height: calc(100dvh - phone bar), flex column), let the thread take the free space and give the dock margin-top: auto, so the input rests at the foot from the first line. Add an e2e assertion in e2e/learn.spec.ts: for a growing learner with a short conversation, the dock's bottom is within 24 px of the viewport's bottom at 390 and 1440."
+    },
+    {
+      "id": "UX-2",
+      "severity": "major",
+      "heuristic": "1 Visibility of system status (evidence)",
+      "title": "The CI states that show the docked input now fail, so the second half of S5 has no screen evidence",
+      "route": "/learn, new learner at 390 and 1440, growing learner at 1440",
+      "observation": "report@new.md: state 'started' and 'hint' failed (locator.click timeout) at both widths. scripts/ui-states.mjs clicks '.coach-dock button'; in the new centred composer the say form comes first, so that selector now hits the disabled Send button. At 1440 the growing learner's base /learn already shows a check left open by the 390 run, so it never shows the composer either. No image in the set shows a problem open with the raised input docked at the foot, at any width.",
+      "steps": "Read .ui-shots/pr25/new/report@new.md, /learn sections; list growing/ for learn@growing-1440~started (absent).",
+      "impact": "The 'raised, rounded, docked' input the founder asked for is unverified on screen; the mechanical report is red on /learn for every run, which trains readers to ignore it.",
+      "evidence": ".ui-shots/pr25/new/report@new.md (/learn @ 390 and @ 1440 Failures), .ui-shots/pr25/growing/report@growing.md (/learn @ 1440), scripts/ui-states.mjs '/learn' states",
+      "nextAction": "Point the states at the first choice ('.coach-dock .coach-starts button' or a role/name step), give the growing learner a fresh seed per width so 1440 is not left in a check, re-run the screens and send the docked state at 390 and 1440 back for review."
+    },
+    {
+      "id": "DS-1",
+      "severity": "major",
+      "heuristic": "8 Aesthetic and minimalist design",
+      "title": "Design score 3.00 is below the 3.5 bar",
+      "route": "Every page, both learners",
+      "observation": "Quality 3, originality 3, craft 3, function 3 (reasons under design). The shell itself reads as one calm app in the Daybreak paper, and Recent with real plants is the product's own touch, but the Learn input still changes place (UX-1), the empty Learn page is a heading, a box and two white text cards with no plant (CAL-1 'dead'), home keeps a second 'What do you want to learn?' box (UX-5), and the folded rail and phone drawer have visible slips (UX-3, UX-4).",
+      "impact": "Per the checklist a weighted score under 3.5 is a Major: it works, but it does not yet feel as settled as the apps it copies.",
+      "evidence": ".ui-shots/pr25/growing/learn@growing-390-view.png, .ui-shots/pr25/new/learn@new-1440-view.png, .ui-shots/pr25/growing/home@growing-1440~sidebar-folded-view.png, .ui-shots/pr25/growing/home@growing-390~menu-open-view.png",
+      "nextAction": "Fix UX-1 and UX-2 (function), UX-3 and UX-4 (craft), then UX-13 and UX-5 (quality): seed glyphs on the empty Learn choices, and one place for 'what do you want to learn'."
+    },
+    {
+      "id": "UX-3",
+      "severity": "minor",
+      "heuristic": "4 Consistency (external convention)",
+      "title": "Folded rail moves the learner's avatar to the top, under the places, and its names show only as hover tooltips",
+      "observation": "When folded, .app-side-lists (the flex-1 block) is display: none, so the profile row rises to just below the three icons (G at y 230, both seeds). ChatGPT, Claude and Gemini keep the avatar at the foot of the rail. Names in the rail are a title attribute only, so keyboard focus shows no name.",
+      "impact": "The profile jumps when the sidebar folds; a keyboard user on the rail sees three unlabelled icons.",
+      "evidence": ".ui-shots/pr25/growing/home@growing-1440~sidebar-folded-view.png, .ui-shots/pr25/new/home@new-1440~sidebar-folded-view.png; apps/web/app/world.css '.app-shell[data-folded] .app-side-lists'",
+      "nextAction": "Keep a flex-1 spacer when folded (hide the lists' contents, not the block) or give the profile row margin-top: auto; show the name in a small CSS tooltip on :hover and :focus-visible."
+    },
+    {
+      "id": "UX-4",
+      "severity": "minor",
+      "heuristic": "4 Consistency; 8 Minimalism",
+      "title": "The phone drawer shows a fold button beside Close that does nothing on a phone",
+      "observation": "In the 390 drawer two icon buttons sit at the top: the sidebar-fold icon and the X. .app-fold { display: none } is overridden by .app-icon-button { display: inline-grid }, declared after it with the same specificity. Pressing it on a phone changes nothing visible but stores the fold, so the desktop sidebar later opens folded.",
+      "impact": "A doubled, dead control in the first thing a phone learner opens; a hidden side effect on another device size.",
+      "evidence": ".ui-shots/pr25/growing/home@growing-390~menu-open-view.png, .ui-shots/pr25/new/home@new-390~menu-open-view.png; apps/web/app/world.css lines for .app-fold and .app-icon-button",
+      "nextAction": "Use '.app-icon-button.app-fold { display: none }' below 1024 px (or move the rule after .app-icon-button), and assert in e2e/shell.spec.ts that the fold button is hidden in the open drawer at 390."
+    },
+    {
+      "id": "UX-5",
+      "severity": "minor",
+      "heuristic": "4 Consistency and standards",
+      "title": "Home keeps a second box that asks 'What do you want to learn?', in a third place",
+      "observation": "Learn asks 'What would you like to be able to do?' with the input 'Say what you'd like to learn'; Home has a search box with the placeholder 'What do you want to learn?' at top right (1440) or under the title (390). The spec calls it a search, not a composer, but its words ask the composer's question, and free text typed there only filters skills.",
+      "impact": "Two boxes ask the same question in different places, which is what the founder objected to; a learner who types a goal on home gets a filter, not the coach.",
+      "evidence": ".ui-shots/pr25/growing/home@growing-1440-view.png, .ui-shots/pr25/new/home@new-390-view.png, .ui-shots/pr25/new/learn@new-1440-view.png",
+      "nextAction": "Word it as what it is ('Search skills and concepts', as the CAL-1 mock-up did), or send unmatched text to /learn as the first message."
+    },
+    {
+      "id": "UX-6",
+      "severity": "minor",
+      "heuristic": "1 Visibility of system status",
+      "title": "Recent says 'The concepts you work on show here.' to a growing learner until the garden loads",
+      "observation": "useGarden starts at null and recent(null) returns [], so the empty-state line renders on every full page load before the list replaces it.",
+      "impact": "A brief wrong message and a layout jump in the sidebar on every load.",
+      "evidence": "apps/web/components/app/AppShell.tsx Sidebar (lately.length === 0 while garden === null)",
+      "nextAction": "Render nothing (or quiet placeholder rows) while garden is null; show the empty line only when the loaded garden has no attempts."
+    },
+    {
+      "id": "UX-7",
+      "severity": "minor",
+      "heuristic": "1 Visibility of system status",
+      "title": "Inside a concept the sidebar does not show where you are",
+      "observation": "On /learn?concept=, /check and /practice no Recent row is marked current; on /check nothing in the sidebar is marked at all (growing/check@growing-1440-view.png). The phone bar's 'Learn' link is not marked on /learn either. ChatGPT and Claude highlight the open conversation in the list.",
+      "impact": "The learner loses the 'you are here' cue exactly where the sidebar is meant to act like a list of sessions.",
+      "evidence": ".ui-shots/pr25/growing/check@growing-1440-view.png, .ui-shots/pr25/growing/learn@growing-1440-view.png",
+      "nextAction": "Set aria-current on the Recent row whose concept is open (from ?concept= or the live problem), mark Learn on /check and /practice, and mark the phone bar link."
+    },
+    {
+      "id": "UX-8",
+      "severity": "minor",
+      "heuristic": "8 Aesthetic and minimalist design",
+      "title": "Recent repeats the skill name under every row; Skills uses one generic icon for every skill",
+      "observation": "'Read sheet music' appears five times under Recent at 1440; both Skills rows use the same branch glyph while Recent and home use real plants and growth rings.",
+      "impact": "The sidebar spends half its text on a repeated label and loses the picture where it could carry progress.",
+      "evidence": ".ui-shots/pr25/growing/home@growing-1440-view.png",
+      "nextAction": "Drop the skill line when it repeats the row above (or group Recent by skill), and give each skill its growth ring from the home legend."
+    },
+    {
+      "id": "UX-9",
+      "severity": "minor",
+      "heuristic": "8 Say each fact once; 4 external convention",
+      "title": "'Kept in this browser' is explained twice, and the garden link is not in the profile menu",
+      "observation": "The profile row opens 'Your garden is kept in this browser...'; home also has a 'Keep this garden' card with 'Copy your garden link'. In ChatGPT, Claude and Gemini account things live behind the profile row.",
+      "impact": "The same fact in two places; the one action a guest needs (keep the garden) is not where the profile convention puts it.",
+      "evidence": ".ui-shots/pr25/growing/home@growing-1440~sidebar-folded-full.png ('Keep this garden'); apps/web/components/app/AppShell.tsx Profile",
+      "nextAction": "Move 'Copy your garden link' into the profile panel and drop the home card."
+    },
+    {
+      "id": "UX-10",
+      "severity": "minor",
+      "heuristic": "3 User control; accessibility",
+      "title": "The phone drawer is not modal, and the sidebar puts 14 stops before the page at 1440",
+      "observation": "With the drawer open, Tab past Guest goes into the page under the scrim; the aside has no dialog role. At 1440 the tour reaches 'Start 2 checks' after more than 25 Tabs (Tab 17 in PR 22), because the places, six Recent rows, two skills and the profile come first. The skip link at Tab 1 covers it.",
+      "impact": "Keyboard and screen-reader users can lose their place behind the scrim on a phone.",
+      "evidence": ".ui-shots/pr25/tour/home@growing-1440.md; apps/web/components/app/AppShell.tsx (no inert, no role)",
+      "nextAction": "While open, set inert on #content and the phone bar (or trap focus) and give the aside role='dialog' aria-modal='true'; test that Tab stays in the drawer. Keep the skip link."
+    },
+    {
+      "id": "UX-11",
+      "severity": "minor",
+      "title": "The phone bar fails the contrast audit on every 390 page (false positive)",
+      "observation": "report@*.md lists 1.35:1 'LearningTo', 2.53:1 'Open the menu', 3.16:1 'Learn' at 390 on every route. By eye the bar's text is dark ink and green on paper and passes; the bar is translucent (color-mix 92% with backdrop blur), which the audit does not composite.",
+      "impact": "The mechanical gate is red on every phone page, which hides a real contrast failure when one comes.",
+      "evidence": ".ui-shots/pr25/new/report@new.md, .ui-shots/pr25/growing/report@growing.md; apps/web/app/world.css .app-bar",
+      "nextAction": "Make the bar opaque canvas (the blur adds little on paper), or have ui-shot composite translucent backgrounds over the canvas."
+    },
+    {
+      "id": "UX-12",
+      "severity": "minor",
+      "title": "Nothing checks 1024 to 1279 px, where the open sidebar squeezes pages that still switch layout by viewport width",
+      "observation": "The CI screens are 390 and 1440; e2e/layout.spec.ts runs 390, 768, 1440, 1920. At 1024 the sidebar takes 264 px, but the check and practice pages (lg:grid-cols-[1fr_340px]) and the coach (1fr 20rem) switch to two columns by viewport, leaving about 330 px for the problem.",
+      "impact": "A common small-laptop and tablet-landscape width is unseen after a shell redesign.",
+      "evidence": "apps/web/e2e/layout.spec.ts widths; apps/web/components/learn/CheckRun.tsx line 214; apps/web/app/coach.css @media (min-width: 1024px)",
+      "nextAction": "Capture with --widths=all (or add 1024 and 1280) and add 1024 to layout.spec.ts; switch those two-column layouts on the content column's width (container queries) instead of the viewport's."
+    },
+    {
+      "id": "UX-13",
+      "severity": "minor",
+      "heuristic": "8; calibration CAL-1, CAL-2",
+      "title": "The empty Learn page has no picture: a heading, an input and two white text cards",
+      "observation": "The centring is right and matches the chat apps, but the first screen of Learn is the only main screen with no plant; the two skill choices are plain bordered text cards.",
+      "impact": "Reads generic and still next to the living planet; CAL-1 failed a still scene as 'dead', CAL-2 passed when the picture carried the meaning.",
+      "evidence": ".ui-shots/pr25/new/learn@new-1440-view.png, .ui-shots/pr25/new/learn@new-390-view.png",
+      "nextAction": "Give each choice its seed glyph and a one-line count (e.g. 12 concepts to grow), and a small sprout mark above the question; keep it calm."
+    },
+    {
+      "id": "UX-14",
+      "severity": "minor",
+      "heuristic": "Motion explains a change (spec)",
+      "title": "Fold snaps the labels while the width animates, and the page fade plays on the loading state",
+      "observation": "Judged from code only. Folding sets the labels to display: none at once while grid-template-columns animates for 220 ms, so on unfold full labels appear inside a column still a few px wide. The page fade (template.tsx, 260 ms) runs when the route mounts; pages that load their data on the client then swap the loading state for content with no motion, so content can still appear with a cut.",
+      "impact": "The two moments the founder called 'sharp openings' may still cut on slower loads.",
+      "evidence": "apps/web/app/world.css (.app-shell transition, data-folded label rules), apps/web/app/template.tsx; e2e/shell.spec.ts checks only the animation name and reduced motion",
+      "nextAction": "Give labels white-space: nowrap and fade them with opacity after the width change; apply .reveal to the content that replaces each page's loading state. Record a short Playwright video of page change and fold at 390 and 1440 for the next review."
+    }
+  ],
+  "behaviours": [
+    {
+      "id": "S1",
+      "status": "passed",
+      "evidence": "growing/home@growing-1440-view.png, skills-read-sheet-music@growing-1440-view.png, garden@growing-1440-view.png: sidebar beside every page, current place raised; aria.yml shows aria-current via e2e/shell.spec.ts; e2e/layout.spec.ts (page clear of the sidebar and centred) passed in CI. On /check nothing is marked (UX-7). 1024 to 1279 not captured (UX-12)."
+    },
+    {
+      "id": "S2",
+      "status": "passed",
+      "evidence": "home@growing-1440~sidebar-folded-view.png and home@new-1440~sidebar-folded-view.png show the rail; e2e/shell.spec.ts folds three times, checks one sidebar under 80 px and that the fold survives a reload. Avatar moves to the top and names are title-only (UX-3)."
+    },
+    {
+      "id": "S3",
+      "status": "passed",
+      "evidence": "home@growing-390~menu-open-view.png and home@new-390~menu-open-view.png: drawer over a scrim; e2e/shell.spec.ts: Escape closes and focus returns to the menu three times, a link closes it and the page has one h1. Dead fold button in the drawer (UX-4), no focus containment (UX-10)."
+    },
+    {
+      "id": "S4",
+      "status": "passed",
+      "evidence": "home@growing-1440-view.png: six Recent rows with their stage plants; aria.yml links go to /learn?concept=<id>; e2e/shell.spec.ts checks the href and count after one solve. Newest-first order not checked by the test (one item)."
+    },
+    {
+      "id": "S5",
+      "status": "failed",
+      "evidence": "Centred half passes: new/learn@new-1440-view.png and new/learn@new-390-view.png show one question, the input centred, the choices under it. Docked half fails: growing/learn@growing-390-view.png shows the input mid-page on a started conversation (UX-1), and no CI image shows the input docked with a problem open because the 'started' and 'hint' states fail (UX-2)."
+    },
+    {
+      "id": "S6",
+      "status": "passed",
+      "evidence": "Judged from code and e2e, not seen: app/template.tsx wraps each page in .page-enter (fade up 6 px, 260 ms, backwards fill); .reveal on the profile panel, the support setting panel and the recall warning; [data-new] and .coach-live unfold in coach.css; drawer slides 240 ms, scrim fades; all removed under prefers-reduced-motion. e2e/shell.spec.ts asserts animationName 'page-enter' and 'none' under reduced motion. Caveats in UX-14."
+    }
+  ],
+  "design": {
+    "quality": {
+      "score": 3,
+      "why": "The sidebar in the sunk paper tone makes the app one place and lets the planet lead at 1440, but the Learn input still changes position (UX-1), the empty Learn page is lifeless next to the planet, and home keeps its own 'what do you want to learn' box, so it is not yet one settled whole."
+    },
+    "originality": {
+      "score": 3,
+      "why": "Following the chat apps is deliberate and right (Jakob's law); the product's own touch is the stage plant on each Recent row. Skills uses one generic glyph and the empty Learn choices are generic white cards."
+    },
+    "craft": {
+      "score": 3,
+      "why": "Shared edges, tokens, 44 px rows, focus rings and the skip link hold at 390 and 1440; but the folded rail drops the avatar to the top, the phone drawer shows a dead fold button, Recent repeats the skill name five times, and 1024 to 1279 is unchecked."
+    },
+    "function": {
+      "score": 3,
+      "why": "Every place is reachable at both widths and by keyboard, and the drawer closes the same way every time; but the founder's composer complaint still shows on a phone (UX-1), the docked state has no screen evidence (UX-2), and the sidebar never marks the open concept."
+    },
+    "weighted": 3.0,
+    "calibration": "CAL-1, CAL-2, CAL-3, CAL-4",
+    "prediction": "Fail until fixed, like CAL-3: he will like the sidebar with plants (it reads like Claude's), but on his phone the Learn input still sits in the middle of a short conversation, which is the thing he named, and the empty Learn page reads plain next to the planet (CAL-1's 'no life').",
+    "founderPrediction": "Fail until fixed, like CAL-3: the sidebar reads like Claude's and he will like it, but the Learn input still floats mid-page on a phone, the exact complaint, and empty Learn looks lifeless (CAL-1)."
+  },
+  "notVerified": [
+    "No local browser: judged from the CI screens and keyboard tour for 255c59f, not walked live.",
+    "Motion (page fade, drawer slide, fold, unfolding panels) judged from code and e2e/shell.spec.ts only; no video.",
+    "No screen of the docked, raised input with a problem open, at any width (UX-2).",
+    "No /practice screens in the CI set; no lapsed-seed screens; no widths between 390 and 1440 (UX-12).",
+    "Unit and e2e tests not rerun here; relied on CI passing on 255c59f as stated in the brief.",
+    "Full-page captures show the sidebar background ending at 900 px; this is the sticky 100vh sidebar in a stitched screenshot, not a defect in a scrolling browser (not confirmed live)."
+  ]
+}

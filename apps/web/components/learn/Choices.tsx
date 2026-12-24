@@ -47,7 +47,9 @@ export function Choices({
   }, []);
 
   return (
-    <fieldset ref={group} className="grid gap-2 sm:grid-cols-2" disabled={disabled}>
+    // Short answers sit two to a row on phones too, as Duolingo's tiles do, so the problem and its help fit above
+    // the input (UX pass 2026-12-22, scenario A3).
+    <fieldset ref={group} className={`grid gap-2 ${choices.every((c) => c.label.length <= 14) ? "grid-cols-2" : "sm:grid-cols-2"}`} disabled={disabled}>
       <legend className="sr-only">Choose one answer. Keys {badge(0)} to {badge(choices.length - 1)} pick a choice.</legend>
       {choices.map((c, i) => {
         const out = ruledOut.has(c.id);

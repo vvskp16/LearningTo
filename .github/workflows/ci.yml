@@ -29,7 +29,10 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
       - name: Verify agent workflow and review checks
         working-directory: .
-        run: node --test scripts/agent-workflow.test.mjs scripts/review-check.test.mjs scripts/ui-review-check.test.mjs scripts/check-pr-records.test.mjs
+        run: node --test scripts/agent-workflow.test.mjs scripts/review-check.test.mjs scripts/ui-review-check.test.mjs scripts/check-pr-records.test.mjs scripts/ui-journeys.test.mjs scripts/check-escapes.test.mjs
+      - name: Every escape left a guard behind
+        working-directory: .
+        run: node scripts/check-escapes.mjs
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -70,7 +73,8 @@ jobs:
       - run: npx playwright test
         env:
           NEXT_TELEMETRY_DISABLED: "1"
-      - if: failure()
+      # Every test records video and a trace in CI (apps/web/playwright.config.ts), so a reviewer can watch what ran.
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
@@ -95,7 +99,7 @@ jobs:
       - name: Did the UI change?
         id: ui
         run: |
-          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^(apps/web/(app|components|lib)/|design/samples/|scripts/(ui-shot|ui-states|ui-keyboard-tour|review-stack)|\.github/workflows/ci\.yml)'; then
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^(apps/web/(app|components|lib)/|design/samples/|scripts/(ui-shot|ui-states|ui-keyboard-tour|ui-break|ui-journeys|review-stack)|\.github/workflows/ci\.yml)'; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "No UI files changed; nothing to capture."
@@ -130,6 +134,11 @@ jobs:
       - if: steps.ui.outputs.changed == 'true'
         name: Walk the main pages with the keyboard
         run: node scripts/ui-keyboard-tour.mjs / /learn /skills/read-sheet-music --seed=growing --widths=390,1440 || echo "The keyboard tour found focus problems; see .ui-shots/tour."
+      # Video of the main journeys done twice, back and forth, double-clicked and reloaded, for the breaker reviewer
+      # (.claude/agents/breaker.md). Stills can't show text piling up or a page without a transition; video can.
+      - if: steps.ui.outputs.changed == 'true'
+        name: Record the journeys people break
+        run: node scripts/ui-break.mjs --widths=390,1440 || echo "The break run found problems; see .ui-shots/break/report.md."
       - if: steps.ui.outputs.changed == 'true'
         uses: actions/upload-artifact@v4
         with:
@@ -148,6 +157,14 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           cd .ui-shots
+          rm -f break/*-trace.zip # traces run to tens of MB; they stay in the ui-shots artifact
+          # Vercel deploys every pushed branch, twice (web and API). A screens branch has nothing to deploy, and these
+          # previews used up the free plan's 100 deployments a day (2026-12-22). Vercel reads vercel.json from the
+          # pushed commit at each project's root directory, so the screens commit carries its own "don't deploy".
+          for app in web api; do
+            mkdir -p "apps/$app"
+            printf '{ "git": { "deploymentEnabled": false } }\n' > "apps/$app/vercel.json"
+          done
           git init -q -b shots
           git add -A
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "UI screens for PR #$PR at $SHA"

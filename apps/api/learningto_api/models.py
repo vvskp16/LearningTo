@@ -161,7 +161,9 @@ class CoachTurn(Base):
     """One entry in the conversation: words, a hint, a worked example or a finished problem."""
 
     __tablename__ = "coach_turns"
-    __table_args__ = (Index("ix_coach_turn_session", "session_id", "id"),)
+    # On SQLite (tests and CI) ids would otherwise be reused after a notice is replaced, so the web app
+    # would not see the new notice as new; Postgres never reuses them (review F6, 2026-12-22).
+    __table_args__ = (Index("ix_coach_turn_session", "session_id", "id"), {"sqlite_autoincrement": True})
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     session_id: Mapped[str] = mapped_column(ForeignKey("coach_sessions.id", ondelete="CASCADE"))

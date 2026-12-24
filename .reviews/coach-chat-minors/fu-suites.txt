@@ -1,0 +1,4 @@
+apps/api: uv run --locked pytest -q -o addopts='' -> 315 passed in 96.92s (rc 0); ruff check: All checks passed!
+apps/web: npm test -> Test Files 24 passed, Tests 205 passed; npm run typecheck (tsc --noEmit) rc 0
+scripts: node --test scripts/ui-journeys.test.mjs -> 4 pass, 0 fail
+e2e: PLAYWRIGHT_CHROMIUM_EXECUTABLE=/tmp/chromium npx playwright test e2e/learn.spec.ts ->   16 passed (38.5s)

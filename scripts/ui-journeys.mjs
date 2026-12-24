@@ -1,0 +1,165 @@
+// The journeys scripts/ui-break.mjs records, done the way people actually do them: twice, back and forth,
+// double-clicked, reloaded, left and come Back to. Add a journey when a screen gains something a learner can press,
+// toggle or revisit, and when the escape log (docs/quality/escapes.md) records a problem a journey would have shown.
+// A step's `same: true` means the conversation must read the same after it; `adds: n` caps the lines it may add;
+// `moves: true` means it changes page, and a transition must run (an animation or a view transition starts).
+
+/** Adjacent lines of the conversation that say the same thing, as "line N repeats line N-1: text". */
+export function repeatedLines(lines) {
+  const found = [];
+  for (let i = 1; i < lines.length; i += 1) {
+    if (lines[i] && lines[i] === lines[i - 1]) found.push(`line ${i + 1} repeats line ${i}: "${lines[i].slice(0, 80)}"`);
+  }
+  return found;
+}
+
+async function startLearning({ page, base }) {
+  await page.goto(`${base}/learn`);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`${base}/learn`);
+  await page.getByRole("button", { name: /^Mental addition/ }).click();
+  await page.locator("#coach-now h2").first().waitFor();
+}
+
+/** Choose a help level from the menu inside the input (UX pass 2026-12-22). */
+async function setHelp({ page }, level) {
+  const group = page.getByRole("group", { name: "Help with each problem" });
+  if (!(await group.first().isVisible())) await page.getByRole("button", { name: /^Help with each problem/ }).click();
+  await group.first().getByRole("button", { name: level }).click();
+  await page.waitForLoadState("networkidle");
+}
+
+/** Click a link in the page's navigation, as a learner does, so client-side transitions run. */
+async function follow({ page }, name) {
+  const menu = page.getByRole("button", { name: "Open the menu" });
+  const drawer = await menu.isVisible().catch(() => false);
+  if (drawer) await menu.click();
+  // With the drawer open the page behind is inert, so the link must come from the drawer. Names match exactly, so
+  // "Learn" is not "LearningTo".
+  const scope = drawer ? page.getByRole("dialog") : page;
+  await scope.getByRole("link", { name, exact: typeof name === "string" }).locator("visible=true").first().click();
+  await page.waitForLoadState("networkidle");
+}
+
+async function answer({ page }, right, { double = false } = {}) {
+  const figure = page.locator("#coach-now").getByText(/^\d+ \+ \d+$/);
+  const sum = String((await figure.first().innerText()).split(" + ").map(Number).reduce((a, b) => a + b, 0));
+  for (const label of await page.locator("#coach-now fieldset label:has(input:enabled)").all()) {
+    if (((await label.locator("span").first().innerText()) === sum) === right) {
+      await label.click();
+      const check = page.getByRole("button", { name: "Check answer" });
+      return double ? check.dblclick() : check.click();
+    }
+  }
+  throw new Error(`No ${right ? "right" : "wrong"} choice left`);
+}
+
+/** The coach's fixed lines for talk it did not take in: small talk should never get one (founder's report). */
+export const FIXED =
+  /I didn't follow that|I don't have an answer to that in this lesson|I may not have an answer to exactly that|I can't do that here/;
+
+/** Type to the coach and wait for its answer; fail if what it added is a fixed line. */
+async function say({ page }, text) {
+  const input = page.locator("#coach-say");
+  await input.fill(text);
+  await Promise.all([page.waitForResponse((r) => r.url().endsWith("/coach/commands")), input.press("Enter")]);
+  await page.waitForLoadState("networkidle");
+  // The coach's reply is the last line of the conversation, whatever folded away above it (review N1).
+  const lines = (await page.getByRole("log", { name: "Conversation" }).innerText()).split("\n").filter((l) => l.trim());
+  const reply = lines.at(-1) ?? "";
+  if (FIXED.test(reply)) throw new Error(`"${text}" got a fixed line: ${reply}`);
+}
+
+/** Next steps sit on one row of chips (founder's report, 2026-12-23: tall cards that wrapped). */
+async function oneRow({ page }) {
+  const tops = await page.locator(".coach-chip").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+  if (new Set(tops).size > 1) throw new Error(`chips on ${new Set(tops).size} rows`);
+}
+
+/**
+ * Help notices standing together at the end of the conversation: "The next one…", "From the next one…", "No help
+ * from here…", "The worked example is above…". A help change replaces its own notice, so more than one in a row
+ * means they are piling up (escape E-1: the old coach added a different notice per click, so no two were equal).
+ */
+export const NOTICE = /^(The next one |No help from here)/;
+export function stackedNotices(lines) {
+  let run = 0;
+  for (let i = lines.length - 1; i >= 0 && NOTICE.test(lines[i]); i -= 1) run += 1;
+  return run > 1 ? [`${run} help notices stand together at the end; a help change should replace its own`] : [];
+}
+
+// With no problem open, a help change says one thing. With one open, it may also show the example or key idea.
+const toggles = (levels, { open }) =>
+  levels.map((level) => ({ name: `Help: ${level}`, adds: open ? 2 : 1, run: (ctx) => setHelp(ctx, level) }));
+
+export const JOURNEYS = [
+  {
+    id: "learn-help",
+    title: "Learn: change help back and forth",
+    why: "The founder found help notices piling up when he switched help back and forth (escape E-1).",
+    steps: [
+      { name: "Start mental addition", run: startLearning },
+      { name: "Answer right", run: (ctx) => answer(ctx, true) },
+      ...toggles(["Show me one first", "Start me off", "Show me one first", "Start me off", "On my own"], { open: false }),
+      { name: "Next one", run: ({ page }) => page.getByRole("button", { name: "Next one" }).click() },
+      ...toggles(["Start me off", "On my own", "Start me off", "Show me one first", "On my own", "Show me one first"], { open: true }),
+      { name: "Reload", same: true, run: ({ page }) => page.reload() },
+      {
+        name: "Leave for the garden, then Back",
+        same: true,
+        run: async ({ page, base }) => {
+          await page.goto(`${base}/garden`);
+          await page.goBack();
+          await page.getByRole("log", { name: "Conversation" }).waitFor();
+        },
+      },
+    ],
+  },
+  {
+    id: "learn-double",
+    title: "Learn: double-clicks and hints in a hurry",
+    why: "People double-click and press again while the answer is on its way.",
+    steps: [
+      { name: "Start mental addition", run: startLearning },
+      { name: "Wrong answer, Check double-clicked", adds: 1, run: (ctx) => answer(ctx, false, { double: true }) },
+      { name: "Hint, pressed twice fast", adds: 2, run: ({ page }) => page.getByRole("button", { name: /^(Give me a hint|Walk me through it)$/ }).first().dblclick() },
+      // A solved problem adds its result card and one coach line; a second submit would add more.
+      { name: "Right answer, Check double-clicked", adds: 2, run: (ctx) => answer(ctx, true, { double: true }) },
+      { name: "Next one, double-clicked", adds: 2, run: ({ page }) => page.getByRole("button", { name: "Next one" }).dblclick() },
+      { name: "Reload", same: true, run: ({ page }) => page.reload() },
+    ],
+  },
+  {
+    id: "learn-chat",
+    title: "Learn: small talk, asking to go elsewhere, and staying",
+    why: "The founder found \"hi\" and \"which model are you\" got fixed lines, and next steps wrapped into tall cards (2026-12-23).",
+    steps: [
+      { name: "Start mental addition", run: startLearning },
+      { name: "Say hi", adds: 2, run: (ctx) => say(ctx, "hi") },
+      { name: "Ask which model it is", adds: 2, run: (ctx) => say(ctx, "which model are you") },
+      { name: "Ask for a new skill", adds: 2, run: async (ctx) => { await say(ctx, "lets try new skill"); await oneRow(ctx); } },
+      { name: "Say no thanks", adds: 2, run: (ctx) => say(ctx, "no thanks") },
+      { name: "Answer right", run: (ctx) => answer(ctx, true) },
+      { name: "Say thanks", adds: 2, run: (ctx) => say(ctx, "thanks") },
+      { name: "Reload", same: true, run: ({ page }) => page.reload() },
+    ],
+  },
+  {
+    id: "pages",
+    title: "Moving between pages, Back and Forward",
+    why: "Every page change should show a transition and land where the learner left off (escape E-2).",
+    steps: [
+      // A visitor who has already been in (a brand-new one is sent to Learn on their first visit to "/").
+      { name: "Home", run: async ({ page, base }) => {
+        await page.addInitScript(() => sessionStorage.setItem("learningto.entered", "1"));
+        await page.goto(`${base}/`);
+      } },
+      { name: "Learn, from the menu", moves: true, run: (ctx) => follow(ctx, "Learn") },
+      { name: "Garden, from the menu", moves: true, run: (ctx) => follow(ctx, /Your garden|How skills grow/) },
+      { name: "Back", moves: true, run: ({ page }) => page.goBack() },
+      { name: "Back", moves: true, run: ({ page }) => page.goBack() },
+      { name: "Forward", moves: true, run: ({ page }) => page.goForward() },
+      { name: "Reload", same: true, run: ({ page }) => page.reload() },
+    ],
+  },
+];

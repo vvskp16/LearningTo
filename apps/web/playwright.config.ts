@@ -6,7 +6,9 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:3300",
     viewport: { width: 1440, height: 960 },
-    trace: "retain-on-failure",
+    // In CI every test keeps a video and a trace, so a reviewer can watch what ran, not only what failed.
+    trace: process.env.CI ? "on" : "retain-on-failure",
+    video: process.env.CI ? "on" : "retain-on-failure",
     screenshot: "only-on-failure",
     launchOptions: {
       executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,

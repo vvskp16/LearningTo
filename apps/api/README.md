@@ -162,6 +162,10 @@ The pilot runs as two Vercel projects from this repo, with Postgres on Supabase:
 | API | `apps/api` | Framework FastAPI. Vercel finds the app through `[tool.vercel]` in `pyproject.toml`. Env: `LEARNINGTO_DATABASE_URL` (the Supabase session-pooler URI), `LEARNINGTO_AUTO_CREATE_SCHEMA=false`, `LEARNINGTO_ALLOW_TIME_TRAVEL=true` for the demo clock. |
 | Web | `apps/web` | Framework Next.js. Env: `LEARNINGTO_API_ORIGIN` = the API project's URL. The browser only calls `/api` on the web app, which forwards to the API. |
 
+Each app's `vercel.json` keeps previews to what changed, because the free plan allows 100 deployments a day and every push
+deploys both projects. A preview builds only when the push changed files under that app's folder (its Ignored Build Step;
+production on `main` always builds), and the CI screens branches `ui-shots/*` never deploy. Batch commits before pushing.
+
 Create or update the tables with `alembic upgrade head` (or `alembic upgrade head --sql` and run the output).
 Revision `0002` adds the learner's time zone, `0003` adds Workbench command receipts and `0004` adds
 each memory's last relevant exposure (backfilled from its last review or latest attempt) and each check's gap.

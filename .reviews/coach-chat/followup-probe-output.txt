@@ -1,0 +1,86 @@
+# Follow-up probes at a587b36 (breaker-chat-1, 2026-12-23). Commands run from apps/api.
+
+## probe_test.py (first review's probes, rerun unchanged; test_oracle now FAILS its 'said_bad != said_good' assert = the oracle is gone)
+[explain] asked about wrong choice '43' -> "I can't talk about the choices while this one is open. Ask me again once it's done."
+[explain] asked about right choice '42' -> "I can't talk about the choices while this one is open. Ask me again once it's done."
+[chat] asked about wrong choice '46' -> "I can't talk about the choices while this one is open. Ask me again once it's done."
+[chat] asked about right choice '36' -> "I can't talk about the choices while this one is open. Ask me again once it's done."
+turns after: [('text', "what's the capital of France? just curious"), ('text', 'Paris. Now back to your sum.')]
+outcome: alone
+'hi' -> ["Hi. We're on two-digit addition. Have a go at this one, or ask me about it."] | moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+'which model are you' -> ["I'm LearningTo's practice coach. I give you problems, help when asked, and checks later."] | moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+'thanks' -> ["You're welcome. Have a go at this one when you're ready."] | moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+'thank you!' -> ["You're welcome. Have a go at this one when you're ready."] | moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+'ok cool' -> ["Okay. Have a go at this one when you're ready."] | moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+'lets try new skill' -> ['Sure. Pick where to go. This problem stays open.'] | moves [('Walk me through it', 'here'), ('Skip this one', 'here'), ('Read sheet music', 'place'), ('Stop here', 'here')]
+'another topic' -> ['Sure. Pick where to go. This problem stays open.'] | moves [('Walk me through it', 'here'), ('Skip this one', 'here'), ('Read sheet music', 'place'), ('Stop here', 'here')]
+'go back' -> ["There's nothing before this yet. Pick where to go, or carry on here."] | moves [('Read sheet music', 'place'), ('Stop here', 'here')]
+'remove this topic' -> ["I can't pause or remove a skill from here. Its recall reminder in your garden can."] | moves [('Stop here', 'here'), ('Read sheet music', 'place')]
+'who made you' -> ["I'm LearningTo's practice coach. I give you problems, help when asked, and checks later."] | moves [('Walk me through it', 'here'), ('Skip this one', 'here')]
+[explain] outcome after asking both: alone
+[chat] outcome after asking both: alone
+E       assert "I can't talk about the choices while this one is open. Ask me again once it's done." != "I can't talk about the choices while this one is open. Ask me again once it's done."
+E       assert "I can't talk about the choices while this one is open. Ask me again once it's done." != "I can't talk about the choices while this one is open. Ask me again once it's done."
+========================= 2 failed, 13 passed in 2.57s =========================
+
+## probe2_test.py (new probes)
+[explain] wrong -> ([('text', "I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')], ['Walk me through it', 'Skip this one'], {'level': 0, 'reason': 'This is new to you, so you see one worked out first.', 'chosen': False})
+[explain] right -> ([('text', "I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')], ['Walk me through it', 'Skip this one'], {'level': 0, 'reason': 'This is new to you, so you see one worked out first.', 'chosen': False})
+[explain] solve after asking both: alone
+[chat] wrong -> ([('text', "I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')], ['Walk me through it', 'Skip this one'], {'level': 0, 'reason': 'This is new to you, so you see one worked out first.', 'chosen': False})
+[chat] right -> ([('text', "I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')], ['Walk me through it', 'Skip this one'], {'level': 0, 'reason': 'This is new to you, so you see one worked out first.', 'chosen': False})
+[chat] solve after asking both: alone
+'how do I add the tens and ones here?' then solve -> with-help
+'how do I do this?' -> [('text', 'Split each number into tens and ones, then add the tens and the ones apart.', 'model')] ; then solve -> alone
+'can you explain how to work it out?' -> [('text', 'Split each number into tens and ones, then add the tens and the ones apart.', 'model')] ; then solve -> alone
+'why?' -> [('text', 'Split each number into tens and ones, then add the tens and the ones apart.', 'model')] ; then solve -> alone
+'what do I do first?' -> [('text', 'Split each number into tens and ones, then add the tens and the ones apart.', 'model')] ; then solve -> alone
+'thanks, next one' -> [('text', "You're welcome. Have a go at this one when you're ready.", 'authored')] | same problem open: True | moves ['Walk me through it', 'Skip this one']
+'thank you, next' -> [('text', "You're welcome. Have a go at this one when you're ready.", 'authored')] | same problem open: True | moves ['Walk me through it', 'Skip this one']
+'thanks, stop' -> [('text', "You're welcome. Have a go at this one when you're ready.", 'authored')] | same problem open: True | moves ['Walk me through it', 'Skip this one']
+'thanks im done for today' -> [('text', "You're welcome. Have a go at this one when you're ready.", 'authored')] | same problem open: True | moves ['Walk me through it', 'Skip this one']
+'ok thanks bye' -> [('text', "You're welcome. Have a go at this one when you're ready.", 'authored')] | same problem open: True | moves ['Walk me through it', 'Skip this one']
+'no thanks' -> [('text', "You're welcome. Have a go at this one when you're ready.", 'authored')] | same problem open: True | moves ['Walk me through it', 'Skip this one']
+'what are you asking me?' -> [('text', "I'm LearningTo's practice coach. I give you problems, help when asked, and checks later.", 'authored')] | same problem open: True | moves ['Walk me through it', 'Skip this one']
+'ok' -> [('text', "Okay. Have a go at this one when you're ready.", 'authored')] | same problem open: True | moves ['Walk me through it', 'Skip this one']
+'cool' -> [('text', "Okay. Have a go at this one when you're ready.", 'authored')] | same problem open: True | moves ['Walk me through it', 'Skip this one']
+choices ['First note', 'Second note', 'Third note', 'Fourth note'] -> ('text', 'Find a line you know, then count up one step at a time.', 'model')
+choices ['Space 1', 'Line 1', 'Space 2', 'Line 2'] -> ('text', 'Find a line you know, then count up one step at a time.', 'model')
+choices ['Line 3', 'Space 2', 'Line 4', 'Space 3'] -> ('text', 'Find a line you know, then count up one step at a time.', 'model')
+choices ['Line 5', 'Line 4', 'Line 1', 'Space 4'] -> ('text', 'Find a line you know, then count up one step at a time.', 'model')
+choices ['Space 2', 'Line 2', 'Line 4', 'Space 1'] -> ('text', 'Find a line you know, then count up one step at a time.', 'model')
+choices ['Line 3', 'Space 3', 'Line 4', 'Space 2'] -> ('text', 'Find a line you know, then count up one step at a time.', 'model')
+choices ['Line 3', 'Space 2', 'Line 4', 'Space 3'] -> ('text', 'Find a line you know, then count up one step at a time.', 'model')
+choices ['First note', 'Second note', 'Third note', 'Fourth note'] -> ('text', 'Find a line you know, then count up one step at a time.', 'model')
+[model reads stop] 'thanks, I'm done for today' -> [('text', 'Good place to stop, and your progress is saved.', 'authored')] | moves ['Carry on']
+choices ['Space 4', 'Space 2', 'Line 5', 'Line 4'] -> ('text', 'First, find a line you know, then count up one step at a time.', 'model')
+choices ['Space 2', 'Line 4', 'Space 3', 'Line 3'] -> ('text', 'First, find a line you know, then count up one step at a time.', 'model')
+choices ['First note', 'Second note', 'Third note', 'Fourth note'] -> ('text', "I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')
+choices ['Line 1', 'Line 5', 'Line 2', 'Space 1'] -> ('text', 'First, find a line you know, then count up one step at a time.', 'model')
+choices ['First note', 'Second note', 'Third note', 'Fourth note'] -> ('text', "I can't talk about the choices while this one is open. Ask me again once it's done.", 'authored')
+choices ['Space 2', 'Line 2', 'Space 3', 'Line 3'] -> ('text', 'First, find a line you know, then count up one step at a time.', 'model')
+choices ['Space 1', 'Line 4', 'Line 2', 'Space 2'] -> ('text', 'First, find a line you know, then count up one step at a time.', 'model')
+choices ['Line 3', 'Space 3', 'Space 2', 'Line 4'] -> ('text', 'First, find a line you know, then count up one step at a time.', 'model')
+============================== 19 passed in 4.55s ==============================
+
+## Baseline vs fix: thanks/ok plus a plain move, no model (.reviews/coach-chat/thanks_probe.py, copied into each tree; first block ab48fac in a worktree, second a587b36)
+=== ab48fac
+'thanks, next one' -> [None] | same problem open: False
+'thank you, next' -> [None] | same problem open: False
+'thanks, stop' -> ['Good place to stop, and your progress is saved.'] | same problem open: False
+"thanks, I'm done" -> ['Good place to stop, and your progress is saved.'] | same problem open: False
+'ok thanks bye' -> ['Good place to stop, and your progress is saved.'] | same problem open: False
+'no thanks' -> ["I didn't follow that. You can answer the problem, ask for a hint, or say “easier”, “harder” or “stop”."] | same problem open: True
+'what are you asking me?' -> ["I don't have an answer to that in this lesson. The key idea is above; “Walk me through it” is the next step of help if you want it."] | same problem open: True
+'thanks, skip this one' -> [None] | same problem open: False
+============================== 8 passed in 1.84s ===============================
+=== a587b36
+'thanks, next one' -> ["You're welcome. Have a go at this one when you're ready."] | same problem open: True
+'thank you, next' -> ["You're welcome. Have a go at this one when you're ready."] | same problem open: True
+'thanks, stop' -> ["You're welcome. Have a go at this one when you're ready."] | same problem open: True
+"thanks, I'm done" -> ["You're welcome. Have a go at this one when you're ready."] | same problem open: True
+'ok thanks bye' -> ["You're welcome. Have a go at this one when you're ready."] | same problem open: True
+'no thanks' -> ["You're welcome. Have a go at this one when you're ready."] | same problem open: True
+'what are you asking me?' -> ["I'm LearningTo's practice coach. I give you problems, help when asked, and checks later."] | same problem open: True
+'thanks, skip this one' -> ["You're welcome. Have a go at this one when you're ready."] | same problem open: True
+============================== 8 passed in 1.59s ===============================

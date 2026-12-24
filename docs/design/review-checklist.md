@@ -1,13 +1,15 @@
 # UI review checklist
 
-Status: active. Used by the visual-reviewer agent and by anyone reviewing a LearningTo screen. Date: 2026-12-14, heuristic review added 2026-12-18.
+Status: active. Used by the visual-reviewer agent and by anyone reviewing a LearningTo screen. Date: 2026-12-14, heuristic review added 2026-12-18, plugin reviewers added 2026-12-23.
 
 ## At a glance
 
-- **Review what rendered.** Judge screenshots and interactions captured with `scripts/ui-shot.mjs`, never the implementer's description or the code alone.
+- **Review what rendered, live.** Judge screenshots and interactions captured with `scripts/ui-shot.mjs` and the recorded journeys from `scripts/ui-break.mjs`, never the implementer's description or the code alone. A full review records `live.source` and `live.evidence`; without a live run or video it is blocked, not passed.
+- **Follow conventions learners know.** Each surface works like the products in [conventions.md](conventions.md) unless the spec says why not (heuristic 4).
 - **Machines check the measurable.** `ui-shot.mjs` reports page errors, failed requests, stuck loading, sideways overflow, unnamed controls, missing focus indicators, small text, low contrast and small targets. A clean report does not mean the design is good.
 - **People judge the rest.** Usability, hierarchy, consistency, craft and interaction quality need a reviewer's eyes, using the questions below and the ten heuristics, which every screen must pass.
 - **Report by severity.** Surface the task outcome and serious findings first. Give each issue one ID, reproducible evidence, learner impact and a concrete next action.
+- **Plugin reviewers advise.** A design critic, an accessibility auditor and browser measurements from two Claude Code plugins run before the recorded review when the change calls for one. They never replace it. See [Plugin reviewers](#plugin-reviewers).
 - **Close the review.** Keep the reviewer's findings in the review record. A failed walkthrough or an unresolved Blocker or Major keeps the result open.
 - **A screen with a target image must match it.** Below the target's minimum score, or below an 85% estimate by eye, is a Blocker.
 - **Score the design, calibrated to the founder.** A full review scores design quality, originality, craft and function from 1 to 5 after reading the [calibration examples](../../design/calibration/README.md). Below 3 on any one, or below 3.5 weighted, is not ready. See [Design score](#design-score).
@@ -74,7 +76,8 @@ Either below its bar is a Blocker. Report the number in the verdict line, for ex
 **Interaction quality**
 - Hover, focus, pressed, selected and disabled states are distinct and look intentional. Disabled controls do not look active.
 - Feedback arrives where the learner is looking, and says what changed.
-- Motion explains a change, respects reduced motion, and never delays the task.
+- Motion explains a change, respects reduced motion, and never delays the task. Each main navigation and panel change shows a short transition: a hard cut between pages is a finding. Judge motion from video (the CI break recordings or your own), never from stills.
+- Every control survives the stress set: pressed twice, toggled back, double-clicked, after Back and after a reload, nothing is said or shown twice and nothing is lost ([quality loop](../../.agents/skills/quality-loop/SKILL.md#the-stress-set)).
 
 **Learning integrity** (LearningTo-specific)
 - Progress shown is earned and honest: practice with help never looks like unaided proof.
@@ -83,6 +86,44 @@ Either below its bar is a Blocker. Report the number in the verdict line, for ex
 
 **Generic patterns to question** (from the frontend-design skill)
 - Middle-dot meta strings, ALL-CAPS monospace eyebrow labels, arrows appended to buttons, identical rounded cards for everything, gradient washes as decoration. Keep one only if the spec gives it a job.
+
+## Plugin reviewers
+
+Two community plugins, `ux-grandmaster` and `ux-ui-audit`, are named in [`.claude/settings.json`](../../.claude/settings.json). They look for problems our own reviewers can miss because they start from outside standards, not from our spec. The lead starts them: the visual reviewer has no tool to start another agent.
+
+**When to run which**
+
+| The change | Run | Give it |
+| --- | --- | --- |
+| A redesign or new screen, or a change to the learner's main task, first action or sequence | Agent `ux-grandmaster:design-critic` | The [review brief](../../.claude/skills/ui-design-loop/SKILL.md#review-brief), the design spec and the screenshots at 390 and 1440 px. Not your solution notes or verdict. |
+| A new screen, or a change to colours, tokens, forms, focus or interactive controls | Agent `ux-grandmaster:accessibility-auditor` | The routes, the files changed, `apps/web/app/globals.css` and `report@<seed>.md`. |
+| Either row above, and `node scripts/find-browser.mjs` finds a browser | Skill `ux-ui-audit` | `localhost:3100` from `scripts/review-stack.sh`, at 390 and 1440 px. Run its core, heuristics, perception, focus and left-to-right probes. |
+| None of the above: copy, or a small fix | None | The short review is enough. |
+
+Run every row that matches, each at most once per task, before the final visual review and the breaker, so fixes are in what gets reviewed. Tell both agents to read only: they have edit tools, and only the lead edits.
+
+**No local browser** (most cloud sessions): give the agents the screenshots and recordings CI pushes to `ui-shots/pr-<number>` ([how to fetch them](../../.claude/agents/visual-reviewer.md#getting-a-real-browser)), check findings against those, and note that the measurements did not run.
+
+**How to use the results**
+
+1. Treat each result as a lead. Reproduce it on the running app, or in the CI recordings, before changing anything, and drop what does not hold.
+2. Save the reports as `plugin-reviews.md` in `.reviews/<task>/`, with what you did about each serious finding. They are not a review record: the assigned reviewer writes `review.json`, and CI rejects a folder without one (or a `plan.json`). If the task has no record folder, summarise them in the pull request instead.
+3. Judge severity by this checklist, not by the plugin's label. "Critical" is a Blocker only if it stops the main task or misleads about progress.
+4. Approved rules in the [design system](design-system.md) and the [conventions](conventions.md) win. If a plugin makes a good case against one, record it as a Proposed change for the founder.
+5. Never quote a contrast ratio or score that no tool computed.
+
+**What to leave alone**
+
+- `using-ux-grandmaster` and its framing, brief, concept, refining and handoff skills. Their descriptions ask to run on every design task, but they bring a second process, with its own gates and decision log. Here the [UI design loop](../../.claude/skills/ui-design-loop/SKILL.md) is the process and the design spec holds decisions.
+- The `design` plugin's critique and accessibility skills on a screen these agents already reviewed. They cover the same ground. Its UX copy skill is still useful.
+- The right-to-left and two-language probes: the app is English only.
+- `probe-routes.js` against production. It requests every link on the page, so use it on the seeded stack only.
+
+**Where they run**
+
+- **Claude Code signed in with the founder's claude.ai account.** The plugins are on that account and download by themselves (terminal sessions need Claude Code 2.1.273 or later; [how account plugins load](https://code.claude.com/docs/en/plugins/loading#synced-plugins)). `claude plugin list` shows them as `ux-grandmaster@synced` and `ux-ui-audit@synced`. The settings entries keep them on in this repository; they do not download anything.
+- **Anywhere else.** CI, Codex, and Claude Code on another account or an API key do not have them. Say "plugin reviewers not run" in the handoff and carry on. A missing plugin never blocks a task.
+- **Do not install them from the authors' GitHub repositories to fill the gap** without the founder's yes. On 2026-12-23 those repositories differed from the versions on the account, and an installed copy replaces the account's copy.
 
 ## Design score
 
@@ -127,7 +168,7 @@ Machines cannot judge whether a screen explains itself. Before a screen is calle
 | 1 | Visibility of system status | The learner can see what just happened and where each concept stands, from the plant. | A save or answer with no visible result. |
 | 2 | Match with the real world | Growth reads as a plant: seed, sprout, sapling, blossom, fruit. No invented terms. | "Roots", "stability", "recall %" shown as numbers or jargon. |
 | 3 | User control and freedom | Every flow has a clear way back and out. | A practice or check screen with no exit. |
-| 4 | Consistency and standards | One name, one look and one place for each thing on every page. | The same stage called two names; two button styles for one job. |
+| 4 | Consistency and standards | Inside LearningTo: one name, one look and one place for each thing on every page. Outside it: follow platform and industry conventions, so each surface works like the products learners already use ([conventions](conventions.md)); a departure needs a written reason in the spec. | The same stage called two names; two button styles for one job; a chat whose input or history is not where ChatGPT, Claude and Gemini put it, with no reason in the spec. |
 | 5 | Error prevention | Hard-to-undo steps are confirmed; wrong taps are hard to make. | Adjacent answer buttons that submit on touch. |
 | 6 | Recognition rather than recall | Options and state are visible, not remembered. | A rule explained once in text and needed later. |
 | 7 | Flexibility and efficiency | The common path is short; returning learners reach today's task in one tap. | Three screens before the first problem. |

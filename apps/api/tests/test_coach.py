@@ -97,13 +97,13 @@ def test_new_concept_shows_an_example_then_a_different_problem(talk):
 
 def test_solving_after_the_example_fades_it_and_two_alone_moves_on(client, learner, talk):
     snap = solve(client, learner, talk)
-    task = snap["turns"][-2]
-    assert task["kind"] == "task" and task["outcome"] == "alone" and task["next_due_at"]
+    task = [t for t in snap["turns"] if t["kind"] == "task"][-1]
+    assert task["outcome"] == "alone" and task["next_due_at"]
     assert snap["support"]["level"] == ALONE and snap["live"] is None
     snap = move(client, learner, "next")
     assert sum(t["kind"] == "example" for t in snap["turns"]) == 1
     snap = solve(client, learner, snap)
-    assert "two in a row on your own" in snap["turns"][-1]["text"]
+    assert "two in a row on your own" in snap["turns"][-1]["text"].lower()
 
 
 def test_two_misses_in_a_row_add_help_and_one_does_not(client, learner, talk):
@@ -133,12 +133,36 @@ def test_asking_for_a_hint_moves_nothing_and_counts_as_help(client, learner, tal
 
 def test_changing_help_never_takes_the_open_problem_away_and_is_confirmed(client, learner, talk):
     open_id = talk["live"]["state"]["item"]["id"]
-    for level, words in ((STARTED, "key idea"), (ALONE, "no help unless you ask"), (SHOWN, "worked out")):
+    for level, words in ((STARTED, "key idea"), (ALONE, "no help"), (SHOWN, "worked")):
         snap = send(client, learner, "support", level=level)
         assert snap["live"]["state"]["item"]["id"] == open_id
         assert snap["support"] == {"level": level, "chosen": True, "reason": "You chose this."}
         said = [t for t in snap["turns"] if t["id"] > talk["turns"][-1]["id"] and t["kind"] == "text"]
-        assert words in said[-1]["text"]
+        assert words in said[-1]["text"].lower()
+
+
+def test_changing_help_back_and_forth_leaves_one_short_notice_and_says_nothing_twice(client, learner, talk):
+    """The founder's sequence on an open problem (review F2, 2026-12-22): captions come once with the help
+    they introduce, and what the setting means from here is a single notice of at most 12 words."""
+    start = talk["turns"][-1]["id"]
+    for level in (STARTED, ALONE, STARTED, SHOWN, ALONE, SHOWN, STARTED, ALONE):
+        snap = send(client, learner, "support", level=level)
+    said = [t["text"] for t in snap["turns"] if t["id"] > start and t["kind"] == "text"]
+    notices = [line for line in said if line.startswith(("The next one", "No help from here"))]
+    assert len(notices) <= 1, said
+    assert all(len(n.split()) <= 12 for n in notices)
+    sentences = [x.strip() for line in said for x in line.split(".") if x.strip()]
+    assert len(sentences) == len(set(sentences)), said
+
+
+def test_a_help_change_after_a_solve_replaces_the_plan_it_announced(client, learner, talk):
+    """Review N8: after "The next one comes with ...", changing help leaves one line about the next one."""
+    snap = solve(client, learner, move(client, learner, "hint"))
+    for level in (STARTED, ALONE, SHOWN, ALONE):
+        snap = send(client, learner, "support", level=level)
+    last = max(i for i, t in enumerate(snap["turns"]) if t["kind"] == "task")
+    said = [t["text"] for t in snap["turns"][last + 1 :] if t["kind"] == "text"]
+    assert sum(line.startswith("The next one") for line in said) == 1, said
 
 
 def test_an_example_is_solved_the_same_way_as_the_problem_below_it(client, learner):
@@ -174,7 +198,7 @@ def test_only_asking_for_the_answer_shows_it(client, learner, talk):
     snap = send(client, learner, "say", text="show me the answer")
     assert snap["turns"][-1]["rung"] == 3
     snap = solve(client, learner, snap)
-    assert "from start to finish" in snap["turns"][-1]["text"]
+    assert any("from start to finish" in t.get("text", "") for t in snap["turns"][-2:])
 
 
 def test_a_question_opens_one_step_then_admits_it_has_no_answer(client, learner, talk):
@@ -282,7 +306,7 @@ def test_choices_submit_through_the_same_surface_and_stale_ones_are_refused(clie
     }}
     key = uuid4().hex
     first = raw(client, learner, action, key)
-    assert first.json()["turns"][-2]["outcome"] == "alone"
+    assert [t for t in first.json()["turns"] if t["kind"] == "task"][-1]["outcome"] == "alone"
     assert raw(client, learner, action, key).json() == first.json()
     late = raw(client, learner, action)
     assert late.status_code == 409 and late.json()["code"] == "stale-problem"
@@ -439,7 +463,7 @@ def test_model_words_an_explanation_without_seeing_the_key(client, learner, mode
     talk = move_plant(client, learner)
     snap = send(client, learner, "say", text="why do the ones matter so much here?")
     assert snap["turns"][-1] == {**snap["turns"][-1], "text": "Look at the ones first.", "source": "model"}
-    assert set(calls[0]) == {"concept", "lesson", "problem", "learner_message"}
+    assert set(calls[0]) == {"coach", "concept", "lesson", "problem", "learner_message"}
     assert "answer" not in json.dumps(calls[0]["problem"])
     # Typed answers and short requests never wait on the model.
     send(client, learner, "say", text="hint")
@@ -459,7 +483,11 @@ def test_unusable_model_replies_fall_back_to_the_lesson(client, learner, model, 
         "long": {"reply": "word " * 200}, "fail": {"fail": True},
     }[bad])
     snap = send(client, learner, "say", text="why do the ones matter so much here?")
-    assert snap["turns"][-1]["kind"] == "hint"
+    if bad == "leak":
+        # A reply that names the answer is never shown; the learner is told why, and no help is spent.
+        assert snap["turns"][-1]["text"] == CHOICE_LINE
+    else:
+        assert snap["turns"][-1]["kind"] == "hint"
     assert all(t.get("source") != "model" for t in snap["turns"])
 
 
@@ -471,3 +499,498 @@ def test_a_model_misreading_cannot_reveal_or_end_a_problem(client, learner, mode
         snap = send(client, learner, "say", text="hmm where do the ones go in this kind of sum?")
         assert snap["live"]["state"]["item"]["id"] == talk["live"]["state"]["item"]["id"]
         assert max(t.get("rung", 0) for t in snap["turns"]) < 3
+
+
+def _said_since(snap, after_id):
+    return [t["text"] for t in snap["turns"] if t["id"] > after_id and t["kind"] == "text"]
+
+
+def test_toggling_help_back_and_forth_between_problems_says_it_once(client, learner, talk):
+    """Founder's report (2026-12-22): toggling the help setting repeated 'The next one ...' lines."""
+    snap = solve(client, learner, talk)
+    assert snap["live"] is None
+    mark = snap["turns"][-1]["id"]
+    for level in (SHOWN, STARTED, SHOWN, STARTED, ALONE):
+        snap = send(client, learner, "support", level=level)
+    said = _said_since(snap, mark)
+    assert said == ["The next one comes with no help. You can still ask for it."]
+
+
+def test_toggling_help_on_an_open_problem_never_stacks_notices_or_examples(client, learner, talk):
+    mark = talk["turns"][-1]["id"]
+    for level in (ALONE, STARTED, ALONE, STARTED, ALONE):
+        snap = send(client, learner, "support", level=level)
+    notices = [t for t in _said_since(snap, mark) if "next one" in t or "No help" in t]
+    assert len(notices) == 1, notices
+    for level in (SHOWN, ALONE, SHOWN):
+        snap = send(client, learner, "support", level=level)
+    examples = [t for t in snap["turns"] if t["id"] > mark and t["kind"] == "example"]
+    assert len(examples) == 1
+    assert snap["live"]["state"]["item"]["id"] == talk["live"]["state"]["item"]["id"]
+
+
+# Founder's report (2026-12-23): on the live coach, "lets try new skill" got "I may not have an answer to
+# exactly that. This is the key idea here." and the same kind of problem again. Asks to move are acted on;
+# asks the coach can't do get an honest line and the nearest moves, never the key idea.
+KEY_IDEA = "I may not have an answer to exactly that. This is the key idea here."
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("lets try new skill", "switch"), ("can we do a different topic?", "switch"),
+    ("switch to something else", "switch"), ("another skill please", "switch"),
+    ("go back", "back"), ("take me back to what I was doing", "back"),
+    ("pause this skill", "drop"), ("remove this topic", "drop"), ("I want to delete this skill", "drop"),
+    ("one more please", "next"), ("let's try a new one", "next"), ("pause", "stop"),
+])
+def test_navigation_intents(text, expected):
+    assert coach_words.intent(text) == expected
+
+
+def _coach_said(snap, mark):
+    return [
+        t["text"] for t in snap["turns"] if t["id"] > mark and t["kind"] == "text" and t["role"] == "coach"
+    ]
+
+
+def _no_key_idea(snap, mark):
+    said = _said_since(snap, mark)
+    assert KEY_IDEA not in said, said
+    assert all(t["kind"] != "hint" for t in snap["turns"] if t["id"] > mark)
+
+
+def test_asking_for_a_new_skill_offers_the_other_skills(client, learner, talk):
+    mark = talk["turns"][-1]["id"]
+    snap = send(client, learner, "say", text="lets try new skill")
+    _no_key_idea(snap, mark)
+    plants = [m for m in snap["moves"] if m["command"]["move"] == "plant"]
+    assert [m["command"]["skillId"] for m in plants] == ["read-sheet-music"], snap["moves"]
+    # One tap goes there.
+    snap = send(client, learner, **plants[0]["command"])
+    assert snap["live"]["state"]["item"]["id"] != talk["live"]["state"]["item"]["id"]
+
+
+def test_going_back_returns_to_the_concept_practised_before(client, learner, talk):
+    first = talk["concept"]["id"] if talk.get("concept") else None
+    solve(client, learner, talk)
+    snap = send(client, learner, "say", text="lets try new skill")
+    plant = next(m for m in snap["moves"] if m["command"]["move"] == "plant")
+    snap = send(client, learner, **plant["command"])
+    other = snap["live"]["state"]["item"]["id"]
+    mark = snap["turns"][-1]["id"]
+    snap = send(client, learner, "say", text="go back")
+    _no_key_idea(snap, mark)
+    assert snap["live"]["state"]["item"]["id"] != other
+    with next(db.get_session()) as session:
+        row = session.scalar(select(CoachSession).where(CoachSession.learner_id == learner))
+        assert find_skill_of(row.concept_id) == "mental-addition"
+    assert first is None or row.concept_id == first
+
+
+def find_skill_of(concept_id):
+    from learningto_api.content.catalog import find_concept
+
+    return find_concept(concept_id)[0].id
+
+
+def test_going_back_with_nowhere_to_go_says_so_and_offers_moves(client, learner, talk):
+    mark = talk["turns"][-1]["id"]
+    snap = send(client, learner, "say", text="go back")
+    _no_key_idea(snap, mark)
+    assert snap["moves"], "offers somewhere to go"
+    assert snap["live"]["state"]["item"]["id"] == talk["live"]["state"]["item"]["id"]
+
+
+def test_pausing_or_removing_a_skill_gets_an_honest_reply_and_the_nearest_moves(client, learner, talk):
+    mark = talk["turns"][-1]["id"]
+    snap = send(client, learner, "say", text="remove this topic")
+    _no_key_idea(snap, mark)
+    said = _coach_said(snap, mark)
+    assert len(said) == 1 and "garden" in said[0], said
+    assert "Stop here" in labels(snap)
+    assert snap["live"]["state"]["item"]["id"] == talk["live"]["state"]["item"]["id"]
+
+
+def test_the_model_reading_a_switch_offers_skills_not_the_key_idea(client, learner, model):
+    _, reply = model
+    talk = move_plant(client, learner)
+    mark = talk["turns"][-1]["id"]
+    reply.update({"intent": "switch", "reply": ""})
+    snap = send(client, learner, "say", text="honestly I think I would rather learn music reading instead")
+    _no_key_idea(snap, mark)
+    assert any(m["command"]["move"] == "plant" for m in snap["moves"])
+
+
+def test_a_model_read_action_becomes_a_one_tap_offer_not_the_key_idea(client, learner, model):
+    _, reply = model
+    talk = move_plant(client, learner)
+    for read, move_name in (("next", "next"), ("stop", "stop")):
+        mark = send(client, learner, "say", text="hint")["turns"][-1]["id"]
+        reply.update({"intent": read, "reply": ""})
+        snap = send(client, learner, "say", text="hmm I reckon I am kind of finished with this sum honestly")
+        _no_key_idea(snap, mark)
+        assert snap["moves"][0]["command"]["move"] == move_name and snap["moves"][0]["primary"], snap["moves"]
+        assert snap["live"]["state"]["item"]["id"] == talk["live"]["state"]["item"]["id"]
+
+
+def test_the_model_reading_something_the_coach_cannot_do_gets_an_honest_reply(client, learner, model):
+    _, reply = model
+    talk = move_plant(client, learner)
+    mark = talk["turns"][-1]["id"]
+    reply.update({"intent": "other", "reply": ""})
+    snap = send(client, learner, "say", text="could you email my progress to my teacher every friday")
+    _no_key_idea(snap, mark)
+    said = _coach_said(snap, mark)
+    assert said and "can't" in said[-1], said
+    assert snap["moves"]
+
+
+def test_the_prompt_says_what_each_intent_means():
+    for name in coach_model.Reading.model_json_schema()["properties"]["intent"]["enum"]:
+        assert f'"{name}"' in coach_model.SYSTEM, name
+
+
+def test_a_plain_ask_for_another_skill_wins_over_a_model_reading_it_as_next(client, learner, model):
+    _, reply = model
+    talk = move_plant(client, learner)
+    mark = talk["turns"][-1]["id"]
+    reply.update({"intent": "next", "reply": ""})
+    snap = send(client, learner, "say", text="I think I'd like to try a completely new skill now please")
+    _no_key_idea(snap, mark)
+    assert any(m["command"]["move"] == "plant" for m in snap["moves"]), snap["moves"]
+
+
+# Founder's report (2026-12-23): "hi" got "I didn't follow that…" and "which model are you" got "I can't do
+# that here…". The coach is a chat: the model words the reply to anything that isn't an answer, in one voice,
+# while code still decides grading, progress and moves, and never shows the answer.
+FIXED = ("I didn't follow that", "I can't do that here", "I may not have an answer", "I don't have an answer")
+
+
+def _fixed_lines(snap, mark):
+    return [s for s in _coach_said(snap, mark) if s.startswith(FIXED)]
+
+
+@pytest.mark.parametrize("text, intent, said", [
+    ("hi", "chat", "Hi! We're on two-digit addition. Want to try this one?"),
+    ("which model are you", "chat", "I'm LearningTo's practice coach, running on an OpenAI model."),
+    ("purple elephants dancing", "unclear", "I'm not sure what you mean. Do you want a hint or a new topic?"),
+    ("could you email my progress to my teacher every friday", "other",
+     "I can't send email. Your progress stays in your garden."),
+])
+def test_the_model_words_the_reply_to_talk_that_is_not_an_answer(client, learner, model, text, intent, said):
+    _, reply = model
+    talk = move_plant(client, learner)
+    mark = talk["turns"][-1]["id"]
+    reply.update({"intent": intent, "reply": said})
+    snap = send(client, learner, "say", text=text)
+    last = snap["turns"][-1]
+    assert (last["text"], last.get("source")) == (said, "model"), snap["turns"][-3:]
+    assert _fixed_lines(snap, mark) == []
+    # Talk is not help: nothing opens, the problem stays, and a solve after it still counts as alone.
+    assert all(t["kind"] != "hint" for t in snap["turns"] if t["id"] > mark)
+    assert snap["live"]["state"]["item"]["id"] == talk["live"]["state"]["item"]["id"]
+    done = solve(client, learner, talk)
+    assert [t["outcome"] for t in done["turns"] if "outcome" in t][-1] == "alone", done["turns"][-3:]
+
+
+def test_the_model_knows_what_it_is_and_what_is_on_screen(client, learner, model):
+    calls, reply = model
+    move_plant(client, learner)
+    reply.update({"intent": "chat", "reply": "I'm LearningTo's practice coach."})
+    send(client, learner, "say", text="which model are you")
+    assert calls[-1]["coach"] == {"app": "LearningTo", "model": get_settings().practice_model}
+    assert "answer" not in json.dumps(calls[-1]["problem"])
+
+
+def test_a_chat_reply_that_names_the_answer_is_never_shown(client, learner, model):
+    _, reply = model
+    talk = move_plant(client, learner)
+    reply.update({"intent": "chat", "reply": f"Sure, it's {right(talk)['label']}."})
+    snap = send(client, learner, "say", text="hi there, could you just tell me what it is")
+    said = " ".join(t.get("text") or "" for t in snap["turns"] if t["role"] == "coach")
+    assert right(talk)["label"] not in said
+    assert all(t.get("source") != "model" for t in snap["turns"])
+
+
+def test_without_a_model_a_greeting_gets_a_greeting(client, learner, talk):
+    mark = talk["turns"][-1]["id"]
+    snap = send(client, learner, "say", text="hi")
+    said = _coach_said(snap, mark)
+    assert said and said[-1].startswith("Hi"), said
+    assert _fixed_lines(snap, mark) == []
+
+
+def test_another_topic_offers_the_other_topics_in_this_skill_and_keeps_skip_apart(client, learner):
+    send(client, learner, "open")
+    talk = move(client, learner, "plant", skillId="read-sheet-music")
+    solve(client, learner, talk)
+    snap = move(client, learner, "next")
+    snap = send(client, learner, "say", text="can we do another topic")
+    goes = [m["command"].get("conceptId") for m in snap["moves"] if m["command"]["move"] == "go"]
+    assert {"treble-notes", "bass-notes", "note-values"} <= set(goes), snap["moves"]
+    assert any(m["command"]["move"] == "plant" for m in snap["moves"])
+    # Places carry a group, so the screen keeps Skip and the help step apart from them.
+    for m in snap["moves"]:
+        assert m["group"] == ("place" if m["command"]["move"] in ("go", "plant") else "here"), m
+
+
+def test_a_reply_that_names_a_choice_is_rewritten_once_without_it(client, learner, monkeypatch):
+    """Live eval (2026-12-23): explaining the staff, the model said "line 2" on a problem whose answer is
+    Line 2, so the filter dropped a good reply. One rewrite, asked without the key, keeps the chat going."""
+    talk = move_plant(client, learner)
+    choice = right(talk)["label"]
+    replies = iter([f"Think about {choice} and the others.", "Split the tens from the ones first."])
+    asked = []
+
+    def post(url, **kwargs):
+        asked.append(kwargs["json"]["messages"])
+        content = json.dumps({"intent": "explain", "reply": next(replies)})
+        body = {"choices": [{"message": {"content": content}}]}
+        return httpx.Response(200, json=body, request=httpx.Request("POST", url))
+
+    monkeypatch.setenv("LEARNINGTO_PRACTICE_MODEL_API_KEY", "test")
+    get_settings.cache_clear()
+    monkeypatch.setattr(coach_model.httpx, "post", post)
+    snap = send(client, learner, "say", text="why do the ones matter so much in these sums?")
+    assert len(asked) == 2 and "choice" in asked[1][-1]["content"]
+    assert "answer" not in json.dumps(json.loads(asked[1][1]["content"])["problem"])
+    assert snap["turns"][-1]["text"] == "Split the tens from the ones first."
+
+
+# Review breaker-chat-1 (2026-12-23), .reviews/coach-chat/review.json.
+CHOICE_LINE = "I can't talk about the choices while this one is open. Ask me again once it's done."
+
+
+def test_asking_about_any_choice_gets_the_same_reply_so_nothing_gives_the_answer_away(client, learner, model):
+    """B1: a reply naming a wrong choice was shown, one naming the right one was replaced: an oracle."""
+    _, reply = model
+    talk = move_plant(client, learner)
+    item = stored(talk["live"]["state"]["item"]["id"])
+    seen = set()
+    for choice in item["choices"]:
+        for intent in ("explain", "chat"):
+            reply.update({"intent": intent, "reply": f"I can't confirm whether {choice['label']} is right."})
+            text = "what do you reckon about the options here, which way leans?"
+            snap = send(client, learner, "say", text=text)
+            last = snap["turns"][-1]
+            assert not any(c["label"] in (last.get("text") or "") for c in item["choices"]), last
+            seen.add(last.get("text"))
+    assert seen == {CHOICE_LINE}, seen
+
+
+def test_an_off_topic_answer_is_not_counted_as_help(client, learner, model):
+    """M4: "what's the capital of France?" made the next solve "with help"."""
+    _, reply = model
+    talk = move_plant(client, learner)
+    reply.update({"intent": "aside", "reply": "Paris. Now back to your sum."})
+    send(client, learner, "say", text="what's the capital of France? just curious")
+    done = solve(client, learner, talk)
+    assert [t["outcome"] for t in done["turns"] if "outcome" in t][-1] == "alone"
+
+
+@pytest.mark.parametrize("text, starts", [
+    ("which model are you", "I'm LearningTo's practice coach"),
+    ("who made you", "I'm LearningTo's practice coach"),
+    ("thanks", "You're welcome"), ("thank you!", "You're welcome"), ("ok cool", "Okay"),
+])
+def test_without_a_model_small_talk_gets_a_person_like_reply(client, learner, talk, text, starts):
+    """M5: with no model, "which model are you", "thanks" and "ok cool" got the fixed lines."""
+    mark = talk["turns"][-1]["id"]
+    snap = send(client, learner, "say", text=text)
+    said = _coach_said(snap, mark)
+    assert said and said[-1].startswith(starts), said
+    assert all(t["kind"] != "hint" for t in snap["turns"] if t["id"] > mark)
+
+
+def _places(snap):
+    return [m for m in snap["moves"] if m.get("group") == "place"]
+
+
+def test_switching_keeps_this_problems_moves_and_never_offers_a_topic_twice(client, learner):
+    """m1, m3: two chips opened the same topic; hint and Skip vanished while places were offered."""
+    send(client, learner, "open")
+    talk = move(client, learner, "plant", skillId="read-sheet-music")
+    solve(client, learner, talk)
+    move(client, learner, "next")
+    snap = send(client, learner, "say", text="can we do another topic")
+    here = [m["command"]["move"] for m in snap["moves"] if m.get("group") == "here"]
+    assert "next" in here and "hint" in here, snap["moves"]
+    targets = [m["command"].get("conceptId") or m["command"].get("skillId") for m in _places(snap)]
+    assert len(targets) == len(set(targets)), targets
+    # "Another topic" puts this skill's topics first; "a new skill" puts the other skills first (M1).
+    assert _places(snap)[0]["command"]["move"] == "go"
+    snap = send(client, learner, "say", text="lets try new skill")
+    assert _places(snap)[0]["command"]["move"] == "plant", _places(snap)
+
+
+def test_another_topic_before_any_are_open_says_why(client, learner):
+    """m2: early in a skill, "another topic" offered nothing from it and didn't say why."""
+    send(client, learner, "open")
+    talk = move(client, learner, "plant", skillId="read-sheet-music")
+    mark = talk["turns"][-1]["id"]
+    snap = send(client, learner, "say", text="can we do another topic")
+    said = _coach_said(snap, mark)
+    assert any("once you've solved" in s for s in said), said
+
+
+def test_small_talk_with_a_model_that_gives_no_reply_still_gets_a_reply(client, learner, model):
+    """The browser suite's model double reads everything as a question with no words: small talk still gets an
+    answer, not the lesson's "I don't have an answer to that"."""
+    _, reply = model
+    talk = move_plant(client, learner)
+    mark = talk["turns"][-1]["id"]
+    reply.update({"intent": "explain", "reply": ""})
+    snap = send(client, learner, "say", text="which model are you")
+    assert _coach_said(snap, mark)[-1].startswith("I'm LearningTo's practice coach")
+
+
+
+# Follow-up review (breaker-chat-1, a587b36): N1, N2, N4, m1, m2.
+def test_a_method_question_the_model_answers_counts_as_help(client, learner, model):
+    """N1: "how do I do this?" was explained, but the solve was recorded as on your own."""
+    _, reply = model
+    talk = move_plant(client, learner)
+    reply.update({"intent": "explain", "reply": "Split each number into tens and ones, then add each part."})
+    send(client, learner, "say", text="how do I do this?")
+    done = solve(client, learner, talk)
+    assert [t["outcome"] for t in done["turns"] if "outcome" in t][-1] == "with-help"
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("thanks, next one", "next"), ("thank you, next", "next"),
+    ("thanks, stop", "stop"), ("ok thanks bye", "stop"),
+])
+def test_thanks_in_front_of_a_request_still_does_it(client, learner, talk, text, expected):
+    """N2: "thanks, next one" got "You're welcome" and nothing moved."""
+    snap = send(client, learner, "say", text=text)
+    if expected == "next":
+        assert snap["live"]["state"]["item"]["id"] != talk["live"]["state"]["item"]["id"]
+    else:
+        assert snap["live"] is None
+
+
+@pytest.mark.parametrize("text", ["no thanks", "what are you asking me?"])
+def test_small_talk_words_inside_other_messages_are_not_small_talk(text):
+    assert not (coach_words.thanks(text) or coach_words.about_me(text))
+
+
+def test_a_reply_saying_first_is_not_blocked_on_first_note_problems():
+    """N4: on "First note" ... "Fourth note" problems, any reply with "first" was blocked."""
+    assert not coach_words.names_choice("First, find a line you know, then count up.", "First note")
+    assert coach_words.names_choice("It's the first note.", "First note")
+    assert coach_words.names_choice("Try 54.", "54")
+
+
+def test_a_back_chip_and_its_skill_are_not_offered_twice_and_waiting_topics_are_explained(client, learner):
+    """m1, m2: "Back to Two-digit addition" sat beside "Mental addition"; with Back on offer, the line about
+    topics opening later was skipped."""
+    talk = move_plant(client, learner)
+    solve(client, learner, talk)
+    send(client, learner, "say", text="lets try new skill")
+    move(client, learner, "plant", skillId="read-sheet-music")
+    snap = send(client, learner, "say", text="can we do another topic")
+    places = _places(snap)
+    assert not any(m["command"].get("skillId") == "mental-addition" for m in places), places
+    assert places[0]["label"].startswith("Back to"), places
+    assert any("once you've solved" in s for s in _coach_said(snap, 0)), snap["turns"][-2:]
+
+
+
+# Review breaker-chat-1, second follow-up (1f20696): N6, N8.
+@pytest.mark.parametrize(
+    "text, starts",
+    [
+        ("what are you exactly?", "I'm LearningTo's practice coach"),
+        ("who are you even", "I'm LearningTo's practice coach"),
+        ("no thanks", "Okay"),
+        ("no thank you", "Okay"),
+        ("nah thanks", "Okay"),
+        ("nope, thank you", "Okay"),
+        ("no no", "Okay"),
+        ("thanks but no", "Okay"),
+        ("no, thanks for nothing", "Okay"),
+        ("who are you anyway", "I'm LearningTo's practice coach"),
+        ("what are you?? lol", "I'm LearningTo's practice coach"),
+    ],
+)
+def test_without_a_model_near_variants_of_small_talk_get_a_reply(client, learner, talk, text, starts):
+    """N6: "what are you exactly?" got the lesson line and "no thanks" the command list."""
+    mark = talk["turns"][-1]["id"]
+    snap = send(client, learner, "say", text=text)
+    assert _coach_said(snap, mark)[-1].startswith(starts)
+
+
+@pytest.mark.parametrize(
+    "reply, label, named",
+    [
+        ("It's the third one.", "Third note", True),
+        ("Go with the second.", "Second note", True),
+        ("First, find a line you know, then count up.", "First note", False),
+        ("Count from the first line at the bottom.", "First note", False),
+        ("It's the first note.", "First note", True),
+        ("The fourth one is right.", "Fourth note", True),
+        ("It's the 3rd one.", "Third note", True),
+        ("Go for number three.", "Third note", True),
+        ("The first is right.", "First note", True),
+        ("I'd say the first.", "First note", True),
+        ("First.", "First note", True),
+        ("Definitely the fourth!", "Fourth note", True),
+        ("Choose 4.", "Fourth note", True),
+        ("Count which line is first, then the second.", "Second note", False),
+        ("Which note is first? Count from the left.", "First note", False),
+        ("Start with the first, then the second.", "Second note", False),
+    ],
+)
+def test_ordinal_choices_are_caught_when_picked_but_not_in_ordinary_words(reply, label, named):
+    """N8: "the third one" slipped through, while every "first" cost a rewrite."""
+    assert coach_words.picks_choice(reply, label) is named
+
+
+@pytest.mark.parametrize(
+    "reply, asks",
+    [
+        # Main's wide trigger stays (F1): a step word costs one rewrite, and the rewrite is then shown.
+        ("First, find a line you know, then count up.", 2),
+        ("Count which line is first, then the second.", 2),
+        ("Count up from the bottom line.", 1),
+        ("The fourth one is right.", 2),
+        ("The fourth option looks right.", 2),
+        ("It's the 3rd one.", 2),
+        ("Go for number three.", 2),
+        ("The first is right.", 2),
+        ("It's probably the fourth.", 2),
+        ("The first would be my guess.", 2),
+        ("The first fits.", 2),
+        ("First, I think.", 2),
+        ("The fourth's right.", 2),
+    ],
+)
+def test_ordinal_choices_cost_a_rewrite_only_when_a_reply_picks_one(model, reply, asks):
+    """F1 over N8 (b): any choice word costs a rewrite, as on main; a reply without one costs one call."""
+    calls, said = model
+    said["reply"] = reply
+    problem = {"choices": ["First note", "Second note", "Third note", "Fourth note"]}
+    coach_model.read("how do I read this?", coach_model.Context("Notes", [], problem))
+    assert len(calls) == asks
+
+
+def test_asked_for_places_lead_the_row_and_this_problems_moves_follow(client, learner, talk):
+    """F7: the coach's order decides which group leads; the row draws it as given."""
+    snap = send(client, learner, "say", text="lets try new skill")
+    groups = [m["group"] for m in snap["moves"]]
+    assert groups[0] == "place" and "here" in groups
+    assert groups.index("here") > max(i for i, g in enumerate(groups) if g == "place")
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "The first would be my guess.",
+        "The first has to be it.",
+        "The first can't be wrong.",
+        "First, I think.",
+    ],
+)
+def test_the_rewrite_trigger_is_never_narrower_than_naming_the_choice_word(reply):
+    """F1: whatever main's check caught still costs a rewrite."""
+    assert coach_words.gives_away(reply, "First note")
+    assert coach_words.may_name_choice(reply, "First note")

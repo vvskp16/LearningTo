@@ -12,9 +12,11 @@ import { sendToCoach, type CoachCommand, type CoachSnapshot, type SupportLevel }
 import { isMissingLearner, useLearner } from "@/lib/api/learner";
 import type { ApiConcept } from "@/lib/api/types";
 import { btn } from "@/lib/ui";
+import { recordRecent } from "@/lib/tree/recent";
+import { StageIcon } from "@/components/tree/StageGlyph";
 import { Composer } from "./Composer";
 import { SupportSetting } from "./SupportSetting";
-import { Thread } from "./Thread";
+import { Thread, Turn } from "./Thread";
 
 type Failure = { message: string; retry?: { command: CoachCommand; key: string } };
 
@@ -39,6 +41,7 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
   // The newest turn already shown. Kept across a check, which hides the conversation without making it new.
   const seen = useRef<{ session: string; turn: number }>({ session: "", turn: 0 });
   const input = useRef<HTMLInputElement>(null);
+  const wide = useWide();
 
   const send = useCallback(async (lid: string, command: CoachCommand, key: string = crypto.randomUUID()) => {
     if (inFlight.current) return;
@@ -56,6 +59,9 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
       seen.current = { session: next.session_id, turn: Math.max(known, ...next.turns.map((t) => t.id)) };
       const first = next.turns.find((t) => t.id > known)?.id ?? null;
       last.current = next;
+      // The sidebar's Recent and Skills lists read the garden; tell them it has changed.
+      if (next.concept) recordRecent(lid, next.concept.id, Date.parse(next.now));
+      window.dispatchEvent(new Event("learningto:progress"));
       setNewFrom(before && known ? known + 1 : Infinity);
       setSnap(next);
       const solved = before && next.turns.find((t) => t.id > known && t.kind === "task");
@@ -147,24 +153,50 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
     );
   }
 
-  const support = snap.support && !snap.moves.some((move) => move.command.move === "plant") && {
+  // With a problem open the help menu stays, even while places to go are offered (review m3, 2026-12-23).
+  const support = snap.support && (live !== null || !snap.moves.some((move) => move.command.move === "plant")) && {
     support: snap.support,
     busy,
     onChange: (level: SupportLevel) => void send(learnerId, { operation: "support", level }),
   };
+  // Before anything has been tried, the page is one question with the input in the middle (design-system "App shell").
+  const empty = !live && !snap.turns.some((t) => t.role === "learner" || t.kind === "task") && snap.moves.some((m) => m.command.move === "plant");
+  if (empty) {
+    const greeting = snap.turns.find((t) => t.kind === "text" && t.role === "coach");
+    const words = greeting?.kind === "text" ? greeting.text : "What would you like to be able to do?";
+    const cut = words.indexOf("? ");
+    return (
+      <Shell>
+        <div className="coach-empty">
+          <span className="mx-auto mb-4"><StageIcon stage="sprout" health={null} size={64} /></span>
+          <h1 className="page-title">{cut > 0 ? words.slice(0, cut + 1) : words}</h1>
+          {cut > 0 && <p className="page-lede">{words.slice(cut + 2)}</p>}
+          <div id="coach-now" tabIndex={-1} className="mt-8 outline-none">
+            <Composer centred notice={failed} support={null} moves={snap.moves} solving={false} busy={busy} draft={draft} inputRef={input} onDraft={setDraft}
+              onSay={(text) => send(learnerId, { operation: "say", text })} onMove={(move) => send(learnerId, move.command)} />
+          </div>
+        </div>
+      </Shell>
+    );
+  }
+
+  // The open problem's help (its worked example, hints) sits beside it on wide screens, so the problem, its answer
+  // button and the help are all in view at once, as Khanmigo sits beside the exercise (UX pass 2026-12-22, A3).
+  const lastTask = snap.turns.findLastIndex((t) => t.kind === "task");
+  const help = live && wide ? snap.turns.slice(lastTask + 1).filter((t) => t.kind === "hint" || t.kind === "example") : [];
+  const beside = new Set(help.map((t) => t.id));
+
   return (
     <Shell>
       <div className="coach">
         <header className="coach-title">
-          <h1 className="page-title">{snap.concept?.title ?? "Learn"}</h1>
-          {snap.concept && (
-            <p className="mt-1 text-ink-2">
-              <Link href={`/skills/${snap.concept.skill_id}?c=${snap.concept.id}`} className="inline-flex min-h-6 items-center text-link underline-offset-4 hover:underline">{snap.concept.skill_title}</Link>
-            </p>
-          )}
+          <h1 className="coach-heading">{snap.concept?.title ?? "Learn"}</h1>
+          {/* The skill is named, not linked: the sidebar's Skills list opens it, and a link here would be one more
+              thing to press beside the problem (UX pass 2026-12-22, target T2). */}
+          {snap.concept && <p className="text-ui text-ink-2">{snap.concept.skill_title}</p>}
         </header>
         <div className="coach-talk">
-          <Thread turns={snap.turns} now={Date.parse(snap.now)} pending={saying} newFrom={newFrom} />
+          <Thread turns={snap.turns} now={Date.parse(snap.now)} pending={saying} newFrom={newFrom} elsewhere={beside} />
           <div id="coach-now" tabIndex={-1} className="outline-none">
             {live && (
               <div className="card-flush coach-live overflow-hidden" onChange={showSubmit}>
@@ -176,11 +208,19 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
               </div>
             )}
           </div>
-          <Composer notice={failed} support={support && <SupportSetting {...support} compact />} moves={snap.moves} solving={live !== null} busy={busy} draft={draft} inputRef={input} onDraft={setDraft}
+          <Composer notice={failed} support={support && <SupportSetting {...support} />} moves={snap.moves} solving={live !== null} busy={busy} draft={draft} inputRef={input} onDraft={setDraft}
             onSay={(text) => send(learnerId, { operation: "say", text })} onMove={(move) => send(learnerId, move.command)} />
         </div>
         <aside className="coach-side" aria-label="Help and progress">
-          {support && <SupportSetting {...support} />}
+          {help.length > 0 && (
+            <div className="coach-side-help">
+              {help.map((turn) => (
+                <div key={turn.id} id={`turn-${turn.id}`} tabIndex={-1} data-new={turn.id >= newFrom || undefined} className="outline-none">
+                  <Turn turn={turn} now={Date.parse(snap.now)} narrow />
+                </div>
+              ))}
+            </div>
+          )}
           {plant && plant.concept.id === snap.concept?.id && (
             <PlantCard concept={plant.concept} now={plant.now} waterKey={growth.water} pulseKey={growth.pulse} />
           )}
@@ -188,6 +228,19 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
       </div>
     </Shell>
   );
+}
+
+/** Wide enough for the column beside the conversation (coach.css: 1024 px). */
+function useWide() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const update = () => setWide(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  return wide;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -241,7 +294,9 @@ function settle({ first, before, next, typed, opening }: {
     }
     const foot = document.documentElement.scrollHeight - window.innerHeight;
     if (wrong && !newProblem) {
-      const box = target?.getBoundingClientRect();
+      // Keep the reply and the answer button under it in view, so trying again is one pick and one press.
+      const answer = target?.closest("form")?.querySelector('button[type="submit"]') ?? target;
+      const box = answer?.getBoundingClientRect();
       const dock = document.querySelector(".coach-dock")?.getBoundingClientRect().top ?? window.innerHeight;
       if (box && box.bottom > dock - 12) window.scrollBy({ top: box.bottom - dock + 12, behavior: reducedMotion() ? "auto" : "smooth" });
       return;
@@ -250,7 +305,14 @@ function settle({ first, before, next, typed, opening }: {
       // Start on the live problem, or on the example that leads into it; a short page doesn't move at all.
       const final = next.turns.at(-1);
       const lead = final?.kind === "example" ? document.getElementById(`turn-${final.id}`) : null;
-      window.scrollTo({ top: lead ? Math.min(lead.getBoundingClientRect().top + window.scrollY - 16, foot) : foot });
+      const inThread = lead && !lead.closest(".coach-side");
+      window.scrollTo({ top: inThread ? Math.min(lead.getBoundingClientRect().top + window.scrollY - 16, foot) : foot });
+      return;
+    }
+    // While a problem is open, the page rests on it: its choices and answer button stay above the input, and help
+    // for it (beside it on wide screens, just above it on phones) never pushes the answer button out of view.
+    if (next.live) {
+      window.scrollTo({ top: foot, behavior: reducedMotion() ? "auto" : "smooth" });
       return;
     }
     const top = target ? target.getBoundingClientRect().top + window.scrollY - 16 : foot;

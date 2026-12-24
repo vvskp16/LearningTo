@@ -1,0 +1,5 @@
+{
+  "revision": "6fba816",
+  "leadEvidence": "Lead checks on 6fba816: node --test scripts/*.test.mjs passes 40 of 40; node scripts/check-escapes.mjs passes on 5 escapes; CI passed web types, unit tests and build, API lint and tests, and the browser tests (75 runs, including the fast-check sequence run at the fixed seed, the founder's sequence and the order the random run found, replayed five times). The new records check passes on PR 25's branch against main, and its app-shell record passes the standalone checks. The break report for 77bb9ea found nothing; from 1165f9e it flags every page change on this branch as having no transition, which is escape E-2 until PR 25 merges. The ui-shots branch for PR 27 created no Vercel deployment. Not done: the trace of the 1165f9e failure could not be opened (artifact host blocked), and no run against the pre-fix coach in a browser.",
+  "results": []
+}

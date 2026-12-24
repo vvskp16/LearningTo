@@ -1,0 +1,25 @@
+{
+  "depth": "substantive",
+  "goal": "Make LearningTo's main learner flows best-in-class on space, text, number of buttons and number of clicks, measured, not judged by eye.",
+  "success": "Each main flow meets its numeric targets in CI's measured screens at 390 and 1440 px, and a separate reviewer scores before and after with counts from the live app or recordings.",
+  "targets": {
+    "T1-one-primary": "Every screen state shows exactly one primary button in view, or none while nothing can be done yet.",
+    "T2-few-actions": "Beside the answer choices and the input, a problem shows at most 2 actions (Hint, Skip); after an answer at most 3, one of them primary. Help level lives in one menu by the input, not a 3-option panel.",
+    "T3-short-copy": "Coach words since the learner's last action: at most 40; no coach paragraph over 2 sentences; feedback headline at most 12 words with the working behind a tap. No scheduling notes in the conversation.",
+    "T4-in-view": "When a problem opens, its choices and Check are fully in view without scrolling at 390 x 844 and 1440 x 813; earlier turns fold to one line.",
+    "T5-clicks": "First visit to first answer checked: at most 3 clicks (start a skill, pick, Check). One Hint button that escalates: hint, then worked example, then answer.",
+    "T6-steady-page": "The page itself never jumps: the sidebar stays put and the input stays in view after every action.",
+    "T7-recent": "A concept practised shows under Recent in the sidebar straight away."
+  },
+  "lead": { "id": "lead", "skills": [".agents/skills/quality-loop/SKILL.md", ".agents/skills/product-design/SKILL.md", ".agents/skills/web-engineering/SKILL.md", ".agents/skills/review-work/SKILL.md"] },
+  "reviewRole": "breaker",
+  "behaviours": [
+    { "id": "U1", "check": "apps/web/e2e/ux-budget.spec.ts records, per width and state, the primary buttons in view, actions in view, coach words (including the reply inside the live problem) and whether the choices, the answer button and the input are in view; it prints each row with its width into the CI log and test-results/ux-measure.jsonl, and fails a state over its target. (Revised 2026-12-22 after review F6: the planned scripts/ui-measure.mjs was folded into this test, which runs in CI's browser job.)" },
+    { "id": "U2", "check": "/learn: help level is one menu by the input; one Hint button escalates; after an answer one primary Next; browser tests cover each with the stress set." },
+    { "id": "U3", "check": "Coach copy: the API's lines meet T3 (pytest word and sentence caps on every coach message the sweep produces)." },
+    { "id": "U4", "check": "Home: a new learner sees one primary action that plants and opens the first problem; after planting one Start, not two." },
+    { "id": "U5", "check": "No page jump after Next or Hint at 390 and 1440 (browser test on the sidebar's and input's position); Recent fills after practising (browser test)." }
+  ],
+  "branches": [],
+  "noParallelWorkReason": "The changes share the coach screen, its API copy and one measurement script, so one writer makes them; the acceptance writer and the breaker are separate agents."
+}

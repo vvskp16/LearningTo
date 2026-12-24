@@ -1,0 +1,5 @@
+{
+  "revision": "2fbb811",
+  "leadEvidence": "Lead checks on 2fbb811: CI passed web types, unit tests, design lint and build; API lint and tests; browser tests including e2e/shell.spec.ts (sidebar fold three times and reload, Recent after one solve, phone drawer as a modal dialog opened and closed three times with focus back on the menu, Tab kept inside the drawer, the Learn input centred when empty and at the foot once started at 390 and 1440, page fade running and off under reduced motion) and e2e/layout.spec.ts at 390, 768, 1024, 1440 and 1920. The lead opened the CI screens in ui-shots/pr-25 at 2fbb811: every Failures line in report@new.md and report@growing.md reads none; looked at new/learn@new-390-view.png (centred empty state), new/learn@new-390~started-view.png and ~hint-view.png and growing/learn@growing-390-view.png (input docked at the foot), home@*-390~menu-open and home@*-1440~sidebar-folded. Not seen: motion and repeated interaction on video (no recording on this branch; the break journeys arrive with PR 26), widths between 390 and 1440 in stills.",
+  "results": []
+}

@@ -1,4 +1,4 @@
-import { AppHeader } from "@/components/app/AppHeader";
+import { FirstVisit } from "@/components/home/FirstVisit";
 import { SkillTreeHome } from "@/components/tree/SkillTreeHome";
 
 /**
@@ -8,7 +8,7 @@ import { SkillTreeHome } from "@/components/tree/SkillTreeHome";
 export default function Home() {
   return (
     <div className="tree-shell">
-      <AppHeader current="home" skip={{ href: "#today-h", label: "Skip to today's task" }} />
+      <FirstVisit />
       <SkillTreeHome />
     </div>
   );

@@ -44,9 +44,10 @@ describe("layout standard", () => {
     expect(g).toMatch(/\.card \{ padding: var\(--card-pad\); \}/);
   });
 
-  it("puts the header on the same container as the pages", () => {
-    const header = readFileSync(join(root, "components/app/AppHeader.tsx"), "utf8");
-    expect(classNames(header).some((c) => c.classes.includes("page"))).toBe(true);
+  it("puts the phone bar on the same container as the pages, and the shell in the root layout", () => {
+    const shell = readFileSync(join(root, "components/app/AppShell.tsx"), "utf8");
+    expect(classNames(shell).some((c) => c.classes.includes("page"))).toBe(true);
+    expect(readFileSync(join(root, "app/layout.tsx"), "utf8")).toMatch(/<AppShell>/);
   });
 
   it("builds every <main> on .page and .page-main", () => {

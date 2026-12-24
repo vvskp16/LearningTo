@@ -23,6 +23,7 @@ These thresholds are pilot defaults, not findings: docs/science/2026-12-adaptive
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Annotated, Any, Literal
@@ -32,6 +33,7 @@ from pydantic import Field, StringConstraints
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..config import get_settings
 from ..content.catalog import SKILLS, find_concept, get_skill
 from ..content.items import Item, generate_verified
 from ..models import Attempt, Bed, CoachSession, CoachTurn, Learner, ServedItem
@@ -43,6 +45,7 @@ CLEAN_TO_FADE = 2
 MISSES_TO_ADD = 2
 ENOUGH_ALONE = 2
 HINT_LABELS = ("Give me a hint", "Walk me through it", "Show me the answer")
+GREETING = "What would you like to be able to do?"
 
 
 class Open(workbench.CommandModel):
@@ -88,6 +91,8 @@ def _move(
         "label": label,
         "detail": detail,
         "primary": primary,
+        # "place" moves go somewhere else; the screen keeps them apart from what acts on this problem.
+        "group": "place" if move in ("go", "plant") else "here",
         "command": {"operation": "move", "move": move, **context},
     }
 
@@ -97,6 +102,14 @@ def _listed(names: list[str]) -> str:
     if len(names) > 3:
         names = [*names[:2], f"{len(names) - 2} more"]
     return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+CHOICE_LINE = "I can't talk about the choices while this one is open. Ask me again once it's done."
+
+
+def found_skill_title(concept_id: str | None) -> str:
+    found = find_concept(concept_id or "")
+    return found[0].title if found else "This"
 
 
 def _mid_sentence(title: str) -> str:
@@ -135,6 +148,7 @@ def hear(
         return None
     rungs = item.help[: max(1, served.help_rung)] if item and served else talk.lesson().help[:1]
     return row.active_item_id or "", coach_model.Context(
+        coach={"app": "LearningTo", "model": get_settings().practice_model},
         concept=talk.title(),
         lesson=[line for rung in rungs for line in (rung.title, *rung.steps)],
         problem=(
@@ -186,6 +200,7 @@ def execute(
 class Talk:
     def __init__(self, session: Session, learner: Learner, row: CoachSession, now: datetime) -> None:
         self.session, self.learner, self.row, self.now = session, learner, row, now
+        self.planted: str | None = None  # a skill this turn planted, named in the line that starts it
 
     # -------------------------------------------------------------- reading state
 
@@ -267,6 +282,25 @@ class Talk:
     def tell(self, text: str, source: str = "authored") -> None:
         self.add("text", {"text": text, "source": source})
 
+    def notice(self, text: str | None) -> None:
+        """Say what a setting change means. A new notice replaces any earlier one since the learner last
+        answered or wrote, so toggling a setting back and forth leaves one line, for the latest choice.
+        With no text it only clears them, for a change whose help arrives with its own caption."""
+        recent = self.session.scalars(
+            select(CoachTurn)
+            .where(CoachTurn.session_id == self.row.id)
+            .order_by(CoachTurn.id.desc())
+            .limit(40)
+        ).all()
+        for turn in recent:
+            if turn.role == "learner" or turn.kind in ("task", "check"):
+                break
+            if turn.kind == "text" and turn.body.get("notice"):
+                self.session.delete(turn)
+        self.session.flush()
+        if text:
+            self.add("text", {"text": text, "source": "authored", "notice": True})
+
     # -------------------------------------------------------------- opening and moving
 
     def open(self, concept_id: str | None, fresh: bool) -> None:
@@ -281,20 +315,19 @@ class Talk:
     def greet(self) -> None:
         garden = loop.garden(self.session, self.learner, self.now)
         if not garden["beds"]:
-            self.tell(
-                "What would you like to be able to do? Pick one and I'll show you the first piece of it."
-            )
+            self.tell(GREETING)
+            # One primary: the first skill, so a first-time learner has one obvious place to start.
             self.row.moves = [
-                _move(s["title"], "plant", detail=s["summary"], skillId=s["id"])
-                for s in garden["catalog"][:4]
+                _move(s["title"], "plant", primary=i == 0, detail=s["summary"], skillId=s["id"])
+                for i, s in enumerate(garden["catalog"][:4])
             ]
             return
         due, new = garden["due"], self._suggest(garden)
         if due:
-            count = "One check is" if len(due) == 1 else f"{len(due)} checks are"
             self.tell(
-                f"{count} ready. A check is one new question with no help, to see what you can still do"
-                " on your own."
+                "One check is ready: one question, no help."
+                if len(due) == 1
+                else f"{len(due)} checks are ready: one question each, no help."
             )
             names = [c["title"] for c in due]
             start = "Start the check" if len(due) == 1 else f"Start {len(due)} checks"
@@ -359,16 +392,17 @@ class Talk:
                 )
             ]
         elif self._is_due(concept_id):
-            self.tell(
-                f"A check on {spec.title} is ready: one new question, no help. Practising first moves it"
-                " to a day after you practise."
-            )
+            self.tell(f"A check on {spec.title} is ready: one question, no help.")
             self.row.moves = [
                 _move("Take the check", "check", primary=True, conceptId=concept_id),
                 _move("Practise first", "next"),
             ]
         else:
-            self.tell(f"Let's work on {_mid_sentence(spec.title)}. {spec.summary}")
+            if self.planted:
+                # One line, not two: what just happened and where it starts (review F1, 2026-12-22).
+                self.tell(f"{self.planted} is planted. First, {_mid_sentence(spec.title)}.")
+            else:
+                self.tell(f"Let's work on {_mid_sentence(spec.title)}. {spec.summary}")
             self.serve()
 
     def move(self, command: Move) -> None:
@@ -405,12 +439,8 @@ class Talk:
         self.row.active_item_id = None
         memory = self.row.concept_id and loop._memory(self.session, self.learner.id, self.row.concept_id)
         self.tell(
-            "Good place to stop. What you did is saved."
-            + (
-                f" A check on {self.title()} comes next, when there has been time to forget."
-                if memory
-                else ""
-            )
+            "Good place to stop, and your progress is saved."
+            + (" A check comes back once you've had time to forget." if memory else "")
         )
         self.row.moves = [_move("Carry on", "next")] if self.row.concept_id else []
 
@@ -433,17 +463,24 @@ class Talk:
 
     def _example(self) -> None:
         """Work one out that is solved the same way as the open problem."""
-        like = loop._rebuild(self.active())
+        served = self.active()
+        like = loop._rebuild(served)
         item = loop.show_example(self.session, self.learner, self.row.concept_id, self.now, like=like)
+        # Once the key idea is on screen for this problem, the example doesn't show it again (review N2).
+        shown = served is not None and served.help_rung > 0
         self.add(
             "example",
             {
                 **_problem(item),
                 "answer": item.answer.label,
                 "steps": list(item.help[-1].steps),
-                "idea": _words(loop._rung(item.help[0])),
+                "idea": None if shown else _words(loop._rung(item.help[0])),
             },
         )
+
+    def _example_shown(self, served: ServedItem) -> bool:
+        """A worked example already sits above this open problem: choosing it again adds no second one."""
+        return self.support().get("example_for") == served.id
 
     def _led(self, served: ServedItem) -> bool:
         """An example above this problem already gave the key idea, so its first help step would repeat it."""
@@ -582,7 +619,7 @@ class Talk:
         if not changed:
             return
         if served is None:
-            self.tell(
+            self.notice(
                 (
                     "The next one comes with an example worked out first.",
                     "The next one starts with the key idea.",
@@ -590,22 +627,29 @@ class Talk:
                 )[level]
             )
         elif level == SHOWN:
-            self.tell("Here's one like it, worked out. Yours is still open below.")
-            self._example()
-            if served.help_rung == 0:
-                self._keep({**state, "led": served.id})
+            # Help that comes with this problem gets one caption, once; what the setting means from here is
+            # one notice that the next change replaces. So changing back and forth never stacks lines.
+            if self._example_shown(served):
+                self.notice("The next one comes with a worked example too.")
+            else:
+                self.notice(None)
+                self.tell("Here's one like it, worked out.")
+                self._example()
+                state = {**state, "example_for": served.id}
+                if served.help_rung == 0:
+                    state["led"] = served.id
+                self._keep(state)
         elif level == STARTED and self._next_help(served) == 0:
-            self.tell("Here's the key idea to start from. The next ones begin this way too.")
+            self.notice(None)
+            self.tell("Here's the key idea to start from.")
             self._open_rung(given=True)
             self._keep({**state, "given": 1})
         elif level == STARTED:
-            self.tell("From the next one, you start with the key idea.")
+            self.notice("The next one starts with the key idea.")
         elif served.help_rung or self._led(served):
-            self.tell(
-                "From the next one, no help unless you ask. Finish this one, or skip it to start now."
-            )
+            self.notice("The next one comes with no help. Finish or skip this one.")
         else:
-            self.tell("No help from here unless you ask.")
+            self.notice("No help from here unless you ask.")
         if served is not None:
             self._practice_moves()
 
@@ -662,10 +706,7 @@ class Talk:
         if correct:
             self.tell(f"You still had {self.title()}, with no help and no reminder.")
         else:
-            self.tell(
-                "This one has slipped for now. Everything you earned stays. A little practice"
-                " brings it back, and the next check comes a day after that."
-            )
+            self.tell("This one has slipped. What you earned stays, and a little practice brings it back.")
         moves = []
         if more:
             left = "Next check" if len(more) == 1 else f"Next check, {len(more)} left"
@@ -718,25 +759,23 @@ class Talk:
         onward = _move(f"Move on to {self.title(new)}", "go", conceptId=new) if new else None
         if served.outcome != "alone":
             onward = None  # one helped solve is no reason to leave
+        # What comes next is a notice, so a help change after this replaces it rather than saying the plan a
+        # second time (review N8).
         coming = (
-            "You'll see one more worked out before the next.",
+            "The next one comes with a worked example.",
             "The next one starts with the key idea.",
-            "Try the next one on your own.",
+            "The next one comes with no help. You can still ask for it.",
         )[state["level"]]
         if served.outcome == "not-yet":
-            self.tell(
-                "Ruling out the others finds the answer without showing you know it. Read how it works,"
-                " then try a similar one."
-            )
+            self.tell("Ruling out the others found it, but that doesn't show you know it. Read how it works.")
         elif served.help_rung == len(HINT_LABELS):
-            self.tell(f"You've now seen how this one goes from start to finish. {coming}")
+            self.tell("You've now seen how this one goes from start to finish.")
+            self.notice(coming)
         elif served.outcome == "with-help":
-            self.tell(f"Solved, with some help along the way. {coming}")
+            # The result above already says "Solved with help"; the reply says what comes next (review N1).
+            self.notice(coming)
         elif state["alone"] >= ENOUGH_ALONE:
-            self.tell(
-                "That's two in a row on your own. The useful test now is time: the check shows whether"
-                " it stayed, so this is a good moment for something else."
-            )
+            self.tell("Two in a row on your own. Time is the next test, so try something else.")
             self.row.moves = [
                 *([{**onward, "primary": True}] if onward else []),
                 _move("One more of these", "next", primary=not onward),
@@ -744,11 +783,9 @@ class Talk:
             ]
             return
         else:
-            self.tell(
-                f"Right first time, straight after the example. {coming}"
-                if led
-                else "Right first time, with no help."
-            )
+            self.tell("Right after the example, too." if led else "Nice work.")
+            if led:
+                self.notice(coming)
         self.row.moves = [
             _move("Next one", "next", primary=True),
             *([onward] if onward else []),
@@ -808,9 +845,28 @@ class Talk:
             heard.reading if heard and heard.active_item_id == (self.row.active_item_id or "") else None
         )
         intent = reading.intent if reading else words
-        if reading and intent in ("answer", "next", "stop", "check") and intent != words:
-            # The model may misread. Only the learner's own plain words can end a problem or show its answer.
+        if words in ("switch", "back", "drop") and intent != "explain":
+            # A plain ask to go somewhere else wins over a model that reads it as "another problem".
+            intent = words
+        if reading and served is not None and intent in ("next", "stop", "check", "back") and intent != words:
+            # The model may misread, and only the learner's own plain words can end a problem. So its reading
+            # becomes a one-tap offer, not the key idea (founder's report, 2026-12-23).
+            self._offer_move(intent)
+            return
+        if reading and intent == "answer" and intent != words:
             intent = "explain"
+        if words in ("explain", "unclear") and not (reading and self._fits(reading.reply)) and any(
+            f(text)
+            for f in (
+                coach_words.greets,
+                coach_words.thanks,
+                coach_words.acknowledges,
+                coach_words.declines,
+                coach_words.thanks_but_no,
+                coach_words.about_me,
+            )
+        ):
+            intent = "chat"
         if intent == "answer" and served is not None:
             self.reveal()
         elif intent == "hint":
@@ -821,7 +877,7 @@ class Talk:
             if target != level:
                 self.set_support(target)
             elif served is not None:
-                self.tell("Here's another like it, worked out. Yours is still open below.")
+                self.tell("Here's another like it, worked out.")
                 self._example()
             if served is None:
                 self.serve()
@@ -843,8 +899,45 @@ class Talk:
             self.check(None)
         elif intent == "stop":
             self.stop()
+        elif intent == "switch":
+            self.switch(skills_first=bool(re.search(r"\b(skills?|subjects?)\b", text.casefold())))
+        elif intent == "back":
+            self.back()
+        elif intent == "drop":
+            self.tell("I can't pause or remove a skill from here. Its recall reminder in your garden can.")
+            self.row.moves = [_move("Stop here", "stop"), *self._elsewhere()][:4]
         elif intent == "explain":
             self.explain(text, reading.reply if reading else None)
+        else:
+            self.talk_back(text, reading.reply if reading else None, intent)
+
+    def _names_choice(self, reply: str) -> bool:
+        """True when a reply names any choice of the open problem. Any, not only the answer, so that what the
+        coach says never differs between the right choice and a wrong one (review B1, 2026-12-23)."""
+        served = self.active()
+        if served is None:
+            return False
+        return any(coach_words.picks_choice(reply, c.label) for c in loop._rebuild(served).choices)
+
+    def _fits(self, reply: str | None) -> bool:
+        """A model reply can be shown: short, plain, no link, naming none of the open problem's choices."""
+        return bool(reply and coach_model.presentable(reply) and not self._names_choice(reply))
+
+    def talk_back(self, text: str, reply: str | None, intent: str) -> None:
+        """Talk that is not an answer or a move: greetings, asks it can't do, anything unclear. Never help."""
+        served = self.active()
+        if self._fits(reply):
+            self.tell(reply.strip(), "model")
+        elif reply and coach_model.presentable(reply):
+            self.tell(CHOICE_LINE)
+        elif intent == "chat":
+            self.tell(self._small_talk(text, served is not None))
+        elif intent == "other":
+            self.tell("I can't do that here. I can give you another problem, switch skill or stop.")
+        elif intent == "aside":
+            self.tell(f"That's outside {_mid_sentence(self.title())}, so I'll leave it." + (
+                " Have a go at this one when you're ready." if served else " Say “next” for a problem."
+            ))
         else:
             self.tell(
                 "I didn't follow that. You can answer the problem, ask for a hint, or say “easier”,"
@@ -852,6 +945,135 @@ class Talk:
                 if served
                 else f"I didn't follow that. Say “next” for a problem, or ask about {self.title()}."
             )
+        if intent == "other":
+            self.row.moves = [
+                _move("Next one" if served is None else "Skip this one", "next"),
+                *self._elsewhere()[:2],
+                _move("Stop here", "stop"),
+            ]
+        elif served is not None:
+            self._practice_moves()
+
+    def _small_talk(self, text: str, solving: bool) -> str:
+        """What the coach says to small talk when no model is set (review M5, 2026-12-23)."""
+        back = " Have a go at this one when you're ready." if solving else " Say “next” for a problem."
+        if coach_words.about_me(text):
+            return "I'm LearningTo's practice coach. I give you problems, help when asked, and checks later."
+        if coach_words.thanks(text):
+            return "You're welcome." + back
+        if coach_words.acknowledges(text) or coach_words.declines(text) or coach_words.thanks_but_no(text):
+            return "Okay." + back
+        return f"Hi. We're on {_mid_sentence(self.title())}." + (
+            " Have a go at this one, or ask me about it." if solving else " Say “next” for a problem."
+        )
+
+    # -------------------------------------------------------------- moving elsewhere
+
+    def _previous(self, garden: dict[str, Any] | None = None) -> str | None:
+        """The concept practised most recently before this one: where "go back" goes."""
+        garden = garden or loop.garden(self.session, self.learner, self.now)
+        tried = [
+            (c["attempts"][-1]["at"], c["id"])
+            for bed in garden["beds"]
+            for c in bed["concepts"]
+            if c["attempts"] and c["id"] != self.row.concept_id
+        ]
+        return max(tried)[1] if tried else None
+
+    def _elsewhere(self, skills_first: bool = False) -> list[dict[str, Any]]:
+        """Where else to go: back to what came before, other topics in this skill, then other skills."""
+        found = find_concept(self.row.concept_id or "")
+        here = found[0].id if found else None
+        garden = loop.garden(self.session, self.learner, self.now)
+        back = self._previous(garden)
+        bed = next((b for b in garden["beds"] if b["skill"]["id"] == here), None)
+        nearby = sorted(
+            (
+                c
+                for c in (bed["concepts"] if bed else [])
+                if c["id"] not in (self.row.concept_id, back)
+                and (c["ready"] or c["attempts"])
+                and not c.get("removed")
+            ),
+            key=lambda c: (not c["suggested"], c["col"], c["row"]),
+        )
+        topics = [_move(c["title"], "go", detail=c["summary"], conceptId=c["id"]) for c in nearby[:4]]
+        skills = [
+            _move(s.title, "plant", detail=s.summary, skillId=s.id)
+            for s in SKILLS.values()
+            if s.available and s.id != here
+        ]
+        if back:
+            # "Back to" a topic already says where; its skill's chip would open the same place (review m1).
+            back_skill = find_concept(back)[0].id
+            skills = [m for m in skills if m["command"]["skillId"] != back_skill]
+        moves = [*skills, *topics] if skills_first else [*topics, *skills]
+        if back:
+            moves.insert(0, _move(f"Back to {self.title(back)}", "go", conceptId=back))
+        seen, unique = set(), []
+        for m in moves:
+            target = m["command"].get("conceptId") or m["command"].get("skillId")
+            if target not in seen:
+                seen.add(target)
+                unique.append(m)
+        return unique[:6]
+
+    def _topics_waiting(self) -> bool:
+        """This skill has other topics, but none is open yet."""
+        found = find_concept(self.row.concept_id or "")
+        return bool(found and len(found[0].concepts) > 1)
+
+    def switch(self, skills_first: bool = False) -> None:
+        places = self._elsewhere(skills_first)
+        served = self.active()
+        if not places:
+            self.tell(f"{found_skill_title(self.row.concept_id)} is the only skill I have for you right now.")
+            return
+        line = "Sure. Pick where to go." + (" This problem stays open." if served else "")
+        found = find_concept(self.row.concept_id or "")
+        here_ids = {c.id for c in found[0].concepts} if found else set()
+        if not any(m["command"].get("conceptId") in here_ids for m in places) and self._topics_waiting():
+            skill = found_skill_title(self.row.concept_id)
+            line += f" Other topics in {skill} open once you've solved this one."
+        self.tell(line)
+        # The places asked for lead, so the one wanted is in view; this problem's own moves stay after them,
+        # so hint and Skip never vanish (review M1, m3, N11, 2026-12-23). The row keeps this order.
+        if served is not None:
+            self._practice_moves()
+            here = [m for m in self.row.moves if m["group"] == "here"]
+        else:
+            here = [_move("Next one", "next")]
+        self.row.moves = [*places, *here, _move("Stop here", "stop")]
+
+    def back(self) -> None:
+        previous = self._previous()
+        if previous:
+            self.go(previous)
+            return
+        self.tell("There's nothing before this yet. Pick where to go, or carry on here.")
+        self.row.moves = [*self._elsewhere(), _move("Stop here", "stop")]
+
+    def _offer_move(self, intent: str) -> None:
+        """What the model read, as one button: the learner's tap, not the model, leaves the problem."""
+        previous = self._previous() if intent == "back" else None
+        if intent == "back" and previous is None:
+            self.back()
+            return
+        line, label, context = {
+            "next": ("Want a new problem instead?", "New problem", {}),
+            "stop": ("Want to stop here? Your progress is saved.", "Stop here", {}),
+            "check": ("Want to take the check now?", "Take the check", {}),
+            "back": (f"Want to go back to {self.title(previous)}?", f"Back to {self.title(previous)}", {}),
+        }[intent]
+        if previous:
+            context = {"conceptId": previous}
+        move = "go" if intent == "back" else intent
+        self.tell(line)
+        self._practice_moves()
+        self.row.moves = [
+            _move(label, move, primary=True, **context),
+            *(m for m in self.row.moves if m["command"]["move"] != move),
+        ][:4]
 
     def _begin(self, text: str, words: str) -> None:
         """The first thing someone says, before anything is chosen: usually a goal, in their own words."""
@@ -895,7 +1117,14 @@ class Talk:
         )
         if planted is None:
             loop.plant_skill(self.session, self.learner, skill.id, self.now)
-            self.tell(f"{skill.title} is planted in your garden.")
+            self.planted = skill.title
+            # The opening question was the empty screen's prompt, as in ChatGPT and Claude; once a skill is
+            # chosen it is not part of the conversation (review F1, 2026-12-22).
+            said = self.session.scalars(select(CoachTurn).where(CoachTurn.session_id == self.row.id)).all()
+            if said and all(t.role == "coach" and t.body.get("text") == GREETING for t in said):
+                for turn in said:
+                    self.session.delete(turn)
+                self.session.flush()
         if concept_id not in skill.by_id:
             concept_id = None
             if planted is not None:
@@ -990,17 +1219,20 @@ class Talk:
             self._need_concept()
         rung = loop._rebuild(served).help[0] if served else self.lesson().help[0]
         led = served is not None and self._led(served)
-        usable = (
-            reply
-            and coach_model.presentable(reply)
-            and not (served and coach_words.gives_away(reply, loop._rebuild(served).answer.label))
-        )
+        usable = self._fits(reply)
+        # A model answer here is help and counts as help; an off-topic question is read as "aside" and goes to
+        # talk_back instead, so it never does (review M4 and N1, 2026-12-23).
+
         if served is None or usable:
             loop._record_exposure(self.session, self.learner, self.row.concept_id, self.now)
         if usable:
             if served is not None and served.help_rung == 0:
                 self._open_rung(quiet=led)
             self.tell(reply.strip(), "model")
+        elif served is not None and reply and coach_model.presentable(reply):
+            # The model answered, but its words name a choice on screen. The same line whichever choice it
+            # named, so it never tells the right one from a wrong one (review B1, 2026-12-23).
+            self.tell(CHOICE_LINE)
         elif served is None or (served.help_rung == 0 and not led):
             lesson = coach_words.topic_words(" ".join((rung.title, *rung.steps)))
             if asked and not lesson & coach_words.topic_words(asked):

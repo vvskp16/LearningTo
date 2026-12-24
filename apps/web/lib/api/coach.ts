@@ -14,7 +14,7 @@ const turn = z.discriminatedUnion("kind", [
   }),
   z.object({
     ...base, kind: z.literal("example"), ...figure, answer: z.string(), steps: z.array(z.string()),
-    idea: z.object({ title: z.string(), steps: z.array(z.string()) }),
+    idea: z.object({ title: z.string(), steps: z.array(z.string()) }).nullable(),
   }),
   z.object({
     ...base, kind: z.literal("task"), ...figure, purpose: z.enum(["practice", "check"]), answer: z.string(),
@@ -26,6 +26,8 @@ const turn = z.discriminatedUnion("kind", [
 
 const move = z.object({
   label: z.string(), primary: z.boolean(), detail: z.string().nullish(),
+  /** "place" goes somewhere else (another topic or skill); "here" acts on this problem or sitting. */
+  group: z.enum(["here", "place"]).optional(),
   command: z.object({
     operation: z.literal("move"), move: z.string(), conceptId: z.string().optional(), skillId: z.string().optional(),
   }),

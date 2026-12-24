@@ -1,5 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// These tests check the garden home for someone who has already opened a page in this visit. A first visit with no
+// garden goes to the start question instead (components/home/FirstVisit.tsx); e2e/ux-budget.spec.ts covers that.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("learningto.entered", "1"));
+});
+
+
 // On a phone the skill tree shows a concept's details as a bottom sheet. It is a modal dialog:
 // it takes focus, keeps Tab inside, hides the page behind it, and hands focus back when it closes.
 // Each test starts a fresh learner, so nothing is planted and home opens in List view.

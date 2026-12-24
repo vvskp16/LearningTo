@@ -16,7 +16,7 @@ export function TreeSearch({
   onChoose,
   onBrowse,
   label = "Search skills",
-  placeholder = "What do you want to learn?",
+  placeholder = "Search skills and concepts",
   enterHint = "Show it",
   browseLabel = "Browse all skills",
 }: {

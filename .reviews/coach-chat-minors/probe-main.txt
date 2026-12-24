@@ -1,0 +1,13 @@
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says 'The first one is right.' -> model calls 2; learner sees [('The first one is right.', 'model')]
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says "It's the first one because it sits on a line." -> model calls 2; learner sees [("It's the first one because it sits on a line.", 'model')]
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says 'The first option looks right.' -> model calls 2; learner sees [('The first option looks right.', 'model')]
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says 'First one.' -> model calls 2; learner sees [('First one.', 'model')]
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says "It's the first one." -> model calls 2; learner sees [("It's the first one.", 'model')]
+[pick] labels ['First note', 'Second note', 'Third note', 'Fourth note'] right='First note' model says 'Go with the first.' -> model calls 2; learner sees [('Go with the first.', 'model')]
+[harmless] model says 'First, find a line you know, then count up.' -> model calls 2; learner sees ('First, find a line you know, then count up.', 'model')
+[harmless] model says 'Which note is first? Count from the left.' -> model calls 2; learner sees ('Which note is first? Count from the left.', 'model')
+[harmless] model says 'Count which line is first, then go up.' -> model calls 2; learner sees ('Count which line is first, then go up.', 'model')
+[harmless] model says 'The first step is to name the bottom line.' -> model calls 2; learner sees ('The first step is to name the bottom line.', 'model')
+[harmless] model says 'Start from the bottom line, the first.' -> model calls 2; learner sees ('Start from the bottom line, the first.', 'model')
+[harmless] model says 'Lines are counted from the bottom: the first, then the second.' -> model calls 2; learner sees ('Lines are counted from the bottom: the first, then the second.', 'model')
+2 passed, 4 deselected in 3.62s

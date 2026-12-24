@@ -1,0 +1,5 @@
+{
+  "revision": "fe8dc39",
+  "leadEvidence": "CI at f1eb6f8 (code identical to fe8dc39): API lint and 240 tests, web types, 205 unit tests, design lint and build, 106 browser tests including ux-budget A1-A8 and the slow-network test at 390 and 1440, and the screens job's break journeys ('Nothing found'). Counts per step in .reviews/ux-pass/ux-budget-after.txt. Breaker reviews: review.json (deb94c8, failed, F1-F6 major), followup.json (latest, fe8dc39): every major fixed (F1-F7, F10, F11, N1, N2, N8); open: minors and five items that wait on the founder's decision (F9, N4, N6, N9, F14), plus U2 (stress cases not all automated) and U4 (Home's Plant takes a second press).",
+  "results": []
+}
