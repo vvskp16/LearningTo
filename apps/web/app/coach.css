@@ -23,7 +23,7 @@
 .coach-help-toggle:hover, .coach-help-toggle[aria-expanded="true"] { background: var(--color-help-bg); }
 .coach-help-menu {
   position: absolute; bottom: calc(100% + 0.75rem); left: -0.75rem; z-index: 10; display: grid; gap: 0.5rem;
-  width: min(20rem, calc(100vw - 2rem)); padding: 1rem; border: 1px solid var(--color-rule); border-radius: 12px;
+  width: min(20rem, calc(100cqw - 3rem)); padding: 1rem; border: 1px solid var(--color-rule); border-radius: 12px;
   background: var(--color-surface); box-shadow: var(--shadow-pop); text-align: left;
 }
 .coach-support-levels {
@@ -101,7 +101,18 @@
 .coach-say { min-width: 0; }
 /* width 0 with flex 1: the input takes the room left, so the help menu and Send always fit on a phone. */
 .coach-say input { flex: 1; width: 0; min-width: 0; min-height: 2.75rem; font-size: 1.0625rem; background: transparent; color: var(--color-ink); outline: none; }
-.coach-say input::placeholder { color: var(--color-ink-3); }
+.coach-say input::placeholder { color: var(--color-ink-3); text-overflow: ellipsis; }
+
+/* A narrow input box (a phone, a half-screen window) puts the answer on its own line, with the help menu and Send
+   under it, as chat apps do. Side by side, the menu left the learner a few letters to type in. */
+.coach-dock { container-type: inline-size; }
+@container (max-width: 30rem) {
+  .coach-say:has(.coach-help) { flex-wrap: wrap; justify-content: space-between; }
+  .coach-say:has(.coach-help) input { order: -1; flex: 1 0 100%; width: 100%; }
+}
+
+/* The narrowest phones give the stem less room, so two short choices still sit side by side on one line each. */
+@media (max-width: 24.99rem) { .coach { --stem-gap: 1.25rem; } }
 
 @media (min-width: 640px) { .coach-starts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .world { --bar-h: 3.75rem; }
@@ -111,9 +122,21 @@
   .coach-title { grid-column: 1 / -1; }
   .coach-side { display: grid; gap: 1.25rem; position: sticky; top: 1.25rem; align-self: start; max-height: calc(100vh - 2.5rem); overflow-y: auto; }
   .coach-side-help { display: grid; gap: 0.75rem; }
+  /* With nothing to put beside the talk, the talk takes the middle of the page, not its left half. */
+  .coach:not(:has(.coach-side > *)) { grid-template-columns: minmax(0, 52rem); justify-content: center; }
+}
+/* A short window (a laptop split in two, a small phone): smaller pictures, so the question and its choices show
+   above the input together. */
+@media (max-height: 45rem) {
+  .coach-live svg.mx-auto { max-height: 7.5rem; }
+  .coach-dock { gap: 0.375rem; padding-top: 0.5rem; }
 }
 /* A short window (an open phone keyboard, high zoom) has no room for a fixed foot: let it scroll. */
-@media (max-height: 34rem) { .coach-dock { position: relative; } }
+@media (max-height: 34rem) {
+  .coach-dock { position: relative; }
+  /* The menu opens upwards: keep it under the phone bar, and let it scroll. */
+  .coach-help-menu { max-height: calc(100dvh - 11rem); overflow-y: auto; }
+}
 @media (prefers-reduced-motion: reduce) { [data-new] .coach-mark, [data-new] > *, .coach-live { animation: none; } }
 
 /* Saving a help change: the menu shows it is busy and ignores presses until the reply arrives (review F5). */

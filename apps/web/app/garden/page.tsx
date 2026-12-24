@@ -66,14 +66,14 @@ export default function GardenExplainer() {
         </header>
 
         {/* the whole lifecycle, seed to fruit */}
-        <section aria-labelledby="life-h" className="card">
+        <section aria-labelledby="life-h" className="card @container">
           <h2 id="life-h" tabIndex={-1} className="world-h2 scroll-mt-6">From seed to ripe fruit</h2>
           <p className="world-sub">Each stage is earned by one thing you did. Growth is never taken away.</p>
           {/* On phones this row scrolls sideways inside the card, so it takes focus and arrow keys like any
-              scroller; the next plant peeks in at the edge. From 768 px it is a grid: four across, then seven. */}
-          <ol tabIndex={0} aria-label="The seven growth stages" className="mt-6 flex snap-x gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-x-4 md:gap-y-8 md:overflow-visible md:pb-0 lg:grid-cols-7 lg:gap-x-3">
+              scroller; the next plant peeks in at the edge. Once the card has room it is a grid: four across, then seven when each name fits its column. */}
+          <ol tabIndex={0} aria-label="The seven growth stages" className="mt-6 flex snap-x gap-3 overflow-x-auto pb-2 @xl:grid @xl:grid-cols-4 @xl:gap-x-4 @xl:gap-y-8 @xl:overflow-visible @xl:pb-0 @6xl:grid-cols-7 @6xl:gap-x-3">
             {stages.map(({ stage, state }, i) => (
-              <li key={stage} className="w-36 shrink-0 snap-start md:w-auto">
+              <li key={stage} className="w-36 shrink-0 snap-start @xl:w-auto">
                 <Plant state={state} name="An example concept" seed="garden-example" phase={i * 0.45} size={180} className="mx-auto h-auto w-full" />
                 <p className="world-step mt-2">{i + 1}</p>
                 <h3 className="font-display text-lg font-bold leading-tight">{stageName(stage)}</h3>

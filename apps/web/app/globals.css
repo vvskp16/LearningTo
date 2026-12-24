@@ -111,7 +111,7 @@ body {
 /* Reserve the scrollbar's room on every page, so the header and page edges stay put between short and long pages. */
 html { scrollbar-gutter: stable; }
 /* One page title and one intro line for every page. */
-.page-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.6rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; color: var(--color-ink); }
+.page-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.6rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; color: var(--color-ink); text-wrap: balance; }
 .page-lede { margin-top: 0.5rem; max-width: 44rem; font-size: 1.05rem; line-height: 1.55; color: var(--color-ink-2); }
 .page-main { padding-top: var(--page-top); padding-bottom: var(--page-bottom); }
 
