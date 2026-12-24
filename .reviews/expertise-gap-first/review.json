@@ -1,0 +1,16 @@
+{
+ "reviewer":{"id":"reviewer-gap","role":"independent-reviewer"},
+ "revision":"gap-first-v1",
+ "verification":{"status":"failed","evidence":"evidence.md#independent-review"},
+ "behaviours":[
+  {"id":"B1","status":"passed","evidence":"Gap-first workflow separates discovery, possible causes, targeted probes and release evidence."},
+  {"id":"B2","status":"failed","evidence":"Three adversarial valid-looking records accepted: duplicated case input, direct discovery evidence reuse in release, completed all-unassessed diagnosis."},
+  {"id":"B3","status":"passed","evidence":"Independent grader froze 64 scored behavior opportunities, 56/64 passed, 3 repeated same-case misses, 2 mixed, no cross-case claim."},
+  {"id":"B4","status":"failed","evidence":"Structural gate needed fixes before ready handoff."}
+ ],
+ "findings":[
+  {"id":"M1","severity":"major","finding":"Same diagnostic artifact with two family labels counts as cross-scenario signal.","impact":"A single case can masquerade as independent corroboration.","reproduction":"Reuse case a artifact on case b in valid synthetic diagnostic fixture with failed equivalent behaviors.","nextAction":"Reject exact duplicate declared case artifact and test."},
+  {"id":"M2","severity":"major","finding":"Schema-2 release protocol can directly reuse diagnostic artifact or output by exact reference, or duplicate holdout refs.","impact":"Disclosed calibration evidence could count toward claimed release validation.","reproduction":"Set release holdoutRef to diagnostic case.artifact and baselineArtifact to diagnostic attempt.artifact; keep distinct protocol revision.","nextAction":"Reject exact declared reuse and duplicate holdout refs. Cannot establish semantic independence mechanically."},
+  {"id":"M3","severity":"major","finding":"Entirely unavailable/unassessed diagnostic can be completed and package a critical prerequisite.","impact":"A builder can skip actual diagnosis.","reproduction":"Set all attempts unavailable with explicit unassessed scores, collect-evidence decision, completed diagnostic plus sourced critical-prerequisite target.","nextAction":"Require at least one assessed observation for completed diagnosis; otherwise blocked."}
+ ]
+}

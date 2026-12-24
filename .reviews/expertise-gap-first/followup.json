@@ -1,0 +1,16 @@
+{
+ "reviewer":{"id":"reviewer-gap","role":"independent-reviewer"},
+ "revision":"gap-first-v2",
+ "verification":{"status":"passed","evidence":"evidence.md#independent-review"},
+ "behaviours":[
+  {"id":"B1","status":"passed","evidence":"Independent recheck confirmed gap-first workflow, unresolved hypotheses/probes, independent release protocol and schema-2 target coverage."},
+  {"id":"B2","status":"passed","evidence":"29/29 tests; exact M1–M3 repros rejected; diagnostic derives 27/no observed failure, 2 mixed, 3 recurring case-specific, no cross-family, critical L7/L8 risk reviews."},
+  {"id":"B3","status":"passed","evidence":"All five evidence artifact digests match originals; 32 criteria and 64 outcomes aligned, 56/64 pass, one borderline control miss and no flag triggers; no candidate or causal claim."},
+  {"id":"B4","status":"passed","evidence":"Prior v1 artifacts byte-identical and checker passes; architecture/index route to new diagnostic. No active expertise adoption or product changes."}
+ ],
+ "dispositions":[
+  {"id":"M1","status":"fixed","evidence":"Reviewer reran exact duplicate case artifact; Duplicate diagnostic case artifact."},
+  {"id":"M2","status":"fixed","evidence":"Reviewer reran exact disclosed task/output reuse; both rejected. New tests reject duplicate holdout references."},
+  {"id":"M3","status":"fixed","evidence":"Reviewer reran all-unavailable completed schema-2 diagnostic; needs assessed observations. All-unavailable discovery record itself remains honest."}
+ ]
+}

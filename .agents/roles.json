@@ -77,7 +77,7 @@
   },
   "expertise-builder": {
     "kind": "specialist",
-    "scope": "Discovery, gap mapping, candidate expert construction and evidence-gated maintenance",
+    "scope": "Professional competency mapping, baseline gap diagnosis, targeted knowledge acquisition, candidate construction and evidence-gated maintenance",
     "skills": [
       ".agents/skills/expertise-builder/SKILL.md"
     ],

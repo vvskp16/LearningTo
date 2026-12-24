@@ -1,6 +1,8 @@
 // Check a declared expertise record; does not authenticate sources, scores, artifacts or reviewers.
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { dirname, resolve } from "node:path";
+import { checkDiagnostic } from "./expertise-gap-check.mjs";
 
 const text = (v) => typeof v === "string" && v.trim().length > 0;
 const date = (v) => text(v) && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
@@ -8,7 +10,7 @@ const unit = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <
 const positiveInt = (v) => Number.isInteger(v) && v > 0;
 const strings = (v) => Array.isArray(v) && v.length > 0 && v.every(text);
 
-export function checkExpertise(record) {
+export function checkExpertise(record, diagnosticRecord) {
   const p = [];
   const need = (ok, message) => { if (!ok) p.push(message); };
   const required = (obj, fields, label) => fields.forEach((key) => need(text(obj?.[key]), label + " needs " + key + "."));
@@ -22,7 +24,7 @@ export function checkExpertise(record) {
     return out;
   };
 
-  need(record?.schemaVersion === 1, "Use expertise schemaVersion 1.");
+  need([1,2].includes(record?.schemaVersion), "Use expertise schemaVersion 1 (legacy) or 2 (gap-first).");
   required(record, ["domain", "revision", "author"], "Record");
   need(date(record?.reviewDate), "Record needs a valid reviewDate.");
   need(["candidate", "validated"].includes(record?.state), "state must be candidate or validated.");
@@ -54,6 +56,63 @@ export function checkExpertise(record) {
         return source?.status === "inspected" && source.pinned === true && ["permitted", "reference-only"].includes(source.reuse);
       }), id + " implemented coverage requires pinned, inspected sources with a recorded reuse basis.");
     }
+  }
+
+  // Schema 1 remains readable for historical records; new packages use schema 2.
+  // A separate diagnostic is discovery evidence, never the release evaluation.
+  if (record?.schemaVersion === 2) {
+    const d = record.diagnostic;
+    need(["completed","blocked"].includes(d?.status), "Schema 2 requires diagnostic status.");
+    required(d, ["limitations"], "diagnostic");
+    const targets = Array.isArray(d?.targets) ? d.targets : [];
+    need(Array.isArray(d?.targets), "diagnostic targets must be an array.");
+    if (d?.status === "completed") {
+      required(d, ["artifact","revision"], "diagnostic");
+      need(diagnosticRecord?.revision === d.revision, "Linked diagnostic revision must match.");
+      const checked = checkDiagnostic(diagnosticRecord);
+      need(checked.problems.length === 0, "Linked diagnostic is not structurally complete.");
+      need(checked.summary.some(row=>row.pass+row.fail>0), "Completed diagnostic needs assessed observations; otherwise record blocked.");
+      const rows = new Map(checked.summary.map(row=>[row.behaviorId,row]));
+      for (const target of targets) {
+        required(target, ["behaviorId","competencyId","rationale"], "diagnostic target");
+        need(competencies.has(target?.competencyId), "Diagnostic target must map to a competency.");
+        need(["observed-gap","critical-prerequisite"].includes(target?.basis), "Target needs observed-gap or critical-prerequisite basis.");
+        if (target?.basis === "observed-gap") {
+          need((rows.get(target.behaviorId)?.fail ?? 0) > 0 && rows.get(target.behaviorId)?.competencyId === target.competencyId, "Observed-gap target must reference an observed failure in the same competency: " + target.behaviorId);
+        }
+        if (target?.basis === "critical-prerequisite") {
+          const source = sources.get(target.sourceId);
+          const competency = competencies.get(target.competencyId);
+          need(competency?.priority === "critical" && Array.isArray(competency?.sourceIds) && competency.sourceIds.includes(target.sourceId) &&
+            source?.pinned === true && source?.status === "inspected" && ["permitted","reference-only"].includes(source?.reuse),
+            "Critical prerequisite must name a critical competency and pinned, inspected reusable source.");
+        }
+      }
+      need(new Set(targets.map(t=>t?.behaviorId)).size === targets.length, "Duplicate diagnostic target.");
+      if (record?.evaluation?.protocol) {
+        need(record.evaluation.protocol.revision !== diagnosticRecord?.protocol?.revision, "Release protocol must be distinct from diagnostic.");
+        const knownRefs = new Set([
+          ...(Array.isArray(diagnosticRecord?.protocol?.cases) ? diagnosticRecord.protocol.cases.map(c=>c?.artifact) : []),
+          ...(Array.isArray(diagnosticRecord?.run?.attempts) ? diagnosticRecord.run.attempts.map(a=>a?.artifact) : [])
+        ].filter(text));
+        const holdouts = new Set();
+        for (const c of Array.isArray(record.evaluation.protocol.cases)?record.evaluation.protocol.cases:[]) {
+          need(!holdouts.has(c?.holdoutRef), "Duplicate release holdout reference.");
+          holdouts.add(c?.holdoutRef);
+          need(!knownRefs.has(c?.holdoutRef), "Release holdout reuses disclosed diagnostic artifact.");
+        }
+        for (const pair of Array.isArray(record.evaluation?.run?.pairs)?record.evaluation.run.pairs:[]) {
+          need(!knownRefs.has(pair?.baselineArtifact) && !knownRefs.has(pair?.candidateArtifact), "Release output reuses diagnostic artifact.");
+        }
+      }
+      if (record.state === "validated") {
+        for (const target of targets) need(Array.isArray(record.evaluation?.protocol?.cases) && record.evaluation.protocol.cases.some(c=>Array.isArray(c?.behaviorIds) && c.behaviorIds.includes(target?.behaviorId) && Array.isArray(c?.competencyIds) && c.competencyIds.includes(target?.competencyId)), "Release holdout lacks diagnostic target " + target?.behaviorId);
+      }
+    } else {
+      need(!record.package && record.state !== "validated", "Do not build or validate a schema 2 package without completed diagnosis.");
+      need(targets.length === 0, "Blocked diagnosis cannot declare targets.");
+    }
+    if (record.package || record.state === "validated") need(targets.length > 0, "Package must address a diagnostic gap or critical prerequisite.");
   }
 
   const evaln = record?.evaluation;
@@ -150,7 +209,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     if (process.argv.length !== 3) throw new Error("Usage: node scripts/expertise-check.mjs RECORD.json");
     const record = JSON.parse(readFileSync(process.argv[2], "utf8"));
-    const p = checkExpertise(record);
+    const diagnostic = record?.schemaVersion === 2 && record?.diagnostic?.status === "completed" && text(record.diagnostic.artifact)
+      ? JSON.parse(readFileSync(resolve(dirname(process.argv[2]), record.diagnostic.artifact), "utf8")) : undefined;
+    const p = checkExpertise(record, diagnostic);
     if (p.length) throw new Error(p.join("\n"));
     console.log("Expertise record structurally complete (" + record.state + "); source truth and actual performance require independent review.");
   } catch (error) {

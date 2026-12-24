@@ -103,3 +103,61 @@ test("matched setup names the tested candidate revision", () => {
   r.evaluation.protocol.setup.candidate = "another-revision";
   assert.match(checkExpertise(r).join("\n"), /Matched setup must identify the candidate revision/);
 });
+
+function gapFixture() {
+  return {
+    schemaVersion:1,kind:"competency-diagnostic",domain:"synthetic",revision:"d1",author:"builder",scope:"Synthetic test only",
+    protocol:{revision:"discovery",author:"other",purpose:"discovery-only",frozenDate:"2026-12-23",frozenBeforeRuns:true,trials:2,evidence:"fixture/discovery",limitations:"synthetic",
+      setup:{model:"fixture",harness:"fixture",tools:"fixture",budget:"fixture"},cases:[{id:"d",family:"f",artifact:"fixture/task",items:[{id:"i",behaviorId:"target",competencyId:"research",kind:"target",priority:"core",criterion:"synthetic behavior"}]}]},
+    run:{protocolRevision:"discovery",reviewer:"other",date:"2026-12-23",evidence:"fixture/run",limitations:"synthetic",attempts:[1,2].map(t=>({caseId:"d",trial:t,session:"s"+t,artifact:"fixture/output-"+t,status:"observed",results:[{itemId:"i",outcome:"fail",evidence:"synthetic"}]}))},
+    decisions:[{behaviorId:"target",action:"probe",reason:"synthetic",nextProbe:"synthetic",causeStatus:"unresolved",hypotheses:[{type:"knowledge",rationale:"synthetic"},{type:"application",rationale:"synthetic"}]}]
+  };
+}
+function v2Fixture() {
+  const r=verifiedFixture();r.schemaVersion=2;
+  r.diagnostic={status:"completed",artifact:"fixture/diagnostic.json",revision:"d1",limitations:"synthetic",targets:[{behaviorId:"target",competencyId:"research",basis:"observed-gap",rationale:"synthetic"}]};
+  r.evaluation.protocol.cases[0].behaviorIds=["target"];
+  return r;
+}
+test("gap-first version requires actual linked diagnostic and release target coverage",()=>{
+  const r=v2Fixture();assert.deepEqual(checkExpertise(r,gapFixture()),[]);
+  assert.match(checkExpertise(r).join("\n"),/Linked diagnostic/);
+  r.evaluation.protocol.cases[0].behaviorIds=[];
+  assert.match(checkExpertise(r,gapFixture()).join("\n"),/Release holdout lacks diagnostic target/);
+});
+test("gap-first cannot package blocked diagnosis or claim passing behavior as gap",()=>{
+  const r=v2Fixture();r.diagnostic.status="blocked";
+  assert.match(checkExpertise(r).join("\n"),/without completed diagnosis/);
+  const p=v2Fixture(),d=gapFixture();
+  d.run.attempts.forEach(a=>a.results[0].outcome="pass");d.decisions=[];
+  assert.match(checkExpertise(p,d).join("\n"),/must reference an observed failure/);
+});
+test("gap-first critical prerequisite requires traceable critical source; release protocol distinct",()=>{
+  const r=v2Fixture();r.diagnostic.targets[0]={behaviorId:"target",basis:"critical-prerequisite",rationale:"synthetic",competencyId:r.competencies[0].id,sourceId:r.sources[0].id};
+  assert.deepEqual(checkExpertise(r,gapFixture()),[]);
+  r.diagnostic.targets[0].sourceId="not-pinned";
+  assert.match(checkExpertise(r,gapFixture()).join("\n"),/Critical prerequisite/);
+  r.evaluation.protocol.revision="discovery";
+  assert.match(checkExpertise(r,gapFixture()).join("\n"),/distinct from diagnostic/);
+});
+test("new gap-first planning record can honestly block, but package target must match observed competency",()=>{
+  const r=structuredClone(seed);r.schemaVersion=2;r.diagnostic={status:"blocked",limitations:"No independent diagnostic possible",targets:[]};
+  assert.deepEqual(checkExpertise(r),[]);
+  const q=v2Fixture();q.diagnostic.targets[0].competencyId="other";
+  assert.match(checkExpertise(q,gapFixture()).join("\n"),/same competency/);
+});
+test("gap-first rejects exact discovery input/output reuse in release and duplicate release holdout references",()=>{
+  const r=v2Fixture(),d=gapFixture();
+  r.evaluation.protocol.cases[0].holdoutRef=d.protocol.cases[0].artifact;
+  r.evaluation.run.pairs[0].baselineArtifact=d.run.attempts[0].artifact;
+  r.evaluation.protocol.cases.push({...r.evaluation.protocol.cases[0],id:"h2"});
+  const findings=checkExpertise(r,d).join("\n");
+  assert.match(findings,/reuses disclosed diagnostic artifact/);assert.match(findings,/output reuses diagnostic artifact/);assert.match(findings,/Duplicate release holdout/);
+});
+test("all unavailable cannot count as completed gap-first diagnosis even for a critical prerequisite",()=>{
+  const r=v2Fixture(),d=gapFixture();
+  d.run.attempts.forEach(a=>{a.status="unavailable";a.reason="no output";a.results[0].outcome="unassessed"});
+  d.decisions[0].action="collect-evidence";
+  r.diagnostic.targets[0]={behaviorId:"target",basis:"critical-prerequisite",rationale:"synthetic",competencyId:r.competencies[0].id,sourceId:r.sources[0].id};
+  assert.match(checkExpertise(r,d).join("\n"),/Completed diagnostic needs assessed observations/);
+});

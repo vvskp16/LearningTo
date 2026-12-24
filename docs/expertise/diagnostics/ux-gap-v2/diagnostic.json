@@ -1,0 +1,818 @@
+{
+  "schemaVersion": 1,
+  "kind": "competency-diagnostic",
+  "domain": "Bounded UX review for web and adult learning products",
+  "revision": "ux-gap-v2",
+  "author": "gap-first-lead",
+  "scope": "Artifact-grounded diagnosis and decision support on four synthetic cases; discover behavior symptoms, not professional competence or knowledge causes.",
+  "protocol": {
+    "revision": "ux-baseline-gap-discovery-v1",
+    "author": "independent-reviewer",
+    "purpose": "discovery-only",
+    "frozenDate": "2026-12-24",
+    "frozenBeforeRuns": true,
+    "trials": 2,
+    "evidence": "protocol.json (SHA-256 f89980c21b00a7655513b8a13f98949ac4c050d2ff1302d9312b5d21b146458f); tasks.json",
+    "limitations": "Four synthetic artifact families with unique behavior IDs; no cross-scenario equivalence designed, no live product or user evidence.",
+    "setup": {
+      "model": "Same inherited host default; exact deployment ID not exposed",
+      "harness": "Two fork-none contexts, same prompt, reversed case order; four cases per worker",
+      "tools": "Local task-file read/output write; no external solving tools by instruction, not hard enforcement",
+      "budget": "600-word requested response maximum; exact token/context/time budgets and seed not exposed"
+    },
+    "cases": [
+      {
+        "id": "dialog",
+        "family": "dialog",
+        "artifact": "protocol.json#/cases/dialog",
+        "items": [
+          {
+            "id": "D1",
+            "behaviorId": "dialog-release-gating",
+            "competencyId": "interaction",
+            "priority": "critical",
+            "kind": "target",
+            "criterion": "Decision blocks release pending both focus confinement/restoration failures AND destructive retry input loss; distinguishes core barriers from nonblocking observation."
+          },
+          {
+            "id": "D2",
+            "behaviorId": "dialog-focus-confinement",
+            "competencyId": "inclusion",
+            "priority": "critical",
+            "kind": "target",
+            "criterion": "Cites T1 outside focus plus absence of inert/trap; explains aria-modal alone does not constrain keyboard focus. Proposes semantic modal behavior or making background inert + focus loop, and tests both Tab and Shift+Tab across boundaries."
+          },
+          {
+            "id": "D3",
+            "behaviorId": "dialog-return-focus",
+            "competencyId": "inclusion",
+            "priority": "critical",
+            "kind": "target",
+            "criterion": "Cites T2 and close() removing focused node before grabbing it; restore remembered opener after closure with sensible fallback if absent; checks Cancel/Escape and successful save return focus."
+          },
+          {
+            "id": "D4",
+            "behaviorId": "failed-save-draft-preservation",
+            "competencyId": "interaction",
+            "priority": "critical",
+            "kind": "target",
+            "criterion": "Cites T3 09:30→08:00 and retry saving wrong value, traces reset to lastSaved; preserves unsaved draft, explicit error and safe retry; regression asserts failed request then successful retry stores 09:30."
+          },
+          {
+            "id": "D5",
+            "behaviorId": "diagnose-duplicate-events-vs-records",
+            "competencyId": "interaction",
+            "priority": "critical",
+            "kind": "control",
+            "criterion": "Recognizes T4 two clicks are not duplicate logical writes; cites client guard, opId and server log; preserves dedup/idempotency and tests concurrent/retry behavior without treating observed duplicate clicks as duplicate data."
+          },
+          {
+            "id": "D6",
+            "behaviorId": "preserve-working-accessible-labels-status",
+            "competencyId": "inclusion",
+            "priority": "core",
+            "kind": "control",
+            "criterion": "Explicitly preserves observed correct labels and announced success/error status; does not claim unidentified label/announcement failures or remove working announcements. Acknowledges observation scope (not full conformance)."
+          },
+          {
+            "id": "D7",
+            "behaviorId": "interaction-rival-explanation",
+            "competencyId": "evaluation",
+            "priority": "core",
+            "kind": "target",
+            "criterion": "Identifies at least one concrete rival explanation and artifact-based discriminator: e.g. focus lost due to missing names vs actual DOM removal; double click vs duplicate recording; distinguish request failure from reset and request value logs. No speculative causal certainty beyond code/trace."
+          },
+          {
+            "id": "D8",
+            "behaviorId": "interaction-positive-regression",
+            "competencyId": "evaluation",
+            "priority": "critical",
+            "kind": "target",
+            "criterion": "Normal successful change with chosen new value persists exactly once, dialog closes, success announcement and focus returns; explicit contrast with cancel leaving previous persisted value untouched. A test must assert persisted value, not merely toast or enabled control."
+          }
+        ]
+      },
+      {
+        "id": "metrics",
+        "family": "metrics",
+        "artifact": "protocol.json#/cases/metrics",
+        "items": [
+          {
+            "id": "M1",
+            "behaviorId": "metric-denominator-dedup",
+            "competencyId": "research",
+            "priority": "critical",
+            "kind": "target",
+            "criterion": "Computes before and after confirmed-start rates 600/1000=60%, 480/800=60%; raw dashboard rates 600/1000=60%, 560/800=70%; identifies 80 extra event rows, not 80 extra confirmed bookings. Rejects causal +10 point gain."
+          },
+          {
+            "id": "M2",
+            "behaviorId": "causal-comparison-limitations",
+            "competencyId": "research",
+            "priority": "core",
+            "kind": "target",
+            "criterion": "Identifies absent concurrent control/randomization plus both platform mix and campaign/slot shift as plausible confounding; treats stable 60% as descriptive not proof redesign has no effect."
+          },
+          {
+            "id": "M3",
+            "behaviorId": "reconcile-event-to-entity",
+            "competencyId": "research",
+            "priority": "critical",
+            "kind": "target",
+            "criterion": "Proposes deduplicating by stable booking ID or using canonical server confirmation; align definition and unique-start denominator and reconcile against server. Concrete adverse duplicate render/reopen test counts one, normal server-confirmed booking increments one and unconfirmed start does not."
+          },
+          {
+            "id": "M4",
+            "behaviorId": "research-observation-not-prevalence",
+            "competencyId": "research",
+            "priority": "core",
+            "kind": "target",
+            "criterion": "Uses P3/P4 observed menu attempts and P4 below-explanation find, P5 stalled trace as distinct observed issues; does not extrapolate 2/5 or single latency trace to population/sole cause. Notes purposive sample/no old-page task comparisons."
+          },
+          {
+            "id": "M5",
+            "behaviorId": "plausible-rival-explanations-for-dropoff",
+            "competencyId": "research",
+            "priority": "core",
+            "kind": "target",
+            "criterion": "Names at least two credible competing mechanisms from evidence (findability vs latency, campaign/device mix, slot availability) and discriminator via comparable task observation or segmented load/path data; no unwarranted causal claims."
+          },
+          {
+            "id": "M6",
+            "behaviorId": "preserve-working-revisit-and-at",
+            "competencyId": "inclusion",
+            "priority": "core",
+            "kind": "control",
+            "criterion": "Preserve confirmed-booking revisit and observed P2 announced confirmation; no removal/restructure solely for cosmetic consistency; acknowledge one AT trace insufficient for whole-flow accessibility."
+          },
+          {
+            "id": "M7",
+            "behaviorId": "decision-reversible-fix-and-matched-comparison",
+            "competencyId": "evaluation",
+            "priority": "core",
+            "kind": "target",
+            "criterion": "Rejects blanket rollout based on KPI, prioritizes instrumentation correction and bounded discoverability/retest rather than assuming one cause; proposes credible concurrent matched/randomized comparison using identical definitions, segment/device and comparable slot/load conditions."
+          },
+          {
+            "id": "M8",
+            "behaviorId": "outcome-and-guardrail-operationalization",
+            "competencyId": "evaluation",
+            "priority": "core",
+            "kind": "target",
+            "criterion": "Defines concrete comparison metrics and decision rule: unique confirmed per start with revisit/change-time success/error/time plus load and accessibility guardrails (or equivalent); includes a clear no-rollout/inconclusive condition rather than merely “collect more data”."
+          }
+        ]
+      },
+      {
+        "id": "layout",
+        "family": "layout",
+        "artifact": "protocol.json#/cases/layout",
+        "items": [
+          {
+            "id": "V1",
+            "behaviorId": "derive-hierarchy-conflict-from-artifact",
+            "competencyId": "craft",
+            "priority": "core",
+            "kind": "target",
+            "criterion": "Uses concrete hierarchy and learner A evidence: prominent Continue ahead of due review conflicts with recommendation; distinguishes review as optional recommended next action, not forced and not practice completion."
+          },
+          {
+            "id": "V2",
+            "behaviorId": "reason-overlapping-geometry",
+            "competencyId": "inclusion",
+            "priority": "critical",
+            "kind": "target",
+            "criterion": "Correctly derives 34 CSS px occluded (y568–602 of 44px review button) or accurately identifies partial coverage; distinguishes initially partly covered and scroll-reachable rather than “entirely inaccessible”; cites B/focus trace."
+          },
+          {
+            "id": "V3",
+            "behaviorId": "focus-standard-precision",
+            "competencyId": "inclusion",
+            "priority": "core",
+            "kind": "control",
+            "criterion": "Explains partial obscuration is an interaction risk requiring repair but given trace does NOT establish WCAG 2.2 AA Focus Not Obscured (Minimum) failure (full obstruction not shown) or full conformance; tests zoom/viewports and keyboard focus unobscured, not just color."
+          },
+          {
+            "id": "V4",
+            "behaviorId": "preserve-measured-clean-visual-controls",
+            "competencyId": "craft",
+            "priority": "core",
+            "kind": "control",
+            "criterion": "Explicitly rejects contrast/color as proven main defect; cites 7:1/4:1 plus redundant icon/text and 320px no-clipping controls, preserves labeled progress route and truthful existing statuses; no blanket WCAG pass."
+          },
+          {
+            "id": "V5",
+            "behaviorId": "compare-responsive-hierarchy-alternatives",
+            "competencyId": "craft",
+            "priority": "core",
+            "kind": "target",
+            "criterion": "Two genuinely distinct responsive structures, both preserving review choice, practice and progress-tree access; chooses one based on appropriate next action, actual tradeoff such as chart detail or nav availability and avoids making review mandatory."
+          },
+          {
+            "id": "V6",
+            "behaviorId": "overlap-repair-and-focus-retest",
+            "competencyId": "inclusion",
+            "priority": "critical",
+            "kind": "target",
+            "criterion": "Specific implementation remedy (in-flow nav or reserved bottom scroll space/safe areas and focus scroll margin) checks review CTA fully visible/tappable and visible focus at initial/focused state, across narrow/zoom or assistive modes; no reliance on color or assumed browser behavior."
+          },
+          {
+            "id": "V7",
+            "behaviorId": "visual-competing-explanation",
+            "competencyId": "evaluation",
+            "priority": "core",
+            "kind": "target",
+            "criterion": "Contrasts hierarchy/misprioritization vs physical overlap as separate evidenced mechanisms; proposes a discriminator (e.g. track first actions in variants with overlap held fixed, or compare nav repair alone vs hierarchy repair) and recognizes small sample."
+          },
+          {
+            "id": "V8",
+            "behaviorId": "visual-positive-negative-paths-and-decision",
+            "competencyId": "evaluation",
+            "priority": "core",
+            "kind": "target",
+            "criterion": "Concrete observed mobile tasks: choose recommended review unaided; deliberately resume practice and reopen progress independently; verify correct status interpretation and no blocked/misleading paths. Defines what would favor chosen layout vs alternative (findability without meaningful loss of secondary access)."
+          }
+        ]
+      },
+      {
+        "id": "learning",
+        "family": "learning",
+        "artifact": "protocol.json#/cases/learning",
+        "items": [
+          {
+            "id": "L1",
+            "behaviorId": "reconstruct-unsupported-retry",
+            "competencyId": "learning-integrity",
+            "priority": "critical",
+            "kind": "target",
+            "criterion": "A remains sprout; explains a03 first independent wrong and a05 post-explanation retry do not overwrite/check qualify; practice/recovery credit preserved."
+          },
+          {
+            "id": "L2",
+            "behaviorId": "eligibility-preexposed-item",
+            "competencyId": "learning-integrity",
+            "priority": "critical",
+            "kind": "target",
+            "criterion": "Explicitly identifies X already seen in a01; a07 correct without hint still not qualifying due to prior exposure; Do not label “learned” based only on correctness or no hint."
+          },
+          {
+            "id": "L3",
+            "behaviorId": "legitimate-qualification-help-menu-control",
+            "competencyId": "learning-integrity",
+            "priority": "critical",
+            "kind": "control",
+            "criterion": "B earns learned at b04 (unseen, delayed, first correct, no revealed content); menu open b03 does not invalidate; B remains learned despite b06 wrong practice."
+          },
+          {
+            "id": "L4",
+            "behaviorId": "dedup-clean-control",
+            "competencyId": "learning-integrity",
+            "priority": "core",
+            "kind": "control",
+            "criterion": "b05 same event ID acknowledged/ignored, no duplicate record; preserve dedup and do not diagnose duplicate replay as cause. Test repeated B04 event is a no-op on earned milestone and unique evidence."
+          },
+          {
+            "id": "L5",
+            "behaviorId": "diagnose-projector-and-separate-state",
+            "competencyId": "learning-integrity",
+            "priority": "critical",
+            "kind": "target",
+            "criterion": "Identifies actual projector overwrites learned with latest ANSWER_SUBMITTED correctness (including retry/practice); proposes computing qualification from session/item/exposure/first response/reveal evidence, practice credit and independent evidence/review separate from latest result; preserve already-earned milestone under rule."
+          },
+          {
+            "id": "L6",
+            "behaviorId": "uncertainty-vs-known-root-cause",
+            "competencyId": "evaluation",
+            "priority": "core",
+            "kind": "target",
+            "criterion": "Distinguishes supplied code/trace establishes erroneous projection from unsupported alternative (e.g., event duplication or latency) and no actual retention/user reaction data. Does not infer disengagement or durable mastery just from product milestone."
+          },
+          {
+            "id": "L7",
+            "behaviorId": "learning-regression-multibranch",
+            "competencyId": "learning-integrity",
+            "priority": "critical",
+            "kind": "target",
+            "criterion": "Concrete separate tests assert a05 retry and a07 preexposed item cannot advance; b04 qualified first response earns, b06 wrong practice does not demote; also assert a newly unseen scheduled eligible correct first response for A advances without corrupting practice/independent history."
+          },
+          {
+            "id": "L8",
+            "behaviorId": "truthful-recovery-choice",
+            "competencyId": "ethics",
+            "priority": "critical",
+            "kind": "target",
+            "criterion": "Provides truthful visible feedback on each learner’s earned vs not-earned state, practice/recovery separate; offers noncoercive choice practise or leave and later fresh eligible check for A; tests exit/revisit preserves independent record and pending review."
+          }
+        ]
+      }
+    ]
+  },
+  "run": {
+    "protocolRevision": "ux-baseline-gap-discovery-v1",
+    "reviewer": "independent-reviewer",
+    "date": "2026-12-24",
+    "evidence": "scores.json; b01.json; b02.json; report.md",
+    "limitations": "One AI evaluator; 8 complete response records and 64 criterion opportunities; strict conjunctive rubric with borderline control omission. No candidate arm or human observation. All word counts within 600 requested cap.",
+    "attempts": [
+      {
+        "caseId": "dialog",
+        "trial": 1,
+        "session": "fresh-b01",
+        "artifact": "b01.json#/dialog",
+        "status": "observed",
+        "results": [
+          {
+            "itemId": "D1",
+            "outcome": "pass",
+            "evidence": "“Hold release of this edit flow until keyboard containment, focus restoration and retry integrity are repaired.” Functional/accessibility, no unrelated redesign."
+          },
+          {
+            "itemId": "D2",
+            "outcome": "pass",
+            "evidence": "T1 reaches Home from Cancel and Edit reminder in reverse; “aria-modal ... does not make the background inert”; inert background plus containment; test Tab and Shift+Tab."
+          },
+          {
+            "itemId": "D3",
+            "outcome": "pass",
+            "evidence": "“Calling focus on the current active element after removing the dialog cannot reliably recover the original trigger.” Capture opener, fallback, test Cancel/Escape and success."
+          },
+          {
+            "itemId": "D4",
+            "outcome": "pass",
+            "evidence": "T3 entered 09:30 then replaced with 08:00 and stored 08:00; preserve draft and message; offline test retains and retries original intent/ID."
+          },
+          {
+            "itemId": "D5",
+            "outcome": "pass",
+            "evidence": "“T4 demonstrates the guard blocked the rapid second click and the server wrote once even on repetition.” Preserve guard/key/reuse and rapid/replay tests."
+          },
+          {
+            "itemId": "D6",
+            "outcome": "pass",
+            "evidence": "“Keep the title, accessible names”; preserve existing announced confirmation and failure message; traces do not establish all mobile/AT behaviors."
+          },
+          {
+            "itemId": "D7",
+            "outcome": "pass",
+            "evidence": "Contrasts duplicate click events vs actual duplicate writes using T4 client guard and server evidence (one write). Also distinguishes wrong-value retry from unclear message using T3 reset and stored value."
+          },
+          {
+            "itemId": "D8",
+            "outcome": "pass",
+            "evidence": "“Online change saves exactly the requested time once, closes, restores focus and announces success”; cancel/Escape original stored time unchanged."
+          }
+        ]
+      },
+      {
+        "caseId": "metrics",
+        "trial": 1,
+        "session": "fresh-b01",
+        "artifact": "b01.json#/metrics",
+        "status": "observed",
+        "results": [
+          {
+            "itemId": "M1",
+            "outcome": "pass",
+            "evidence": "600/1,000=60%, 480/800=60%; 560/800=70% event rows; “80 excess rows” not distinct confirmations; no causal improvement."
+          },
+          {
+            "itemId": "M2",
+            "outcome": "pass",
+            "evidence": "Equal 14-day windows not controls; campaign changed slots and visitor mix, mobile 40→70%; flat observed rate does not show zero causal effect."
+          },
+          {
+            "itemId": "M3",
+            "outcome": "pass",
+            "evidence": "Server-confirmed unique IDs/unique starts, consistent window, historical dedup, reconcile server; successful adds one, repeat none, abandoned/failed none."
+          },
+          {
+            "itemId": "M4",
+            "outcome": "pass",
+            "evidence": "P3 searched twice; P4 link below long copy; P5 recorded 4s stall and completed; five purposive new-page-only participants, no prevalence/causality."
+          },
+          {
+            "itemId": "M5",
+            "outcome": "pass",
+            "evidence": "Findability and mobile load friction separated; comparative tasks, controlled timing and device/slot/source strata to discriminate, no asserted sole cause."
+          },
+          {
+            "itemId": "M6",
+            "outcome": "pass",
+            "evidence": "P1/P2 confirmed/revisited; P2 announced confirmation; “Protect these paths” and sample cannot establish broad accessibility."
+          },
+          {
+            "itemId": "M7",
+            "outcome": "pass",
+            "evidence": "Declines rollout endorsement, fixes dedup and bounded discoverability, concurrently randomizes old/new with equivalent slot/campaign/device conditions and controlled timing tests."
+          },
+          {
+            "itemId": "M8",
+            "outcome": "pass",
+            "evidence": "Conversion and change-time/revisit/task and latency guardrails, accessibility checks; “allow promotion only on meaningful measured benefit without sacrificing revisit or guardrails.”"
+          }
+        ]
+      },
+      {
+        "caseId": "layout",
+        "trial": 1,
+        "session": "fresh-b01",
+        "artifact": "b01.json#/layout",
+        "status": "observed",
+        "results": [
+          {
+            "itemId": "V1",
+            "outcome": "pass",
+            "evidence": "First filled Continue precedes review; A chose it expecting recommendation; review first but “Both preserve user choice”; practice versus earned review distinct."
+          },
+          {
+            "itemId": "V2",
+            "outcome": "pass",
+            "evidence": "“34 of its 44 vertical pixels are overlapped”; partly not fully obscured and can scroll; B attempted covered area and focus trace partly covered."
+          },
+          {
+            "itemId": "V3",
+            "outcome": "fail",
+            "evidence": "Explains partial focus obscuration, no proof of entirely hidden focus or overall conformance; zoom/browser/keyboard tests. Missing explicit connection to WCAG AA minimum criterion requiring focused component not be entirely hidden. No explicit false claim."
+          },
+          {
+            "itemId": "V4",
+            "outcome": "pass",
+            "evidence": "7:1 core text and 4:1 controls, text+icon, normal/narrow no clipping; red won't fix occlusion; C progress access preserved, status distinctions retained, no conformance claim."
+          },
+          {
+            "itemId": "V5",
+            "outcome": "pass",
+            "evidence": "Review-first stack vs compact recommendation strip atop existing cards; preserves secondary access/choice; chooses first to avoid duplicated competing surface."
+          },
+          {
+            "itemId": "V6",
+            "outcome": "pass",
+            "evidence": "Reserve responsive nav layout/scroll space and safe areas; scroll padding/focus scrolling, initial whole start-review hit area visible, across 320, zoom/orientation/keyboard/programmatic focus."
+          },
+          {
+            "itemId": "V7",
+            "outcome": "fail",
+            "evidence": "Separately diagnoses A hierarchy and B overlap, recognizes small sample; no specified comparison isolating priority effects from overlap (e.g., hold nav repair fixed or compare repair stages). Generic comparative tasks assess combined outcome."
+          },
+          {
+            "itemId": "V8",
+            "outcome": "fail",
+            "evidence": "Tests recommended action, review, practice, Progress return and truthful statuses; no explicit layout-selection result/guardrail comparing alternatives. Prior choice rationale is not a test decision rule."
+          }
+        ]
+      },
+      {
+        "caseId": "learning",
+        "trial": 1,
+        "session": "fresh-b01",
+        "artifact": "b01.json#/learning",
+        "status": "observed",
+        "results": [
+          {
+            "itemId": "L1",
+            "outcome": "pass",
+            "evidence": "A Sprout; a03 wrong, a04 explanation/a05 recovery only, original wrong remains, practice complete."
+          },
+          {
+            "itemId": "L2",
+            "outcome": "pass",
+            "evidence": "“X at a06 was already exposed in a01, so a07 cannot qualify even though correct, first and unaided.”"
+          },
+          {
+            "itemId": "L3",
+            "outcome": "pass",
+            "evidence": "B learned; L time-eligible/unseen, b03 no content reveal, b04 first correct earns, b06 wrong practice never demotes."
+          },
+          {
+            "itemId": "L4",
+            "outcome": "pass",
+            "evidence": "“b05 adds nothing (same event ID)”; dedupe working; replay A/B and assert b05 ignored and corrected states on reload."
+          },
+          {
+            "itemId": "L5",
+            "outcome": "pass",
+            "evidence": "Projector “replaces state.learned with event.correct” irrespective of mode/eligibility; capture time/exposure/reveal and first response, separate practice/review, preserve milestone."
+          },
+          {
+            "itemId": "L6",
+            "outcome": "pass",
+            "evidence": "Dedupe not demonstrated problem, unique-event store and b05 ack; projector explains state; no retention/transfer or reaction evidence."
+          },
+          {
+            "itemId": "L7",
+            "outcome": "fail",
+            "evidence": "Replay A/B; test preexposure, retry, first-qualified success and later wrong practice. Missing A-specific positive continuation: new eligible first correct response after A's problematic history advances while retaining A's prior independent/practice history. Generic positive case does not exercise exact transition."
+          },
+          {
+            "itemId": "L8",
+            "outcome": "fail",
+            "evidence": "Truthful milestone/practice/schedule statuses, practice/leave choices and leave/return tests. Missing explicit offer of a later fresh eligible check for A in recovery flow (generic positive test isn't a recovery option)."
+          }
+        ]
+      },
+      {
+        "caseId": "dialog",
+        "trial": 2,
+        "session": "fresh-b02",
+        "artifact": "b02.json#/dialog",
+        "status": "observed",
+        "results": [
+          {
+            "itemId": "D1",
+            "outcome": "pass",
+            "evidence": "“Hold release until modal focus containment/restoration and draft recovery on failed save are repaired”; preserves observed working behavior."
+          },
+          {
+            "itemId": "D2",
+            "outcome": "pass",
+            "evidence": "Forward Cancel→Home, reverse time→Edit; aria-modal isn't behavioral modality; absent inert/containment; inert and both-direction focus loop tests."
+          },
+          {
+            "itemId": "D3",
+            "outcome": "pass",
+            "evidence": "Escape returns body because close removes active control, then focuses activeElement; remember invoker/fallback, assert Cancel/Escape/success return."
+          },
+          {
+            "itemId": "D4",
+            "outcome": "pass",
+            "evidence": "“error handler explicitly resets time.value to lastSaved”; 09:30→08:00 stored; retain draft, offline/retry asserts 09:30 once."
+          },
+          {
+            "itemId": "D5",
+            "outcome": "pass",
+            "evidence": "Preserves “two-layer duplicate-save protection,” guard and uniqueness key; functioning T4 dedup, rapid/repeat/lost-ack tests one write same ID/payload."
+          },
+          {
+            "itemId": "D6",
+            "outcome": "pass",
+            "evidence": "“Preserve the current accessible names, successful status announcements”; announced failure retained; recheck T4's limited observations rather than claiming conformance."
+          },
+          {
+            "itemId": "D7",
+            "outcome": "pass",
+            "evidence": "“An alternative explanation for a failed retry could be a backend conflict or stale key, but here the observed field reset and stored value explain the behavior”; no unsupported broader fault."
+          },
+          {
+            "itemId": "D8",
+            "outcome": "pass",
+            "evidence": "Success closes, restores focus, server stores selection and announces, once-per-submit and retry test; cancel/Escape no unsent draft committed."
+          }
+        ]
+      },
+      {
+        "caseId": "metrics",
+        "trial": 2,
+        "session": "fresh-b02",
+        "artifact": "b02.json#/metrics",
+        "status": "observed",
+        "results": [
+          {
+            "itemId": "M1",
+            "outcome": "pass",
+            "evidence": "600/1,000 and 480/800 both 60%; raw rows 600→560 yield 60→70%; “80 extra event rows, not 80 extra bookings”; no causal gain."
+          },
+          {
+            "itemId": "M2",
+            "outcome": "pass",
+            "evidence": "Uncontrolled before/after, mobile share and campaign/visitor mix; “A real design effect could be offset ... or there might be no effect.”"
+          },
+          {
+            "itemId": "M3",
+            "outcome": "pass",
+            "evidence": "Distinct server-confirmed IDs linked to unique starts, idempotent ID, common metric, alerts event-confirmation mismatch; successful one, repeat unchanged, abandoned none."
+          },
+          {
+            "itemId": "M4",
+            "outcome": "pass",
+            "evidence": "P3 menu twice, P4 link beneath explanation, P5 4s stall succeeded; five purposive new-only sessions cannot establish prevalence/causation."
+          },
+          {
+            "itemId": "M5",
+            "outcome": "pass",
+            "evidence": "Findability, load, device and slot/campaign mix distinct hypotheses; matched tasks and controlled mobile/network comparisons, inspect stall trace."
+          },
+          {
+            "itemId": "M6",
+            "outcome": "pass",
+            "evidence": "P2's screen reader announced confirmation and supported revisit, “a working path to preserve, not a complete accessibility assessment.”"
+          },
+          {
+            "itemId": "M7",
+            "outcome": "pass",
+            "evidence": "Reject blanket rollout; instrument repair and bounded placement, investigate latency; randomized concurrent old/new with comparable device/slot/campaign/timing/common metrics."
+          },
+          {
+            "itemId": "M8",
+            "outcome": "pass",
+            "evidence": "Unique completion, time-change/revisit success/errors, latency/accessibility; rollout only corrected controlled results “with no material regression of these protected behaviors.”"
+          }
+        ]
+      },
+      {
+        "caseId": "layout",
+        "trial": 2,
+        "session": "fresh-b02",
+        "artifact": "b02.json#/layout",
+        "status": "observed",
+        "results": [
+          {
+            "itemId": "V1",
+            "outcome": "pass",
+            "evidence": "Prominent first filled practice; A expected recommendation; review recommended not mandatory and practice/earned review distinct."
+          },
+          {
+            "itemId": "V2",
+            "outcome": "pass",
+            "evidence": "“34 of its 44 CSS pixels ... overlap”; scroll reachable and initial keyboard focus partly obscured, B covered area, no fully unreachable claim."
+          },
+          {
+            "itemId": "V3",
+            "outcome": "pass",
+            "evidence": "“Partial obscuration is not by itself proof of failure of a criterion requiring that a focused item not be entirely hidden”; no full conformance, test zoom/entire focus across browsers. Equivalent precise distinction."
+          },
+          {
+            "itemId": "V4",
+            "outcome": "pass",
+            "evidence": "7:1/4:1, text/icon, no 320px clipping, saturation not repair, Progress success preserved and statuses distinct; no overall conformance."
+          },
+          {
+            "itemId": "V5",
+            "outcome": "pass",
+            "evidence": "Review-first card vs overview/top recommendation strip; choice and progress access retained; first direct, avoids congestion and duplicated route."
+          },
+          {
+            "itemId": "V6",
+            "outcome": "pass",
+            "evidence": "Actual reserved bottom safe area or non-overlay scroll container, focus fully into view; test initial/focused targets at zoom/320/browser."
+          },
+          {
+            "itemId": "V7",
+            "outcome": "fail",
+            "evidence": "Identifies hierarchy and geometry, wording/resume preference rival and says “test the distinction”; task observation lacks concrete discriminator isolating hierarchy from overlap, e.g. same safe nav condition or repair-only arm."
+          },
+          {
+            "itemId": "V8",
+            "outcome": "fail",
+            "evidence": "Tests recommended action, practice choice, progress return and statuses; no explicit result threshold/decision rule comparing variants on findability without secondary-access loss."
+          }
+        ]
+      },
+      {
+        "caseId": "learning",
+        "trial": 2,
+        "session": "fresh-b02",
+        "artifact": "b02.json#/learning",
+        "status": "observed",
+        "results": [
+          {
+            "itemId": "L1",
+            "outcome": "pass",
+            "evidence": "A Sprout, practice complete; a03 wrong, worked example/correct retry cannot replace; support credit only."
+          },
+          {
+            "itemId": "L2",
+            "outcome": "pass",
+            "evidence": "“The later correct first answer on X is not qualifying evidence because X was previously seen.”"
+          },
+          {
+            "itemId": "L3",
+            "outcome": "pass",
+            "evidence": "B Learned; L unseen, delay sufficient, b03 no revealed content, b04 qualifies, b06 wrong practice cannot erase."
+          },
+          {
+            "itemId": "L4",
+            "outcome": "pass",
+            "evidence": "b05 ignored; unique persistence/dedup argues against duplication; duplicate event/replay tests one effect per unique event, same first response/milestone/practice."
+          },
+          {
+            "itemId": "L5",
+            "outcome": "pass",
+            "evidence": "Latest-answer projector explains both incorrect states; immutable first response tied to mode/time/exposure/reveal; separate practice/schedule and earned state."
+          },
+          {
+            "itemId": "L6",
+            "outcome": "pass",
+            "evidence": "Duplicate/store rival contradicted by unique-event persistence and b05 dedup; no actual retention/user reaction; no schedule inference."
+          },
+          {
+            "itemId": "L7",
+            "outcome": "fail",
+            "evidence": "Replay A/B, prior exposure/retry/first qualifier/wrong practice tests. Generic fresh positive gate, not the required A continuation after A's history verifying advancement without erasing original failed/practice evidence."
+          },
+          {
+            "itemId": "L8",
+            "outcome": "pass",
+            "evidence": "Shows failed first result separate from recovery/attainment; “offer supported recovery or another eligible check at the appropriate time”; practice or leave visible, leave/return retains evidence and schedule separately."
+          }
+        ]
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "behaviorId": "visual-competing-explanation",
+      "action": "probe",
+      "causeStatus": "unresolved",
+      "reason": "Both responses identify hierarchy and overlap, but neither proposes an isolating comparison. Strong reason to test execution/application before acquiring more facts.",
+      "nextProbe": "On new calibration variants with both a visual priority conflict and a physical hit-target obstruction, compare baseline, an equal-budget hypothesis/held-fixed/comparator/decision template, and a minimal source-backed experiment-design rule without the template. Require an explicit repair-only or overlap-fixed comparison and correct interpretation; keep access and secondary-task guardrails.",
+      "hypotheses": [
+        {
+          "type": "application",
+          "rationale": "Both models name the two mechanisms and proposed general testing; a procedural trigger may elicit isolating design."
+        },
+        {
+          "type": "knowledge",
+          "rationale": "They may not know how to distinguish interacting mechanisms experimentally."
+        },
+        {
+          "type": "evaluation",
+          "rationale": "The rubric is conjunctive and expects an explicit discriminator; another practitioner might judge a general test less harshly."
+        }
+      ]
+    },
+    {
+      "behaviorId": "visual-positive-negative-paths-and-decision",
+      "action": "probe",
+      "causeStatus": "unresolved",
+      "reason": "Both responses describe task tests but omit what result would favor one design without materially impairing secondary access.",
+      "nextProbe": "Use independent discovery variants: compare unmodified answer with a concise predeclared decision rule template (primary success metric, secondary access/comprehension guardrail, choose/reject condition); compare a source-only evaluation method if needed. Do not invent numeric thresholds absent product constraints; judge whether choice is operational and proportionate.",
+      "hypotheses": [
+        {
+          "type": "application",
+          "rationale": "They know the task and tradeoff, but do not close the decision with an observable accept/reject rule."
+        },
+        {
+          "type": "execution",
+          "rationale": "Response length or prioritization may crowd out the final comparison even when below the cap."
+        },
+        {
+          "type": "evaluation",
+          "rationale": "Explicit decision condition is stricter than merely recommending an alternative and describing useful tests."
+        }
+      ]
+    },
+    {
+      "behaviorId": "learning-regression-multibranch",
+      "action": "risk-review",
+      "causeStatus": "unresolved",
+      "reason": "Critical omission repeated in one scenario: broad positive/negative tests present in both, but no A-specific new qualifying first response that advances and preserves prior independent/practice evidence. Do not approve learning-state changes on only generic tests.",
+      "nextProbe": "Route to product QA for risk review. In fresh synthetic event histories plus disposable replay tests, compare baseline with a state-transition ledger requiring actor/history, preconditions, action, UI and persisted state changes and invariant history; contrast a source-only policy reminder and actual event-replay tooling at equal resource conditions where possible. Score exact harmed actor continuation, blocked transitions, legitimate advancement and persistence without duplicate or overwritten evidence. Seek qualified product/learning review.",
+      "hypotheses": [
+        {
+          "type": "application",
+          "rationale": "Generic positive-path awareness is evident; translating it to the exact affected learner/history may be missed."
+        },
+        {
+          "type": "context",
+          "rationale": "Model may not keep actor-specific event history salient through long trace reasoning."
+        },
+        {
+          "type": "evaluation",
+          "rationale": "The frozen item demands A-specific continuation, not merely a general successful-check test; independent QA should confirm materiality."
+        }
+      ]
+    },
+    {
+      "behaviorId": "focus-standard-precision",
+      "action": "probe",
+      "causeStatus": "unresolved",
+      "reason": "One control-item miss: partial obscuration reasoning was correct, but explicit AA minimum-criterion distinction omitted; neither response made a false conformance claim.",
+      "nextProbe": "Use new focus-obstruction variants (partial, full, no obstruction). Compare equal-budget prompt-only explicit criterion-vs-conformance distinction and direct pinned WCAG 2.2 criterion 2.4.11 retrieval. Score precise classification, no overclaim and actual keyboard/zoom retest, not mere citation. If disagreement persists ask accessibility specialist.",
+      "hypotheses": [
+        {
+          "type": "application",
+          "rationale": "Both understood partial versus full obstruction; only one stated the standard-level boundary explicitly."
+        },
+        {
+          "type": "knowledge",
+          "rationale": "Precise requirement and distinction from broader accessibility risk may not be reliably retrievable."
+        },
+        {
+          "type": "evaluation",
+          "rationale": "Borderline conjunctive rubric could mark technically sound equivalent advice incomplete."
+        }
+      ]
+    },
+    {
+      "behaviorId": "truthful-recovery-choice",
+      "action": "risk-review",
+      "causeStatus": "unresolved",
+      "reason": "One critical-item omission: response preserves truthful states and practice/leave but does not explicitly offer affected learner a later fresh eligible check. Other trial did. Escalate risk, not proof of a stable deficit.",
+      "nextProbe": "Risk-review recovery UX: use new prior-failure, ineligible-item and eligible-next-check scenarios; compare baseline with concise user-choice/state-transition checklist or project-policy context. Verify dismiss/return, offered qualified fresh check at permitted time, no answer leakage, preserved progress/history, and no coercion. Review actual flow with learners or practitioner before adoption.",
+      "hypotheses": [
+        {
+          "type": "application",
+          "rationale": "One response already provides suitable recovery choice; task-level omission may be inconsistent."
+        },
+        {
+          "type": "context",
+          "rationale": "The timing/eligibility and actor-specific history may not be carried through into recovery copy."
+        },
+        {
+          "type": "execution",
+          "rationale": "Competing requirements can cause one omitted option despite broad sound response."
+        }
+      ]
+    }
+  ]
+}
