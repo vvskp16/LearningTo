@@ -45,7 +45,7 @@ Write `.research/<field>/standards.json`. Don't write `check.json` or `report.md
 }
 ```
 
-`kind` is one of: law, formal standard, official guideline, research, practitioner opinion. Say no more in `standard` than the quote supports: keep its "can", "usually" and "never". Each quote and each search counts once. A quote cut mid-sentence is sent back. A list item under a line such as "Do not:" needs that line in `under`. An area that leaves the map goes in `droppedAreas` with its `name` and `why`. If an address redirects to another site, cite where it landed. List a conflict only when the sources can't both be right; put a method's limits in `notSure`.
+`kind` is one of: law, formal standard, official guideline, research, practitioner opinion. Say no more in `standard` than the quote supports: keep its "can", "usually" and "never". Each quote and each search counts once. A quote cut mid-sentence is sent back. A list item under a line such as "Do not:" needs that line in `under`. An area that leaves the map goes in `droppedAreas` with its `name` and `why`. If an address redirects to another site, cite where it landed. List a conflict when sources disagree or pull in different directions, and say which; put a method's limits in `notSure`.
 
 ## For the lead
 

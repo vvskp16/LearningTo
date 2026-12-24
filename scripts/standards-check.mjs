@@ -29,10 +29,10 @@ export const clean = (s) => String(s ?? "")
   .replace(/\u00ad/g, "").replace(/[\u00a0\u2000-\u200b\u202f]/g, " ");
 export const plain = (s) => clean(s).replace(/[*_`#>|\\]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
 /** Letters and digits only, with each one's place in the text, so punctuation, bold and line breaks can't cause a mismatch. */
-export const squash = (text) => { let key = ""; const at = []; for (let i = 0; i < text.length; i++) for (const c of text[i].normalize("NFKC").toLowerCase()) if (/[\p{L}\p{N}]/u.test(c)) { key += c; at.push(i); } return { key, at }; };
+export const squash = (text) => { let key = ""; const at = []; for (let i = 0; i < text.length; i++) for (const c of text[i].normalize("NFKC").toLowerCase()) if (/[\p{L}\p{M}\p{N}]/u.test(c)) { key += c; at.push(i); } return { key, at }; };
 /** A quote cut mid-sentence can lose its "not", so it must begin and end where a sentence, list item or line does. */
 export const startsWhole = (before, first) => {
-  const noted = before.replace(/(\\?\[\d+\\?\]\s*)+$/, ""), t = noted.replace(/[ \t*_`#>"'“”‘’»)(\[\\]+$/, "");
+  const noted = before.replace(/(\\?\[\d+\\?\]\s*)+$/, ""), t = noted.replace(/[ \t*_`#<>≤≥~±+$"'“”‘’»)(\[\\]+$/, "");
   return !t || /[!?:;|•·●○✓✔✗✘。！？।]$/.test(t) || /(^|[^\d])\.$/.test(t) || /\d\.\s+\S*$/.test(noted.slice(-8)) // after a sentence, a cell or a bullet, but not inside "4.5"
     || /(^|[\n.!?:;|,]|\band|\bor)[\s#*_-]*\(?([a-z]|[ivx]+|\d+)\)[ \t*_]*$/i.test(before) // "(7) ", "a) " as a clause number, not "(n = 5)"
     || /(^|[\n.!?|])[\s#*_-]*\d+(\.\d+)*[.)]?[ \t*_]*$/.test(before) // "7.3 " numbering
@@ -111,10 +111,10 @@ export function check(record, seen, drafts = []) {
     const whole = found.find(([a, b]) => startsWhole(text.slice(0, a), text[a]) && endsWhole(text.slice(b)));
     const [a, b] = whole ?? found[0];
     if (!whole) say(`${id}: the quote is cut mid-sentence, which can hide a "not". Quote the whole sentence. The page reads: "${text.slice(Math.max(0, a - 160), b + 160).replace(/\s+/g, " ").trim()}"`);
-    const said = numbers(clean(s.quote)), real = numbers(text.slice(a, b) + (text.slice(b).match(/^\s*%/)?.[0] ?? ""));
+    const said = numbers(clean(s.quote)), real = numbers((/^\W*[<>≤≥]/.test(clean(s.quote)) ? text.slice(0, a).match(/[<>≤≥]\s*$/)?.[0] ?? "" : "") + text.slice(a, b) + (text.slice(b).match(/^\s*%/)?.[0] ?? ""));
     if (said !== real && said !== numbers(text.slice(a, b))) say(`${id}: a number or sign differs from the page (you: ${said}; page: ${real}).`);
     const lead = negatedLeadIn(text.slice(0, a));
-    if (lead && squash(clean(s.under)).key !== squash(lead).key) say(`${id}: this list item sits under "${lead}", which reverses it. Put that line in "under" and make sure the standard says so.`);
+    if (lead && squash(clean(s.under)).key !== squash(lead).key) say(`${id}: this list item sits under "${lead}", which may reverse it. Put that line in "under" and make sure the standard says so.`);
     const kind = id.startsWith("area "), twin = usedQuotes.find((u) => u.kind === kind && (u.quote === quote || (u.key === key && (u.quote.includes(quote) || quote.includes(u.quote)))));
     if (twin) say(`${id}: reuses the quote from ${twin.id}. Each needs its own evidence.`);
     usedQuotes.push({ kind, key, quote, id });
@@ -181,7 +181,7 @@ export function report(record, result) {
 ## At a glance
 
 - **Verdict (written by the checker, not the researcher): ${result.verdict}.** ${result.problems.length ? `${result.problems.length} problem(s), listed below.` : "Every quote is on a page the researcher opened. The script can't tell whether a standard reads its quote fairly, whether its kind is right, or whether an area is missing: a separate reviewer judges those."}
-- ${areas.length} areas mapped, ${areas.length - gaps.length} covered, ${gaps.length} gap(s), ${standards.length} standards.
+- ${areas.length} areas mapped, ${areas.length - gaps.length} covered, ${gaps.length} gap(s), ${rowsOf(record?.droppedAreas).length} taken off the map, ${standards.length} standards.
 - Question: ${cell(record?.question)}
 
 ${result.problems.length ? `## Problems left\n\n${rows(result.problems)}\n\n` : ""}${areas.map((a) => `## ${cell(a.name)}\n\n${a.status === "gap" ? `**Gap.** ${cell(a.why)}` : `${pubs(a) < 2 ? "**One publisher only: treat as weaker.**\n\n" : ""}| ID | Standard | Kind | Where it does not apply | Source |\n| --- | --- | --- | --- | --- |\n${standards.filter((s) => s.area === a.id).map((s) => `| ${s.id} | ${cell(s.standard)} | ${s.kind} | ${cell(s.limits)} | [${publisher(s.url)}](${s.url}) |`).join("\n")}`}`).join("\n\n")}

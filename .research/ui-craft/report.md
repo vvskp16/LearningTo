@@ -3,7 +3,7 @@
 ## At a glance
 
 - **Verdict (written by the checker, not the researcher): quotes verified, meaning not reviewed.** Every quote is on a page the researcher opened. The script can't tell whether a standard reads its quote fairly, whether its kind is right, or whether an area is missing: a separate reviewer judges those.
-- 12 areas mapped, 12 covered, 0 gap(s), 35 standards.
+- 12 areas mapped, 12 covered, 0 gap(s), 0 taken off the map, 35 standards.
 - Question: What separates excellent interface craft from merely usable, as set out by sources that define, teach, judge or research it?
 
 ## What excellence means and how it is judged

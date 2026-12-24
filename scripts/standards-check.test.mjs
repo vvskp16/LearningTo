@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { check, endsWhole, LIMITS, negatedLeadIn, PASSED, readTranscript, startsWhole, verify } from "./standards-check.mjs";
+import { check, endsWhole, LIMITS, negatedLeadIn, PASSED, readTranscript, report, startsWhole, verify } from "./standards-check.mjs";
 
 const LETTERS = "abcdefghijkl".split("");
 const quote = (i) => `Practitioners must test ${LETTERS[i]} part with people who will use it`;
@@ -123,7 +123,7 @@ test("a list item keeps the line that reverses it", () => {
   assert.equal(negatedLeadIn("Not this.\n\nYou can:\n\n- "), null);
   const page = `${PAGE}\n\nDo not:\n\n- use colour alone to convey any meaning\n`, events = [...base(), scrape("https://b.org/x", page)];
   const item = (r) => Object.assign(r.standards[0], { url: "https://b.org/x", quote: "use colour alone to convey any meaning" });
-  only(problems(item, events), /reverses it/);
+  only(problems(item, events), /may reverse it/);
   assert.deepEqual(problems((r) => { item(r).under = "Do not:"; }, events), []);
 });
 test("a changed number or sign fails", () => {
@@ -136,4 +136,15 @@ test("deleting a hard area from the map is noticed", () => {
   const draft = { content: JSON.stringify({ areas: [...good().areas, { name: "Hard area" }] }) }, seen = readTranscript(jsonl(...base()));
   only(check(good(), seen, [draft]).problems, /"Hard area" was on your map/);
   assert.deepEqual(check({ ...good(), droppedAreas: [{ name: "Hard area", why: "Merged into Area 1" }] }, seen, [draft]).problems, []);
+});
+
+test("a quote can open with a sign, and Hindi can be quoted", () => {
+  const hindi = "उपयोगकर्ता को हमेशा स्पष्ट प्रतिक्रिया दें।", events = [...base(), scrape("https://b.org/x", `${PAGE}\n\n≥ 44 px is the minimum size for touch targets.\n\n${hindi}\n`)];
+  const say = (q) => problems((r) => Object.assign(r.standards[0], { url: "https://b.org/x", quote: q }), events);
+  assert.deepEqual(say("≥ 44 px is the minimum size for touch targets."), []);
+  only(say("≤ 44 px is the minimum size for touch targets."), /number or sign/);
+  assert.deepEqual(say(hindi), []);
+});
+test("the report's summary says how many areas were taken off the map", () => {
+  assert.match(report({ ...good(), droppedAreas: [{ name: "Hard area", why: "ran out of time" }] }, { verdict: PASSED, problems: [], passages: {} }).split("## ")[1], /1 taken off the map/);
 });

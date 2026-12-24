@@ -1,0 +1,101 @@
+{
+  "reviewer": {
+    "id": "gate-attacker",
+    "role": "independent-reviewer"
+  },
+  "revision": "uncommitted draft before 3f1fe5d",
+  "verification": {
+    "status": "failed",
+    "evidence": "Ran probes against the checker and rechecked the real UX log. Trivial work and a crash both let the agent finish. A second reviewer read all 108 UX standards against their passages: 87 fine, 14 to fix, 7 doubts."
+  },
+  "findings": [
+    {
+      "id": "B1",
+      "severity": "blocker",
+      "problem": "One quote and one search reused for everything passes, with 7 of 8 areas as gaps",
+      "impact": "The agent can finish without doing the research",
+      "evidence": "A cookie-banner quote passed every rule",
+      "nextAction": "Count each quote and search once; cap gaps"
+    },
+    {
+      "id": "B2",
+      "severity": "blocker",
+      "problem": "A crash lets the agent finish",
+      "impact": "The gate fails open",
+      "evidence": "A null entry, a null record or bad stdin exits 1",
+      "nextAction": "Catch errors, write 'not finished' and exit 2"
+    },
+    {
+      "id": "M1",
+      "severity": "major",
+      "problem": "An old pass survives an unreadable record",
+      "impact": "A stale verdict looks current",
+      "evidence": "Broken JSON leaves check.json unchanged",
+      "nextAction": "Always rewrite the verdict"
+    },
+    {
+      "id": "M2",
+      "severity": "major",
+      "problem": "The verdict implies the meaning was checked",
+      "impact": "Quotes can support nothing and still pass",
+      "evidence": "Quotes moved between standards still pass",
+      "nextAction": "Rename the verdict; require a separate reviewer"
+    },
+    {
+      "id": "M3",
+      "severity": "major",
+      "problem": "Honest quotes are rejected",
+      "impact": "Real work is sent back",
+      "evidence": "Bold, entities, link brackets, clause numbers and DOI redirects",
+      "nextAction": "Compare letters and digits; cite the landing address"
+    },
+    {
+      "id": "M4",
+      "severity": "major",
+      "problem": "Maintenance and terms pages count as opened",
+      "impact": "Failed sources are hidden",
+      "evidence": "aodr.org and ISO pages with status 200",
+      "nextAction": "Detect wall pages"
+    },
+    {
+      "id": "M5",
+      "severity": "major",
+      "problem": "Only the last record written is checked",
+      "impact": "Earlier records escape",
+      "evidence": "Two records in one run",
+      "nextAction": "Check every record"
+    },
+    {
+      "id": "M6",
+      "severity": "major",
+      "problem": "The gate was never seen working with the real agent",
+      "impact": "The main claim was untested",
+      "evidence": "The UX run was checked by hand",
+      "nextAction": "Run the named agent through the hook"
+    },
+    {
+      "id": "M7",
+      "severity": "major",
+      "problem": "Deleting hard areas passes the gate",
+      "impact": "The easiest answer to a send-back is to shrink the map",
+      "evidence": "A 28-area map cut to 8 passes",
+      "nextAction": "Compare with earlier drafts; require droppedAreas"
+    },
+    {
+      "id": "M8",
+      "severity": "major",
+      "problem": "A list item can lose its 'Do not'",
+      "impact": "The meaning can be reversed",
+      "evidence": "An item under 'Do not:' passes as a whole quote",
+      "nextAction": "Require the lead-in in 'under'"
+    },
+    {
+      "id": "R1",
+      "severity": "major",
+      "problem": "14 UX standards misread or overstate their quotes, one reversed (S62)",
+      "impact": "The record would teach wrong rules",
+      "evidence": "Read against check.json passages",
+      "nextAction": "Apply the reviewer's wording"
+    }
+  ]
+}

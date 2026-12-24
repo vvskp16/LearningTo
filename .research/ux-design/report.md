@@ -3,7 +3,7 @@
 ## At a glance
 
 - **Verdict (written by the checker, not the researcher): quotes verified, meaning not reviewed.** Every quote is on a page the researcher opened. The script can't tell whether a standard reads its quote fairly, whether its kind is right, or whether an area is missing: a separate reviewer judges those.
-- 28 areas mapped, 28 covered, 0 gap(s), 108 standards.
+- 28 areas mapped, 28 covered, 0 gap(s), 3 taken off the map, 108 standards.
 - Question: What must a competent UX design practitioner know and be able to do, as set out by the bodies that define the field?
 
 ## Human-centred design process and core concepts

@@ -1,0 +1,68 @@
+{
+  "reviewer": {
+    "id": "gate-attacker",
+    "role": "independent-reviewer"
+  },
+  "revision": "3f1fe5d",
+  "verification": {
+    "status": "passed",
+    "evidence": "Ready at 3f1fe5d: 24 of 24 checker tests pass, both records recheck with 0 problems, 0 of 8,116 sampled sentences are wrongly rejected. The four minor fixes made after 3f1fe5d (signs, Hindi, dropped-area count, wording) have their own tests or are wording only, and were not reviewed again."
+  },
+  "dispositions": [
+    {
+      "id": "B1",
+      "status": "fixed",
+      "evidence": "Reused quotes, nested quotes, reused searches and mostly-gap maps are sent back. Distinct but irrelevant sentences still pass, as the verdict says."
+    },
+    {
+      "id": "B2",
+      "status": "fixed",
+      "evidence": "Null entries, null record, broken JSON and bad stdin all exit 2."
+    },
+    {
+      "id": "M1",
+      "status": "fixed",
+      "evidence": "An unreadable record overwrites the old pass."
+    },
+    {
+      "id": "M2",
+      "status": "fixed",
+      "evidence": "Verdict, report, skill and docs all say a reviewer judges meaning."
+    },
+    {
+      "id": "M3",
+      "status": "fixed",
+      "evidence": "0 of 8,116 sampled sentences rejected; DOI landing addresses can be cited."
+    },
+    {
+      "id": "M4",
+      "status": "fixed",
+      "evidence": "All six wall phrases fail, including the ISO terms wording."
+    },
+    {
+      "id": "M5",
+      "status": "fixed",
+      "evidence": "Both records are checked; exit 2."
+    },
+    {
+      "id": "M6",
+      "status": "fixed",
+      "evidence": "The reviewer saw the live hook send the named agent back once. The reviewer did not see the pass. The lead read a passing check.json before any manual check of that record, and the agent's send-back counter, which is removed only on a pass or after four send-backs, was gone after one."
+    },
+    {
+      "id": "M7",
+      "status": "fixed",
+      "evidence": "Silently deleting 20 areas exits 2 and names all 20."
+    },
+    {
+      "id": "M8",
+      "status": "fixed",
+      "evidence": "The item is sent back until 'under' repeats the line. 'Don't' headings and table columns still pass (Minor)."
+    },
+    {
+      "id": "R1",
+      "status": "fixed",
+      "evidence": "The reviewer reread the corrected standards; they read fairly against their passages. The craft record's corrections were reread too."
+    }
+  ]
+}
