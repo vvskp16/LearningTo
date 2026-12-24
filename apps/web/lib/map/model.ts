@@ -88,24 +88,62 @@ export interface Box {
   h: number;
 }
 
+type Pt = [number, number];
+const at = (p: Pt[], t: number): Pt => {
+  const u = 1 - t;
+  return [0, 1].map((i) => u * u * u * p[0][i] + 3 * u * u * t * p[1][i] + 3 * u * t * t * p[2][i] + t * t * t * p[3][i]) as Pt;
+};
+/** A cubic cut in two at its middle, so a leaf can sit on the joint (the path's one mid vertex). */
+function halves(p: Pt[]): string {
+  const mid = (a: Pt, b: Pt): Pt => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const [a, b, c, d] = p;
+  const ab = mid(a, b), bc = mid(b, c), cd = mid(c, d), abc = mid(ab, bc), bcd = mid(bc, cd), m = mid(abc, bcd);
+  const f = (q: Pt) => `${+q[0].toFixed(1)},${+q[1].toFixed(1)}`;
+  return `M${f(a)} C${f(ab)} ${f(abc)} ${f(m)} C${f(bcd)} ${f(cd)} ${f(d)}`;
+}
+const inside = (q: Pt, b: Box) => q[0] > b.x + 2 && q[0] < b.x + b.w - 2 && q[1] > b.y + 2 && q[1] < b.y + b.h - 2;
+
 /**
- * The vine from the plant something builds on to the plant that builds on it. Side by side in one bed it arches
- * over the row; between rows it runs from the base of one to the top of the other in a soft S.
+ * The vine from the plant something builds on to the plant that builds on it, as two halves with a leaf at the
+ * joint. Between rows it runs from below one plant's name to the top of the other in a soft S; side by side it
+ * arches low over the row. `shift` moves its two ends sideways, so several vines at one plant don't meet at a
+ * point (review R7). If the S would pass through another plant (`others`), the vine goes round instead: down into
+ * the gap under its row, out to the bed's margin, and back in along the gap above the plant it reaches, where no
+ * plant or name stands (review R1, 2026-12-24).
  */
-export function vine(from: Box, to: Box): string {
-  const fx = from.x + from.w / 2;
-  const tx = to.x + to.w / 2;
+export function vine(from: Box, to: Box, shift: { from?: number; to?: number } = {}, others: Box[] = [], margin?: number): string {
+  const fx = from.x + from.w / 2 + (shift.from ?? 0);
+  const tx = to.x + to.w / 2 + (shift.to ?? 0);
   const sameRow = Math.abs(from.y - to.y) < Math.min(from.h, to.h) / 2;
   if (sameRow) {
     const top = Math.min(from.y, to.y) + 2;
     const lift = 8 + Math.min(10, Math.abs(tx - fx) * 0.08);
-    return `M${fx},${top} C${fx},${top - lift} ${tx},${top - lift} ${tx},${top}`;
+    const arch: Pt[] = [[fx, top], [fx, top - lift], [tx, top - lift], [tx, top]];
+    if (!others.some((o) => [0.25, 0.5, 0.75].some((t) => inside(at(arch, t), o)))) return halves(arch);
+  } else {
+    const down = to.y > from.y;
+    const fy = down ? from.y + from.h : from.y;
+    const ty = down ? to.y : to.y + to.h;
+    const mid = (fy + ty) / 2;
+    const s: Pt[] = [[fx, fy], [fx, mid], [tx, mid], [tx, ty]];
+    const clear = !others.some((o) => Array.from({ length: 19 }, (_, i) => at(s, (i + 1) / 20)).some((q) => inside(q, o)));
+    if (clear || margin === undefined) return halves(s);
   }
-  const down = to.y > from.y;
-  const fy = down ? from.y + from.h : from.y;
-  const ty = down ? to.y : to.y + to.h;
-  const mid = (fy + ty) / 2;
-  return `M${fx},${fy} C${fx},${mid} ${tx},${mid} ${tx},${ty}`;
+  // Round the plants: the gap under the starting row, the bed's margin, the gap over the ending plant.
+  const x = margin ?? Math.max(from.x + from.w, to.x + to.w) + 12;
+  const gy = from.y + from.h + 11;
+  const ty = to.y - 11;
+  const r = 8;
+  return [
+    `M${fx},${from.y + from.h}`,
+    `Q${fx},${gy} ${fx + r},${gy}`,
+    `L${x - r},${gy}`,
+    `Q${x},${gy} ${x},${gy + (ty > gy ? r : -r)}`,
+    `L${x},${ty + (ty > gy ? -r : r)}`,
+    `Q${x},${ty} ${x - r},${ty}`,
+    `L${tx + r},${ty}`,
+    `Q${tx},${ty} ${tx},${to.y}`,
+  ].join(" ");
 }
 
 /**
@@ -165,12 +203,13 @@ export function bedLinks(links: MapLink[], where: Map<string, string>) {
  * plant: out from one bed's edge, down (or up) the gutter, and into the other's. `lane` 0 is nearest the beds.
  */
 export function gutterVine(from: Box, to: Box, lane: number): string {
-  const x = from.x - 7 - lane * 6;
+  const x = from.x - 8 - lane * 5;
   const fy = from.y + 20;
   const ty = to.y + 20;
-  const r = Math.min(10, Math.abs(ty - fy) / 2);
+  const my = (fy + ty) / 2;
+  const bend = Math.min(18, Math.abs(ty - fy) / 3);
   const dir = ty > fy ? 1 : -1;
-  return `M${from.x},${fy} C${x + r},${fy} ${x},${fy} ${x},${fy + dir * r} L${x},${ty - dir * r} C${x},${ty} ${x + r},${ty} ${to.x - 1},${ty}`;
+  return `M${from.x},${fy} C${x},${fy} ${x},${fy + dir * bend} ${x},${my} C${x},${ty - dir * bend} ${x},${ty} ${to.x - 1},${ty}`;
 }
 
 /** Feedback after checking one block's links: per concept, what matched, what is wrong and what is missing. */

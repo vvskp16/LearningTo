@@ -267,13 +267,25 @@ function GardenMap({
     ...(wrong ?? []).map((l) => ({ l, tone: "wrong" as Tone })),
   ];
   const rank: Record<Tone, number> = { plain: 0, gap: 1, wrong: 2 };
-  const between = bedLinks(tagged.map((t) => t.l), where).map((pair) => {
-    const tones = pair.links.map((l) => tagged.find((t) => linkKey(t.l) === linkKey(l))!.tone);
-    const tone = tones.reduce((a, b) => (rank[b] > rank[a] ? b : a), "plain" as Tone);
-    const span = Math.abs((order.get(pair.to) ?? 0) - (order.get(pair.from) ?? 0));
-    return { ...pair, tone, lane: Math.min(2, span - 1) };
-  });
+  // One vine per pair of beds and per kind of link, so a matched link between two beds still shows when
+  // another between them is missing (review n6). Longer spans and amber kinds sit further out.
+  const between = (["plain", "gap", "wrong"] as Tone[]).flatMap((tone) =>
+    bedLinks(tagged.filter((t) => t.tone === tone).map((t) => t.l), where).map((pair) => {
+      const span = Math.abs((order.get(pair.to) ?? 0) - (order.get(pair.from) ?? 0));
+      return { ...pair, tone, lane: Math.min(3, (span - 1) * 2 + (rank[tone] > 0 ? 1 : 0)) };
+    }),
+  );
   const touches = (l: MapLink) => !focus || l.from === focus || l.to === focus;
+  // Several vines at one plant leave and arrive side by side, ordered by where their other end is (review R7).
+  const shown = layers.flatMap((x) => x.links);
+  const spread = (l: MapLink, end: "from" | "to") => {
+    const other = end === "from" ? "to" : "from";
+    const here = shown
+      .filter((m) => m[end] === l[end])
+      .sort((m, n) => (boxes.get(m[other])?.x ?? 0) - (boxes.get(n[other])?.x ?? 0));
+    const i = here.findIndex((m) => linkKey(m) === linkKey(l));
+    return here.length > 1 ? (i - (here.length - 1) / 2) * 8 : 0;
+  };
   const openKey = [...openBlocks].sort().join(",");
 
   // Measure each plant and bed after layout, and again whenever the map's size changes.
@@ -323,6 +335,17 @@ function GardenMap({
             <marker id={`${id}-tip-gap`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M1,1 L9,5 L1,9" fill="none" stroke="var(--color-attn)" strokeWidth="1.6" />
             </marker>
+            {(["plain", "gap", "wrong"] as Tone[]).map((tone) => (
+              <marker key={tone} id={`${id}-leaf-${tone}`} viewBox="0 0 12 8" refX="1" refY="7" markerWidth="11" markerHeight="7" orient="auto">
+                <path
+                  d="M1,7 Q4,0 11,1 Q8,7 1,7 Z"
+                  fill={tone === "plain" ? "var(--color-grow)" : "none"}
+                  stroke={tone === "plain" ? "none" : "var(--color-attn)"}
+                  strokeWidth="1"
+                  opacity="0.9"
+                />
+              </marker>
+            ))}
             <marker id={`${id}-tip-wrong`} viewBox="0 0 12 12" refX="6" refY="6" markerWidth="9" markerHeight="9" orient="0">
               <circle cx="6" cy="6" r="5.2" fill="var(--color-surface)" stroke="var(--color-attn)" strokeWidth="1.4" />
               <path d="M3.8,3.8 L8.2,8.2 M8.2,3.8 L3.8,8.2" stroke="var(--color-attn)" strokeWidth="1.5" strokeLinecap="round" />
@@ -338,6 +361,7 @@ function GardenMap({
                 d={gutterVine(a, b, pair.lane)}
                 tone={pair.tone}
                 tip={`${id}-tip-${pair.tone}`}
+                leaf={`${id}-leaf-${pair.tone}`}
                 faded={!pair.links.some(touches)}
               />
             );
@@ -346,15 +370,20 @@ function GardenMap({
             drawn.map((l) => {
               const a = boxes.get(l.from);
               const b = boxes.get(l.to);
+              const bed = boxes.get(`bed:${where.get(l.to)}`);
               if (!a || !b) return null;
-              return <VinePath key={`${tone}${linkKey(l)}`} d={vine(a, b)} tone={tone} tip={`${id}-tip-${tone}`} faded={!touches(l)} />;
+              const others = (list.find((x) => x.id === where.get(l.to))?.concepts ?? [])
+                .filter((c) => c !== l.from && c !== l.to)
+                .flatMap((c) => (boxes.has(c) ? [boxes.get(c)!] : []));
+              const d = vine(a, b, { from: spread(l, "from"), to: spread(l, "to") }, others, bed ? bed.x + bed.w - 9 : undefined);
+              return <VinePath key={`${tone}${linkKey(l)}`} d={d} tone={tone} tip={`${id}-tip-${tone}`} leaf={`${id}-leaf-${tone}`} faded={!touches(l)} />;
             }),
           )}
         </svg>
       </div>
       <p aria-live="polite" className="mt-2 min-h-5 text-sm text-ink-2">
         {focus
-          ? focusWords(focus, links, gap ?? [], wrong ?? [], titleOf, mineMap)
+          ? focusWords(focus, links, gap ?? [], wrong ?? [], titleOf, mineMap, layout)
           : openBlocks.size > 0
             ? "Tap a plant to see its links."
             : null}
@@ -441,7 +470,7 @@ function Bed({
       {open && (
         <div className="space-y-6 px-1 pb-3 pt-4">
           {bedRows(ids, layout).map((row) => (
-            <ul key={row.join()} className="flex flex-wrap justify-center gap-x-2 gap-y-6">
+            <ul key={row.join()} className="flex flex-wrap justify-center gap-x-3 gap-y-6 sm:gap-x-8">
               {row.map((c) => (
                 <li key={c} className="w-[4.5rem]">
                   <button
@@ -450,14 +479,13 @@ function Bed({
                     aria-pressed={focus === c}
                     onClick={() => onPick(c)}
                     className={`relative z-20 flex w-full flex-col items-center gap-1 rounded-lg px-0.5 pb-1.5 pt-1 text-center text-caption leading-tight ${
-                      focus === c ? "bg-surface ring-2 ring-ink ring-offset-2 ring-offset-transparent" : "hover:bg-surface"
+                      focus === c ? "ring-2 ring-ink" : "hover:bg-surface/60"
                     } ${bare(c) ? "text-ink-2" : "text-ink"}`}
                   >
-                    <span
-                      className={`map-sway relative inline-flex ${bare(c) ? "map-bare" : ""}`}
-                      style={{ animationDelay: `${-ids.indexOf(c) * 1.3}s` }}
-                    >
-                      <PlantFace concept={byId.get(c)} now={now} mineMap={mineMap} size={48} />
+                    <span className={`map-soil relative inline-flex ${bare(c) ? "map-bare" : ""}`}>
+                      <span className="map-sway relative inline-flex" style={{ animationDelay: `${-ids.indexOf(c) * 1.3}s` }}>
+                        <PlantFace concept={byId.get(c)} now={now} mineMap={mineMap} size={48} />
+                      </span>
                     </span>
                     <span>{byId.get(c)?.title ?? c}</span>
                     {bare(c) && <span className="sr-only">, not started yet</span>}
@@ -480,19 +508,29 @@ function focusWords(
   wrong: MapLink[],
   titleOf: (id: string) => string,
   mineMap: boolean,
+  skill: MapLink[],
 ): string {
   const names = (ls: MapLink[], end: "from" | "to") => ls.map((l) => titleOf(l[end])).join(", ");
   const on = links.filter((l) => l.to === focus);
   const into = links.filter((l) => l.from === focus);
   const parts = [
-    on.length ? `${titleOf(focus)} builds on ${names(on, "from")}.` : mineMap ? `You haven’t linked what ${titleOf(focus)} builds on.` : `${titleOf(focus)} is a starting point.`,
+    on.length
+      ? `${titleOf(focus)} builds on ${names(on, "from")}.`
+      : !skill.some((l) => l.to === focus)
+        ? `${titleOf(focus)} is a starting point.`
+        : wrong.some((l) => l.to === focus)
+          ? ""
+          : `You haven’t linked what ${titleOf(focus)} builds on.`,
     into.length ? `${names(into, "to")} ${into.length === 1 ? "builds" : "build"} on it.` : "",
   ];
   const notYet = gap.filter((l) => l.to === focus || l.from === focus).length;
   const yours = wrong.filter((l) => l.to === focus || l.from === focus);
   if (mineMap && yours.length) {
-    const said = yours.map((l) => `${titleOf(l.to)} on ${titleOf(l.from)}`).join(", ");
-    parts.push(`You linked ${said}, which the skill’s map doesn’t have.`);
+    const said = [...yours]
+      .sort((a, b) => Number(b.to === focus) - Number(a.to === focus))
+      .map((l) => `${titleOf(l.to)} builds on ${titleOf(l.from)}`)
+      .join("; ");
+    parts.push(`You said ${said}; the skill’s map doesn’t have ${yours.length === 1 ? "that link" : "those links"}.`);
   }
   if (mineMap && notYet) parts.push(`${notYet} ${notYet === 1 ? "link" : "links"} still to build.`);
   return parts.filter(Boolean).join(" ");
@@ -527,10 +565,12 @@ function Line({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   );
 }
 
-function VinePath({ d, tone, tip, faded }: { d: string; tone: Tone; tip: string; faded: boolean }) {
+function VinePath({ d, tone, tip, leaf, faded }: { d: string; tone: Tone; tip: string; leaf: string; faded: boolean }) {
   return (
     <path
       d={d}
+      // A leaf on the vine's middle joint; a vine that goes round plants has corners instead, and no leaf.
+      markerMid={d.includes("L") ? undefined : `url(#${leaf})`}
       className="map-vine"
       fill="none"
       stroke={tone === "plain" ? "var(--stem)" : "var(--color-attn)"}

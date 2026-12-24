@@ -35,18 +35,10 @@ test("the map opens from the gauge, layers open on click, and built links are ch
   await expect(page.getByRole("figure", { name: "Your map" }).getByText("Treble clef notes builds on Lines and spaces")).toBeAttached();
 });
 
-// Review R1, R4, R5 (2026-12-24): no vine runs through a name or a plant, keyboard focus follows the builder,
-// and links toggled but not checked survive closing the builder.
-for (const width of [390, 1440]) {
-  test(`at ${width}px no vine crosses a word or a plant, with every bed open`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/skills/read-sheet-music");
-    const section = page.getByRole("region", { name: "Your progress" });
-    await section.getByRole("button", { name: "Compare maps" }).click();
-    const skillMap = section.getByRole("figure", { name: "The skill’s map" });
-    for (const bed of ["The staff", "Sharps and keys", "Rhythm"]) await skillMap.getByRole("button", { name: new RegExp(`^${bed}`) }).click();
-    await page.waitForTimeout(300);
-    const hits = await page.evaluate(() => {
+
+/** Names and plants that a drawn vine passes through, in either map. */
+async function crossings(page: import("@playwright/test").Page) {
+  return page.evaluate(() => {
       const found: string[] = [];
       for (const fig of document.querySelectorAll("figure")) {
         const words = [...fig.querySelectorAll<HTMLElement>("[data-bed] > button span.block, [data-plant] > span:not(.sr-only)")].map((el) => ({
@@ -69,7 +61,21 @@ for (const width of [390, 1440]) {
         }
       }
       return found;
-    });
+  });
+}
+
+// Review R1, R4, R5 (2026-12-24): no vine runs through a name or a plant, keyboard focus follows the builder,
+// and links toggled but not checked survive closing the builder.
+for (const width of [390, 1440]) {
+  test(`at ${width}px no vine crosses a word or a plant, with every bed open`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/skills/read-sheet-music");
+    const section = page.getByRole("region", { name: "Your progress" });
+    await section.getByRole("button", { name: "Compare maps" }).click();
+    const skillMap = section.getByRole("figure", { name: "The skill’s map" });
+    for (const bed of ["The staff", "Sharps and keys", "Rhythm"]) await skillMap.getByRole("button", { name: new RegExp(`^${bed}`) }).click();
+    await page.waitForTimeout(300);
+    const hits = await crossings(page);
     expect(hits, `vines through: ${hits.join(", ")}`).toEqual([]);
   });
 }
@@ -87,4 +93,25 @@ test("the builder takes keyboard focus, gives it back, and keeps links not check
   await expect(picker.getByRole("button", { name: "The staff" })).toBeFocused();
   await picker.getByRole("button", { name: "The staff" }).click();
   await expect(section.getByRole("group", { name: "Treble clef notes builds on" }).getByRole("button", { name: /Lines and spaces/ })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a learner's wrong links in Rhythm go round the plants between, not through them (review R1)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto("/skills/read-sheet-music");
+  const section = page.getByRole("region", { name: "Your progress" });
+  await section.getByRole("button", { name: "Compare maps" }).click();
+  await section.getByRole("group", { name: "Build your links for a bed" }).getByRole("button", { name: "Rhythm" }).click();
+  for (const [concept, on] of [["Ties", "Note values"], ["Time signatures", "Note values"], ["Note values", "Ties"]]) {
+    await section.getByRole("group", { name: `${concept} builds on` }).getByRole("button", { name: on, exact: true }).click();
+  }
+  await section.getByRole("button", { name: "Check my links" }).click();
+  await expect(section.getByRole("status")).toContainText("not in the skill’s map");
+  await section.getByRole("button", { name: "Close the builder" }).click();
+  await section.getByRole("figure", { name: "Your map" }).getByRole("button", { name: /^Rhythm/ }).click();
+  await page.waitForTimeout(300);
+  const hits = await crossings(page);
+  expect(hits, `vines through: ${hits.join(", ")}`).toEqual([]);
+  // Picking a plant says a wrong link as the learner's, with its direction.
+  await section.getByRole("figure", { name: "Your map" }).getByRole("button", { name: /^Ties/ }).click();
+  await expect(section.getByText(/You said Ties builds on Note values/)).toBeVisible();
 });

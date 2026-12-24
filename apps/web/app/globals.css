@@ -152,6 +152,18 @@ html { scrollbar-gutter: stable; }
 @keyframes map-vine {
   from { opacity: 0; }
 }
+/* Each plant in an open bed stands on its own small mound of soil, so a bed reads as a planted garden. */
+.map-soil::before {
+  content: "";
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  bottom: -4px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--soil-line) 70%, transparent), transparent 70%);
+  pointer-events: none;
+}
 /* A concept not started in "Your map": amber soil under its seed, the gap's one colour (review R2). */
 .map-bare::after {
   content: "";

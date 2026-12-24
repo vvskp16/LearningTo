@@ -59,9 +59,24 @@ describe("the skill's map", () => {
 
   it("arches a vine over plants side by side and runs base to top between rows", () => {
     const a = { x: 0, y: 100, w: 40, h: 40 };
-    expect(vine(a, { x: 100, y: 100, w: 40, h: 40 })).toMatch(/^M20,102 C20,\d+(\.\d+)? 120,\d+(\.\d+)? 120,102$/);
-    expect(vine(a, { x: 100, y: 300, w: 40, h: 40 })).toBe("M20,140 C20,220 120,220 120,300");
-    expect(vine({ x: 100, y: 300, w: 40, h: 40 }, a)).toBe("M120,300 C120,220 20,220 20,140");
+    expect(vine(a, { x: 100, y: 100, w: 40, h: 40 })).toMatch(/^M20,102 C.* 120,102$/);
+    // Two halves, so a leaf sits on the joint; same ends as before.
+    expect(vine(a, { x: 100, y: 300, w: 40, h: 40 })).toBe("M20,140 C20,180 45,200 70,220 C95,240 120,260 120,300");
+    expect(vine({ x: 100, y: 300, w: 40, h: 40 }, a)).toMatch(/^M120,300 C.* 20,140$/);
+    expect(vine(a, { x: 100, y: 300, w: 40, h: 40 }, { from: -6, to: 6 })).toMatch(/^M14,140 C.* 126,300$/);
+  });
+
+  it("goes round a plant that the vine would run through, by the row gaps and the margin (review R1)", () => {
+    const top = { x: 0, y: 0, w: 70, h: 70 };
+    const middle = { x: 0, y: 100, w: 70, h: 70 };
+    const bottom = { x: 0, y: 200, w: 70, h: 70 };
+    const d = vine(top, bottom, {}, [middle], 120);
+    const pts = [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    expect(pts.some(([x]) => x === 120)).toBe(true);
+    // Every corner of the route stays out of the middle plant's box.
+    expect(pts.every(([x, y]) => !(x > 2 && x < 68 && y > 102 && y < 168))).toBe(true);
+    // With nothing in the way it stays a soft S.
+    expect(vine(top, bottom, {}, [], 120)).not.toContain("L");
   });
 });
 
