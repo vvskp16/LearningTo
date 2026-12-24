@@ -1,0 +1,1411 @@
+{
+ "revision": "6c1e41d",
+ "source": "local-browser (Playwright, /tmp/chromium) on scripts/review-stack.sh --prod",
+ "A": [
+  {
+   "name": "A0 new learner guidance",
+   "above": 1,
+   "skillWords": "",
+   "yourWords": ""
+  },
+  {
+   "name": "A builder",
+   "focusOnOpen": {
+    "tag": "H3",
+    "name": "Build your links: The staff",
+    "ring": true
+   },
+   "focusOnClose": {
+    "tag": "BUTTON",
+    "name": "The staff",
+    "ring": false
+   },
+   "keptAfterCloseAndHide": [
+    "Lines and spaces builds on <- ✓Ledger lines",
+    "Treble clef notes builds on <- ✓Lines and spaces",
+    "Treble clef notes builds on <- ✓Bass clef notes"
+   ],
+   "verdict": [
+    "",
+    "1 link matches, 2 not in the skill’s map, 3 missing. Your links are saved."
+   ]
+  }
+ ],
+ "B": [
+  {
+   "step": "B 390 Your map with wrong links",
+   "combos": [
+    {
+     "open": [],
+     "figs": [
+      {
+       "t": "The skill’s map",
+       "paths": 2,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "t": "Your map",
+       "paths": 2,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ]
+    },
+    {
+     "open": [
+      "The staff"
+     ],
+     "figs": [
+      {
+       "t": "The skill’s map",
+       "paths": 6,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "t": "Your map",
+       "paths": 8,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ]
+    },
+    {
+     "open": [
+      "Rhythm"
+     ],
+     "figs": [
+      {
+       "t": "The skill’s map",
+       "paths": 7,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "t": "Your map",
+       "paths": 8,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ]
+    },
+    {
+     "open": [
+      "The staff",
+      "Sharps and keys"
+     ],
+     "figs": [
+      {
+       "t": "The skill’s map",
+       "paths": 7,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "t": "Your map",
+       "paths": 9,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ]
+    },
+    {
+     "open": [
+      "The staff",
+      "Sharps and keys",
+      "Rhythm"
+     ],
+     "figs": [
+      {
+       "t": "The skill’s map",
+       "paths": 12,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "t": "Your map",
+       "paths": 15,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ]
+    }
+   ],
+   "pickLines": "Lines and spaces is a starting point. Treble clef notes builds on it. You said Lines and spaces builds on Ledger lines; the skill’s map doesn’t have that link. 2 links still to build.",
+   "pickTreble": "Treble clef notes builds on Lines and spaces. You said Treble clef notes builds on Bass clef notes; the skill’s map doesn’t have that link. 3 links still to build."
+  },
+  {
+   "step": "B 1440 Your map with wrong links",
+   "combos": [
+    {
+     "open": [],
+     "figs": [
+      {
+       "t": "The skill’s map",
+       "paths": 2,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "t": "Your map",
+       "paths": 2,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ]
+    },
+    {
+     "open": [
+      "The staff"
+     ],
+     "figs": [
+      {
+       "t": "The skill’s map",
+       "paths": 6,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "t": "Your map",
+       "paths": 8,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ]
+    },
+    {
+     "open": [
+      "Rhythm"
+     ],
+     "figs": [
+      {
+       "t": "The skill’s map",
+       "paths": 7,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "t": "Your map",
+       "paths": 8,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ]
+    },
+    {
+     "open": [
+      "The staff",
+      "Sharps and keys"
+     ],
+     "figs": [
+      {
+       "t": "The skill’s map",
+       "paths": 7,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "t": "Your map",
+       "paths": 9,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ]
+    },
+    {
+     "open": [
+      "The staff",
+      "Sharps and keys",
+      "Rhythm"
+     ],
+     "figs": [
+      {
+       "t": "The skill’s map",
+       "paths": 12,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "t": "Your map",
+       "paths": 15,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ]
+    }
+   ],
+   "pickLines": "Lines and spaces is a starting point. Treble clef notes builds on it. You said Lines and spaces builds on Ledger lines; the skill’s map doesn’t have that link. 2 links still to build.",
+   "pickTreble": "Treble clef notes builds on Lines and spaces. You said Treble clef notes builds on Bass clef notes; the skill’s map doesn’t have that link. 3 links still to build."
+  }
+ ],
+ "C": [
+  {
+   "step": "C live resize (all open)",
+   "widths": [
+    {
+     "w": 1440,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1280,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1100,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1024,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1023,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 900,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 768,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 600,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 480,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 420,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 390,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 360,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 390,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 600,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 1024,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1440,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    }
+   ]
+  },
+  {
+   "step": "C live resize (staff open)",
+   "widths": [
+    {
+     "w": 1440,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1280,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1100,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1024,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1023,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 900,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 768,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 600,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 480,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 420,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 390,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 360,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 390,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 600,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 1024,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1440,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    }
+   ]
+  }
+ ],
+ "D": {
+  "name": "D motion",
+  "opacityAt80ms": [
+   "0.307396",
+   "0.307396",
+   "0.161043",
+   "0.161043"
+  ],
+  "runningAnimations": {
+   "map-sway": 24,
+   "map-vine": 12
+  },
+  "sway": "map-sway"
+ },
+ "everyWrongLink": {
+  "total": 37,
+  "crossing": 0,
+  "inBed": 28,
+  "crossBed": 9,
+  "results": [
+   {
+    "link": "lines-spaces builds on treble-notes",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "lines-spaces builds on bass-notes",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "lines-spaces builds on ledger-lines",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "treble-notes builds on bass-notes",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "treble-notes builds on ledger-lines",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "bass-notes builds on treble-notes",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "bass-notes builds on ledger-lines",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "ledger-lines builds on lines-spaces",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "accidentals builds on intervals",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "accidentals builds on key-signatures",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "intervals builds on accidentals",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "intervals builds on key-signatures",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "key-signatures builds on intervals",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "note-values builds on rests",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "note-values builds on dotted-notes",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "note-values builds on time-signatures",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "note-values builds on ties",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "rests builds on dotted-notes",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "rests builds on time-signatures",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "rests builds on ties",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "dotted-notes builds on rests",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "dotted-notes builds on time-signatures",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "dotted-notes builds on ties",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "time-signatures builds on note-values",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "time-signatures builds on ties",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "ties builds on note-values",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "ties builds on rests",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "ties builds on time-signatures",
+    "at390": [],
+    "at1440": []
+   },
+   {
+    "link": "lines-spaces builds on accidentals (cross-bed)",
+    "at390": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    },
+    "at1440": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    }
+   },
+   {
+    "link": "ledger-lines builds on accidentals (cross-bed)",
+    "at390": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    },
+    "at1440": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    }
+   },
+   {
+    "link": "key-signatures builds on lines-spaces (cross-bed)",
+    "at390": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    },
+    "at1440": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    }
+   },
+   {
+    "link": "intervals builds on lines-spaces (cross-bed)",
+    "at390": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    },
+    "at1440": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    }
+   },
+   {
+    "link": "accidentals builds on lines-spaces (cross-bed)",
+    "at390": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    },
+    "at1440": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    }
+   },
+   {
+    "link": "ties builds on treble-notes (cross-bed)",
+    "at390": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    },
+    "at1440": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    }
+   },
+   {
+    "link": "note-values builds on treble-notes (cross-bed)",
+    "at390": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    },
+    "at1440": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    }
+   },
+   {
+    "link": "rests builds on lines-spaces (cross-bed)",
+    "at390": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    },
+    "at1440": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    }
+   },
+   {
+    "link": "time-signatures builds on treble-notes (cross-bed)",
+    "at390": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    },
+    "at1440": {
+     "hits": [],
+     "wrongVines": 1,
+     "gutterWrong": 1,
+     "orphans": 0
+    }
+   }
+  ]
+ },
+ "manyLinksAtOnce": {
+  "links": "staff: Treble<-Lines (right), Lines<-Ledger, Treble<-Bass (wrong); pitch: Intervals<-Treble (right, cross-bed), Key sig<-Lines (wrong, cross-bed), Key sig<-Sharps (right); rhythm: Ties<-Note values, Time sig<-Note values, Note values<-Ties (wrong, the e2e set), Rests<-Note values (right), Note values<-Lines (right, cross-bed), Ties<-Treble (wrong, cross-bed)",
+  "at390": {
+   "figs": [
+    {
+     "t": "The skill’s map",
+     "paths": 12,
+     "orphans": 0,
+     "hits": [],
+     "gutter": [
+      "plain",
+      "plain"
+     ]
+    },
+    {
+     "t": "Your map",
+     "paths": 20,
+     "orphans": 0,
+     "hits": [],
+     "gutter": [
+      "plain",
+      "plain",
+      "gap dashed",
+      "wrong",
+      "wrong"
+     ]
+    }
+   ],
+   "words": {
+    "note-values": "Note values builds on Lines and spaces. Rests builds on it. You said Note values builds on Ties; Ties builds on Note values; Time signatures builds on Note values; the skill’s map doesn’t have those links. 1 link still to build.",
+    "ties": "You said Ties builds on Note values; Ties builds on Treble clef notes; Note values builds on Ties; the skill’s map doesn’t have those links. 1 link still to build.",
+    "time-signatures": "You said Time signatures builds on Note values; the skill’s map doesn’t have that link. 2 links still to build.",
+    "intervals": "Intervals builds on Treble clef notes.",
+    "key-signatures": "Key signatures builds on Sharps, flats, naturals. You said Key signatures builds on Lines and spaces; the skill’s map doesn’t have that link.",
+    "treble-notes": "Treble clef notes builds on Lines and spaces. Intervals builds on it. You said Treble clef notes builds on Bass clef notes; Ties builds on Treble clef notes; the skill’s map doesn’t have those links. 2 links still to build.",
+    "ledger-lines": "You haven’t linked what Ledger lines builds on. You said Lines and spaces builds on Ledger lines; the skill’s map doesn’t have that link. 2 links still to build.",
+    "accidentals": "You haven’t linked what Sharps, flats, naturals builds on. Key signatures builds on it. 1 link still to build."
+   }
+  },
+  "at1440": {
+   "figs": [
+    {
+     "t": "The skill’s map",
+     "paths": 12,
+     "orphans": 0,
+     "hits": [],
+     "gutter": [
+      "plain",
+      "plain"
+     ]
+    },
+    {
+     "t": "Your map",
+     "paths": 20,
+     "orphans": 0,
+     "hits": [],
+     "gutter": [
+      "plain",
+      "plain",
+      "gap dashed",
+      "wrong",
+      "wrong"
+     ]
+    }
+   ]
+  }
+ },
+ "sharedRoutes": {
+  "e2e set (3 wrong in Rhythm)": {
+   "390": {
+    "sharedPairs": [
+     "wrong/wrong 114px",
+     "wrong/wrong 114px",
+     "wrong/wrong 318px"
+    ],
+    "stackedTips": []
+   },
+   "1440": {
+    "sharedPairs": [
+     "wrong/wrong 114px",
+     "wrong/wrong 114px",
+     "wrong/wrong 522px"
+    ],
+    "stackedTips": []
+   }
+  },
+  "one wrong detour (Ties on Note values)": {
+   "390": {
+    "sharedPairs": [],
+    "stackedTips": []
+   },
+   "1440": {
+    "sharedPairs": [],
+    "stackedTips": []
+   }
+  },
+  "two wrong from Note values": {
+   "390": {
+    "sharedPairs": [
+     "wrong/wrong 318px"
+    ],
+    "stackedTips": []
+   },
+   "1440": {
+    "sharedPairs": [
+     "wrong/wrong 522px"
+    ],
+    "stackedTips": []
+   }
+  },
+  "cross-bed: one matched, one missing, one wrong (Staff->Sharps)": {
+   "390": {
+    "sharedPairs": [
+     "gap/wrong 428px"
+    ],
+    "stackedTips": [
+     "plain+gap at 23,438",
+     "plain+wrong at 23,438",
+     "gap+wrong at 23,438"
+    ]
+   },
+   "1440": {
+    "sharedPairs": [
+     "gap/wrong 428px"
+    ],
+    "stackedTips": [
+     "plain+gap at 23,438",
+     "plain+wrong at 23,438",
+     "gap+wrong at 23,438"
+    ]
+   }
+  },
+  "cross-bed: one matched, one missing (Staff->Sharps)": {
+   "390": {
+    "sharedPairs": [],
+    "stackedTips": [
+     "plain+gap at 23,438"
+    ]
+   },
+   "1440": {
+    "sharedPairs": [],
+    "stackedTips": [
+     "plain+gap at 23,438"
+    ]
+   }
+  },
+  "staff with 1 right, 2 wrong": {
+   "390": {
+    "sharedPairs": [],
+    "stackedTips": []
+   },
+   "1440": {
+    "sharedPairs": [],
+    "stackedTips": []
+   }
+  },
+  "all right": {
+   "390": {
+    "sharedPairs": [],
+    "stackedTips": []
+   },
+   "1440": {
+    "sharedPairs": [],
+    "stackedTips": []
+   }
+  }
+ },
+ "sharedRoutesMethod": "Your map, every bed open: two vines share a route when >= 24 px of one lies within 1.5 px of the other; tips stack when two vines end within 7 px."
+}

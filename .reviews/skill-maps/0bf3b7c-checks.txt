@@ -1,0 +1,9 @@
+Local checks at 0bf3b7c (2026-12-24). GitHub Actions cannot run on this repository (billing), so these local runs are the only evidence.
+API  uv run --locked pytest -q          : 337 passed
+API  uv run --locked ruff check .       : All checks passed!
+Web  npm test                           : 26 files, 217 tests passed
+Web  npm run typecheck                  : exit 0
+Web  npx playwright test e2e/skill-map.spec.ts (PLAYWRIGHT_CHROMIUM_EXECUTABLE=/tmp/chromium): 1 passed
+UI   node scripts/ui-shot.mjs /skills/read-sheet-music --seed=growing|new --widths=390,1440 --states --mutating --dpr=2: failures none; text under 13px 0, contrast below AA 0, targets under 24px 0 (both seeds, both widths)
+Reduced motion: .map-sway and .map-vine animation-name none; two map screenshots 3 s apart differ by 1 px (no-preference: 9738 px)
+Live resize 1440>1280>1100>1024>1023>900>768>600>480>390>600>1024>1440 with The staff and Rhythm open: 0 vine ends off a plant at every width after 400 ms, svg = map box, no sideways scroll, side by side from 1024 and stacked at 1023
