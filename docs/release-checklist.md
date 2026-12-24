@@ -11,6 +11,10 @@ Status: everything under Open was still open on 2026-12-24, as far as the reposi
 
 ## Open
 
+### GitHub Actions
+
+- [ ] Fix billing in GitHub settings. Since 2026-12-24 no job starts ("recent account payments have failed or your spending limit needs to be increased"), so CI and the coach evals don't run.
+
 ### Privacy
 
 Why: storing a learner's Google account needs a clear notice, consent and deletion under India's [Digital Personal Data Protection Act, 2023](https://www.indiacode.nic.in/bitstream/123456789/22037/2/a2023-22.pdf).
@@ -39,7 +43,7 @@ Full steps and setting names: `docs/architecture/sign-in-and-reminders.md`, whic
 - [ ] Delete the account and confirm the sign-in is gone from Supabase.
 - [ ] Turn reminders on and receive one, on Android and on iPhone. iPhone allows web push only for [Home Screen web apps](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/); pull request 32 adds the manifest that needs.
 - [ ] Type a real message to the coach and read its reply.
-- [ ] Run the [coach evals](../apps/api/evals/README.md) against the real model. Pull request 35 changed the cases and no live run has followed it.
+- [ ] Run the [coach evals](../apps/api/evals/README.md) against the real model. Pull request 35 changed the cases and no live run has followed it. A run on 2026-12-24 [did not start](https://github.com/vvskp16/LearningTo/actions/runs/51503949657): GitHub billing.
 
 ### Decide
 
