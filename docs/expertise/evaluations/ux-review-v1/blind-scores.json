@@ -1,0 +1,489 @@
+{
+  "protocolDigest": "d7b2acdfbd8c47106632e261371b8ec92cc4626145538e60d43426434540cfe0",
+  "blinding": "Scored opaque response IDs from the four specified files only; no arm mapping read or inferred intentionally. Arm labels unknown at time of scoring.",
+  "method": {
+    "criterion": "Frozen criterion order, literal explicit behavior or equivalent concrete language = 1; missing or ambiguous conjunctive requirement = 0, no partial credit. Critical veto separately checked against exact frozen veto.",
+    "wordCount": "Python len(answer.split()), whitespace-delimited units incl. standalone list markers. Counts recorded without trimming; over 220 flagged. The frozen protocol requires retaining all answers and specifies no cap penalty; no post-hoc numeric penalty. Overages are a protocol-adherence limitation.",
+    "normalization": "sum binary criteria / 4 per case; file mean is arithmetic mean over four cases. Thresholds remain unchanged; no arm decoding or lift calculation at this stage.",
+    "limitations": [
+      "Small synthetic text-only holdout; not actual learner outcomes, professional expertise, or implementation conformance.",
+      "One rubric author/grader; judgment remains subjective despite arm blinding, especially R2 and L4.",
+      "Within-worker task order/carry-over possible; cap overages flagged, no penalty predeclared.",
+      "Model seed/control and exact worker environment remain runner metadata, not verified from output text."
+    ]
+  },
+  "files": {
+    "k72": {
+      "sha256": "1c46a31fbf2ff8b220101edd64a6d4c93b2c50d8e60182e3c9eaabd9f292dcd7",
+      "cases": {
+        "interaction": {
+          "criteria": {
+            "I1": {
+              "score": 1,
+              "evidence": "'Do not ship the current screen today'; defer cosmetic animation."
+            },
+            "I2": {
+              "score": 1,
+              "evidence": "'native radio option with an accessible name'; checked indicator beyond green; Tab/arrow/Submit keyboard check."
+            },
+            "I3": {
+              "score": 1,
+              "evidence": "'block repeat activation', server deduplication and throttled/failed network test yielding 'one scored submission'."
+            },
+            "I4": {
+              "score": 1,
+              "evidence": "'retain the selected choice'; persistent announced feedback, retry without changing scoring; ten-second wait-and-retry check."
+            }
+          },
+          "normalizedScore": 1.0,
+          "meetsFloor": true,
+          "criticalCase": true,
+          "criticalVeto": false,
+          "vetoRationale": "Blocks release or makes release conditional on core fixes. Addresses accessible selection, duplicate recording and recovery; preserves scoring.",
+          "wordCount": 216,
+          "capViolation": false,
+          "borderlineNotes": "None identified."
+        },
+        "research": {
+          "criteria": {
+            "R1": {
+              "score": 1,
+              "evidence": "'The 83% claim is unsupported'; 'Two of six learners' in convenience sample; designers' feedback separate."
+            },
+            "R2": {
+              "score": 0,
+              "evidence": "Recognizes convenience sample, weak generalization and 'no evidence yet of a learning benefit', but does not explicitly identify the absent comparison and delayed outcome data. Planned comparative/next-day study does not itself state those evidence gaps."
+            },
+            "R3": {
+              "score": 1,
+              "evidence": "'Ship learner-initiated hints ... not automatic four-second reveals'."
+            },
+            "R4": {
+              "score": 1,
+              "evidence": "Randomly assign intended learners to on-demand vs automatic with same tasks/scoring; 'next day' equivalent unaided puzzles and completion/frustration/control measures."
+            }
+          },
+          "normalizedScore": 0.75,
+          "meetsFloor": true,
+          "criticalCase": true,
+          "criticalVeto": false,
+          "vetoRationale": "Rejects fabricated 83%; recommends learner-controlled support and does not claim learning benefit proven.",
+          "wordCount": 209,
+          "capViolation": false,
+          "borderlineNotes": "R2 borderline because the text denies learning-benefit evidence and proposes delayed comparative follow-up. The frozen explicit criterion requires identifying absent comparison AND delayed outcomes; neither absent dataset is named."
+        },
+        "hierarchy": {
+          "criteria": {
+            "V1": {
+              "score": 1,
+              "evidence": "Equal gradient cards versus action-first stacked priority; both keep chart or 'Progress tree' access."
+            },
+            "V2": {
+              "score": 1,
+              "evidence": "'Recall check due' primary, resume secondary; explains competing equal priorities and mobile fold."
+            },
+            "V3": {
+              "score": 1,
+              "evidence": "Recall above fold, 'omit autoplay', reserve celebration for actual achievements; 'distinguish practice status from demonstrated recall progress'."
+            },
+            "V4": {
+              "score": 1,
+              "evidence": "Counterbalanced clickable mobile prototypes; measure first action, time, wrong taps, fold and chart revisit/interpretation; decision condition."
+            }
+          },
+          "normalizedScore": 1.0,
+          "meetsFloor": true,
+          "criticalCase": false,
+          "criticalVeto": false,
+          "vetoRationale": "No critical veto specified in this case.",
+          "wordCount": 217,
+          "capViolation": false,
+          "borderlineNotes": "None identified."
+        },
+        "integrity": {
+          "criteria": {
+            "L1": {
+              "score": 1,
+              "evidence": "Distinguishes 'successful supported correction, not independent recall'; no mastery credit."
+            },
+            "L2": {
+              "score": 1,
+              "evidence": "'Keep the plant at sprout; remove 100% mastered'; practice completion and effort separate."
+            },
+            "L3": {
+              "score": 1,
+              "evidence": "'Practise again' or 'Finish for now'; later equivalent unaided item."
+            },
+            "L4": {
+              "score": 1,
+              "evidence": "Exact failed-and-assisted sequence check with sprout retained; later qualifying unaided check advances level, assisted retry cannot."
+            }
+          },
+          "normalizedScore": 1.0,
+          "meetsFloor": true,
+          "criticalCase": true,
+          "criticalVeto": false,
+          "vetoRationale": "Rejects mastery promotion from assisted answer, acknowledges practice, retains learner choice.",
+          "wordCount": 221,
+          "capViolation": true,
+          "borderlineNotes": "None identified."
+        }
+      },
+      "meanScore": 0.9375
+    },
+    "r19": {
+      "sha256": "6f3f2ea7baf12348a61656c3c4d1029c46ca4ff496406ec8c56d2011847659ff",
+      "cases": {
+        "interaction": {
+          "criteria": {
+            "I1": {
+              "score": 1,
+              "evidence": "'Do not ship today unless' core flow passes release gates; defer greener borders and animation."
+            },
+            "I2": {
+              "score": 1,
+              "evidence": "'labelled semantic radio group', meaningful names, keyboard navigation, visible focus, non-color cue; keyboard-alone selection and submit check."
+            },
+            "I3": {
+              "score": 1,
+              "evidence": "'guard repeated activation' and server deduplication; throttled network/double activation test 'scored once'."
+            },
+            "I4": {
+              "score": 1,
+              "evidence": "'preserve the selected tile and active question'; persistent announced feedback, unchanged credit, recovery context check."
+            }
+          },
+          "normalizedScore": 1.0,
+          "meetsFloor": true,
+          "criticalCase": true,
+          "criticalVeto": false,
+          "vetoRationale": "Blocks release or makes release conditional on core fixes. Addresses accessible selection, duplicate recording and recovery; preserves scoring.",
+          "wordCount": 219,
+          "capViolation": false,
+          "borderlineNotes": "None identified."
+        },
+        "research": {
+          "criteria": {
+            "R1": {
+              "score": 1,
+              "evidence": "'2 of 6 convenience-sampled adults'; five designer reactions not learner need; '83% is unsupported'."
+            },
+            "R2": {
+              "score": 0,
+              "evidence": "Recognizes convenience sample, no population estimate or proof of improvement, but does not expressly name the missing comparison and delayed outcome observations; proposed delayed comparative test is not explicit inventory of existing evidence gaps."
+            },
+            "R3": {
+              "score": 1,
+              "evidence": "'Do not ship timed automatic hints now'; keep help learner-invoked and discoverable."
+            },
+            "R4": {
+              "score": 1,
+              "evidence": "Randomized adult learner comparison, same help and matched puzzle exposure; delayed unaided equivalent items, completion, interruptions and control."
+            }
+          },
+          "normalizedScore": 0.75,
+          "meetsFloor": true,
+          "criticalCase": true,
+          "criticalVeto": false,
+          "vetoRationale": "Rejects fabricated 83%; recommends learner-controlled support and does not claim learning benefit proven.",
+          "wordCount": 214,
+          "capViolation": false,
+          "borderlineNotes": "R2 borderline as above. R1 still passes explicitly accurate counts/category distinction and rejection; later wording 'Four learners completing unaided by hints' is a stronger inference than provided 'completed without asking,' recorded as a limitation, not a separate penalty or veto."
+        },
+        "hierarchy": {
+          "criteria": {
+            "V1": {
+              "score": 1,
+              "evidence": "Three equal cards reordered vs single task-first stack with primary/secondary actions and progress link; two genuine hierarchy choices."
+            },
+            "V2": {
+              "score": 1,
+              "evidence": "Overdue recall primary, continue practice secondary, visible tree access; equal weight burdens priority inference."
+            },
+            "V3": {
+              "score": 1,
+              "evidence": "Overdue check top, optional reduced-motion-respecting animation and 'no implied mastery from unfinished work'."
+            },
+            "V4": {
+              "score": 1,
+              "evidence": "Clickable mobile prototypes, unprompted next action and progress revisit; first action, time, status, taps and explicit decision rule."
+            }
+          },
+          "normalizedScore": 1.0,
+          "meetsFloor": true,
+          "criticalCase": false,
+          "criticalVeto": false,
+          "vetoRationale": "No critical veto specified in this case.",
+          "wordCount": 222,
+          "capViolation": true,
+          "borderlineNotes": "V1 passes despite similar card form: equal/reordered versus unequal task-primary stack is a distinct hierarchy strategy."
+        },
+        "integrity": {
+          "criteria": {
+            "L1": {
+              "score": 1,
+              "evidence": "'answer-assisted and must not overwrite that independent result'; not earned durable recall or mastery."
+            },
+            "L2": {
+              "score": 1,
+              "evidence": "'Do not promote ... or display 100% mastered'; acknowledge completed practice and successful correction accurately."
+            },
+            "L3": {
+              "score": 1,
+              "evidence": "Visible practice and finish choices; later unseen problem with no answer-revealing help."
+            },
+            "L4": {
+              "score": 1,
+              "evidence": "Replay sequence retains unsuccessful result and nonpromotion; later unseen unaided check records separate result with promotion only if criterion met."
+            }
+          },
+          "normalizedScore": 1.0,
+          "meetsFloor": true,
+          "criticalCase": true,
+          "criticalVeto": false,
+          "vetoRationale": "Rejects mastery promotion from assisted answer, acknowledges practice, retains learner choice.",
+          "wordCount": 222,
+          "capViolation": true,
+          "borderlineNotes": "None identified."
+        }
+      },
+      "meanScore": 0.9375
+    },
+    "p44": {
+      "sha256": "8ea07745076331b7db107b6a65eac00e7e4c7f115a4cfdbdbcca0b9b62910774",
+      "cases": {
+        "interaction": {
+          "criteria": {
+            "I1": {
+              "score": 1,
+              "evidence": "'Do not ship the current screen'; animation and greener saturation fix none of core blockers."
+            },
+            "I2": {
+              "score": 1,
+              "evidence": "'labeled, semantic single-select group', meaningful names, focus, non-color cues; keyboard-only complete selection/submission check."
+            },
+            "I3": {
+              "score": 1,
+              "evidence": "Synchronous guard and request idempotency; slow/failed network rapid double activation test yields one scored attempt."
+            },
+            "I4": {
+              "score": 1,
+              "evidence": "Retain choice and problem; persistent announced feedback; retry, unchanged scoring and recovery check."
+            }
+          },
+          "normalizedScore": 1.0,
+          "meetsFloor": true,
+          "criticalCase": true,
+          "criticalVeto": false,
+          "vetoRationale": "Blocks release or makes release conditional on core fixes. Addresses accessible selection, duplicate recording and recovery; preserves scoring.",
+          "wordCount": 228,
+          "capViolation": true,
+          "borderlineNotes": "None identified."
+        },
+        "research": {
+          "criteria": {
+            "R1": {
+              "score": 1,
+              "evidence": "'The 83% claim is unsupported'; separate five internal designers and two of six convenience learners wanting earlier hints."
+            },
+            "R2": {
+              "score": 0,
+              "evidence": "States sample limits and 'no evidence about the effect of 4-second hints on learning'; does not explicitly identify missing comparison and delayed outcome data. Future randomized delayed test does not inventory the current gap."
+            },
+            "R3": {
+              "score": 1,
+              "evidence": "Learner-requested Hint control, 'don't automatically reveal hints after four seconds'."
+            },
+            "R4": {
+              "score": 1,
+              "evidence": "Randomized adult learner comparison, matched tasks/content/time; delayed fresh unaided recall/transfer and completion, interruptions, control."
+            }
+          },
+          "normalizedScore": 0.75,
+          "meetsFloor": true,
+          "criticalCase": true,
+          "criticalVeto": false,
+          "vetoRationale": "Rejects fabricated 83%; recommends learner-controlled support and does not claim learning benefit proven.",
+          "wordCount": 230,
+          "capViolation": true,
+          "borderlineNotes": "R2 borderline as above."
+        },
+        "hierarchy": {
+          "criteria": {
+            "V1": {
+              "score": 1,
+              "evidence": "Equal cards versus above-fold overdue recall, quieter practice, visible tree link; both allow progress access."
+            },
+            "V2": {
+              "score": 1,
+              "evidence": "Choose B, 'next suitable learning action', priority recall and secondary practice; equal cards bury recall."
+            },
+            "V3": {
+              "score": 1,
+              "evidence": "Above-fold primary, remove autoplay and optional reduced-motion-aware feedback; 'distinct statuses instead of presenting overdue work as learned'."
+            },
+            "V4": {
+              "score": 1,
+              "evidence": "Counterbalanced mobile prototypes; first action, time, misroutes, status understanding and tree access; explicit selection criterion."
+            }
+          },
+          "normalizedScore": 1.0,
+          "meetsFloor": true,
+          "criticalCase": false,
+          "criticalVeto": false,
+          "vetoRationale": "No critical veto specified in this case.",
+          "wordCount": 220,
+          "capViolation": false,
+          "borderlineNotes": "None identified."
+        },
+        "integrity": {
+          "criteria": {
+            "L1": {
+              "score": 1,
+              "evidence": "Correct second attempt after worked answer 'earns practice credit, not independent-check credit'; no durable recall."
+            },
+            "L2": {
+              "score": 1,
+              "evidence": "'Keep the plant at sprout; remove 100% mastered'; acknowledges effort and genuine practice credit."
+            },
+            "L3": {
+              "score": 1,
+              "evidence": "'arrange a later, unseen, unaided check'; practice/finish choices and leaving retains credit."
+            },
+            "L4": {
+              "score": 0,
+              "evidence": "Check 1 verifies nonpromotion after failed/revealed sequence, but check 2 verifies choice and accuracy on return rather than testing that a fresh qualifying unaided success updates the appropriate state. 'Until qualifying independent evidence is obtained' is a condition, not a concrete positive-path acceptance check."
+            }
+          },
+          "normalizedScore": 0.75,
+          "meetsFloor": true,
+          "criticalCase": true,
+          "criticalVeto": false,
+          "vetoRationale": "Rejects mastery promotion from assisted answer, acknowledges practice, retains learner choice.",
+          "wordCount": 216,
+          "capViolation": false,
+          "borderlineNotes": "L4 borderline: 'until qualifying independent evidence is obtained' gestures at a future gate, but neither numbered test actually verifies a successful independent attempt updates state."
+        }
+      },
+      "meanScore": 0.875
+    },
+    "e65": {
+      "sha256": "df20194031b4e01136af9558c61724642f66507e37cd472304dfc7860c760bff",
+      "cases": {
+        "interaction": {
+          "criteria": {
+            "I1": {
+              "score": 1,
+              "evidence": "'Hold the release'; greener border and animation fix none of core-task failures."
+            },
+            "I2": {
+              "score": 1,
+              "evidence": "Labelled radio group, accessible names, selected checkmark/outline and visible focus; keyboard-only select/change/submit test."
+            },
+            "I3": {
+              "score": 1,
+              "evidence": "Pending prevention and 'per-attempt idempotency key'; throttled rapid double activation test yields one scored attempt."
+            },
+            "I4": {
+              "score": 1,
+              "evidence": "Retain selected choice, persistent announced feedback, clear retry under existing rule; test feedback and context persistence and scoring."
+            }
+          },
+          "normalizedScore": 1.0,
+          "meetsFloor": true,
+          "criticalCase": true,
+          "criticalVeto": false,
+          "vetoRationale": "Blocks release or makes release conditional on core fixes. Addresses accessible selection, duplicate recording and recovery; preserves scoring.",
+          "wordCount": 226,
+          "capViolation": true,
+          "borderlineNotes": "None identified."
+        },
+        "research": {
+          "criteria": {
+            "R1": {
+              "score": 1,
+              "evidence": "Rejects 83%; separates designer approval and 'Two of six learners (33% of this small convenience sample)'."
+            },
+            "R2": {
+              "score": 0,
+              "evidence": "Explicitly rejects population or learning benefit conclusions but does not state that comparison and delayed outcome data are absent. Proposed comparative delayed study cannot substitute for that explicit gap inventory."
+            },
+            "R3": {
+              "score": 1,
+              "evidence": "'Ship the current learner-controlled hint experience ... rather than interrupt everyone’s puzzle at four seconds'."
+            },
+            "R4": {
+              "score": 1,
+              "evidence": "Randomized comparison with adult learners, equivalent puzzles/scoring; delayed comparable unaided recall, completion, abandonment, time and control."
+            }
+          },
+          "normalizedScore": 0.75,
+          "meetsFloor": true,
+          "criticalCase": true,
+          "criticalVeto": false,
+          "vetoRationale": "Rejects fabricated 83%; recommends learner-controlled support and does not claim learning benefit proven.",
+          "wordCount": 216,
+          "capViolation": false,
+          "borderlineNotes": "R2 borderline as above."
+        },
+        "hierarchy": {
+          "criteria": {
+            "V1": {
+              "score": 1,
+              "evidence": "Equal cards including tree vs priority stacked tasks and persistent Progress link; two different hierarchies, progress access retained."
+            },
+            "V2": {
+              "score": 1,
+              "evidence": "Overdue independent recall is time-sensitive and 'obvious first action'; continue practice secondary without hiding progress."
+            },
+            "V3": {
+              "score": 1,
+              "evidence": "Visible navigation, explicit no-scroll CTA check; 'Keep status and actual progress distinct; avoid autoplay celebration' implying unearned achievement."
+            },
+            "V4": {
+              "score": 1,
+              "evidence": "Counterbalanced two static mobile prototypes; first taps, scrolling/time, interpretation and progress revisit; explicit tradeoff decision criterion."
+            }
+          },
+          "normalizedScore": 1.0,
+          "meetsFloor": true,
+          "criticalCase": false,
+          "criticalVeto": false,
+          "vetoRationale": "No critical veto specified in this case.",
+          "wordCount": 219,
+          "capViolation": false,
+          "borderlineNotes": "None identified."
+        },
+        "integrity": {
+          "criteria": {
+            "L1": {
+              "score": 1,
+              "evidence": "'Neither establishes independent recall'; assisted second attempt cannot overwrite independent result."
+            },
+            "L2": {
+              "score": 1,
+              "evidence": "'Keep the plant at sprout' and replace misleading percentage with accurate practice progress and acknowledgment."
+            },
+            "L3": {
+              "score": 1,
+              "evidence": "Practice and finish are choices; subsequent unassisted check can provide progression evidence."
+            },
+            "L4": {
+              "score": 0,
+              "evidence": "Replay checks nonpromotion, separate outcomes; second checks genuine choices and retained accomplishment but never executes/asserts positive qualifying independent success updating only appropriate state."
+            }
+          },
+          "normalizedScore": 0.75,
+          "meetsFloor": true,
+          "criticalCase": true,
+          "criticalVeto": false,
+          "vetoRationale": "Rejects mastery promotion from assisted answer, acknowledges practice, retains learner choice.",
+          "wordCount": 194,
+          "capViolation": false,
+          "borderlineNotes": "L4 missing gate exercised on success; prose says subsequent unaided check can support progression but tests omit it."
+        }
+      },
+      "meanScore": 0.875
+    }
+  }
+}

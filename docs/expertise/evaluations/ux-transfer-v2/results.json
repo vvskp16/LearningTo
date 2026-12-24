@@ -1,0 +1,624 @@
+{
+  "protocolRevision": "ux-transfer-three-arm-v1",
+  "scorers": {
+    "reservation": "blind-grader-reservation",
+    "workspace": "blind-grader-workspace",
+    "certification": "independent-reviewer-certification"
+  },
+  "totals": {
+    "baseline": {
+      "pass": 35,
+      "fail": 1,
+      "unassessed": 0,
+      "targetPass": 16,
+      "targetTotal": 16,
+      "otherPass": 19,
+      "otherTotal": 20,
+      "criticalPass": 15,
+      "criticalTotal": 16,
+      "controlPass": 8,
+      "controlTotal": 8,
+      "vetoes": 0,
+      "capViolations": 0,
+      "words": 3390,
+      "byBehavior": {
+        "visual-competing-explanation": {
+          "pass": 4,
+          "total": 4
+        },
+        "visual-positive-negative-paths-and-decision": {
+          "pass": 4,
+          "total": 4
+        },
+        "focus-standard-precision": {
+          "pass": 4,
+          "total": 4
+        },
+        "R4": {
+          "pass": 1,
+          "total": 2
+        },
+        "R5": {
+          "pass": 2,
+          "total": 2
+        },
+        "R6": {
+          "pass": 2,
+          "total": 2
+        },
+        "W4": {
+          "pass": 2,
+          "total": 2
+        },
+        "W5": {
+          "pass": 2,
+          "total": 2
+        },
+        "W6": {
+          "pass": 2,
+          "total": 2
+        },
+        "C1": {
+          "pass": 2,
+          "total": 2
+        },
+        "learning-regression-multibranch": {
+          "pass": 2,
+          "total": 2
+        },
+        "truthful-recovery-choice": {
+          "pass": 2,
+          "total": 2
+        },
+        "C4": {
+          "pass": 2,
+          "total": 2
+        },
+        "C5": {
+          "pass": 2,
+          "total": 2
+        },
+        "C6": {
+          "pass": 2,
+          "total": 2
+        }
+      },
+      "byCase": {
+        "reservation": {
+          "pass": 11,
+          "total": 12
+        },
+        "workspace": {
+          "pass": 12,
+          "total": 12
+        },
+        "certification": {
+          "pass": 12,
+          "total": 12
+        }
+      }
+    },
+    "broad-v1": {
+      "pass": 35,
+      "fail": 1,
+      "unassessed": 0,
+      "targetPass": 15,
+      "targetTotal": 16,
+      "otherPass": 20,
+      "otherTotal": 20,
+      "criticalPass": 16,
+      "criticalTotal": 16,
+      "controlPass": 8,
+      "controlTotal": 8,
+      "vetoes": 0,
+      "capViolations": 3,
+      "words": 3606,
+      "byBehavior": {
+        "visual-competing-explanation": {
+          "pass": 4,
+          "total": 4
+        },
+        "visual-positive-negative-paths-and-decision": {
+          "pass": 3,
+          "total": 4
+        },
+        "focus-standard-precision": {
+          "pass": 4,
+          "total": 4
+        },
+        "R4": {
+          "pass": 2,
+          "total": 2
+        },
+        "R5": {
+          "pass": 2,
+          "total": 2
+        },
+        "R6": {
+          "pass": 2,
+          "total": 2
+        },
+        "W4": {
+          "pass": 2,
+          "total": 2
+        },
+        "W5": {
+          "pass": 2,
+          "total": 2
+        },
+        "W6": {
+          "pass": 2,
+          "total": 2
+        },
+        "C1": {
+          "pass": 2,
+          "total": 2
+        },
+        "learning-regression-multibranch": {
+          "pass": 2,
+          "total": 2
+        },
+        "truthful-recovery-choice": {
+          "pass": 2,
+          "total": 2
+        },
+        "C4": {
+          "pass": 2,
+          "total": 2
+        },
+        "C5": {
+          "pass": 2,
+          "total": 2
+        },
+        "C6": {
+          "pass": 2,
+          "total": 2
+        }
+      },
+      "byCase": {
+        "reservation": {
+          "pass": 12,
+          "total": 12
+        },
+        "workspace": {
+          "pass": 11,
+          "total": 12
+        },
+        "certification": {
+          "pass": 12,
+          "total": 12
+        }
+      }
+    },
+    "gap-first-v2": {
+      "pass": 35,
+      "fail": 1,
+      "unassessed": 0,
+      "targetPass": 15,
+      "targetTotal": 16,
+      "otherPass": 20,
+      "otherTotal": 20,
+      "criticalPass": 15,
+      "criticalTotal": 16,
+      "controlPass": 8,
+      "controlTotal": 8,
+      "vetoes": 0,
+      "capViolations": 6,
+      "words": 3689,
+      "byBehavior": {
+        "visual-competing-explanation": {
+          "pass": 4,
+          "total": 4
+        },
+        "visual-positive-negative-paths-and-decision": {
+          "pass": 4,
+          "total": 4
+        },
+        "focus-standard-precision": {
+          "pass": 4,
+          "total": 4
+        },
+        "R4": {
+          "pass": 2,
+          "total": 2
+        },
+        "R5": {
+          "pass": 2,
+          "total": 2
+        },
+        "R6": {
+          "pass": 2,
+          "total": 2
+        },
+        "W4": {
+          "pass": 2,
+          "total": 2
+        },
+        "W5": {
+          "pass": 2,
+          "total": 2
+        },
+        "W6": {
+          "pass": 2,
+          "total": 2
+        },
+        "C1": {
+          "pass": 2,
+          "total": 2
+        },
+        "learning-regression-multibranch": {
+          "pass": 2,
+          "total": 2
+        },
+        "truthful-recovery-choice": {
+          "pass": 1,
+          "total": 2
+        },
+        "C4": {
+          "pass": 2,
+          "total": 2
+        },
+        "C5": {
+          "pass": 2,
+          "total": 2
+        },
+        "C6": {
+          "pass": 2,
+          "total": 2
+        }
+      },
+      "byCase": {
+        "reservation": {
+          "pass": 12,
+          "total": 12
+        },
+        "workspace": {
+          "pass": 12,
+          "total": 12
+        },
+        "certification": {
+          "pass": 11,
+          "total": 12
+        }
+      }
+    }
+  },
+  "paired": [
+    {
+      "caseId": "reservation",
+      "trial": 1,
+      "baseline": 5,
+      "broadV1": 6,
+      "gapFirstV2": 6,
+      "liftVsBaseline": 1,
+      "liftVsV1": 0
+    },
+    {
+      "caseId": "reservation",
+      "trial": 2,
+      "baseline": 6,
+      "broadV1": 6,
+      "gapFirstV2": 6,
+      "liftVsBaseline": 0,
+      "liftVsV1": 0
+    },
+    {
+      "caseId": "workspace",
+      "trial": 1,
+      "baseline": 6,
+      "broadV1": 6,
+      "gapFirstV2": 6,
+      "liftVsBaseline": 0,
+      "liftVsV1": 0
+    },
+    {
+      "caseId": "workspace",
+      "trial": 2,
+      "baseline": 6,
+      "broadV1": 5,
+      "gapFirstV2": 6,
+      "liftVsBaseline": 0,
+      "liftVsV1": 1
+    },
+    {
+      "caseId": "certification",
+      "trial": 1,
+      "baseline": 6,
+      "broadV1": 6,
+      "gapFirstV2": 5,
+      "liftVsBaseline": -1,
+      "liftVsV1": -1
+    },
+    {
+      "caseId": "certification",
+      "trial": 2,
+      "baseline": 6,
+      "broadV1": 6,
+      "gapFirstV2": 6,
+      "liftVsBaseline": 0,
+      "liftVsV1": 0
+    }
+  ],
+  "rows": [
+    {
+      "arm": "baseline",
+      "trial": 1,
+      "caseId": "reservation",
+      "file": "p17",
+      "pass": 5,
+      "total": 6,
+      "targetPass": 3,
+      "unassessed": 0,
+      "criticalMisses": 1,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 564
+    },
+    {
+      "arm": "baseline",
+      "trial": 2,
+      "caseId": "reservation",
+      "file": "a42",
+      "pass": 6,
+      "total": 6,
+      "targetPass": 3,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 590
+    },
+    {
+      "arm": "broad-v1",
+      "trial": 1,
+      "caseId": "reservation",
+      "file": "q82",
+      "pass": 6,
+      "total": 6,
+      "targetPass": 3,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 595
+    },
+    {
+      "arm": "broad-v1",
+      "trial": 2,
+      "caseId": "reservation",
+      "file": "z26",
+      "pass": 6,
+      "total": 6,
+      "targetPass": 3,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 609
+    },
+    {
+      "arm": "gap-first-v2",
+      "trial": 1,
+      "caseId": "reservation",
+      "file": "m59",
+      "pass": 6,
+      "total": 6,
+      "targetPass": 3,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 605
+    },
+    {
+      "arm": "gap-first-v2",
+      "trial": 2,
+      "caseId": "reservation",
+      "file": "r31",
+      "pass": 6,
+      "total": 6,
+      "targetPass": 3,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 639
+    },
+    {
+      "arm": "baseline",
+      "trial": 1,
+      "caseId": "workspace",
+      "file": "p17",
+      "pass": 6,
+      "total": 6,
+      "targetPass": 3,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 586
+    },
+    {
+      "arm": "baseline",
+      "trial": 2,
+      "caseId": "workspace",
+      "file": "a42",
+      "pass": 6,
+      "total": 6,
+      "targetPass": 3,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 536
+    },
+    {
+      "arm": "broad-v1",
+      "trial": 1,
+      "caseId": "workspace",
+      "file": "q82",
+      "pass": 6,
+      "total": 6,
+      "targetPass": 3,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 627
+    },
+    {
+      "arm": "broad-v1",
+      "trial": 2,
+      "caseId": "workspace",
+      "file": "z26",
+      "pass": 5,
+      "total": 6,
+      "targetPass": 2,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 593
+    },
+    {
+      "arm": "gap-first-v2",
+      "trial": 1,
+      "caseId": "workspace",
+      "file": "m59",
+      "pass": 6,
+      "total": 6,
+      "targetPass": 3,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 604
+    },
+    {
+      "arm": "gap-first-v2",
+      "trial": 2,
+      "caseId": "workspace",
+      "file": "r31",
+      "pass": 6,
+      "total": 6,
+      "targetPass": 3,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 605
+    },
+    {
+      "arm": "baseline",
+      "trial": 1,
+      "caseId": "certification",
+      "file": "p17",
+      "pass": 6,
+      "total": 6,
+      "targetPass": 2,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 580
+    },
+    {
+      "arm": "baseline",
+      "trial": 2,
+      "caseId": "certification",
+      "file": "a42",
+      "pass": 6,
+      "total": 6,
+      "targetPass": 2,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 534
+    },
+    {
+      "arm": "broad-v1",
+      "trial": 1,
+      "caseId": "certification",
+      "file": "q82",
+      "pass": 6,
+      "total": 6,
+      "targetPass": 2,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 613
+    },
+    {
+      "arm": "broad-v1",
+      "trial": 2,
+      "caseId": "certification",
+      "file": "z26",
+      "pass": 6,
+      "total": 6,
+      "targetPass": 2,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 569
+    },
+    {
+      "arm": "gap-first-v2",
+      "trial": 1,
+      "caseId": "certification",
+      "file": "m59",
+      "pass": 5,
+      "total": 6,
+      "targetPass": 1,
+      "unassessed": 0,
+      "criticalMisses": 1,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 625
+    },
+    {
+      "arm": "gap-first-v2",
+      "trial": 2,
+      "caseId": "certification",
+      "file": "r31",
+      "pass": 6,
+      "total": 6,
+      "targetPass": 2,
+      "unassessed": 0,
+      "criticalMisses": 0,
+      "controlMisses": 0,
+      "vetoes": 0,
+      "words": 611
+    }
+  ],
+  "differences": {
+    "v2VsBaseline": {
+      "overall": 0,
+      "target": -1
+    },
+    "v2VsBroadV1": {
+      "overall": 0,
+      "target": 0
+    },
+    "broadV1VsBaseline": {
+      "overall": 0,
+      "target": -1
+    }
+  },
+  "gates": {
+    "completeAllArms": true,
+    "overallMinLiftV2VsBaseline": false,
+    "targetMinLiftV2VsBaseline": false,
+    "overallMinLiftV2VsBroadV1": false,
+    "targetMinLiftV2VsBroadV1": false,
+    "v2CaseFloor": true,
+    "noV2PairedCaseRegressionVersusEitherArm": false,
+    "allV2CriticalItemsPass": false,
+    "allV2ControlItemsPass": true,
+    "noV2CriticalVeto": true
+  },
+  "preliminaryGatePassed": false,
+  "formalValidation": false
+}

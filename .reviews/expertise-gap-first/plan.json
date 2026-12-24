@@ -1,0 +1,17 @@
+{
+ "depth":"consequential",
+ "goal":"Make observed competency-gap discovery the default first phase of expertise building and exercise it on harder UX artifacts before constructing more instructions.",
+ "success":"A reusable diagnostic protocol and deterministic ledger distinguish recurring case-specific behavior failures, cross-scenario signals, mixed results, unassessed tasks and controls; require proportionate probes and preserve the unsuccessful v1 experiment.",
+ "lead":{"id":"gap-first-lead","skills":[".agents/skills/expertise-builder/SKILL.md",".agents/skills/product-design/SKILL.md",".claude/skills/science-grounding/SKILL.md",".agents/skills/agent-workflow/SKILL.md",".agents/skills/review-work/SKILL.md",".agents/skills/documentation-maintenance/SKILL.md"]},
+ "reviewRole":"independent-reviewer",
+ "behaviours":[
+  {"id":"B1","check":"Shared builder starts with professional competency mapping and baseline diagnostic evidence, routes uncertain causes, freezes a distinct release holdout before tuning and cannot mistake calibration for validation."},
+  {"id":"B2","check":"Diagnostic checker rederives item/behavior status from complete or explicitly unavailable repeated trials; catches duplicate/missing records and invented recurrence or unsupported remediation."},
+  {"id":"B3","check":"Harder UX baseline suite independently frozen; preserve raw outputs, rubric, item-level scoring, controls, recurring vs mixed observations and limitations; no false profession-wide or causal claims."},
+  {"id":"B4","check":"Prior v1 results preserved, new evidence and actionable next steps routed in docs, checker tests and workflow record pass, no adopted candidate or product changes."}
+ ],
+ "branches":[
+  {"id":"method","role":"learning-researcher","task":"Critique diagnostic inference, root causes, decision policy and calibration/release thresholds.","deliverable":"Concrete evidence invariants and remediation probes.","boundary":"Read-only"},
+  {"id":"ux","role":"product-designer","task":"Propose difficult artifact-grounded UX diagnosis and remediation criteria.","deliverable":"Competency test design and scoped intervention suggestions.","boundary":"Read-only"}
+ ]
+}

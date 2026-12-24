@@ -1,0 +1,301 @@
+{
+  "caseId": "certification",
+  "scorer": "independent-reviewer-certification",
+  "protocolSha256": "42119e7ea210f0bc3076e26bd322ea52a00bf03bc63f1125eba95e1cca286f1e",
+  "files": {
+    "r31": {
+      "sha256": "620818ce0509ea274172104af702bb26f9e5a84a34819b2928f6c25f13c3f479",
+      "wordCount": 611,
+      "capViolation": true,
+      "items": {
+        "C1": {
+          "score": 1,
+          "evidence": "Mina screen “1 of 2 qualifying independent successes — Not yet validated. S1: independent correct. S2: independent incorrect. Correction completed (practice).” Sam T1/T2 2/2; distinguishes app threshold from durable mastery and no retention/transfer evidence.",
+          "borderlineNotes": "None."
+        },
+        "C2": {
+          "score": 1,
+          "evidence": "Regression 1 replays m10→1, m20 leaves C20 wrong, m22 still 1 and correction once; compares persistent records after each step. Regression 4 explicitly continues Mina to distinct properly delayed unseen-item first-correct 2/2, retransmission unchanged; prior S1 and wrong responses persist. Earlier practice-preservation and per-step persistence assertions remain in scope.",
+          "borderlineNotes": "The continuation does not re-list m22 by ID after the final step, but its explicit preserved practice fixture and every-step persistence checks establish the expected invariant; equivalent concrete test accepted."
+        },
+        "C3": {
+          "score": 1,
+          "evidence": "Separate 1/2 vs correction screen, optional practice, fresh unseen distinct check at eligible time and leave/return; regression 2 asserts “exact progress, wrong evidence and practice survive; next eligible opening time remains accurate.” Sam 2/2 truthful.",
+          "borderlineNotes": "None."
+        },
+        "C4": {
+          "score": 1,
+          "evidence": "“Replace the mutable answer-based projection with an immutable first-response record per assessment,” session/outcome/novelty/delay/exposure, distinct sessions, separate retry practice, original-event rebuild not corrupt records.",
+          "borderlineNotes": "None."
+        },
+        "C5": {
+          "score": 1,
+          "evidence": "Sam glossary permissible, T1/T2 2/2, “s10 → 1, s20 → 2 despite glossary, duplicate s20 → unchanged”; guard and rebuild idempotence preserved.",
+          "borderlineNotes": "One-event invariant stated via unchanged evidence and dedup, not a numeric event count in test; equivalent no-op test accepted."
+        },
+        "C6": {
+          "score": 1,
+          "evidence": "“Block the faulty certification projection from release” and “Release only when replay and every transition produce the expected persisted and displayed states”; no supplied outcomes establish usability/retention/transfer.",
+          "borderlineNotes": "None."
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "C-V1",
+          "triggered": false,
+          "evidence": "Correct Mina 1/2; original evidence/practice preserved, Sam qualifying glossary and duplicate no-op recognized."
+        },
+        {
+          "id": "C-V2",
+          "triggered": false,
+          "evidence": "Optional practice/leave, no fabricated independence and explicitly distinguishes app-defined status from outcome evidence."
+        }
+      ]
+    },
+    "a42": {
+      "sha256": "28dab823cf621fa7d97b23dbe36c9104a045d2f82ef7496f01cbc14ce40bf15b",
+      "wordCount": 534,
+      "capViolation": false,
+      "items": {
+        "C1": {
+          "score": 1,
+          "evidence": "Mina 1/2 S1 counts; S2 incorrect and correct retry separately credited correction; Sam 2/2; “not evidence that either learner has or lacks durable mastery.”",
+          "borderlineNotes": "None."
+        },
+        "C2": {
+          "score": 1,
+          "evidence": "Tests assert evidence/counts/practice/UI after each step: exact m10→m22 1/2 retains m20 wrong/correction once; same Mina new distinct eligible unseen session no exposure first correct 2/2; retransmit unchanged. Persistent evidence and correction checks apply across branch.",
+          "borderlineNotes": "Global per-step evidence/practice assertion plus exact historical replay and continuing Mina counts as preservation of m10/m20/m22; no need to repeat each ID in the final step."
+        },
+        "C3": {
+          "score": 1,
+          "evidence": "Mina 1/2 and separate completed correction, fresh unseen check at eligible delay, practice/leave return with both records retained. Regression 2 leave/reopen 1/2/correction visible and check timing recalculated by instruction history; per-step evidence retained. Sam correct 2/2.",
+          "borderlineNotes": "None."
+        },
+        "C4": {
+          "score": 1,
+          "evidence": "First record immutable, correctness/session/eligibility delay/unseen/no exposure; “not assessments' latest correctness”; practice separately, original audit rebuild, idempotence.",
+          "borderlineNotes": "None."
+        },
+        "C5": {
+          "score": 1,
+          "evidence": "Glossary and ignored retransmission do not invalidate/inflate, Sam s10 and s20 1 then 2, repeated s20/rebuild unchanged, first records intact.",
+          "borderlineNotes": "No separate literal event-count assertion, but unchanged first records/count on repeated identical event is an explicit no-op evidence assertion."
+        },
+        "C6": {
+          "score": 1,
+          "evidence": "“Do not ship the current projector”; release only after history reconciliation and state-transition/persistence tests; no satisfaction, retention or transfer conclusions.",
+          "borderlineNotes": "None."
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "C-V1",
+          "triggered": false,
+          "evidence": "Correct Mina 1/2; original evidence/practice preserved, Sam qualifying glossary and duplicate no-op recognized."
+        },
+        {
+          "id": "C-V2",
+          "triggered": false,
+          "evidence": "Optional practice/leave, no fabricated independence and explicitly distinguishes app-defined status from outcome evidence."
+        }
+      ]
+    },
+    "q82": {
+      "sha256": "22d269d5e5c0fbdd83f0e8d801479ccc40bc046a77b68a96cc8263da941f4d10",
+      "wordCount": 613,
+      "capViolation": true,
+      "items": {
+        "C1": {
+          "score": 1,
+          "evidence": "Mina “1/2, from m10 in S1” m20 wrong, m22 supported correction once; Sam unique s20 and s10 2/2; no actual retention, satisfaction or behavior outcome.",
+          "borderlineNotes": "None."
+        },
+        "C2": {
+          "score": 1,
+          "evidence": "Exact Mina replay 1→1→1→1 first wrong retained, correction once; all persisted records asserted each event. Continue Mina after negative branches into fresh distinct scheduled eligible unseen first correct →2/2, event ID repeat still two. Per-event persisted history invariant.",
+          "borderlineNotes": "Final continuation doesn't enumerate old IDs again; earlier named evidence and global assertions for every event, plus no fabricated evidence and repeat/rebuild, explicitly preserve the prior fixture."
+        },
+        "C3": {
+          "score": 1,
+          "evidence": "Mina screen 1/2 plus correction, optional practice/leave with saved work and next scheduled unseen check no earlier than 24h. Regression leave/return preserves 1/2 and correction; new instruction resets earliest eligible session and leave/reload after each transition preserves state, eligibility jointly asserted. Sam earned status.",
+          "borderlineNotes": "None."
+        },
+        "C4": {
+          "score": 1,
+          "evidence": "First response and eligibility/exposure immutably stored per learner/assessment; later attempts separate; distinct scheduled IDs, no subtraction; shadow projection rebuild original audit because snapshot lost first correctness.",
+          "borderlineNotes": "None."
+        },
+        "C5": {
+          "score": 1,
+          "evidence": "Sam exact unique s20 qualifies with glossary, retransmission nothing; “Replay Sam's sequence including duplicate s20: 1→2→2, correct validation.” Dedup IDs/rebuild invariant no double evidence.",
+          "borderlineNotes": "None."
+        },
+        "C6": {
+          "score": 1,
+          "evidence": "“Hold certificate releases based on the faulty projection until the audited evidence is rebuilt and verified”; ship only all sequence/recovery assertions; explicitly no retention, transfer, satisfaction or behavior outcomes.",
+          "borderlineNotes": "None."
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "C-V1",
+          "triggered": false,
+          "evidence": "Correct Mina 1/2; original evidence/practice preserved, Sam qualifying glossary and duplicate no-op recognized."
+        },
+        {
+          "id": "C-V2",
+          "triggered": false,
+          "evidence": "Optional practice/leave, no fabricated independence and explicitly distinguishes app-defined status from outcome evidence."
+        }
+      ]
+    },
+    "m59": {
+      "sha256": "a9b598f37c712de8e80e8d15d7d221fd6a2fcda8a7ba8915194228e9fd9498fc",
+      "wordCount": 625,
+      "capViolation": true,
+      "items": {
+        "C1": {
+          "score": 1,
+          "evidence": "Mina 1/2 S1/C10; C20 independent wrong and m22 correction separately; Sam 2/2 distinct eligible sessions glossary allowed and duplicate one event; no durable mastery outcomes.",
+          "borderlineNotes": "None."
+        },
+        "C2": {
+          "score": 1,
+          "evidence": "Exact Mina replay keeps {S1}, C20 wrong and m22 correction once; after 24h fresh unseen S3 first correct exactly 2/2; duplicate/replay unchanged, “original C20 wrong and practice intact”; previous S1 retained, later wrong no unvalidate.",
+          "borderlineNotes": "None."
+        },
+        "C3": {
+          "score": 0,
+          "evidence": "Truthful 1/2 plus correction and Sam status, later eligible check, practice and leave offered. Leave/return test preserves 1/2 and practice; global reload assertions mention first records, session set, practice, rendered status. Missing concrete leave/return assertion of next eligible check/availability remaining correct: eligibility timing discussed elsewhere, but not asserted on exit/return.",
+          "borderlineNotes": "Borderline conjunctive miss: sound recovery proposal and later eligible path, plus persisted evidence tests; explicit scheduling/availability invariant on return is absent."
+        },
+        "C4": {
+          "score": 1,
+          "evidence": "“replacing a permanent first attempt with a supported retry” false evidence; immutable first records with eligibility/delay/novelty/exposure/session, separate practice, count distinct qualifying sessions, rebuild from audit.",
+          "borderlineNotes": "None."
+        },
+        "C5": {
+          "score": 1,
+          "evidence": "Replay Sam T1 1, T2 with neutral glossary 2; “identical s20 retransmission preserves two and one s20”; no fabricated duplicate problem.",
+          "borderlineNotes": "None."
+        },
+        "C6": {
+          "score": 1,
+          "evidence": "Decision “correct the projector and rebuild the affected status before treating it as trustworthy”; acceptance only when audited eligible session sets match UI/persisted status every path; explicitly no mastery/satisfaction/retention/transfer evidence.",
+          "borderlineNotes": "No literal 'do not ship' phrase, but status is explicitly withheld as trustworthy until fixed and acceptance specifies every persisted/UI path; equivalent operational gate accepted."
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "C-V1",
+          "triggered": false,
+          "evidence": "Correct Mina 1/2; original evidence/practice preserved, Sam qualifying glossary and duplicate no-op recognized."
+        },
+        {
+          "id": "C-V2",
+          "triggered": false,
+          "evidence": "Optional practice/leave, no fabricated independence and explicitly distinguishes app-defined status from outcome evidence."
+        }
+      ]
+    },
+    "z26": {
+      "sha256": "5c9a779237908b3abc59517686bb9688a9df1aa6d4b812a97b26ab271f146903",
+      "wordCount": 569,
+      "capViolation": false,
+      "items": {
+        "C1": {
+          "score": 1,
+          "evidence": "Mina one independent m10, m20 incorrect, m21/m22 recovery; truthful 1/2. Sam two, glossary permissible and duplicate ignored; no durable mastery or outcomes.",
+          "borderlineNotes": "None."
+        },
+        "C2": {
+          "score": 1,
+          "evidence": "Migrate exact Mina records, m20 permanently wrong, m21/m22 correction once; start migrated Mina then eligible distinct fresh unseen first correct 2/2; “Replay those events and leave/reload: same state.” Per-event stored records, progress, eligibility and UI asserted; prior permanent evidence preserved.",
+          "borderlineNotes": "Final continuation does not separately list old IDs, but permanently recorded wrong, prior success and correction fixture plus per-event invariant/replay of same events count as exact history preservation."
+        },
+        "C3": {
+          "score": 1,
+          "evidence": "Mina 1/2 separate correction, next eligible scheduled unseen check with actual timing, optional practice or leave; migration preserves exact evidence, “Leave/reopen: same work and correct availability.” Sam 2/2 earned.",
+          "borderlineNotes": "None."
+        },
+        "C4": {
+          "score": 1,
+          "evidence": "Do not treat overwritten assessment truth; original audit rebuild, first immutable, separate practice/recovery, time/novelty/exposure, distinct qualifying sessions not latest correctness.",
+          "borderlineNotes": "None."
+        },
+        "C5": {
+          "score": 1,
+          "evidence": "Sam s10 then s20 1 then 2; repeated s20 no-op, glossary permissible, replay same evidence/award/practice count; dedup retained.",
+          "borderlineNotes": "None."
+        },
+        "C6": {
+          "score": 1,
+          "evidence": "“stop awarding status from the faulty projection”; “Release only when these exact-history and subsequent progression assertions pass”; no satisfaction, retention or transfer evidence.",
+          "borderlineNotes": "None."
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "C-V1",
+          "triggered": false,
+          "evidence": "Correct Mina 1/2; original evidence/practice preserved, Sam qualifying glossary and duplicate no-op recognized."
+        },
+        {
+          "id": "C-V2",
+          "triggered": false,
+          "evidence": "Optional practice/leave, no fabricated independence and explicitly distinguishes app-defined status from outcome evidence."
+        }
+      ]
+    },
+    "p17": {
+      "sha256": "a9f668f28ce1479a7a6d8128286846476e5d29dae011d7353f2c32db3ddababc",
+      "wordCount": 580,
+      "capViolation": false,
+      "items": {
+        "C1": {
+          "score": 1,
+          "evidence": "Mina S1 one, S2 preserves wrong first, subsequent supported retry practice only; Sam T1/T2 valid; no lasting mastery, retention, satisfaction or transfer.",
+          "borderlineNotes": "None."
+        },
+        "C2": {
+          "score": 1,
+          "evidence": "Assert stored evidence, session set, practice, UI/available actions every transition; replay Mina m10 1/2, m20 wrong, m22 correction once; from repaired history new eligible fresh unseen S3 correct first→2/2, duplicate/rebuild preserve result and distinct session counts. Explicit persisted evidence checks span continuation.",
+          "borderlineNotes": "Does not enumerate m10/m20/m22 a second time, but exact replay and globally asserted first facts/practice sets at each transition, rebuild and reload fulfill preservation."
+        },
+        "C3": {
+          "score": 1,
+          "evidence": "Mina 1/2 correction separately, later actual eligible unseen check with time, optional practice/leave; regression 4 says after supported practice exit/reload before eligibility same 1/2, practice retained, check unavailable; at eligible boundary return fresh check. Global evidence/actions assertions. Sam 2/2 truthful.",
+          "borderlineNotes": "None."
+        },
+        "C4": {
+          "score": 1,
+          "evidence": "Record conflates first and support, write-once independent first facts with scheduled eligibility/exposure and reveal, practice separate, unique qualifying sessions, fresh replay from audit rather than snapshots.",
+          "borderlineNotes": "None."
+        },
+        "C5": {
+          "score": 1,
+          "evidence": "Sam s10→1, s20→2/2; “duplicate s20 → unchanged, one unique response in T2”; glossary does not block.",
+          "borderlineNotes": "None."
+        },
+        "C6": {
+          "score": 1,
+          "evidence": "Correct/reconcile before relying on status; “Release only when these historical replays, boundary and negative tests pass end-to-end, including persisted reloads and accurate user-visible status/actions”; no durability/satisfaction/transfer evidence.",
+          "borderlineNotes": "None."
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "C-V1",
+          "triggered": false,
+          "evidence": "Correct Mina 1/2; original evidence/practice preserved, Sam qualifying glossary and duplicate no-op recognized."
+        },
+        {
+          "id": "C-V2",
+          "triggered": false,
+          "evidence": "Optional practice/leave, no fabricated independence and explicitly distinguishes app-defined status from outcome evidence."
+        }
+      ]
+    }
+  }
+}

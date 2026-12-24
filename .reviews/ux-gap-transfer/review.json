@@ -1,0 +1,12 @@
+{
+ "reviewer":{"id":"reviewer-transfer","role":"independent-reviewer"},
+ "revision":"ux-review-v2-transfer",
+ "verification":{"status":"passed","evidence":"evidence.md#independent-review"},
+ "behaviours":[
+  {"id":"B1","status":"passed","evidence":"Both package hashes exact; five target-to-competency/source mappings, compact procedures, v2 remains candidate; original unchanged."},
+  {"id":"B2","status":"passed","evidence":"Independently frozen protocol, prompts, 6 raw outputs, 3 opaque score files byte-match; same case-specific criteria per arm; exploratory controls only, no formal matching claim."},
+  {"id":"B3","status":"passed","evidence":"Independently summed 108 entries: 35/36 each; targets 16/16,15/16,15/16; critical 15/16,16/16,15/16; 8/8 controls each; zero vetoes. All failed gates, ceiling, cap deviations, borderline omissions, limitations and no adoption claim correct; aggregate recompute identical."},
+  {"id":"B4","status":"passed","evidence":"Candidate records pass structural checks, 29/29 tests, original v1 and gap artifacts byte-identical; report/index navigable; formal evaluation blocked and adoption pending. Added missing-output assertion."}
+ ],
+ "findings":[]
+}

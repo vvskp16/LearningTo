@@ -1,0 +1,17 @@
+{
+ "depth":"consequential",
+ "goal":"Test whether the gap-first Expertise Builder produces a better UX review candidate than the unmodified model and the previous broad UX package on independently frozen unseen cases.",
+ "success":"Construct a versioned targeted candidate from measured diagnostic behavior IDs, execute all three arms with repeated fresh contexts, score independently using unchanged criteria and retain raw evidence; make no unsupported promotion claim.",
+ "lead":{"id":"ux-transfer-lead","skills":[".agents/skills/expertise-builder/SKILL.md",".agents/skills/product-design/SKILL.md",".claude/skills/science-grounding/SKILL.md",".agents/skills/agent-workflow/SKILL.md",".agents/skills/review-work/SKILL.md",".agents/skills/documentation-maintenance/SKILL.md"]},
+ "reviewRole":"independent-reviewer",
+ "behaviours":[
+  {"id":"B1","check":"New opt-in schema-2 candidate addresses the five observed target behaviors with traceable source rules and compact procedures, preserves relevant controls and prior candidate."},
+  {"id":"B2","check":"Independent unseen holdout and prospective decision thresholds frozen before candidate drafting; exact input, versions, two fresh contexts per arm and original attempts retained, blind scoring before arm decode."},
+  {"id":"B3","check":"Compute baseline/v1/v2, target and guardrail scores from frozen per-item evidence, all failure gates and limits; no causal or adoption claim beyond this exploratory run."},
+  {"id":"B4","check":"Candidate structurally checked with linked diagnosis, prior records unchanged, evaluation and all raw evidence indexed; checker and workflow record pass."}
+ ],
+ "branches":[
+  {"id":"method","role":"learning-researcher","task":"Review minimal source-backed and procedural contrast for observed target failures, source limitations and causal inference.","deliverable":"Behavior-to-source and intervention advice.","boundary":"Read-only"},
+  {"id":"ux","role":"product-designer","task":"Propose practical compact gap-targeted candidate procedures that preserve v1 controls.","deliverable":"Decision, testing and recovery procedures/constraints.","boundary":"Read-only"}
+ ]
+}

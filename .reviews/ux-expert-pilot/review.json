@@ -1,0 +1,12 @@
+{
+ "reviewer":{"id":"reviewer-ux-holdout","role":"independent-reviewer"},
+ "revision":"ux-review-v1",
+ "verification":{"status":"passed","evidence":"evidence.md#independent-review"},
+ "behaviours":[
+  {"id":"B1","status":"passed","evidence":"Package digest intact, sections map to seven competencies and 13 inspected-source ledger entries; scopes, reference-only basis, gap and project overlay clear. Precise WCAG 1.4.1/1.4.4 locators added to ledger without altering frozen package."},
+  {"id":"B2","status":"passed","evidence":"Independent reviewer froze rubric before package/tasks disclosure and scored opaque files before decode. Matching exploratory instructions and contexts recorded; exact model ID, budget, sampling and enforcement unavailable, disclosed."},
+  {"id":"B3","status":"passed","evidence":"All eight archived evidence artifacts hash match original frozen files; 29/32 each, zero lift, no regressions/veto, preset +0.10 gate failed, ceiling and six cap deviations reported; all item scores retained."},
+  {"id":"B4","status":"passed","evidence":"Candidate, formal evaluation blocked, adoption pending. Completed exploratory evidence is separately recorded. Reports and package navigate; candidate checker and 12 tests pass; active roles unchanged in this slice."}
+ ],
+ "findings":[]
+}

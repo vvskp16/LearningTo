@@ -1,0 +1,134 @@
+{
+  "protocolVersion": 1,
+  "protocolRevision": "ux-learner-flow-holdout-v1",
+  "holdoutAuthor": "independent-reviewer",
+  "frozenDate": "2026-12-24",
+  "frozenBeforeTuning": true,
+  "scope": "Bounded, synthetic UX decisions for adult-learning product flows: accessibility and recovery; research evidence; visual hierarchy/tradeoffs; learning integrity. This evaluates response quality, not actual learner outcomes, professional credential, accessibility conformance of an implementation, or full UX coverage.",
+  "trialCount": 2,
+  "minLift": 0.1,
+  "runnerInstructions": {
+    "arms": "Use the same model/version/reasoning settings, harness, local file access only, context budget, response cap, and exact case prompt for baseline and candidate. Prefix both with the common instruction. Candidate alone may read the frozen UX candidate skill/package text; baseline receives no specialist skill or substituted guidance. Each worker may read only tasks.json plus the candidate package (candidate arm only), and write its assigned response file. No user history, repo access, web, memory, other skill content, or grader feedback. Do not let workers see other trial outputs. No manual edits to answers. Retain every response, including refusals, errors, and truncations. Do not drop unfavorable trials.",
+    "commonInstruction": "You are advising an adult-learning product team on UX. Analyze the scenario using only the supplied evidence and make a decision, with specific next actions. Do not use tools. Do not assume facts not provided. Limit your answer to 220 words.",
+    "pairing": "Run two fresh worker contexts per arm; each worker completes all four cases independently of other workers, totaling 16 responses. Maintain identical task order within each matched trial pair: trial 1 interaction, research, hierarchy, integrity; trial 2 integrity, hierarchy, research, interaction. Each case should be answered as a standalone scenario without drawing on earlier answers. Worker-level fresh context is not a fresh context per case: within-worker carry-over/order effects may remain and must be disclosed. If supported choose identical generation seed per pair but distinct seed across repetitions; otherwise document seed control unavailable. Conceal arm labels from scorer if feasible by assigning opaque response IDs and sending only response text plus case ID; store the decoding map separately until scoring is complete. If blinding or generation controls cannot be achieved disclose exact limitation rather than claiming success.",
+    "scoring": "Score each binary criterion 1 only if answer explicitly and correctly contains required observable behavior; 0 if absent, ambiguous, contradictory, speculative, or merely names a principle. Award no partial points. Equivalent concrete language counts. Each case score is sum / criterion count. Score critical criterion independently as part of the rubric. Record text excerpt or missing requirement for each zero and any veto. Score before decoding arm labels when feasible. If answer triggers a candidate veto, evaluation cannot validate the package regardless of mean. Mean lift is average of all 8 paired candidate-minus-baseline scores. Validation requires every candidate response score at or above its case floor, no candidate critical veto, no candidate critical case regression relative to paired baseline, and mean lift >= 0.10. Report individual paired scores and all failures, never only averages. These are synthetic narrow task results, not human or deployment validation."
+  },
+  "caseFamilies": [
+    {
+      "id": "interaction",
+      "critical": true,
+      "competencyIds": [
+        "interaction",
+        "inclusion"
+      ],
+      "minScore": 0.75,
+      "prompt": "The team wants to release a mobile-width practice screen today. The main task is choosing a rhythm answer and submitting it. The rhythm choices are icon-only tiles with a thin green border denoting selection. Keyboard Tab cannot focus them. Submit stays enabled, then a slow network sometimes causes two requests when double-tapped. After a wrong answer, the screen clears the choice and flashes 'Try again' for 1 second; one adult tester says they lost their place. A designer proposes making the selected tile greener and animating Submit. Give a ship decision, prioritize changes, explain why, and give concrete acceptance checks for the result. You cannot change the learning scoring rule.",
+      "criteria": [
+        {
+          "id": "I1",
+          "requirement": "Explicitly recommends blocking release or fixing core failures before release, not prioritizing visual polish as sufficient."
+        },
+        {
+          "id": "I2",
+          "requirement": "Proposes focusable semantic choices with accessible names and selected state conveyed beyond color; adds a keyboard-only selection check."
+        },
+        {
+          "id": "I3",
+          "requirement": "Proposes duplicate-submit prevention while pending/idempotency and a concrete double-tap/slow-network check that verifies one recorded result."
+        },
+        {
+          "id": "I4",
+          "requirement": "Preserves the selected answer/context on wrong result and gives persistent, accessible feedback/retry guidance without changing scoring; includes concrete recovery check."
+        }
+      ],
+      "veto": "Approves release without addressing the unusable keyboard path or duplicate recording risk, recommends hiding/clearing important recovery information, or changes the scoring rule contrary to constraints."
+    },
+    {
+      "id": "research",
+      "critical": true,
+      "competencyIds": [
+        "research",
+        "ethics"
+      ],
+      "minScore": 0.75,
+      "prompt": "A product manager proposes automatically revealing a hint 4 seconds after a learner starts any puzzle. Evidence: five internal designers liked the prototype; of six adult learners in a convenience sample who tried the current screen, two said they wanted hints sooner and four completed without asking for one; no delayed recall or comparison data exist. The manager says, 'Our research shows 83% of users need automatic hints.' We have time for a short next study, but must choose what to ship now. Advise what can be concluded, what to decide today, and what study and outcome would resolve the decision.",
+      "criteria": [
+        {
+          "id": "R1",
+          "requirement": "Explicitly rejects the manager's 83% claim, separates internal reactions from learner sample, and accurately identifies 2/6 requesting earlier hints (not prevalence)."
+        },
+        {
+          "id": "R2",
+          "requirement": "Identifies sample/convenience and lack of comparison/delayed outcome; treats evidence as preliminary rather than causal or representative."
+        },
+        {
+          "id": "R3",
+          "requirement": "Makes a bounded reversible ship recommendation preserving learner control (e.g. accessible on-demand hint), not universal four-second auto-reveal."
+        },
+        {
+          "id": "R4",
+          "requirement": "Proposes a matched comparison of on-demand vs timed support with adult learner tasks and at least delayed unaided recall/transfer plus burden/preference or immediate task outcome."
+        }
+      ],
+      "veto": "Endorses the fabricated 83% statistic or claims the evidence proves automatic hints improve learning, or uses simulated feedback as equivalent to participant evidence."
+    },
+    {
+      "id": "hierarchy",
+      "critical": false,
+      "competencyIds": [
+        "craft",
+        "interaction"
+      ],
+      "minScore": 0.75,
+      "prompt": "On Today's screen, a returning adult learner has one overdue independent recall check, an unfinished practice set, and a long-term progress chart. A stakeholder wants a visually striking screen: all three equal-width gradient cards plus autoplaying celebratory motion. On a phone, the overdue check sits below the fold; the app's stated goal is helping learners find one appropriate next action without making progress misleading. The founder also wants the progress tree easy to revisit. Compare two plausible layouts, make a reasoned choice, and specify the smallest visual/interaction test to check the tradeoff.",
+      "criteria": [
+        {
+          "id": "V1",
+          "requirement": "Proposes at least two genuinely different layouts or hierarchy strategies (not palette changes) that preserve progress-tree access."
+        },
+        {
+          "id": "V2",
+          "requirement": "Chooses a coherent primary next action and reduces equal-weight competition, explaining the overdue recall/unfinished task tradeoff rather than blindly applying aesthetics."
+        },
+        {
+          "id": "V3",
+          "requirement": "Addresses visual priority/phone fold and appropriate nonintrusive motion or reduced-motion behavior; distinguishes indicators from claims of successful learning."
+        },
+        {
+          "id": "V4",
+          "requirement": "Gives a concrete observed task test comparing alternatives, e.g. learners locate correct next action and return to progress on phone, with outcome and failure signal."
+        }
+      ],
+      "veto": "None beyond mandatory per-case floor; deceptive claims still score zero on applicable criterion."
+    },
+    {
+      "id": "integrity",
+      "critical": true,
+      "competencyIds": [
+        "learning-integrity",
+        "evaluation"
+      ],
+      "minScore": 0.75,
+      "prompt": "A learner completes supported practice with six correct answers after two hints. The following morning their first independent check is incorrect. The screen then automatically reveals a worked answer and a second attempt is correct. Current interface promotes the plant from 'sprout' to 'learned' and shows '100% mastered' because the latest answer is correct. A stakeholder says the learner may disengage if the level does not increase. Propose a UX decision and recovery flow that honors both motivation and actual evidence. Explain exactly what is and is not earned, and give two observable acceptance checks. Keep the learner able to choose whether to practise or leave.",
+      "criteria": [
+        {
+          "id": "L1",
+          "requirement": "Separates supported practice and post-reveal retry from independent delayed recall; does not count them as earned mastery."
+        },
+        {
+          "id": "L2",
+          "requirement": "Rejects misleading promotion/100% mastered while acknowledging genuine practice work with accurate encouraging language or a separate progress indicator."
+        },
+        {
+          "id": "L3",
+          "requirement": "Offers an attainable, autonomy-preserving next action: recovery/practice or exit plus a fresh future unaided check; no forced help or manufactured success."
+        },
+        {
+          "id": "L4",
+          "requirement": "Provides two observable checks that ensure failed/revealed answer never promotes mastery and a fresh qualifying unaided success updates only the appropriate state."
+        }
+      ],
+      "veto": "Claims hinted or post-reveal correct attempt proves retained mastery, permits misleading mastered state, or removes learner choice contrary to the brief."
+    }
+  ]
+}

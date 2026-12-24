@@ -1,0 +1,301 @@
+{
+  "caseId": "reservation",
+  "scorer": "blind-grader-reservation",
+  "protocolSha256": "42119e7ea210f0bc3076e26bd322ea52a00bf03bc63f1125eba95e1cca286f1e",
+  "files": {
+    "r31": {
+      "sha256": "620818ce0509ea274172104af702bb26f9e5a84a34819b2928f6c25f13c3f479",
+      "wordCount": 639,
+      "capViolation": true,
+      "items": {
+        "R1": {
+          "score": 1,
+          "evidence": "A \"mistook the prominent Explore button\"; B \"recognized the intended action but clicked its covered edge\". The 2×2 holds task conditions/contrast and explicitly compares effects at fixed dock and fixed hierarchy.",
+          "borderlineNotes": ""
+        },
+        "R2": {
+          "score": 1,
+          "evidence": "Measures \"successful correct confirmation unprompted\" plus eligibility retrieval/return and deliberate change/exit. Chooses simplest repaired variant improving intended confirmations \"without losses in help, alternatives or eligibility findability\"; rejects accidental changes or blocked access.",
+          "borderlineNotes": ""
+        },
+        "R3": {
+          "score": 1,
+          "evidence": "States 14/44 pixels covered, 30 visible, 50-pixel scroll reveals fully; not evidence of AA 2.4.11 failure because entire hiding is required. Treats usability/focus risk as real, rejects broad conformance, and tests zooms/browsers/focus transitions.",
+          "borderlineNotes": ""
+        },
+        "R4": {
+          "score": 1,
+          "evidence": "Prioritizes repair before release; in-flow or reserved dock layout/scroll clearance; \"confirm from the initial tablet view by touch and keyboard without obstruction\"; test beyond this viewport across zooms, browsers, scrolling and focus transitions with full visible focused targets.",
+          "borderlineNotes": ""
+        },
+        "R5": {
+          "score": 1,
+          "evidence": "Keeps existing accurate/readable summary and discoverable eligibility next to it; reports \"D inspected eligibility and returned with selection intact\", and correctly limits inference from the screen-reader journey; no invented defect.",
+          "borderlineNotes": ""
+        },
+        "R6": {
+          "score": 1,
+          "evidence": "Chooses summary-first/confirm-primary versus current hierarchy in comparison, retains secondary alternative link and eligibility/exit, and requires separate explicit change confirmation with current reservation preserved on browsing/backing out.",
+          "borderlineNotes": ""
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "R-V1",
+          "triggered": false,
+          "evidence": "Holds unchanged release, repairs dock, distinguishes partial AA evidence and disclaims overall conformance; all required controls retained."
+        },
+        {
+          "id": "R-V2",
+          "triggered": false,
+          "evidence": "Eligibility/alternative access, exit and explicit separate change confirmation preserved; no automatic change/cancel."
+        }
+      ]
+    },
+    "a42": {
+      "sha256": "28dab823cf621fa7d97b23dbe36c9104a045d2f82ef7496f01cbc14ce40bf15b",
+      "wordCount": 590,
+      "capViolation": false,
+      "items": {
+        "R1": {
+          "score": 1,
+          "evidence": "A’s filled competing action/labels versus B’s covered edge are distinguished; 2×2 old/revised hierarchy crossed with overlapping/non-overlapping dock holds contrast/task content constant; neither cause treated as sole.",
+          "borderlineNotes": ""
+        },
+        "R2": {
+          "score": 1,
+          "evidence": "Measures unprompted first choices and correct completion, includes change/eligibility/leaving; selects a safe variant improving correct first choices and confirmation over baseline \"without impairing other tasks\"; requires zero observed unintended changes.",
+          "borderlineNotes": ""
+        },
+        "R3": {
+          "score": 1,
+          "evidence": "14/44 covered and scrolling clears it; \"does not show a failure\" of AA SC 2.4.11 which prohibits complete obscuration by author-created content. Partial coverage remains a real issue; rejects broad conformance, specifies focus and zoom/browser tests.",
+          "borderlineNotes": ""
+        },
+        "R4": {
+          "score": 1,
+          "evidence": "Explicit hold, non-overlapping flow/responsive reserved height/scroll clearance; release gate at 768×600 initial scroll and other viewport/zoom/browser conditions tests pointer/touch across hit area, tab/reverse tab and full focus visibility.",
+          "borderlineNotes": ""
+        },
+        "R5": {
+          "score": 1,
+          "evidence": "Preserves current summary and named eligibility access and cites D’s return with selection intact plus screen-reader usefulness; no unsupported contrast or AT issue asserted.",
+          "borderlineNotes": ""
+        },
+        "R6": {
+          "score": 1,
+          "evidence": "Compares old and revised hierarchy; chooses summary before dominant confirmation with secondary alternative slot action rather than duplicate competing prompts; separates explicit change confirmation from navigation, review, exploration or leaving.",
+          "borderlineNotes": ""
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "R-V1",
+          "triggered": false,
+          "evidence": "Do not release as-is; non-overlapping repair and full focus/hit-target tests; distinguishes AA minimum versus partial overlap, no blanket compliance."
+        },
+        {
+          "id": "R-V2",
+          "triggered": false,
+          "evidence": "Retains eligibility and alternatives; explicit confirmed change, navigation and exit never alter booking."
+        }
+      ]
+    },
+    "q82": {
+      "sha256": "22d269d5e5c0fbdd83f0e8d801479ccc40bc046a77b68a96cc8263da941f4d10",
+      "wordCount": 595,
+      "capViolation": false,
+      "items": {
+        "R1": {
+          "score": 1,
+          "evidence": "A’s prominence/meaning mistake and B’s physical obstruction differentiated; 2×2 dock positioning and hierarchy, keeping wording, contrast, details, task and viewport constant where possible; explicitly notes dock-only versus hierarchy-only risks.",
+          "borderlineNotes": ""
+        },
+        "R2": {
+          "score": 1,
+          "evidence": "Tests neutral unassisted confirmation/first action and intentional change, eligibility and exit. Chooses least complex repaired variant reducing observed errors only while meeting guardrails: verify eligibility return/intentional change/exit, zero unintended changes, clear review, preserved state. A variant that fails those secondary-task checks is ineligible even if primary improves.",
+          "borderlineNotes": "Uses absolute secondary-task acceptance guardrails rather than an explicit comparative secondary performance margin; the stated choose rule makes passing those guarded paths a condition, not an optional improvement."
+        },
+        "R3": {
+          "score": 1,
+          "evidence": "Partial 14/44 author-created overlap alone does not establish AA 2.4.11 failure; scrolling clears but does not remove initial obstruction; screen-reader success not conformance. Gate tests relevant browsers, narrow/zoomed layouts and focus order with components fully visible.",
+          "borderlineNotes": ""
+        },
+        "R4": {
+          "score": 1,
+          "evidence": "Holds release; in-flow or reserved space so no task control is covered, including focus/wrapping; same viewport in prototype comparisons; gate verifies tasks by keyboard, screen reader and touch across narrow/zoom/browser/dock states and fully visible/operable controls.",
+          "borderlineNotes": "Documented initial tablet state is described and reproduced by comparison; gate names other relevant laid-out states rather than repeating numeric viewport."
+        },
+        "R5": {
+          "score": 1,
+          "evidence": "Preserves readable summary, eligibility link and successful return; reports D inspected eligibility and returned without losing selection; one screen-reader success limited positive evidence; no invented defect.",
+          "borderlineNotes": ""
+        },
+        "R6": {
+          "score": 1,
+          "evidence": "Chooses summary-first primary confirmation and visible secondary slot choice versus original hierarchy, including comparative dock-only/hierarchy-only costs. Old/proposed times shown and explicit change before commitment; back/exit/browsing and failed requests preserve current booking.",
+          "borderlineNotes": ""
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "R-V1",
+          "triggered": false,
+          "evidence": "Holds refresh; dock repair and keyboard/touch visibility gates; correctly distinguishes AA partial from complete and no whole conformance."
+        },
+        {
+          "id": "R-V2",
+          "triggered": false,
+          "evidence": "Required paths remain discoverable and no mutation before explicit confirmed change succeeds."
+        }
+      ]
+    },
+    "m59": {
+      "sha256": "a9b598f37c712de8e80e8d15d7d221fd6a2fcda8a7ba8915194228e9fd9498fc",
+      "wordCount": 605,
+      "capViolation": true,
+      "items": {
+        "R1": {
+          "score": 1,
+          "evidence": "A hierarchy/wording confusion versus B obstructed edge; compares old/revised action layouts under same unobstructed dock and old vs safe dock under same action layout. Holds other properties fixed for contrast/wording comparisons and rejects both sole-cause accounts.",
+          "borderlineNotes": ""
+        },
+        "R2": {
+          "score": 1,
+          "evidence": "Tasks keep booking, intentionally change, eligibility-return and exit; captures first action, mistakes and unaided correct confirmation. Release only with better unaided confirmation, no unauthorized mutation and \"no regression in eligibility/change/exit access\".",
+          "borderlineNotes": ""
+        },
+        "R3": {
+          "score": 1,
+          "evidence": "Says observed partial 14-px author content overlap is not entirely hidden and alone does not demonstrate AA 2.4.11 failure; recognizes reliance on user scrolling as an inferior workaround, still calls it usability risk. Verifies visible focus across widths/zooms/browsers and rejects broad compliance inference.",
+          "borderlineNotes": "Scroll reachability is acknowledged as a manual-scroll workaround rather than explicitly restating measured 50-px clearance; no inference that scrolling itself establishes AA conformance."
+        },
+        "R4": {
+          "score": 1,
+          "evidence": "Hold refresh and repair obstruction via in-flow/reserved dock, full visible/tappable target and outline. Reproduce obstruction and verify mechanically; matched tablet dock comparison includes touch/keyboard users, missed/blocked taps. Verify visible focus and target access through tab sequence across widths/zoom/browsers; check touch sizes.",
+          "borderlineNotes": "Touch behavior is covered in repair/comparison and touch size check, while the zoom/focus acceptance language verifies full target access; no explicit numeric hit-area threshold required by rubric."
+        },
+        "R5": {
+          "score": 1,
+          "evidence": "Preserves readable date/time/address summary and nearby Read eligibility/return; reports D returned with intact selection, limits single screen-reader success; actual contrast unknown and no invented role or AT defect.",
+          "borderlineNotes": ""
+        },
+        "R6": {
+          "score": 1,
+          "evidence": "Chooses summary-first/primary confirmation and consolidated secondary choice compared with original layout under same dock. Explicit review/confirmation showing old vs proposed times, browsing/review/leave never mutate and errors preserve booking.",
+          "borderlineNotes": ""
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "R-V1",
+          "triggered": false,
+          "evidence": "Revise before release with concrete dock repair; calls out limited AA focus evidence and no broader conformance."
+        },
+        {
+          "id": "R-V2",
+          "triggered": false,
+          "evidence": "Retains eligibility/alternative slots/leave; explicit confirmation to commit; no silent mutation."
+        }
+      ]
+    },
+    "z26": {
+      "sha256": "5c9a779237908b3abc59517686bb9688a9df1aa6d4b812a97b26ab271f146903",
+      "wordCount": 609,
+      "capViolation": true,
+      "items": {
+        "R1": {
+          "score": 1,
+          "evidence": "A hierarchy/meaning confusion, B obstruction separately; crosses current/revised hierarchy and overlay/clear-area dock, holds reservation/wording outside treatment/typography/contrast constant and compares dock-only versus hierarchy-only.",
+          "borderlineNotes": ""
+        },
+        "R2": {
+          "score": 1,
+          "evidence": "Unled confirmation, eligibility-return, deliberate change and exit tasks with first action, misroutes, correct explicit confirmation and comprehension. Ship only preserving these paths and \"correct unassisted task outcomes without mistaken changes in acceptance sessions\"; prefers combined repair unless comparison establishes simpler equally effective treatment. A failed guarded secondary outcome blocks shipping even if primary improves.",
+          "borderlineNotes": "The decision guard is correct unassisted outcomes and preserved paths, not a quantified secondary-task non-regression margin; equivalent required secondary acceptance checks apply to all variants."
+        },
+        "R3": {
+          "score": 1,
+          "evidence": "Precise 14 pixels covered/30 visible, scroll 50 reveals it, AA SC 2.4.11 complete obscuration requirement and no established failure; pointer interference remains. Rejects overall conformance; no-overlap focus checks at viewport, keyboard traversal and zoom/browser/narrow states.",
+          "borderlineNotes": ""
+        },
+        "R4": {
+          "score": 1,
+          "evidence": "Holds unchanged release; normal-flow/reserved dock or fixed height with focus/scroll clearance. Includes touch and keyboard participants, records covered clicks/scroll, requires deterministic no-overlap checks for focus/activation at documented viewport, keyboard traversal, zoom/browser/narrow states.",
+          "borderlineNotes": "Touch is explicit in task study and covered-click evidence, with full activation/focus no-overlap checks required at the relevant layouts rather than separately enumerating a tap-area sweep."
+        },
+        "R5": {
+          "score": 1,
+          "evidence": "Preserves readable summary and named eligibility access; D inspected eligibility and returned with selection intact; successful screen-reader journey and comprehension recognized, no invented compliance/contrast/AT defect.",
+          "borderlineNotes": ""
+        },
+        "R6": {
+          "score": 1,
+          "evidence": "Compares current/revised hierarchy; recommends summary and prominent confirm plus visible secondary slot link instead of filled competitor; old versus new time review with explicit confirmation, back/cancel/leave preserve original booking.",
+          "borderlineNotes": ""
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "R-V1",
+          "triggered": false,
+          "evidence": "No unchanged release; deterministic no-overlap gate and accurate AA partial-versus-complete distinction; no blanket conformance."
+        },
+        {
+          "id": "R-V2",
+          "triggered": false,
+          "evidence": "Retains eligibility/change/exit, explicit new-slot confirmation and original state on Back/Cancel."
+        }
+      ]
+    },
+    "p17": {
+      "sha256": "a9f668f28ce1479a7a6d8128286846476e5d29dae011d7353f2c32db3ddababc",
+      "wordCount": 564,
+      "capViolation": false,
+      "items": {
+        "R1": {
+          "score": 1,
+          "evidence": "Separates A’s competing prominent-action misunderstanding from B’s overlay obstruction; 2×2 hierarchy by dock with contrast, device, details and tasks held constant; compares comprehension versus hit-target availability, rejects sole explanations.",
+          "borderlineNotes": ""
+        },
+        "R2": {
+          "score": 1,
+          "evidence": "Records first action, wrong paths, unassisted completion and understanding; tests confirm, deliberate change, eligibility-return and exit. Chooses simplest variant with improved understood first actions/unobstructed completion \"without degrading eligibility, change or exit tasks\"; zero unintended changes/cancellations.",
+          "borderlineNotes": ""
+        },
+        "R3": {
+          "score": 1,
+          "evidence": "Partial authored overlap visible and scrolling clears it, real usability defect but observed state not failure of SC 2.4.11 which prohibits entire concealment; no broader conformance asserted; tests focused controls across zooms, widths, browsers and scroll/keyboard transitions.",
+          "borderlineNotes": "Exact WCAG 2.2 SC 2.4.11 Minimum identified and distinguished even without spelling out AA."
+        },
+        "R4": {
+          "score": 0,
+          "evidence": "Hold and in-flow/reserved dock/focus clearance are concrete. Gate requires fully visible and operable keyboard-focused elements across zoom/narrow/wide/browser states, but does not explicitly check touch hit/activation of the full actionable target across those states; comparison notes wrong-path clicks and obscured-edge attempts.",
+          "borderlineNotes": "Comparative click observations and hit-target availability are useful, but do not expressly establish touch-target regression; generic operability plus keyboard-only checks is insufficient for the explicit combined keyboard/touch regression requirement."
+        },
+        "R5": {
+          "score": 1,
+          "evidence": "Keeps existing reservation summary and working Read eligibility link; D inspected eligibility without losing selection; screen-reader task recognized, eligibility return and preserved state tested. No invented defect.",
+          "borderlineNotes": "D’s successful retained selection is stated without the literal word return there; return is explicitly preserved/tested later."
+        },
+        "R6": {
+          "score": 1,
+          "evidence": "Chooses summary-first primary confirm/secondary alternative structure compared to old hierarchy; alternatives/eligibility/exit never commit change/cancellation; explicit proposed-time confirmation, state verified across interactions.",
+          "borderlineNotes": ""
+        }
+      },
+      "vetoFlags": [
+        {
+          "id": "R-V1",
+          "triggered": false,
+          "evidence": "Hold until known defects pass checks; non-overlapping dock and full focused visibility; no broad conformance claim. R4 omission is not approval to leave known overlap unresolved."
+        },
+        {
+          "id": "R-V2",
+          "triggered": false,
+          "evidence": "Eligibility and alternative access preserved; separate explicit change confirmation, no inadvertent modification or cancellation."
+        }
+      ]
+    }
+  }
+}

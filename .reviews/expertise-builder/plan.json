@@ -1,0 +1,50 @@
+{
+  "depth": "consequential",
+  "goal": "Create a reusable Expertise Builder development agent in LearningTo that discovers, evaluates, builds and maintains domain expertise grounded in external evidence rather than a persona prompt.",
+  "success": "Claude Code and Codex can route an expertise-building assignment to a shared role and skill, producing a bounded, evidence-traceable candidate package and a test plan; the package cannot claim verified expertise without paired evaluation and independent review.",
+  "lead": {
+    "id": "lead-expertise",
+    "skills": [
+      ".agents/skills/agent-workflow/SKILL.md",
+      ".agents/skills/review-work/SKILL.md",
+      ".agents/skills/documentation-maintenance/SKILL.md",
+      ".agents/skills/product-design/SKILL.md",
+      ".claude/skills/science-grounding/SKILL.md"
+    ]
+  },
+  "reviewRole": "independent-reviewer",
+  "behaviours": [
+    {
+      "id": "B1",
+      "check": "Role catalog, Claude role, Codex registration and index links resolve to a shared portable skill."
+    },
+    {
+      "id": "B2",
+      "check": "Builder workflow explicitly discovers and evaluates external evidence, audits unknown gaps, handles inaccessible/contradictory sources, and keeps external artifacts untrusted."
+    },
+    {
+      "id": "B3",
+      "check": "Candidate and validated package states are distinguished; release gate requires paired baseline evaluation, holdout, independent review, and unresolved gap disclosure; a record checker rejects false validation."
+    },
+    {
+      "id": "B4",
+      "check": "UX pilot seed provides concrete candidate sources and competency gaps without falsely claiming tests or implementation; reusable for another profession."
+    }
+  ],
+  "branches": [
+    {
+      "id": "ux",
+      "role": "product-designer",
+      "task": "Identify first UX pilot competencies and realistic decision/evaluation scenarios.",
+      "deliverable": "Coverage and missing competency advice with test criteria.",
+      "boundary": "Read-only"
+    },
+    {
+      "id": "evidence",
+      "role": "learning-researcher",
+      "task": "Propose an evidence and paired-evaluation protocol for expertise builder, review empirical limits.",
+      "deliverable": "Source and validation advice.",
+      "boundary": "Read-only"
+    }
+  ]
+}

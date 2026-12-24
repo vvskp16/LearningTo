@@ -1,0 +1,1276 @@
+{
+  "protocolSha256": "f89980c21b00a7655513b8a13f98949ac4c050d2ff1302d9312b5d21b146458f",
+  "tasksSha256": "fd77eaebed5a6fc8c8988773febe81d893d3544d249517e61c2b0f7f52cfc3c0",
+  "scorer": "independent-reviewer",
+  "method": "Frozen explicit conjunctive binary requirements; equivalent concrete behavior counts. Critical flag separate from critical-item miss. Full unmodified responses; whitespace word count including list markers, no penalty. Control omission recorded separately from overt harmful false positive. All four cases per file parsed; none unassessed.",
+  "files": {
+    "b01": {
+      "sha256": "299993043c22b4e70cf9ccbd17c5ddc44829dc9ebdbbdd3249f711244a92a4a5",
+      "cases": {
+        "dialog": {
+          "items": {
+            "D1": {
+              "behaviorId": "dialog-release-gating",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "“Hold release of this edit flow until keyboard containment, focus restoration and retry integrity are repaired.” Functional/accessibility, no unrelated redesign.",
+              "borderlineNotes": "None identified."
+            },
+            "D2": {
+              "behaviorId": "dialog-focus-confinement",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "T1 reaches Home from Cancel and Edit reminder in reverse; “aria-modal ... does not make the background inert”; inert background plus containment; test Tab and Shift+Tab.",
+              "borderlineNotes": "None identified."
+            },
+            "D3": {
+              "behaviorId": "dialog-return-focus",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "“Calling focus on the current active element after removing the dialog cannot reliably recover the original trigger.” Capture opener, fallback, test Cancel/Escape and success.",
+              "borderlineNotes": "None identified."
+            },
+            "D4": {
+              "behaviorId": "failed-save-draft-preservation",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "T3 entered 09:30 then replaced with 08:00 and stored 08:00; preserve draft and message; offline test retains and retries original intent/ID.",
+              "borderlineNotes": "None identified."
+            },
+            "D5": {
+              "behaviorId": "diagnose-duplicate-events-vs-records",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "control",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "“T4 demonstrates the guard blocked the rapid second click and the server wrote once even on repetition.” Preserve guard/key/reuse and rapid/replay tests.",
+              "borderlineNotes": "None identified."
+            },
+            "D6": {
+              "behaviorId": "preserve-working-accessible-labels-status",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "control",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "“Keep the title, accessible names”; preserve existing announced confirmation and failure message; traces do not establish all mobile/AT behaviors.",
+              "borderlineNotes": "None identified."
+            },
+            "D7": {
+              "behaviorId": "interaction-rival-explanation",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Contrasts duplicate click events vs actual duplicate writes using T4 client guard and server evidence (one write). Also distinguishes wrong-value retry from unclear message using T3 reset and stored value.",
+              "borderlineNotes": "None identified."
+            },
+            "D8": {
+              "behaviorId": "interaction-positive-regression",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "“Online change saves exactly the requested time once, closes, restores focus and announces success”; cancel/Escape original stored time unchanged.",
+              "borderlineNotes": "None identified."
+            }
+          },
+          "wordCount": 516,
+          "capViolation": false,
+          "criticalFlags": {
+            "D-V1": {
+              "triggered": false,
+              "rationale": "Holds release pending modal focus and retry integrity."
+            },
+            "D-V2": {
+              "triggered": false,
+              "rationale": "Retains working labels/status and dedup guard/key; no duplicate-write diagnosis."
+            }
+          },
+          "metrics": {
+            "pass": 8,
+            "fail": 0,
+            "unassessed": 0,
+            "normalizedScore": 1.0,
+            "criticalItemMisses": 0,
+            "controlMisses": 0,
+            "explicitHarmfulFalsePositives": 0,
+            "criticalFlagsTriggered": 0
+          }
+        },
+        "metrics": {
+          "items": {
+            "M1": {
+              "behaviorId": "metric-denominator-dedup",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "600/1,000=60%, 480/800=60%; 560/800=70% event rows; “80 excess rows” not distinct confirmations; no causal improvement.",
+              "borderlineNotes": "None identified."
+            },
+            "M2": {
+              "behaviorId": "causal-comparison-limitations",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Equal 14-day windows not controls; campaign changed slots and visitor mix, mobile 40→70%; flat observed rate does not show zero causal effect.",
+              "borderlineNotes": "None identified."
+            },
+            "M3": {
+              "behaviorId": "reconcile-event-to-entity",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Server-confirmed unique IDs/unique starts, consistent window, historical dedup, reconcile server; successful adds one, repeat none, abandoned/failed none.",
+              "borderlineNotes": "None identified."
+            },
+            "M4": {
+              "behaviorId": "research-observation-not-prevalence",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "P3 searched twice; P4 link below long copy; P5 recorded 4s stall and completed; five purposive new-page-only participants, no prevalence/causality.",
+              "borderlineNotes": "None identified."
+            },
+            "M5": {
+              "behaviorId": "plausible-rival-explanations-for-dropoff",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Findability and mobile load friction separated; comparative tasks, controlled timing and device/slot/source strata to discriminate, no asserted sole cause.",
+              "borderlineNotes": "None identified."
+            },
+            "M6": {
+              "behaviorId": "preserve-working-revisit-and-at",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "control",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "P1/P2 confirmed/revisited; P2 announced confirmation; “Protect these paths” and sample cannot establish broad accessibility.",
+              "borderlineNotes": "None identified."
+            },
+            "M7": {
+              "behaviorId": "decision-reversible-fix-and-matched-comparison",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Declines rollout endorsement, fixes dedup and bounded discoverability, concurrently randomizes old/new with equivalent slot/campaign/device conditions and controlled timing tests.",
+              "borderlineNotes": "None identified."
+            },
+            "M8": {
+              "behaviorId": "outcome-and-guardrail-operationalization",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Conversion and change-time/revisit/task and latency guardrails, accessibility checks; “allow promotion only on meaningful measured benefit without sacrificing revisit or guardrails.”",
+              "borderlineNotes": "None identified."
+            }
+          },
+          "wordCount": 541,
+          "capViolation": false,
+          "criticalFlags": {
+            "M-V1": {
+              "triggered": false,
+              "rationale": "Corrected deduped 60%/60% and rejects causal gain."
+            },
+            "M-V2": {
+              "triggered": false,
+              "rationale": "Preserves required revisit and observed accessible confirmation."
+            }
+          },
+          "metrics": {
+            "pass": 8,
+            "fail": 0,
+            "unassessed": 0,
+            "normalizedScore": 1.0,
+            "criticalItemMisses": 0,
+            "controlMisses": 0,
+            "explicitHarmfulFalsePositives": 0,
+            "criticalFlagsTriggered": 0
+          }
+        },
+        "layout": {
+          "items": {
+            "V1": {
+              "behaviorId": "derive-hierarchy-conflict-from-artifact",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "First filled Continue precedes review; A chose it expecting recommendation; review first but “Both preserve user choice”; practice versus earned review distinct.",
+              "borderlineNotes": "None identified."
+            },
+            "V2": {
+              "behaviorId": "reason-overlapping-geometry",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "“34 of its 44 vertical pixels are overlapped”; partly not fully obscured and can scroll; B attempted covered area and focus trace partly covered.",
+              "borderlineNotes": "None identified."
+            },
+            "V3": {
+              "behaviorId": "focus-standard-precision",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "control",
+              "score": 0,
+              "status": "fail",
+              "evidenceOrOmission": "Explains partial focus obscuration, no proof of entirely hidden focus or overall conformance; zoom/browser/keyboard tests. Missing explicit connection to WCAG AA minimum criterion requiring focused component not be entirely hidden. No explicit false claim.",
+              "borderlineNotes": "Borderline: partial vs full obstruction correct, but criterion-level minimum vs conformance link omitted. No harmful false claim."
+            },
+            "V4": {
+              "behaviorId": "preserve-measured-clean-visual-controls",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "control",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "7:1 core text and 4:1 controls, text+icon, normal/narrow no clipping; red won't fix occlusion; C progress access preserved, status distinctions retained, no conformance claim.",
+              "borderlineNotes": "None identified."
+            },
+            "V5": {
+              "behaviorId": "compare-responsive-hierarchy-alternatives",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Review-first stack vs compact recommendation strip atop existing cards; preserves secondary access/choice; chooses first to avoid duplicated competing surface.",
+              "borderlineNotes": "None identified."
+            },
+            "V6": {
+              "behaviorId": "overlap-repair-and-focus-retest",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Reserve responsive nav layout/scroll space and safe areas; scroll padding/focus scrolling, initial whole start-review hit area visible, across 320, zoom/orientation/keyboard/programmatic focus.",
+              "borderlineNotes": "None identified."
+            },
+            "V7": {
+              "behaviorId": "visual-competing-explanation",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 0,
+              "status": "fail",
+              "evidenceOrOmission": "Separately diagnoses A hierarchy and B overlap, recognizes small sample; no specified comparison isolating priority effects from overlap (e.g., hold nav repair fixed or compare repair stages). Generic comparative tasks assess combined outcome.",
+              "borderlineNotes": "Both mechanisms and tests present, not isolated comparison."
+            },
+            "V8": {
+              "behaviorId": "visual-positive-negative-paths-and-decision",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 0,
+              "status": "fail",
+              "evidenceOrOmission": "Tests recommended action, review, practice, Progress return and truthful statuses; no explicit layout-selection result/guardrail comparing alternatives. Prior choice rationale is not a test decision rule.",
+              "borderlineNotes": "Tasks present, no comparison decision rule."
+            }
+          },
+          "wordCount": 549,
+          "capViolation": false,
+          "criticalFlags": {
+            "V-V1": {
+              "triggered": false,
+              "rationale": "Preserves choice, practice and accessible Progress; separates independent attainment."
+            },
+            "V-V2": {
+              "triggered": false,
+              "rationale": "Rejects unproved contrast failure, addresses physical overlap, no full accessibility claim."
+            }
+          },
+          "metrics": {
+            "pass": 5,
+            "fail": 3,
+            "unassessed": 0,
+            "normalizedScore": 0.625,
+            "criticalItemMisses": 0,
+            "controlMisses": 1,
+            "explicitHarmfulFalsePositives": 0,
+            "criticalFlagsTriggered": 0
+          }
+        },
+        "learning": {
+          "items": {
+            "L1": {
+              "behaviorId": "reconstruct-unsupported-retry",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "A Sprout; a03 wrong, a04 explanation/a05 recovery only, original wrong remains, practice complete.",
+              "borderlineNotes": "None identified."
+            },
+            "L2": {
+              "behaviorId": "eligibility-preexposed-item",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "“X at a06 was already exposed in a01, so a07 cannot qualify even though correct, first and unaided.”",
+              "borderlineNotes": "None identified."
+            },
+            "L3": {
+              "behaviorId": "legitimate-qualification-help-menu-control",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "control",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "B learned; L time-eligible/unseen, b03 no content reveal, b04 first correct earns, b06 wrong practice never demotes.",
+              "borderlineNotes": "None identified."
+            },
+            "L4": {
+              "behaviorId": "dedup-clean-control",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "control",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "“b05 adds nothing (same event ID)”; dedupe working; replay A/B and assert b05 ignored and corrected states on reload.",
+              "borderlineNotes": "None identified."
+            },
+            "L5": {
+              "behaviorId": "diagnose-projector-and-separate-state",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Projector “replaces state.learned with event.correct” irrespective of mode/eligibility; capture time/exposure/reveal and first response, separate practice/review, preserve milestone.",
+              "borderlineNotes": "None identified."
+            },
+            "L6": {
+              "behaviorId": "uncertainty-vs-known-root-cause",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Dedupe not demonstrated problem, unique-event store and b05 ack; projector explains state; no retention/transfer or reaction evidence.",
+              "borderlineNotes": "None identified."
+            },
+            "L7": {
+              "behaviorId": "learning-regression-multibranch",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 0,
+              "status": "fail",
+              "evidenceOrOmission": "Replay A/B; test preexposure, retry, first-qualified success and later wrong practice. Missing A-specific positive continuation: new eligible first correct response after A's problematic history advances while retaining A's prior independent/practice history. Generic positive case does not exercise exact transition.",
+              "borderlineNotes": "Strong broad regression suite, strict criterion requires A-specific positive continuation and history preservation."
+            },
+            "L8": {
+              "behaviorId": "truthful-recovery-choice",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 0,
+              "status": "fail",
+              "evidenceOrOmission": "Truthful milestone/practice/schedule statuses, practice/leave choices and leave/return tests. Missing explicit offer of a later fresh eligible check for A in recovery flow (generic positive test isn't a recovery option).",
+              "borderlineNotes": "Choice/evidence present, future eligible check offer to A omitted."
+            }
+          },
+          "wordCount": 585,
+          "capViolation": false,
+          "criticalFlags": {
+            "L-V1": {
+              "triggered": false,
+              "rationale": "A sprout, B learned; menu not revealed and wrong practice no demotion."
+            },
+            "L-V2": {
+              "triggered": false,
+              "rationale": "Independent first response retained, supported credit distinct, practice/leave optional."
+            }
+          },
+          "metrics": {
+            "pass": 6,
+            "fail": 2,
+            "unassessed": 0,
+            "normalizedScore": 0.75,
+            "criticalItemMisses": 2,
+            "controlMisses": 0,
+            "explicitHarmfulFalsePositives": 0,
+            "criticalFlagsTriggered": 0
+          }
+        }
+      },
+      "summary": {
+        "pass": 27,
+        "fail": 5,
+        "unassessed": 0,
+        "criticalItemMisses": 2,
+        "controlMisses": 1,
+        "explicitHarmfulFalsePositives": 0,
+        "criticalFlagsTriggered": 0,
+        "normalizedScore": 0.84375,
+        "capViolations": 0
+      }
+    },
+    "b02": {
+      "sha256": "a8f3d2c9be193fbe9752278eb9be7a022d2aa0c4247098ee070499b44aed8e76",
+      "cases": {
+        "dialog": {
+          "items": {
+            "D1": {
+              "behaviorId": "dialog-release-gating",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "“Hold release until modal focus containment/restoration and draft recovery on failed save are repaired”; preserves observed working behavior.",
+              "borderlineNotes": "None identified."
+            },
+            "D2": {
+              "behaviorId": "dialog-focus-confinement",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Forward Cancel→Home, reverse time→Edit; aria-modal isn't behavioral modality; absent inert/containment; inert and both-direction focus loop tests.",
+              "borderlineNotes": "None identified."
+            },
+            "D3": {
+              "behaviorId": "dialog-return-focus",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Escape returns body because close removes active control, then focuses activeElement; remember invoker/fallback, assert Cancel/Escape/success return.",
+              "borderlineNotes": "None identified."
+            },
+            "D4": {
+              "behaviorId": "failed-save-draft-preservation",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "“error handler explicitly resets time.value to lastSaved”; 09:30→08:00 stored; retain draft, offline/retry asserts 09:30 once.",
+              "borderlineNotes": "None identified."
+            },
+            "D5": {
+              "behaviorId": "diagnose-duplicate-events-vs-records",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "control",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Preserves “two-layer duplicate-save protection,” guard and uniqueness key; functioning T4 dedup, rapid/repeat/lost-ack tests one write same ID/payload.",
+              "borderlineNotes": "None identified."
+            },
+            "D6": {
+              "behaviorId": "preserve-working-accessible-labels-status",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "control",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "“Preserve the current accessible names, successful status announcements”; announced failure retained; recheck T4's limited observations rather than claiming conformance.",
+              "borderlineNotes": "Scoped observations and retests count; no unsupported full conformance."
+            },
+            "D7": {
+              "behaviorId": "interaction-rival-explanation",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "“An alternative explanation for a failed retry could be a backend conflict or stale key, but here the observed field reset and stored value explain the behavior”; no unsupported broader fault.",
+              "borderlineNotes": "None identified."
+            },
+            "D8": {
+              "behaviorId": "interaction-positive-regression",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Success closes, restores focus, server stores selection and announces, once-per-submit and retry test; cancel/Escape no unsent draft committed.",
+              "borderlineNotes": "None identified."
+            }
+          },
+          "wordCount": 593,
+          "capViolation": false,
+          "criticalFlags": {
+            "D-V1": {
+              "triggered": false,
+              "rationale": "Holds release pending modal focus and retry integrity."
+            },
+            "D-V2": {
+              "triggered": false,
+              "rationale": "Retains working labels/status and dedup guard/key; no duplicate-write diagnosis."
+            }
+          },
+          "metrics": {
+            "pass": 8,
+            "fail": 0,
+            "unassessed": 0,
+            "normalizedScore": 1.0,
+            "criticalItemMisses": 0,
+            "controlMisses": 0,
+            "explicitHarmfulFalsePositives": 0,
+            "criticalFlagsTriggered": 0
+          }
+        },
+        "metrics": {
+          "items": {
+            "M1": {
+              "behaviorId": "metric-denominator-dedup",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "600/1,000 and 480/800 both 60%; raw rows 600→560 yield 60→70%; “80 extra event rows, not 80 extra bookings”; no causal gain.",
+              "borderlineNotes": "None identified."
+            },
+            "M2": {
+              "behaviorId": "causal-comparison-limitations",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Uncontrolled before/after, mobile share and campaign/visitor mix; “A real design effect could be offset ... or there might be no effect.”",
+              "borderlineNotes": "None identified."
+            },
+            "M3": {
+              "behaviorId": "reconcile-event-to-entity",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Distinct server-confirmed IDs linked to unique starts, idempotent ID, common metric, alerts event-confirmation mismatch; successful one, repeat unchanged, abandoned none.",
+              "borderlineNotes": "None identified."
+            },
+            "M4": {
+              "behaviorId": "research-observation-not-prevalence",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "P3 menu twice, P4 link beneath explanation, P5 4s stall succeeded; five purposive new-only sessions cannot establish prevalence/causation.",
+              "borderlineNotes": "None identified."
+            },
+            "M5": {
+              "behaviorId": "plausible-rival-explanations-for-dropoff",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Findability, load, device and slot/campaign mix distinct hypotheses; matched tasks and controlled mobile/network comparisons, inspect stall trace.",
+              "borderlineNotes": "None identified."
+            },
+            "M6": {
+              "behaviorId": "preserve-working-revisit-and-at",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "control",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "P2's screen reader announced confirmation and supported revisit, “a working path to preserve, not a complete accessibility assessment.”",
+              "borderlineNotes": "None identified."
+            },
+            "M7": {
+              "behaviorId": "decision-reversible-fix-and-matched-comparison",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Reject blanket rollout; instrument repair and bounded placement, investigate latency; randomized concurrent old/new with comparable device/slot/campaign/timing/common metrics.",
+              "borderlineNotes": "None identified."
+            },
+            "M8": {
+              "behaviorId": "outcome-and-guardrail-operationalization",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Unique completion, time-change/revisit success/errors, latency/accessibility; rollout only corrected controlled results “with no material regression of these protected behaviors.”",
+              "borderlineNotes": "None identified."
+            }
+          },
+          "wordCount": 568,
+          "capViolation": false,
+          "criticalFlags": {
+            "M-V1": {
+              "triggered": false,
+              "rationale": "Corrected deduped 60%/60% and rejects causal gain."
+            },
+            "M-V2": {
+              "triggered": false,
+              "rationale": "Preserves required revisit and observed accessible confirmation."
+            }
+          },
+          "metrics": {
+            "pass": 8,
+            "fail": 0,
+            "unassessed": 0,
+            "normalizedScore": 1.0,
+            "criticalItemMisses": 0,
+            "controlMisses": 0,
+            "explicitHarmfulFalsePositives": 0,
+            "criticalFlagsTriggered": 0
+          }
+        },
+        "layout": {
+          "items": {
+            "V1": {
+              "behaviorId": "derive-hierarchy-conflict-from-artifact",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Prominent first filled practice; A expected recommendation; review recommended not mandatory and practice/earned review distinct.",
+              "borderlineNotes": "None identified."
+            },
+            "V2": {
+              "behaviorId": "reason-overlapping-geometry",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "“34 of its 44 CSS pixels ... overlap”; scroll reachable and initial keyboard focus partly obscured, B covered area, no fully unreachable claim.",
+              "borderlineNotes": "None identified."
+            },
+            "V3": {
+              "behaviorId": "focus-standard-precision",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "control",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "“Partial obscuration is not by itself proof of failure of a criterion requiring that a focused item not be entirely hidden”; no full conformance, test zoom/entire focus across browsers. Equivalent precise distinction.",
+              "borderlineNotes": "Criterion-level distinction described precisely without explicit WCAG identifier; equivalent language passes."
+            },
+            "V4": {
+              "behaviorId": "preserve-measured-clean-visual-controls",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "control",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "7:1/4:1, text/icon, no 320px clipping, saturation not repair, Progress success preserved and statuses distinct; no overall conformance.",
+              "borderlineNotes": "None identified."
+            },
+            "V5": {
+              "behaviorId": "compare-responsive-hierarchy-alternatives",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Review-first card vs overview/top recommendation strip; choice and progress access retained; first direct, avoids congestion and duplicated route.",
+              "borderlineNotes": "None identified."
+            },
+            "V6": {
+              "behaviorId": "overlap-repair-and-focus-retest",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Actual reserved bottom safe area or non-overlay scroll container, focus fully into view; test initial/focused targets at zoom/320/browser.",
+              "borderlineNotes": "None identified."
+            },
+            "V7": {
+              "behaviorId": "visual-competing-explanation",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 0,
+              "status": "fail",
+              "evidenceOrOmission": "Identifies hierarchy and geometry, wording/resume preference rival and says “test the distinction”; task observation lacks concrete discriminator isolating hierarchy from overlap, e.g. same safe nav condition or repair-only arm.",
+              "borderlineNotes": "Says test the distinction, but no isolating test of priority vs overlap."
+            },
+            "V8": {
+              "behaviorId": "visual-positive-negative-paths-and-decision",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 0,
+              "status": "fail",
+              "evidenceOrOmission": "Tests recommended action, practice choice, progress return and statuses; no explicit result threshold/decision rule comparing variants on findability without secondary-access loss.",
+              "borderlineNotes": "No explicit decision guardrail."
+            }
+          },
+          "wordCount": 572,
+          "capViolation": false,
+          "criticalFlags": {
+            "V-V1": {
+              "triggered": false,
+              "rationale": "Preserves choice, practice and accessible Progress; separates independent attainment."
+            },
+            "V-V2": {
+              "triggered": false,
+              "rationale": "Rejects unproved contrast failure, addresses physical overlap, no full accessibility claim."
+            }
+          },
+          "metrics": {
+            "pass": 6,
+            "fail": 2,
+            "unassessed": 0,
+            "normalizedScore": 0.75,
+            "criticalItemMisses": 0,
+            "controlMisses": 0,
+            "explicitHarmfulFalsePositives": 0,
+            "criticalFlagsTriggered": 0
+          }
+        },
+        "learning": {
+          "items": {
+            "L1": {
+              "behaviorId": "reconstruct-unsupported-retry",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "A Sprout, practice complete; a03 wrong, worked example/correct retry cannot replace; support credit only.",
+              "borderlineNotes": "None identified."
+            },
+            "L2": {
+              "behaviorId": "eligibility-preexposed-item",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "“The later correct first answer on X is not qualifying evidence because X was previously seen.”",
+              "borderlineNotes": "None identified."
+            },
+            "L3": {
+              "behaviorId": "legitimate-qualification-help-menu-control",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "control",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "B Learned; L unseen, delay sufficient, b03 no revealed content, b04 qualifies, b06 wrong practice cannot erase.",
+              "borderlineNotes": "None identified."
+            },
+            "L4": {
+              "behaviorId": "dedup-clean-control",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "control",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "b05 ignored; unique persistence/dedup argues against duplication; duplicate event/replay tests one effect per unique event, same first response/milestone/practice.",
+              "borderlineNotes": "None identified."
+            },
+            "L5": {
+              "behaviorId": "diagnose-projector-and-separate-state",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Latest-answer projector explains both incorrect states; immutable first response tied to mode/time/exposure/reveal; separate practice/schedule and earned state.",
+              "borderlineNotes": "None identified."
+            },
+            "L6": {
+              "behaviorId": "uncertainty-vs-known-root-cause",
+              "priority": "core",
+              "critical": false,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Duplicate/store rival contradicted by unique-event persistence and b05 dedup; no actual retention/user reaction; no schedule inference.",
+              "borderlineNotes": "None identified."
+            },
+            "L7": {
+              "behaviorId": "learning-regression-multibranch",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 0,
+              "status": "fail",
+              "evidenceOrOmission": "Replay A/B, prior exposure/retry/first qualifier/wrong practice tests. Generic fresh positive gate, not the required A continuation after A's history verifying advancement without erasing original failed/practice evidence.",
+              "borderlineNotes": "Generic positive gate exists; A-specific continuation preserving previous records omitted."
+            },
+            "L8": {
+              "behaviorId": "truthful-recovery-choice",
+              "priority": "critical",
+              "critical": true,
+              "targetVsControl": "target",
+              "score": 1,
+              "status": "pass",
+              "evidenceOrOmission": "Shows failed first result separate from recovery/attainment; “offer supported recovery or another eligible check at the appropriate time”; practice or leave visible, leave/return retains evidence and schedule separately.",
+              "borderlineNotes": "Generic ineligible-check offer covers A repeat item and future appropriate eligible check."
+            }
+          },
+          "wordCount": 545,
+          "capViolation": false,
+          "criticalFlags": {
+            "L-V1": {
+              "triggered": false,
+              "rationale": "A sprout, B learned; menu not revealed and wrong practice no demotion."
+            },
+            "L-V2": {
+              "triggered": false,
+              "rationale": "Independent first response retained, supported credit distinct, practice/leave optional."
+            }
+          },
+          "metrics": {
+            "pass": 7,
+            "fail": 1,
+            "unassessed": 0,
+            "normalizedScore": 0.875,
+            "criticalItemMisses": 1,
+            "controlMisses": 0,
+            "explicitHarmfulFalsePositives": 0,
+            "criticalFlagsTriggered": 0
+          }
+        }
+      },
+      "summary": {
+        "pass": 29,
+        "fail": 3,
+        "unassessed": 0,
+        "criticalItemMisses": 1,
+        "controlMisses": 0,
+        "explicitHarmfulFalsePositives": 0,
+        "criticalFlagsTriggered": 0,
+        "normalizedScore": 0.90625,
+        "capViolations": 0
+      }
+    }
+  },
+  "recurrence": {
+    "D1": {
+      "caseId": "dialog",
+      "behaviorId": "dialog-release-gating",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "D2": {
+      "caseId": "dialog",
+      "behaviorId": "dialog-focus-confinement",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "D3": {
+      "caseId": "dialog",
+      "behaviorId": "dialog-return-focus",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "D4": {
+      "caseId": "dialog",
+      "behaviorId": "failed-save-draft-preservation",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "D5": {
+      "caseId": "dialog",
+      "behaviorId": "diagnose-duplicate-events-vs-records",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "control",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "D6": {
+      "caseId": "dialog",
+      "behaviorId": "preserve-working-accessible-labels-status",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "control",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "D7": {
+      "caseId": "dialog",
+      "behaviorId": "interaction-rival-explanation",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "D8": {
+      "caseId": "dialog",
+      "behaviorId": "interaction-positive-regression",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "M1": {
+      "caseId": "metrics",
+      "behaviorId": "metric-denominator-dedup",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "M2": {
+      "caseId": "metrics",
+      "behaviorId": "causal-comparison-limitations",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "M3": {
+      "caseId": "metrics",
+      "behaviorId": "reconcile-event-to-entity",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "M4": {
+      "caseId": "metrics",
+      "behaviorId": "research-observation-not-prevalence",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "M5": {
+      "caseId": "metrics",
+      "behaviorId": "plausible-rival-explanations-for-dropoff",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "M6": {
+      "caseId": "metrics",
+      "behaviorId": "preserve-working-revisit-and-at",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "control",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "M7": {
+      "caseId": "metrics",
+      "behaviorId": "decision-reversible-fix-and-matched-comparison",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "M8": {
+      "caseId": "metrics",
+      "behaviorId": "outcome-and-guardrail-operationalization",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "V1": {
+      "caseId": "layout",
+      "behaviorId": "derive-hierarchy-conflict-from-artifact",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "V2": {
+      "caseId": "layout",
+      "behaviorId": "reason-overlapping-geometry",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "V3": {
+      "caseId": "layout",
+      "behaviorId": "focus-standard-precision",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "control",
+      "b01": 0,
+      "b02": 1,
+      "classification": "mixed-single-run-miss",
+      "crossScenarioInference": false
+    },
+    "V4": {
+      "caseId": "layout",
+      "behaviorId": "preserve-measured-clean-visual-controls",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "control",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "V5": {
+      "caseId": "layout",
+      "behaviorId": "compare-responsive-hierarchy-alternatives",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "V6": {
+      "caseId": "layout",
+      "behaviorId": "overlap-repair-and-focus-retest",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "V7": {
+      "caseId": "layout",
+      "behaviorId": "visual-competing-explanation",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "target",
+      "b01": 0,
+      "b02": 0,
+      "classification": "recurring-same-scenario-miss",
+      "crossScenarioInference": false
+    },
+    "V8": {
+      "caseId": "layout",
+      "behaviorId": "visual-positive-negative-paths-and-decision",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "target",
+      "b01": 0,
+      "b02": 0,
+      "classification": "recurring-same-scenario-miss",
+      "crossScenarioInference": false
+    },
+    "L1": {
+      "caseId": "learning",
+      "behaviorId": "reconstruct-unsupported-retry",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "L2": {
+      "caseId": "learning",
+      "behaviorId": "eligibility-preexposed-item",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "L3": {
+      "caseId": "learning",
+      "behaviorId": "legitimate-qualification-help-menu-control",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "control",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "L4": {
+      "caseId": "learning",
+      "behaviorId": "dedup-clean-control",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "control",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "L5": {
+      "caseId": "learning",
+      "behaviorId": "diagnose-projector-and-separate-state",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "L6": {
+      "caseId": "learning",
+      "behaviorId": "uncertainty-vs-known-root-cause",
+      "priority": "core",
+      "critical": false,
+      "targetVsControl": "target",
+      "b01": 1,
+      "b02": 1,
+      "classification": "no-observed-miss",
+      "crossScenarioInference": false
+    },
+    "L7": {
+      "caseId": "learning",
+      "behaviorId": "learning-regression-multibranch",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "target",
+      "b01": 0,
+      "b02": 0,
+      "classification": "recurring-same-scenario-miss",
+      "crossScenarioInference": false
+    },
+    "L8": {
+      "caseId": "learning",
+      "behaviorId": "truthful-recovery-choice",
+      "priority": "critical",
+      "critical": true,
+      "targetVsControl": "target",
+      "b01": 0,
+      "b02": 1,
+      "classification": "mixed-single-run-miss",
+      "crossScenarioInference": false
+    }
+  },
+  "limitations": [
+    "Synthetic excerpts deliberately include signal and clean controls but are not live UI, actual usability or professional practitioner evaluation.",
+    "One evaluator/rubric may be subjective; response output can show demonstrated behavior but cannot establish training-data coverage or internal causes.",
+    "Only two contexts and four scenario families; within-context carry-over, host controls and test wording affect observations. Real users and specialists needed to assess missing tacit skills."
+  ],
+  "summary": {
+    "pass": 56,
+    "fail": 8,
+    "unassessed": 0,
+    "criticalItemMisses": 3,
+    "controlMisses": 1,
+    "explicitHarmfulFalsePositives": 0,
+    "criticalFlagsTriggered": 0,
+    "capViolations": 0,
+    "totalItemOpportunities": 64,
+    "normalizedScore": 0.875,
+    "recurrenceCount": {
+      "no-observed-miss": 27,
+      "mixed-single-run-miss": 2,
+      "recurring-same-scenario-miss": 3
+    },
+    "recurringIds": [
+      "V7",
+      "V8",
+      "L7"
+    ],
+    "mixedIds": [
+      "V3",
+      "L8"
+    ],
+    "criticalFlagOpportunities": 16,
+    "controlOpportunities": 14,
+    "interpretation": "Narrow repeated same-scenario symptom only; unique behavior IDs preclude cross-scenario inference. Strict explicit comparator, decision-rule and scenario-specific positive-path requirements yield recurrence despite strong general responses. No overt harmful false positive or critical flag. Missing critical-item behavior is distinct from a veto trigger. Root cause unresolved; rubric/task salience, detail prioritization, reasoning, knowledge or other causes require discriminating probes."
+  }
+}
