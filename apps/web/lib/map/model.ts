@@ -98,7 +98,7 @@ export function vine(from: Box, to: Box): string {
   const sameRow = Math.abs(from.y - to.y) < Math.min(from.h, to.h) / 2;
   if (sameRow) {
     const top = Math.min(from.y, to.y) + 2;
-    const lift = 10 + Math.min(30, Math.abs(tx - fx) * 0.12);
+    const lift = 8 + Math.min(10, Math.abs(tx - fx) * 0.08);
     return `M${fx},${top} C${fx},${top - lift} ${tx},${top - lift} ${tx},${top}`;
   }
   const down = to.y > from.y;
@@ -116,8 +116,61 @@ export function kit(list: Block[], skillLinks: MapLink[], blockId: string): { in
   const block = list.find((b) => b.id === blockId);
   if (!block) return { inside: [], outside: [] };
   const inside = new Set(block.concepts);
-  const outside = [...new Set(skillLinks.filter((l) => inside.has(l.to) && !inside.has(l.from)).map((l) => l.from))];
-  return { inside: block.concepts, outside };
+  const real = [...new Set(skillLinks.filter((l) => inside.has(l.to) && !inside.has(l.from)).map((l) => l.from))];
+  // As many parts from other beds that don't link in, at least one, so an "other bed" part is never the answer
+  // just for being offered (review R6, 2026-12-24).
+  const others = list.flatMap((b) => (b.id === blockId ? [] : b.concepts)).filter((c) => !real.includes(c));
+  const decoys = others.slice(0, Math.max(1, real.length));
+  return { inside: block.concepts, outside: [...real, ...decoys].sort() };
+}
+
+/**
+ * A bed's plants in rows by how they build: a plant sits one row below the lowest plant it builds on in the same
+ * bed, so every vine inside a bed runs down to the next rows and never across a row of names (review R1).
+ */
+export function bedRows(ids: string[], links: MapLink[]): string[][] {
+  const here = new Set(ids);
+  const on = new Map(ids.map((c) => [c, links.filter((l) => l.to === c && here.has(l.from)).map((l) => l.from)]));
+  const depth = new Map<string, number>();
+  const at = (c: string, seen: Set<string>): number => {
+    if (depth.has(c)) return depth.get(c)!;
+    if (seen.has(c)) return 0;
+    seen.add(c);
+    const d = Math.max(-1, ...on.get(c)!.map((p) => at(p, seen))) + 1;
+    depth.set(c, d);
+    return d;
+  };
+  ids.forEach((c) => at(c, new Set()));
+  const rows: string[][] = [];
+  for (const c of ids) (rows[depth.get(c)!] ??= []).push(c);
+  return rows.filter(Boolean);
+}
+
+/** The links between two beds, grouped by bed, in the order the beds are listed. */
+export function bedLinks(links: MapLink[], where: Map<string, string>) {
+  const pairs = new Map<string, { from: string; to: string; links: MapLink[] }>();
+  for (const l of links) {
+    const from = where.get(l.from);
+    const to = where.get(l.to);
+    if (!from || !to || from === to) continue;
+    const key = `${from}>${to}`;
+    if (!pairs.has(key)) pairs.set(key, { from, to, links: [] });
+    pairs.get(key)!.links.push(l);
+  }
+  return [...pairs.values()];
+}
+
+/**
+ * The vine between two beds runs in the gutter at their left, outside every bed, so it never crosses a name or a
+ * plant: out from one bed's edge, down (or up) the gutter, and into the other's. `lane` 0 is nearest the beds.
+ */
+export function gutterVine(from: Box, to: Box, lane: number): string {
+  const x = from.x - 7 - lane * 6;
+  const fy = from.y + 20;
+  const ty = to.y + 20;
+  const r = Math.min(10, Math.abs(ty - fy) / 2);
+  const dir = ty > fy ? 1 : -1;
+  return `M${from.x},${fy} C${x + r},${fy} ${x},${fy} ${x},${fy + dir * r} L${x},${ty - dir * r} C${x},${ty} ${x + r},${ty} ${to.x - 1},${ty}`;
 }
 
 /** Feedback after checking one block's links: per concept, what matched, what is wrong and what is missing. */

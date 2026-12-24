@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ApiConcept } from "@/lib/api/types";
 import { DEMO_CATALOG } from "@/lib/tree/fixtures";
-import { blockFeedback, blockOf, blocks, compare, drawnLinks, gauge, kit, showGuidance, vine, type MapLink } from "./model";
+import { bedLinks, bedRows, blockFeedback, blockOf, gutterVine, blocks, compare, drawnLinks, gauge, kit, showGuidance, vine, type MapLink } from "./model";
 
 const music = DEMO_CATALOG[0];
 const EDGES: MapLink[] = [
@@ -83,11 +83,13 @@ describe("comparing maps", () => {
   });
 
   it("builds a block from its own parts plus the parts linked into it", () => {
-    expect(kit(list, EDGES, "rhythm")).toEqual({
-      inside: ["note-values", "rests", "dotted-notes", "time-signatures", "ties"],
-      outside: ["lines-spaces"],
-    });
-    expect(kit(list, EDGES, "staff").outside).toEqual([]);
+    const rhythm = kit(list, EDGES, "rhythm");
+    expect(rhythm.inside).toEqual(["note-values", "rests", "dotted-notes", "time-signatures", "ties"]);
+    // The real part from another bed, and as many that don't link in, so being offered gives nothing away (R6).
+    expect(rhythm.outside).toContain("lines-spaces");
+    expect(rhythm.outside).toHaveLength(2);
+    expect(kit(list, EDGES, "staff").outside).toHaveLength(1);
+    expect(EDGES.some((e) => e.to.startsWith("treble") && kit(list, EDGES, "staff").outside.includes(e.from))).toBe(false);
   });
 });
 
@@ -101,5 +103,35 @@ describe("the gauge", () => {
     expect(showGuidance([concept("a", 0)], [])).toBe(true);
     expect(showGuidance([concept("a", 0), concept("b", 0), concept("c", 0)], [])).toBe(false);
     expect(showGuidance([], EDGES.slice(0, 3))).toBe(false);
+  });
+});
+
+describe("bed rows and vines between beds (review R1)", () => {
+  it("puts each plant a row below what it builds on, so vines inside a bed only run down", () => {
+    const links = [
+      { from: "a", to: "b" },
+      { from: "a", to: "c" },
+      { from: "b", to: "d" },
+      { from: "c", to: "d" },
+      { from: "x", to: "a" },
+    ];
+    expect(bedRows(["a", "b", "c", "d"], links)).toEqual([["a"], ["b", "c"], ["d"]]);
+    expect(bedRows(["a", "b"], [])).toEqual([["a", "b"]]);
+  });
+
+  it("survives a loop in a learner's links", () => {
+    expect(bedRows(["a", "b"], [{ from: "a", to: "b" }, { from: "b", to: "a" }]).flat().sort()).toEqual(["a", "b"]);
+  });
+
+  it("groups links between beds by bed pair", () => {
+    const where = new Map([["a", "one"], ["b", "one"], ["c", "two"], ["d", "two"]]);
+    const pairs = bedLinks([{ from: "a", to: "c" }, { from: "b", to: "d" }, { from: "a", to: "b" }], where);
+    expect(pairs).toEqual([{ from: "one", to: "two", links: [{ from: "a", to: "c" }, { from: "b", to: "d" }] }]);
+  });
+
+  it("draws a vine between beds left of both beds", () => {
+    const d = gutterVine({ x: 30, y: 0, w: 300, h: 80 }, { x: 30, y: 200, w: 300, h: 80 }, 1);
+    const xs = [...d.matchAll(/[ML ]?(-?[\d.]+),(-?[\d.]+)/g)].map((m) => Number(m[1]));
+    expect(Math.max(...xs)).toBeLessThanOrEqual(30);
   });
 });

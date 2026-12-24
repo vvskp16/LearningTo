@@ -142,16 +142,26 @@ html { scrollbar-gutter: stable; }
   animation: map-sway 6s ease-in-out infinite;
 }
 @keyframes map-sway {
-  0%, 100% { transform: rotate(-2deg); }
-  50% { transform: rotate(2deg); }
+  0%, 100% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(3.5deg); }
 }
+/* A vine and its tip fade in together, so no tip waits at a plant before its vine (review R7). */
 .map-vine {
-  stroke-dasharray: 1 1;
-  animation: map-vine 0.9s ease-out both;
+  animation: map-vine 0.7s ease-out both;
 }
 @keyframes map-vine {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
+  from { opacity: 0; }
+}
+/* A concept not started in "Your map": amber soil under its seed, the gap's one colour (review R2). */
+.map-bare::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -3px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-attn);
 }
 @media (prefers-reduced-motion: reduce) {
   .map-sway, .map-vine { animation: none; }

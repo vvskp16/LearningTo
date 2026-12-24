@@ -9,18 +9,21 @@
  * A tap on a concept picks it out: its links stay bold and are said in words under the map, so the picture
  * reads on a phone. A key under each map says what the lines and marks mean.
  */
-import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { StageIcon } from "@/components/tree/StageGlyph";
 import { api } from "@/lib/api/client";
 import { plantFor } from "@/lib/api/plant";
 import type { ApiConcept, ApiPlot } from "@/lib/api/types";
 import {
+  bedLinks,
+  bedRows,
   blockFeedback,
   blockOf,
   blocks,
   compare,
   drawnLinks,
   gauge,
+  gutterVine,
   kit,
   linkKey,
   showGuidance,
@@ -47,14 +50,19 @@ export function SkillMap({
   const [openBlocks, setOpenBlocks] = useState<Set<string>>(new Set());
   const [building, setBuildingState] = useState<string | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
+  // Links toggled in the builder but not checked yet, per bed, so closing the builder loses nothing (review R5).
+  const [drafts, setDrafts] = useState<Map<string, Set<string>>>(new Map());
   const list = useMemo(() => blocks(plot), [plot]);
   const mine: MapLink[] = plot.my_links ?? [];
   const { matched, wrong, missing } = compare(plot.edges, mine);
   const guided = showGuidance(plot.concepts, mine);
   const id = useId();
   const setBuilding = (b: string | null) => {
+    const was = building;
     setBuildingState(b);
     onBuilding?.(b !== null);
+    // Keyboard focus follows: into the builder when it opens, back to its bed's button when it closes (R4).
+    if (b === null && was) requestAnimationFrame(() => document.getElementById(`${id}-build-${was}`)?.focus());
   };
   const toggle = (b: string) =>
     setOpenBlocks((s) => {
@@ -86,7 +94,7 @@ export function SkillMap({
       <div id={`${id}-maps`} hidden={!open} className="mt-4">
         {open && (
           <>
-            {guided && !building && (
+            {guided && !building && openBlocks.size === 0 && (
               <p className="mb-3 text-sm text-ink-2">
                 Open a bed to see its plants, and tap a plant to see its links. Your map marks what it doesn’t have yet.
               </p>
@@ -101,6 +109,7 @@ export function SkillMap({
                   title="The skill’s map"
                   plot={plot}
                   list={list}
+                  layout={plot.edges}
                   links={plot.edges}
                   openBlocks={openBlocks}
                   onToggle={toggle}
@@ -113,6 +122,7 @@ export function SkillMap({
                   title="Your map"
                   plot={plot}
                   list={list}
+                  layout={plot.edges}
                   links={matched}
                   wrong={wrong}
                   gap={building ? [] : missing}
@@ -124,7 +134,7 @@ export function SkillMap({
                 {learnerId && !building && (
                   <div className="mt-3">
                     {guided && <p className="mb-2 text-sm text-ink-2">Link a bed’s plants the way you think they connect, then check them.</p>}
-                    <BlockPicker list={list} onPick={setBuilding} />
+                    <BlockPicker list={list} idFor={(b) => `${id}-build-${b}`} onPick={setBuilding} />
                   </div>
                 )}
               </div>
@@ -136,6 +146,8 @@ export function SkillMap({
                 list={list}
                 blockId={building}
                 learnerId={learnerId}
+                draft={drafts.get(building) ?? null}
+                onDraft={(chosen) => setDrafts((d) => new Map(d).set(building, chosen))}
                 onPlot={onPlot}
                 onClose={() => setBuilding(null)}
               />
@@ -201,16 +213,18 @@ type Boxes = Map<string, Box>;
 
 /**
  * A garden: each block is a bed of its concepts' own plants, and each "builds on" link is a vine from a plant
- * to the plant that builds on it, ending in a small tip. A closed bed shows its plants small, so the vines
- * between beds stay; a click opens the bed and its own vines. In the skill's map every plant is drawn in
- * flower, the garden the skill grows into; in "Your map" each plant is the learner's own, at its stage, and
- * a concept not started is bare soil. Only the gap is marked: bare soil and links not built yet are dashed
- * amber; a link of theirs the skill's map lacks is solid amber with a cross at its end.
+ * to the plant that builds on it, ending in a small tip. Inside an open bed the plants stand in rows by how they
+ * build, so a vine only runs down to a later row. Between beds, one vine per pair of beds runs in the gutter at
+ * their left, outside every bed, so no vine crosses a name or a plant (review R1, 2026-12-24). In the skill's map
+ * every plant is drawn in flower, the garden the skill grows into; in "Your map" each plant is the learner's own,
+ * drawn as in the concept list, and a concept not started is marked by amber soil under it. Only the gap is marked
+ * amber: links not built yet are dashed, and a link of theirs the skill's map lacks is solid with a cross.
  */
 function GardenMap({
   title,
   plot,
   list,
+  layout,
   links,
   wrong,
   gap,
@@ -222,6 +236,7 @@ function GardenMap({
   title: string;
   plot: ApiPlot;
   list: Block[];
+  layout: MapLink[];
   links: MapLink[];
   wrong?: MapLink[];
   gap?: MapLink[];
@@ -238,25 +253,40 @@ function GardenMap({
   const box = useRef<HTMLDivElement>(null);
   const [boxes, setBoxes] = useState<Boxes>(new Map());
   const titleOf = (cid: string) => byId.get(cid)?.title ?? cid;
-  const all = [...links, ...(wrong ?? [])];
+  const inBed = (ls: MapLink[]) => drawnLinks(ls, where, openBlocks).filter((l) => where.get(l.from) === where.get(l.to));
   const layers: { tone: Tone; links: MapLink[] }[] = [
-    { tone: "gap", links: drawnLinks(gap ?? [], where, openBlocks) },
-    { tone: "plain", links: drawnLinks(links, where, openBlocks) },
-    { tone: "wrong", links: drawnLinks(wrong ?? [], where, openBlocks) },
+    { tone: "gap", links: inBed(gap ?? []) },
+    { tone: "plain", links: inBed(links) },
+    { tone: "wrong", links: inBed(wrong ?? []) },
   ];
+  // One vine per pair of beds: amber if any link between them is missing or not in the skill's map.
+  const order = new Map(list.map((b, i) => [b.id, i]));
+  const tagged = [
+    ...links.map((l) => ({ l, tone: "plain" as Tone })),
+    ...(gap ?? []).map((l) => ({ l, tone: "gap" as Tone })),
+    ...(wrong ?? []).map((l) => ({ l, tone: "wrong" as Tone })),
+  ];
+  const rank: Record<Tone, number> = { plain: 0, gap: 1, wrong: 2 };
+  const between = bedLinks(tagged.map((t) => t.l), where).map((pair) => {
+    const tones = pair.links.map((l) => tagged.find((t) => linkKey(t.l) === linkKey(l))!.tone);
+    const tone = tones.reduce((a, b) => (rank[b] > rank[a] ? b : a), "plain" as Tone);
+    const span = Math.abs((order.get(pair.to) ?? 0) - (order.get(pair.from) ?? 0));
+    return { ...pair, tone, lane: Math.min(2, span - 1) };
+  });
   const touches = (l: MapLink) => !focus || l.from === focus || l.to === focus;
   const openKey = [...openBlocks].sort().join(",");
 
-  // Measure each plant after layout, and again whenever the map's size changes.
+  // Measure each plant and bed after layout, and again whenever the map's size changes.
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
     const measure = () => {
       const origin = el.getBoundingClientRect();
       const next: Boxes = new Map();
-      el.querySelectorAll<HTMLElement>("[data-plant]").forEach((n) => {
+      el.querySelectorAll<HTMLElement>("[data-plant],[data-bed]").forEach((n) => {
         const r = n.getBoundingClientRect();
-        next.set(n.dataset.plant!, { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height });
+        const key = n.dataset.plant ?? `bed:${n.dataset.bed}`;
+        next.set(key, { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height });
       });
       setBoxes(next);
     };
@@ -267,15 +297,16 @@ function GardenMap({
   }, [openKey, plot]);
 
   return (
-    <figure aria-labelledby={`${id}-h`} className="min-w-0 self-start rounded-lg bg-sunk p-3">
-      <figcaption id={`${id}-h`} className="mb-2 font-semibold">{title}</figcaption>
-      <div ref={box} className="relative space-y-2.5">
+    <figure aria-labelledby={`${id}-h`} className="min-w-0 self-start">
+      <figcaption id={`${id}-h`} className="mb-2 font-display font-bold">{title}</figcaption>
+      <div ref={box} className="relative space-y-3 pl-6">
         {list.map((b) => (
           <Bed
             key={b.id}
             block={b}
             open={openBlocks.has(b.id)}
             plot={plot}
+            layout={layout}
             now={now}
             mineMap={mineMap}
             missing={(gap ?? []).filter((l) => b.concepts.includes(l.to)).length}
@@ -297,6 +328,20 @@ function GardenMap({
               <path d="M3.8,3.8 L8.2,8.2 M8.2,3.8 L3.8,8.2" stroke="var(--color-attn)" strokeWidth="1.5" strokeLinecap="round" />
             </marker>
           </defs>
+          {between.map((pair) => {
+            const a = boxes.get(`bed:${pair.from}`);
+            const b = boxes.get(`bed:${pair.to}`);
+            if (!a || !b) return null;
+            return (
+              <VinePath
+                key={`bed${pair.from}>${pair.to}`}
+                d={gutterVine(a, b, pair.lane)}
+                tone={pair.tone}
+                tip={`${id}-tip-${pair.tone}`}
+                faded={!pair.links.some(touches)}
+              />
+            );
+          })}
           {layers.flatMap(({ tone, links: drawn }) =>
             drawn.map((l) => {
               const a = boxes.get(l.from);
@@ -309,12 +354,10 @@ function GardenMap({
       </div>
       <p aria-live="polite" className="mt-2 min-h-5 text-sm text-ink-2">
         {focus
-          ? focusWords(focus, all, gap ?? [], wrong ?? [], titleOf, mineMap)
+          ? focusWords(focus, links, gap ?? [], wrong ?? [], titleOf, mineMap)
           : openBlocks.size > 0
             ? "Tap a plant to see its links."
-            : mineMap
-              ? null
-              : "Open a bed to see its plants."}
+            : null}
       </p>
       <MapKey mineMap={mineMap} showWrong={(wrong ?? []).length > 0} />
       <LinkList links={links} wrong={wrong} gap={gap} titleOf={titleOf} where={where} />
@@ -335,15 +378,17 @@ function inOrder(ids: string[], byId: Map<string, ApiConcept>) {
 function PlantFace({ concept, now, mineMap, size }: { concept: ApiConcept | undefined; now: number; mineMap: boolean; size: number }) {
   if (!concept) return null;
   if (!mineMap) return <StageIcon stage="blossom" health={null} size={size} />;
-  if (!concept.memory) return <StageIcon stage={null} health={null} size={size} />;
+  // Drawn as in the skill page's concept list, so a plant looks the same in both places (review R2).
   const state = plantFor(concept, now);
-  return <StageIcon stage={state.stage} health={state.health} size={size} />;
+  const first = !concept.memory && !concept.attempts.length && !concept.ready;
+  return <StageIcon stage={state.stage} health={concept.memory ? state.health : null} size={size} needsFirst={first} />;
 }
 
 function Bed({
   block,
   open,
   plot,
+  layout,
   now,
   mineMap,
   missing,
@@ -354,6 +399,7 @@ function Bed({
   block: Block;
   open: boolean;
   plot: ApiPlot;
+  layout: MapLink[];
   now: number;
   mineMap: boolean;
   missing: number;
@@ -370,7 +416,7 @@ function Bed({
     : `${total} concepts`;
   const bare = (c: string) => mineMap && !byId.get(c)?.memory;
   return (
-    <div className="map-bed relative rounded-xl">
+    <div data-bed={block.id} className="map-bed relative rounded-xl">
       <button
         type="button"
         aria-expanded={open}
@@ -385,38 +431,42 @@ function Bed({
         {!open && (
           <span aria-hidden="true" className="ml-auto flex shrink-0 items-end gap-1 pb-1">
             {ids.map((c, i) => (
-              <span key={c} data-plant={c} className={`map-sway relative inline-flex ${bare(c) ? "rounded-full outline-dashed outline-1 outline-attn" : ""}`} style={{ animationDelay: `${-i * 0.9}s` }}>
-                <PlantFace concept={byId.get(c)} now={now} mineMap={mineMap} size={26} />
+              <span key={c} className={`map-sway relative inline-flex ${bare(c) ? "map-bare" : ""}`} style={{ animationDelay: `${-i * 0.9}s` }}>
+                <PlantFace concept={byId.get(c)} now={now} mineMap={mineMap} size={28} />
               </span>
             ))}
           </span>
         )}
       </button>
       {open && (
-        <ul className="flex flex-wrap justify-around gap-x-1 gap-y-3 px-1 pb-2 pt-10">
-          {ids.map((c, i) => (
-            <li key={c} className="w-[4.25rem]">
-              <button
-                type="button"
-                data-plant={c}
-                aria-pressed={focus === c}
-                onClick={() => onPick(c)}
-                className={`relative z-20 flex w-full flex-col items-center gap-0.5 rounded-lg px-0.5 pb-1 pt-1 text-center text-caption leading-tight ${
-                  focus === c ? "bg-surface ring-2 ring-ink" : "hover:bg-surface"
-                } ${bare(c) ? "text-ink-2" : "text-ink"}`}
-              >
-                <span
-                  className={`map-sway relative inline-flex ${bare(c) ? "rounded-full outline-dashed outline-2 outline-offset-1 outline-attn" : ""}`}
-                  style={{ animationDelay: `${-i * 1.3}s` }}
-                >
-                  <PlantFace concept={byId.get(c)} now={now} mineMap={mineMap} size={44} />
-                </span>
-                <span>{byId.get(c)?.title ?? c}</span>
-                {bare(c) && <span className="sr-only">, not started yet</span>}
-              </button>
-            </li>
+        <div className="space-y-6 px-1 pb-3 pt-4">
+          {bedRows(ids, layout).map((row) => (
+            <ul key={row.join()} className="flex flex-wrap justify-center gap-x-2 gap-y-6">
+              {row.map((c) => (
+                <li key={c} className="w-[4.5rem]">
+                  <button
+                    type="button"
+                    data-plant={c}
+                    aria-pressed={focus === c}
+                    onClick={() => onPick(c)}
+                    className={`relative z-20 flex w-full flex-col items-center gap-1 rounded-lg px-0.5 pb-1.5 pt-1 text-center text-caption leading-tight ${
+                      focus === c ? "bg-surface ring-2 ring-ink ring-offset-2 ring-offset-transparent" : "hover:bg-surface"
+                    } ${bare(c) ? "text-ink-2" : "text-ink"}`}
+                  >
+                    <span
+                      className={`map-sway relative inline-flex ${bare(c) ? "map-bare" : ""}`}
+                      style={{ animationDelay: `${-ids.indexOf(c) * 1.3}s` }}
+                    >
+                      <PlantFace concept={byId.get(c)} now={now} mineMap={mineMap} size={48} />
+                    </span>
+                    <span>{byId.get(c)?.title ?? c}</span>
+                    {bare(c) && <span className="sr-only">, not started yet</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );
@@ -439,8 +489,11 @@ function focusWords(
     into.length ? `${names(into, "to")} ${into.length === 1 ? "builds" : "build"} on it.` : "",
   ];
   const notYet = gap.filter((l) => l.to === focus || l.from === focus).length;
-  const notInMap = wrong.filter((l) => l.to === focus || l.from === focus).length;
-  if (mineMap && notInMap) parts.push(`${notInMap} of your links ${notInMap === 1 ? "isn’t" : "aren’t"} in the skill’s map.`);
+  const yours = wrong.filter((l) => l.to === focus || l.from === focus);
+  if (mineMap && yours.length) {
+    const said = yours.map((l) => `${titleOf(l.to)} on ${titleOf(l.from)}`).join(", ");
+    parts.push(`You linked ${said}, which the skill’s map doesn’t have.`);
+  }
   if (mineMap && notYet) parts.push(`${notYet} ${notYet === 1 ? "link" : "links"} still to build.`);
   return parts.filter(Boolean).join(" ");
 }
@@ -478,8 +531,7 @@ function VinePath({ d, tone, tip, faded }: { d: string; tone: Tone; tip: string;
   return (
     <path
       d={d}
-      className={tone === "plain" ? "map-vine" : undefined}
-      pathLength={tone === "plain" ? 1 : undefined}
+      className="map-vine"
       fill="none"
       stroke={tone === "plain" ? "var(--stem)" : "var(--color-attn)"}
       strokeWidth={tone === "plain" ? 2.25 : 1.75}
@@ -525,12 +577,12 @@ function LinkList({
   );
 }
 
-function BlockPicker({ list, onPick }: { list: Block[]; onPick: (blockId: string) => void }) {
+function BlockPicker({ list, idFor, onPick }: { list: Block[]; idFor: (blockId: string) => string; onPick: (blockId: string) => void }) {
   return (
     <div role="group" aria-label="Build your links for a bed" className="flex flex-wrap items-center gap-2">
       <span className="text-sm font-medium">Build your links:</span>
       {list.map((b) => (
-        <button key={b.id} type="button" className={`${btn.secondary} min-h-11 px-3 py-1.5 text-sm`} onClick={() => onPick(b.id)}>
+        <button key={b.id} id={idFor(b.id)} type="button" className={`${btn.secondary} min-h-11 px-3 py-1.5 text-sm`} onClick={() => onPick(b.id)}>
           {b.title}
         </button>
       ))}
@@ -547,6 +599,8 @@ function Builder({
   list,
   blockId,
   learnerId,
+  draft,
+  onDraft,
   onPlot,
   onClose,
 }: {
@@ -554,15 +608,23 @@ function Builder({
   list: Block[];
   blockId: string;
   learnerId: string;
+  /** Links toggled but not checked yet, kept by the page while the builder is closed (review R5). */
+  draft: Set<string> | null;
+  onDraft: (chosen: Set<string>) => void;
   onPlot: (p: ApiPlot) => void;
   onClose: () => void;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
   const block = list.find((b) => b.id === blockId)!;
   const { inside, outside } = kit(list, plot.edges, blockId);
   const scope = new Set(inside);
   const [chosen, setChosen] = useState<Set<string>>(
-    () => new Set((plot.my_links ?? []).filter((l) => scope.has(l.to)).map(linkKey)),
+    () => draft ?? new Set((plot.my_links ?? []).filter((l) => scope.has(l.to)).map(linkKey)),
   );
+  const keep = useRef(onDraft);
+  keep.current = onDraft;
+  useEffect(() => keep.current(chosen), [chosen]);
   const [checked, setChecked] = useState<ReturnType<typeof blockFeedback> | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -597,7 +659,7 @@ function Builder({
 
   return (
     <section aria-labelledby={`${id}-h`} className="mt-4 rounded-lg bg-sunk p-3 sm:p-4">
-      <h3 id={`${id}-h`} className="font-display text-lg font-bold">Build your links: {block.title}</h3>
+      <h3 id={`${id}-h`} ref={heading} tabIndex={-1} className="font-display text-lg font-bold outline-none">Build your links: {block.title}</h3>
       <p className="mt-1 text-sm text-ink-2">For each concept, pick what it builds on. Then check your links against the skill’s map.</p>
       <ul className="mt-3 space-y-3">
         {inside.map((cid) => {
@@ -639,7 +701,7 @@ function Builder({
                       <span aria-hidden="true">{on ? "✓" : "+"}</span>
                       <span>
                         {titleOf(p)}
-                        {!scope.has(p) && <span className="text-caption text-ink-3"> (other block)</span>}
+                        {!scope.has(p) && <span className="text-caption text-ink-3"> (other bed)</span>}
                       </span>
                       {v && (
                         <span className={`border-l pl-1.5 text-caption font-medium ${v === "matched" ? "border-grow text-grow" : "border-attn text-attn"}`}>

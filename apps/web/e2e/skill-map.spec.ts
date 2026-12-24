@@ -34,3 +34,57 @@ test("the map opens from the gauge, layers open on click, and built links are ch
   await page.getByRole("button", { name: "Compare maps" }).click();
   await expect(page.getByRole("figure", { name: "Your map" }).getByText("Treble clef notes builds on Lines and spaces")).toBeAttached();
 });
+
+// Review R1, R4, R5 (2026-12-24): no vine runs through a name or a plant, keyboard focus follows the builder,
+// and links toggled but not checked survive closing the builder.
+for (const width of [390, 1440]) {
+  test(`at ${width}px no vine crosses a word or a plant, with every bed open`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/skills/read-sheet-music");
+    const section = page.getByRole("region", { name: "Your progress" });
+    await section.getByRole("button", { name: "Compare maps" }).click();
+    const skillMap = section.getByRole("figure", { name: "The skill’s map" });
+    for (const bed of ["The staff", "Sharps and keys", "Rhythm"]) await skillMap.getByRole("button", { name: new RegExp(`^${bed}`) }).click();
+    await page.waitForTimeout(300);
+    const hits = await page.evaluate(() => {
+      const found: string[] = [];
+      for (const fig of document.querySelectorAll("figure")) {
+        const words = [...fig.querySelectorAll<HTMLElement>("[data-bed] > button span.block, [data-plant] > span:not(.sr-only)")].map((el) => ({
+          name: el.textContent || "a plant",
+          r: el.getBoundingClientRect(),
+        }));
+        const vines = fig.querySelector("div > svg.pointer-events-none");
+        for (const path of vines?.querySelectorAll<SVGPathElement>(":scope > path") ?? []) {
+          const m = path.getScreenCTM();
+          if (!m) continue;
+          const len = path.getTotalLength();
+          for (let s = 0.08; s <= 0.92; s += 0.02) {
+            const p = path.getPointAtLength(len * s).matrixTransform(m);
+            const hit = words.find(({ r }) => p.x > r.left + 1 && p.x < r.right - 1 && p.y > r.top + 1 && p.y < r.bottom - 1);
+            if (hit) {
+              found.push(hit.name);
+              break;
+            }
+          }
+        }
+      }
+      return found;
+    });
+    expect(hits, `vines through: ${hits.join(", ")}`).toEqual([]);
+  });
+}
+
+test("the builder takes keyboard focus, gives it back, and keeps links not checked yet", async ({ page }) => {
+  await page.goto("/skills/read-sheet-music");
+  const section = page.getByRole("region", { name: "Your progress" });
+  await section.getByRole("button", { name: "Compare maps" }).click();
+  const picker = section.getByRole("group", { name: "Build your links for a bed" });
+  await picker.getByRole("button", { name: "The staff" }).click();
+  await expect(section.getByRole("heading", { name: "Build your links: The staff" })).toBeFocused();
+  const chip = section.getByRole("group", { name: "Treble clef notes builds on" }).getByRole("button", { name: /Lines and spaces/ });
+  await chip.click();
+  await section.getByRole("button", { name: "Close the builder" }).click();
+  await expect(picker.getByRole("button", { name: "The staff" })).toBeFocused();
+  await picker.getByRole("button", { name: "The staff" }).click();
+  await expect(section.getByRole("group", { name: "Treble clef notes builds on" }).getByRole("button", { name: /Lines and spaces/ })).toHaveAttribute("aria-pressed", "true");
+});
