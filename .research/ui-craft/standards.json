@@ -1,0 +1,496 @@
+{
+  "field": "Visual and interaction craft in digital product interfaces",
+  "question": "What separates excellent interface craft from merely usable, as set out by sources that define, teach, judge or research it?",
+  "areas": [
+    {
+      "id": "A1",
+      "name": "What excellence means and how it is judged",
+      "source": {
+        "url": "https://www.red-dot.org/bcd/red-dot-jury",
+        "quote": "Each entry is examined individually and judged on its design and creative achievement."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A2",
+      "name": "Visual composition and hierarchy",
+      "source": {
+        "url": "https://www.nngroup.com/articles/principles-visual-design/",
+        "quote": "The principles of scale, visual hierarchy, balance, contrast, and Gestalt increase usability when applied correctly."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A3",
+      "name": "Typography",
+      "source": {
+        "url": "https://nasad.arts-accredit.org/wp-content/uploads/sites/3/2022/10/AD-BFA-CommunicationDesign-10-18-2022.pdf",
+        "quote": "(7) Ability to use typography, images, diagrams, motion, sequencing, color, and other such elements effectively in the contexts of specific design projects."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A4",
+      "name": "Colour",
+      "source": {
+        "url": "https://nasad.arts-accredit.org/wp-content/uploads/sites/3/2022/10/AD-BFA-CommunicationDesign-10-18-2022.pdf",
+        "quote": "Gain functional competence with principles of visual organization, including the ability to work with visual elements in two and three dimensions; color theory and its applications; and drawing."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A5",
+      "name": "Motion",
+      "source": {
+        "url": "https://developer.apple.com/design/human-interface-guidelines/motion",
+        "quote": "Beautiful, fluid motions bring the interface to life, conveying status, providing feedback and instruction, and enriching the visual experience of your app or game."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A6",
+      "name": "Interaction feel and responsiveness",
+      "source": {
+        "url": "https://rauno.me/craft/interaction-design",
+        "quote": "Truly fluid gestures are immediately responsive."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A7",
+      "name": "Detail, alignment and finish",
+      "source": {
+        "url": "https://www.vitsoe.com/us/about/good-design",
+        "quote": "Nothing must be arbitrary or left to chance."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A8",
+      "name": "Completeness: states, edge cases and words",
+      "source": {
+        "url": "https://nlevin.com/figma/ladder/",
+        "quote": "Designs are consistently a shining example of completeness; people rarely need clarification on design details like hover states, edge cases, and screen sizes."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A9",
+      "name": "Originality, character and restraint",
+      "source": {
+        "url": "https://www.red-dot.org/bcd/red-dot-jury",
+        "quote": "The jury assesses the extent to which the submitted work is convincing through innovative ideas and a creative approach."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A10",
+      "name": "How people perceive interface beauty (research)",
+      "source": {
+        "url": "http://www.thielsch.org/download/VisAWI/VisAWI_Manual_EN.pdf",
+        "quote": "The fourth scale Craftsmanship refers to the topicality, sophistication and the professionalism of the design."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A11",
+      "name": "Critical judgement",
+      "source": {
+        "url": "https://nasad.arts-accredit.org/wp-content/uploads/sites/3/2022/10/AD-BFA-CommunicationDesign-10-18-2022.pdf",
+        "quote": "Students must have the ability to form and defend value judgments about art and design and to communicate art/design ideas, concepts, and requirements to professionals and laypersons related to the practice of the major field."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A12",
+      "name": "Touch and sound feedback",
+      "source": {
+        "url": "https://developer.apple.com/design/human-interface-guidelines/playing-haptics",
+        "quote": "When visual, auditory, and tactile feedback are in harmony — as they generally are in the physical world — the user experience is more coherent and can seem more natural."
+      },
+      "status": "covered"
+    }
+  ],
+  "standards": [
+    {
+      "id": "S1",
+      "area": "A1",
+      "standard": "Awwwards scores design, usability, creativity and content separately, with design weighted above usability.",
+      "kind": "practitioner opinion",
+      "url": "https://www.awwwards.com/about-evaluation/",
+      "quote": "The evaluation system used to score the websites submitted to awwwards is based on the following 4 criteria: Design: 40% points Usability: 30% points Creativity: 20% points Content: 10% points.",
+      "limits": "Websites, not apps. The page gives weights but does not say what earns a high design score."
+    },
+    {
+      "id": "S2",
+      "area": "A1",
+      "standard": "Red Dot judges form by the balance of aesthetics with function, and by innovation.",
+      "kind": "practitioner opinion",
+      "url": "https://www.red-dot.org/bcd/red-dot-jury",
+      "quote": "The jury assesses the balance between aesthetic design and functional implementation, as well as the innovative strength of the design.",
+      "limits": "Covers all brand and communication design, not only interfaces. Gives no observable threshold."
+    },
+    {
+      "id": "S3",
+      "area": "A1",
+      "standard": "The UX Design Awards expect entries to excel in consistency, intuitive use and interoperability.",
+      "kind": "practitioner opinion",
+      "url": "https://ux-design-awards.com/jury/judging-criteria",
+      "quote": "Submissions should excel through consistent design, intuitive use and interoperability.",
+      "limits": "One part of one of six criteria. Does not say how excelling differs from being adequate."
+    },
+    {
+      "id": "S4",
+      "area": "A1",
+      "standard": "The Webby Awards define good visual design as high quality and fitting for its audience and message.",
+      "kind": "practitioner opinion",
+      "url": "https://www.webbyawards.com/judging-criteria/",
+      "quote": "Good visual design is high quality, appropriate, and relevant for the audience and the message it is supporting.",
+      "limits": "Partly circular: 'high quality' is not explained."
+    },
+    {
+      "id": "S5",
+      "area": "A1",
+      "standard": "Figma, reporting its designer survey, says craft means different things to different designers.",
+      "kind": "research",
+      "url": "https://www.figma.com/blog/state-of-the-designer-2026/",
+      "quote": "But defining what we mean by craft is more complex: It means different things to different designers.",
+      "limits": "A vendor's summary of its own commissioned survey of 906 digital designers. The full report was not opened."
+    },
+    {
+      "id": "S6",
+      "area": "A1",
+      "standard": "In that survey, visual polish was the most common meaning of craft, and only polish passed half of answers.",
+      "kind": "research",
+      "url": "https://www.figma.com/blog/state-of-the-designer-2026/",
+      "quote": "Bar chart titled “What is craft?” showing designers most often define craft as visual polish (58%), followed by thoughtful problem solving (47%), clear intuitive UX (36%), emotion and delight (35%), and consistency across products (15%).",
+      "limits": "Read from the chart's text description, not the data. The figures add up to more than 100%, so people seem to have chosen several."
+    },
+    {
+      "id": "S7",
+      "area": "A1",
+      "standard": "One study found signs that its respondents' view of good design did not match what award winners show.",
+      "kind": "research",
+      "url": "https://www.ijdesign.org/index.php/IJDesign/article/view/1555/656",
+      "quote": "However, these findings provide evidence to suggest a misalignment between the respondent’s opinion of the principles of good design, and those expressed by award winning designs.",
+      "limits": "A 2014 attitude study of design awards in general, not interfaces. Suggestive wording by the authors."
+    },
+    {
+      "id": "S8",
+      "area": "A2",
+      "standard": "Guide the eye so elements are noticed in order of importance.",
+      "kind": "practitioner opinion",
+      "url": "https://www.nngroup.com/articles/principles-visual-design/",
+      "quote": "Guiding the eye on the page so that it attends to different design elements in the order of their importance.",
+      "limits": "Presented as a principle that raises usability, so it does not by itself separate excellent from usable."
+    },
+    {
+      "id": "S9",
+      "area": "A2",
+      "standard": "Align elements, because alignment looks orderly and helps people track content.",
+      "kind": "official guideline",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/layout",
+      "quote": "Alignment makes an app look neat and organized, and can help people track content while scrolling or moving their eyes.",
+      "limits": "Written for Apple platforms."
+    },
+    {
+      "id": "S10",
+      "area": "A3",
+      "standard": "Get the body text right first, because it largely decides typographic quality.",
+      "kind": "practitioner opinion",
+      "url": "https://practicaltypography.com/typography-in-ten-minutes.html",
+      "quote": "The typographic quality of your document is determined largely by how the body text looks.",
+      "limits": "Written about documents. Screens with little running text may differ."
+    },
+    {
+      "id": "S11",
+      "area": "A3",
+      "standard": "Keep lines of text to an average of 45 to 90 characters.",
+      "kind": "practitioner opinion",
+      "url": "https://practicaltypography.com/typography-in-ten-minutes.html",
+      "quote": "Line length should be an average of 45–90 characters per line (use your word-count function) or 2–3 lowercase alphabets, like so:",
+      "limits": "One typographer's range, for running text."
+    },
+    {
+      "id": "S12",
+      "area": "A3",
+      "standard": "Minimise the number of typefaces, since mixing too many can obscure hierarchy, hinder readability and make an interface feel inconsistent or poorly designed.",
+      "kind": "official guideline",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/typography",
+      "quote": "Mixing too many different typefaces can obscure your information hierarchy and hinder readability, in addition to making an interface feel internally inconsistent or poorly designed.",
+      "limits": "Gives no number."
+    },
+    {
+      "id": "S13",
+      "area": "A4",
+      "standard": "Use colour consistently, above all where it signals status or interactivity.",
+      "kind": "official guideline",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/color",
+      "quote": "Use color consistently throughout your interface, especially when you use it to help communicate information like status or interactivity.",
+      "limits": "About clarity, not beauty."
+    },
+    {
+      "id": "S14",
+      "area": "A4",
+      "standard": "IBM's Carbon system adds colours beyond its core palette sparingly and for a purpose.",
+      "kind": "official guideline",
+      "url": "https://carbondesignsystem.com/elements/color/overview/",
+      "quote": "Additional colors are used sparingly and purposefully.",
+      "limits": "Describes IBM's own brand choice, not a universal rule."
+    },
+    {
+      "id": "S15",
+      "area": "A5",
+      "standard": "Do not animate for its own sake.",
+      "kind": "official guideline",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/motion",
+      "quote": "Don’t add motion for the sake of adding motion.",
+      "limits": "Says what to avoid, not what excellent motion looks like."
+    },
+    {
+      "id": "S16",
+      "area": "A5",
+      "standard": "Tune transitions so they are neither jarring nor slow enough to feel like waiting.",
+      "kind": "official guideline",
+      "url": "https://m3.material.io/styles/motion/easing-and-duration/applying-easing-and-duration",
+      "quote": "Transitions shouldn’t be jarringly fast or so slow that people feel as though they’re waiting.",
+      "limits": "The page says this easing and duration system is no longer maintained and points teams to a spring-based one."
+    },
+    {
+      "id": "S17",
+      "area": "A5",
+      "standard": "Weigh how often an action happens: animation repeated hundreds of times a day starts to feel like a burden.",
+      "kind": "practitioner opinion",
+      "url": "https://rauno.me/craft/interaction-design",
+      "quote": "But if we for a moment consider the interaction frequency being hundreds of times a day, it does start to feel more like cognitive burden after seeing the same animation for the hundredth time.",
+      "limits": "One designer's experience, about command menus."
+    },
+    {
+      "id": "S18",
+      "area": "A6",
+      "standard": "Let user input cancel an animation.",
+      "kind": "official guideline",
+      "url": "https://vercel.com/design/guidelines",
+      "quote": "Animations are cancelable by user input.",
+      "limits": "One company's web guidelines."
+    },
+    {
+      "id": "S19",
+      "area": "A6",
+      "standard": "Let people redirect and interrupt an interaction at any moment.",
+      "kind": "practitioner opinion",
+      "url": "https://developer.apple.com/videos/play/wwdc2018/803/",
+      "quote": "Next, we want to allow for constant redirection and interruption.",
+      "limits": "A 2018 talk about touch gestures, from a transcript. An Apple talk, not published guidelines."
+    },
+    {
+      "id": "S20",
+      "area": "A6",
+      "standard": "Make gestures respond at once.",
+      "kind": "practitioner opinion",
+      "url": "https://rauno.me/craft/interaction-design",
+      "quote": "Truly fluid gestures are immediately responsive.",
+      "limits": "One designer's view. Gives no measured delay."
+    },
+    {
+      "id": "S21",
+      "area": "A7",
+      "standard": "Centre icons by eye, because very small optical corrections can visibly affect the result.",
+      "kind": "official guideline",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/icons",
+      "quote": "Adjustments for optical centering are typically very small, but they can have a big impact on your app’s appearance.",
+      "limits": "About icons. The impact is asserted, not measured."
+    },
+    {
+      "id": "S22",
+      "area": "A7",
+      "standard": "Align every element to something on purpose.",
+      "kind": "official guideline",
+      "url": "https://vercel.com/design/guidelines",
+      "quote": "Every element aligns with something intentionally whether to a grid, baseline, edge, or optical center.",
+      "limits": "One company's web guidelines."
+    },
+    {
+      "id": "S23",
+      "area": "A7",
+      "standard": "Treat care and accuracy as respect for the user.",
+      "kind": "practitioner opinion",
+      "url": "https://www.vitsoe.com/us/about/good-design",
+      "quote": "Care and accuracy in the design process show respect towards the user.",
+      "limits": "Dieter Rams on physical products, applied here to interfaces by analogy."
+    },
+    {
+      "id": "S24",
+      "area": "A8",
+      "standard": "On blank screens, show people what they can do next.",
+      "kind": "official guideline",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/writing",
+      "quote": "An empty screen can be daunting if it isn’t obvious what to do next, so guide people on actions they can take, and give them a button or link to do so if possible.",
+      "limits": "Covers empty states only."
+    },
+    {
+      "id": "S25",
+      "area": "A8",
+      "standard": "An older Figma career ladder describes high-level craft as designs so complete that people rarely need clarification on hover states, edge cases or screen sizes.",
+      "kind": "practitioner opinion",
+      "url": "https://nlevin.com/figma/ladder/",
+      "quote": "Designs are consistently a shining example of completeness; people rarely need clarification on design details like hover states, edge cases, and screen sizes.",
+      "limits": "Level 4 of 6 in a January 2020 Figma ladder that the page marks as an old version."
+    },
+    {
+      "id": "S26",
+      "area": "A9",
+      "standard": "Apple's visuals award describes its winners as having stunning imagery, skilfully drawn interfaces and high-quality animations with a distinctive, cohesive theme.",
+      "kind": "practitioner opinion",
+      "url": "https://developer.apple.com/design/awards/",
+      "quote": "Winners and finalists in this category feature stunning imagery, skillfully drawn interfaces, and high-quality animations with a distinctive and cohesive theme.",
+      "limits": "One award category for Apple platforms. Describes winners rather than setting a test."
+    },
+    {
+      "id": "S27",
+      "area": "A9",
+      "standard": "Red Dot also rewards innovative ideas and a creative approach.",
+      "kind": "practitioner opinion",
+      "url": "https://www.red-dot.org/bcd/red-dot-jury",
+      "quote": "The jury assesses the extent to which the submitted work is convincing through innovative ideas and a creative approach.",
+      "limits": "Covers all brand and communication design."
+    },
+    {
+      "id": "S28",
+      "area": "A9",
+      "standard": "Rams asks for neutral, restrained design that leaves room for the user.",
+      "kind": "practitioner opinion",
+      "url": "https://www.vitsoe.com/us/about/good-design",
+      "quote": "Their design should therefore be both neutral and restrained, to leave room for the user’s self-expression.",
+      "limits": "Written about physical products that work as tools."
+    },
+    {
+      "id": "S29",
+      "area": "A10",
+      "standard": "In two experiments, simple websites that looked typical of their kind were found highly appealing.",
+      "kind": "research",
+      "url": "https://research.google/pubs/the-role-of-visual-complexity-and-prototypicality-regarding-first-impression-of-websites-working-towards-understanding-aesthetic-judgments/",
+      "quote": "Overall, websites with low VC and high PT were perceived as highly appealing.",
+      "limits": "First impressions of screenshots shown for up to one second, published 2012. VC is visual complexity and PT is prototypicality. Abstract only."
+    },
+    {
+      "id": "S30",
+      "area": "A10",
+      "standard": "One experiment found that a phone's looks did not change how usable people thought it was.",
+      "kind": "research",
+      "url": "https://onlinelibrary.wiley.com/doi/10.1155/2014/946239",
+      "quote": "Results showed that the mobile phone’s aesthetics does not affect its perceived usability, either directly or indirectly.",
+      "limits": "One computer-based phone prototype. The paper cites other studies that found an effect. The same experiment found the reverse effect: usability changed perceived beauty."
+    },
+    {
+      "id": "S31",
+      "area": "A10",
+      "standard": "In one study, users rated most aesthetic attributes well below how the sites' own designers rated them, though the groups shared some views.",
+      "kind": "research",
+      "url": "https://ideas.repec.org/a/igg/jthi00/v10y2014i2p21-34.html",
+      "quote": "The main results of this test was that: (a) the two groups have a similar view about the presence of a considerable number of the selected aesthetic attributes; (b) users have rated most aesthetic attributes significantly lower than designers; (c) different aesthetic attributes become important for different objects of study for both groups.",
+      "limits": "Two websites, 111 users, and designers rating their own work. Read as an abstract on an index page."
+    },
+    {
+      "id": "S35",
+      "area": "A10",
+      "standard": "VisAWI measures how users perceive a website's looks on four scales: simplicity, diversity, colourfulness and craftsmanship.",
+      "kind": "research",
+      "url": "http://www.thielsch.org/download/VisAWI/VisAWI_Manual_EN.pdf",
+      "quote": "From the user’s perspective, the VisAWI assesses a general factor of website aesthetics as well as the four facets Simplicity, Diversity, Colorfulness and Craftsmanship, whereas the VisAWI-S assesses solely the general factor.",
+      "limits": "Websites only. Measures users' perception, not expert judgement."
+    },
+    {
+      "id": "S32",
+      "area": "A11",
+      "standard": "Judge your own and others' design critically, on desirability as well as usability.",
+      "kind": "formal standard",
+      "url": "https://nasad.arts-accredit.org/wp-content/uploads/sites/3/2022/10/AD-BFA-CommunicationDesign-10-18-2022.pdf",
+      "quote": "(3) Ability to exercise critical judgment about the student’s own design and the design of others with regard to usefulness, usability, desirability, technological feasibility, economic viability, and sustainability in terms of long-term consequences.",
+      "limits": "Entry-level competence for a US bachelor's degree, not a bar for excellence."
+    },
+    {
+      "id": "S33",
+      "area": "A11",
+      "standard": "Work out why a detail feels right instead of stopping at 'it feels nice'.",
+      "kind": "practitioner opinion",
+      "url": "https://rauno.me/craft/interaction-design",
+      "quote": "Analyzing and making sense of design details beyond just \"it feels nice\" helps nurture taste, amplify level of execution, and grow appreciation for how hard the pursuit of excellence is.",
+      "limits": "One designer's view of how taste develops."
+    },
+    {
+      "id": "S34",
+      "area": "A12",
+      "standard": "Make sight, sound and touch feedback agree with each other.",
+      "kind": "official guideline",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/playing-haptics",
+      "quote": "When visual, auditory, and tactile feedback are in harmony — as they generally are in the physical world — the user experience is more coherent and can seem more natural.",
+      "limits": "Only applies where the device supports haptics or sound."
+    }
+  ],
+  "conflicts": [
+    {
+      "standards": [
+        "S26",
+        "S28"
+      ],
+      "note": "A tension: Apple's visuals award praises stunning imagery and a distinctive theme, while Rams asks for neutral, restrained design. Rams wrote about physical products that work as tools."
+    },
+    {
+      "standards": [
+        "S27",
+        "S29"
+      ],
+      "note": "A tension: Red Dot rewards innovative ideas, while a first-impression study found websites that were both simple and typical of their kind highly appealing. One is a jury's view of merit, the other users' quick reaction."
+    },
+    {
+      "standards": [
+        "S2",
+        "S7"
+      ],
+      "note": "A weakly evidenced tension: Red Dot presents jury assessment as a measure of quality, while one study saw signs that award winners and its respondents' principles do not line up. That study is not shown to be about Red Dot, and its authors say the nature and extent of any misalignment \"are still unclear\"."
+    }
+  ],
+  "missingSearches": [
+    {
+      "query": "criticism of design awards judging criteria subjective jurors disagree what makes good interface design",
+      "found": "The International Journal of Design study of attitudes to awards (S7)."
+    },
+    {
+      "query": "product design competency framework craft visual design interaction design quality bar senior designer levels definition",
+      "found": "An old Figma career ladder that describes craft by level (S25). A list of 15 company ladders also came up and was not opened."
+    },
+    {
+      "query": "designers and users disagree aesthetic judgement expert vs novice website aesthetics cultural differences research",
+      "found": "A study comparing users with a design team (S31). Nothing opened on cultural differences."
+    },
+    {
+      "query": "sound and haptics interface design craft guidelines what makes product feel polished",
+      "found": "Added the touch and sound area (A12)."
+    },
+    {
+      "query": "\"design quality\" OR \"craft\" no agreed definition human-computer interaction research what is interface craft quality criteria",
+      "found": "Nothing new: the results were mostly about traditional crafts used in computing research."
+    }
+  ],
+  "couldNotRead": [
+    {
+      "url": "https://ux-design-awards.com/criteria",
+      "why": "404. The criteria were read at /jury/judging-criteria instead."
+    },
+    {
+      "url": "https://developers.meta.com/horizon/design/haptics-best-practices/",
+      "why": "Only the cookie notice came back, so the touch and sound area has one publisher."
+    }
+  ],
+  "notSure": [
+    "None of the sources opened gives a shared, testable definition of excellent interface craft. The closest are VisAWI, a questionnaire that measures how users perceive a website's looks (S35), and an older Figma career ladder that describes craft by level (S25). The concrete guidance mostly covers execution and clarity, and nothing opened shows that following it makes an interface excellent. Several relevant sources were found but not opened, including 15 company career ladders, so this is a limit of the search, not proof that no definition exists.",
+    "Figma's survey says craft means different things to different designers (S5), which fits the lack of a shared definition.",
+    "The award criteria opened name qualities such as balance, quality and originality but give no observable line between excellent and adequate.",
+    "Whether beauty changes perceived usability is disputed: S30 found no effect, and that paper cites studies that did.",
+    "The VisAWI questionnaire measures how users perceive a website's looks, including craftsmanship. It was not checked against expert judgement here.",
+    "D&AD criteria did not turn up in one search, and the iF Design Award criteria were seen only in search results, so neither is used as evidence.",
+    "Design teaching rests on one US accreditor. No individual design school's curriculum was opened.",
+    "Cultural differences in taste, dark mode, illustration, and craft in dense or data-heavy tools were not researched."
+  ]
+}

@@ -31,10 +31,13 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
       - name: Verify agent workflow and review checks
         working-directory: .
-        run: node --test scripts/agent-workflow.test.mjs scripts/review-check.test.mjs scripts/ui-review-check.test.mjs scripts/check-pr-records.test.mjs scripts/ui-journeys.test.mjs scripts/check-escapes.test.mjs
+        run: node --test scripts/agent-workflow.test.mjs scripts/review-check.test.mjs scripts/ui-review-check.test.mjs scripts/check-pr-records.test.mjs scripts/ui-journeys.test.mjs scripts/check-escapes.test.mjs scripts/standards-check.test.mjs
       - name: Every escape left a guard behind
         working-directory: .
         run: node scripts/check-escapes.mjs
+      - name: Standards records match their verdict
+        working-directory: .
+        run: node scripts/standards-check.mjs --verify
       - run: npm ci
       - run: npm run typecheck
       - run: npm test

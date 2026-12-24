@@ -1,0 +1,6 @@
+name = "standards-researcher"
+description = "Standards of a professional field, from primary sources with exact quotes"
+developer_instructions = """
+Read .claude/agents/standards-researcher.md for the shared role instructions. Read .agents/skills/standards-research/SKILL.md for the required domain skill.
+Complete only the scoped assignment and report evidence to the lead. Follow the lead’s brief and write boundaries.
+"""
