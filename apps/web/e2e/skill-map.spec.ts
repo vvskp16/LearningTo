@@ -111,6 +111,23 @@ test("a learner's wrong links in Rhythm go round the plants between, not through
   await page.waitForTimeout(300);
   const hits = await crossings(page);
   expect(hits, `vines through: ${hits.join(", ")}`).toEqual([]);
+  // No two vines lie on top of each other for more than a short stretch (review n7).
+  const shared = await page.evaluate(() => {
+    const fig = [...document.querySelectorAll("figure")].find((f) => f.textContent?.startsWith("Your map"))!;
+    const paths = [...fig.querySelectorAll<SVGPathElement>("div > svg.pointer-events-none > path")];
+    const pts = paths.map((p) => {
+      const len = p.getTotalLength();
+      return Array.from({ length: Math.ceil(len / 2) }, (_, i) => p.getPointAtLength(i * 2));
+    });
+    let worst = 0;
+    for (let a = 0; a < pts.length; a++)
+      for (let b = a + 1; b < pts.length; b++) {
+        const near = pts[a].filter((p) => pts[b].some((q) => Math.hypot(p.x - q.x, p.y - q.y) < 2)).length * 2;
+        worst = Math.max(worst, near);
+      }
+    return worst;
+  });
+  expect(shared, `two vines share ${shared}px`).toBeLessThanOrEqual(24);
   // Picking a plant says a wrong link as the learner's, with its direction.
   await section.getByRole("figure", { name: "Your map" }).getByRole("button", { name: /^Ties/ }).click();
   await expect(section.getByText(/You said Ties builds on Note values/)).toBeVisible();

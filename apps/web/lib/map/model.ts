@@ -111,7 +111,14 @@ const inside = (q: Pt, b: Box) => q[0] > b.x + 2 && q[0] < b.x + b.w - 2 && q[1]
  * the gap under its row, out to the bed's margin, and back in along the gap above the plant it reaches, where no
  * plant or name stands (review R1, 2026-12-24).
  */
-export function vine(from: Box, to: Box, shift: { from?: number; to?: number } = {}, others: Box[] = [], margin?: number): string {
+export function vine(
+  from: Box,
+  to: Box,
+  shift: { from?: number; to?: number } = {},
+  others: Box[] = [],
+  margin?: number,
+  lane = 0,
+): string {
   const fx = from.x + from.w / 2 + (shift.from ?? 0);
   const tx = to.x + to.w / 2 + (shift.to ?? 0);
   const sameRow = Math.abs(from.y - to.y) < Math.min(from.h, to.h) / 2;
@@ -129,10 +136,11 @@ export function vine(from: Box, to: Box, shift: { from?: number; to?: number } =
     const clear = !others.some((o) => Array.from({ length: 19 }, (_, i) => at(s, (i + 1) / 20)).some((q) => inside(q, o)));
     if (clear || margin === undefined) return halves(s);
   }
-  // Round the plants: the gap under the starting row, the bed's margin, the gap over the ending plant.
-  const x = margin ?? Math.max(from.x + from.w, to.x + to.w) + 12;
-  const gy = from.y + from.h + 11;
-  const ty = to.y - 11;
+  // Round the plants: the gap under the starting row, the bed's margin, the gap over the ending plant. Each
+  // detour in a bed takes its own lane, so two never lie on top of each other (review n7).
+  const x = (margin ?? Math.max(from.x + from.w, to.x + to.w) + 12) - lane * 5;
+  const gy = from.y + from.h + 7 + lane * 4;
+  const ty = to.y - 7 - lane * 4;
   const r = 8;
   return [
     `M${fx},${from.y + from.h}`,
@@ -202,10 +210,10 @@ export function bedLinks(links: MapLink[], where: Map<string, string>) {
  * The vine between two beds runs in the gutter at their left, outside every bed, so it never crosses a name or a
  * plant: out from one bed's edge, down (or up) the gutter, and into the other's. `lane` 0 is nearest the beds.
  */
-export function gutterVine(from: Box, to: Box, lane: number): string {
-  const x = from.x - 8 - lane * 5;
-  const fy = from.y + 20;
-  const ty = to.y + 20;
+export function gutterVine(from: Box, to: Box, lane: number, end = 0): string {
+  const x = from.x - 6 - lane * 3.5;
+  const fy = from.y + 14 + end * 6;
+  const ty = to.y + 14 + end * 6;
   const my = (fy + ty) / 2;
   const bend = Math.min(18, Math.abs(ty - fy) / 3);
   const dir = ty > fy ? 1 : -1;

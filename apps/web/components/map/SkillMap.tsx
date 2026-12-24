@@ -272,19 +272,20 @@ function GardenMap({
   const between = (["plain", "gap", "wrong"] as Tone[]).flatMap((tone) =>
     bedLinks(tagged.filter((t) => t.tone === tone).map((t) => t.l), where).map((pair) => {
       const span = Math.abs((order.get(pair.to) ?? 0) - (order.get(pair.from) ?? 0));
-      return { ...pair, tone, lane: Math.min(3, (span - 1) * 2 + (rank[tone] > 0 ? 1 : 0)) };
+      return { ...pair, tone, lane: Math.min(5, (span - 1) * 3 + rank[tone]), end: rank[tone] };
     }),
   );
   const touches = (l: MapLink) => !focus || l.from === focus || l.to === focus;
   // Several vines at one plant leave and arrive side by side, ordered by where their other end is (review R7).
   const shown = layers.flatMap((x) => x.links);
+  const drawnInBed = [...(layers.find((x) => x.tone === "wrong")?.links ?? [])].sort((m, n) => linkKey(m).localeCompare(linkKey(n)));
   const spread = (l: MapLink, end: "from" | "to") => {
     const other = end === "from" ? "to" : "from";
     const here = shown
       .filter((m) => m[end] === l[end])
       .sort((m, n) => (boxes.get(m[other])?.x ?? 0) - (boxes.get(n[other])?.x ?? 0));
     const i = here.findIndex((m) => linkKey(m) === linkKey(l));
-    return here.length > 1 ? (i - (here.length - 1) / 2) * 8 : 0;
+    return here.length > 1 ? (i - (here.length - 1) / 2) * 11 : 0;
   };
   const openKey = [...openBlocks].sort().join(",");
 
@@ -358,7 +359,7 @@ function GardenMap({
             return (
               <VinePath
                 key={`bed${pair.from}>${pair.to}`}
-                d={gutterVine(a, b, pair.lane)}
+                d={gutterVine(a, b, pair.lane, pair.end)}
                 tone={pair.tone}
                 tip={`${id}-tip-${pair.tone}`}
                 leaf={`${id}-leaf-${pair.tone}`}
@@ -375,7 +376,9 @@ function GardenMap({
               const others = (list.find((x) => x.id === where.get(l.to))?.concepts ?? [])
                 .filter((c) => c !== l.from && c !== l.to)
                 .flatMap((c) => (boxes.has(c) ? [boxes.get(c)!] : []));
-              const d = vine(a, b, { from: spread(l, "from"), to: spread(l, "to") }, others, bed ? bed.x + bed.w - 9 : undefined);
+              // Only a learner's wrong link ever needs to go round (the skill's own links follow the rows).
+              const lane = Math.max(0, drawnInBed.filter((m) => where.get(m.to) === where.get(l.to)).findIndex((m) => linkKey(m) === linkKey(l)));
+              const d = vine(a, b, { from: spread(l, "from"), to: spread(l, "to") }, others, bed ? bed.x + bed.w - 9 : undefined, lane);
               return <VinePath key={`${tone}${linkKey(l)}`} d={d} tone={tone} tip={`${id}-tip-${tone}`} leaf={`${id}-leaf-${tone}`} faded={!touches(l)} />;
             }),
           )}
