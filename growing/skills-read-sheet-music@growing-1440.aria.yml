@@ -1,0 +1,104 @@
+- link "Skip to the page":
+  - /url: "#content"
+- complementary "LearningTo":
+  - link "LearningTo":
+    - /url: /
+  - button "Fold the sidebar"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Learn":
+          - /url: /learn
+      - listitem:
+        - link "Your garden":
+          - /url: /
+      - listitem:
+        - link "How skills grow":
+          - /url: /garden
+  - region "Recent":
+    - heading "Recent" [level=2]
+    - list:
+      - listitem:
+        - link "Ledger lines Read sheet music":
+          - /url: /learn?concept=ledger-lines
+      - listitem:
+        - link "Note values Read sheet music":
+          - /url: /learn?concept=note-values
+      - listitem:
+        - link "Bass clef notes Read sheet music":
+          - /url: /learn?concept=bass-notes
+      - listitem:
+        - link "Treble clef notes Read sheet music":
+          - /url: /learn?concept=treble-notes
+      - listitem:
+        - link "Lines and spaces Read sheet music":
+          - /url: /learn?concept=lines-spaces
+      - listitem:
+        - link "Two-digit addition Mental addition":
+          - /url: /learn?concept=add-two-digit-numbers
+  - region "Skills":
+    - heading "Skills" [level=2]
+    - list:
+      - listitem:
+        - link "Mental addition":
+          - /url: /skills/mental-addition
+      - listitem:
+        - link "Read sheet music":
+          - /url: /skills/read-sheet-music
+  - button "Guest Kept in this browser"
+- main:
+  - navigation "Breadcrumb":
+    - link "← Your garden":
+      - /url: /
+  - link "See it on the map":
+    - /url: /?at=s-read-sheet-music
+  - heading "Read sheet music" [level=1]
+  - paragraph: 5 of 12 concepts growing.
+  - button "Pause skill Read sheet music"
+  - button "Remove skill Read sheet music from recall"
+  - region "Your progress":
+    - heading "Your progress" [level=2]
+    - button "Compare maps"
+    - paragraph: 2 of the 5 growing have held a check.
+    - paragraph: Held a check Started Not started
+  - region "The staff":
+    - heading "The staff" [level=2]
+    - list:
+      - listitem:
+        - button "Lines and spaces Holding well"
+      - listitem:
+        - button "Treble clef notes Holding well Builds on Lines and spaces"
+      - listitem:
+        - button "Bass clef notes Recall paused Builds on Lines and spaces"
+      - listitem:
+        - button "Ledger lines No check held yet Builds on Treble clef notes, Bass clef notes"
+  - region "Sharps and keys":
+    - heading "Sharps and keys" [level=2]
+    - list:
+      - listitem:
+        - button "Sharps, flats, naturals Not tried yet Builds on Treble clef notes"
+      - listitem:
+        - button "Intervals Start here Builds on Treble clef notes" [pressed]
+      - listitem:
+        - button "Key signatures Builds on Sharps, flats, naturals"
+  - region "Rhythm":
+    - heading "Rhythm" [level=2]
+    - list:
+      - listitem:
+        - button "Note values Recall paused Builds on Lines and spaces"
+      - listitem:
+        - button "Rests Not tried yet Builds on Note values"
+      - listitem:
+        - button "Dotted notes Not tried yet Builds on Note values"
+      - listitem:
+        - button "Time signatures Builds on Rests, Dotted notes"
+      - listitem:
+        - button "Ties Builds on Dotted notes"
+  - complementary "Intervals":
+    - 'img "Intervals: Seed — planted, not solved yet."'
+    - heading "Intervals" [level=2]
+    - paragraph: Count the distance between two notes.
+    - link "Start practice":
+      - /url: /learn?concept=intervals
+    - status
+- alert

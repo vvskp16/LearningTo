@@ -1,0 +1,57 @@
+- link "Skip to the check":
+  - /url: "#task-h"
+- complementary "LearningTo":
+  - link "LearningTo":
+    - /url: /
+  - button "Fold the sidebar"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Learn":
+          - /url: /learn
+      - listitem:
+        - link "Your garden":
+          - /url: /
+      - listitem:
+        - link "How skills grow":
+          - /url: /garden
+  - region "Recent":
+    - heading "Recent" [level=2]
+    - list:
+      - listitem:
+        - link "Ledger lines Read sheet music":
+          - /url: /learn?concept=ledger-lines
+      - listitem:
+        - link "Note values Read sheet music":
+          - /url: /learn?concept=note-values
+      - listitem:
+        - link "Bass clef notes Read sheet music":
+          - /url: /learn?concept=bass-notes
+      - listitem:
+        - link "Treble clef notes Read sheet music":
+          - /url: /learn?concept=treble-notes
+      - listitem:
+        - link "Lines and spaces Read sheet music":
+          - /url: /learn?concept=lines-spaces
+      - listitem:
+        - link "Two-digit addition Mental addition":
+          - /url: /learn?concept=add-two-digit-numbers
+  - region "Skills":
+    - heading "Skills" [level=2]
+    - list:
+      - listitem:
+        - link "Mental addition":
+          - /url: /skills/mental-addition
+      - listitem:
+        - link "Read sheet music":
+          - /url: /skills/read-sheet-music
+  - button "Guest Kept in this browser"
+- main:
+  - heading "Nothing to check yet" [level=1]
+  - paragraph: No concept is due for a check yet.
+  - paragraph: The next check opens now.
+  - link "Practise Intervals":
+    - /url: /learn?concept=intervals
+  - link "Back to your garden":
+    - /url: /
+- alert
