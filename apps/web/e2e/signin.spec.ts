@@ -194,9 +194,11 @@ test("signing in from the offer in Learn comes back to Learn with the saved card
   await page.goto("/learn");
   await page.getByRole("button", { name: /^Mental addition/ }).click();
   await page.locator("#coach-now h2").first().waitFor();
-  // Any choice ends the problem; the coach then offers Stop here.
-  await page.locator("#coach-now fieldset label:has(input:enabled)").first().click();
-  await page.getByRole("button", { name: /^(Submit|Check answer)$/ }).first().click();
+  // Answer it right; the coach then offers Stop here.
+  const figure = await page.locator("#coach-now").getByText(/^\d+ \+ \d+$/).first().innerText();
+  const sum = String(figure.split(" + ").map(Number).reduce((a, b) => a + b, 0));
+  await page.locator("#coach-now fieldset label:has(input:enabled)").filter({ hasText: new RegExp(`^${sum}$`) }).first().click();
+  await page.getByRole("button", { name: "Check answer" }).click();
   await page.getByRole("button", { name: "Stop here" }).first().click();
   await offer(page).locator("visible=true").first().getByRole("button", { name: "Continue with Google" }).click();
   await expect(page).toHaveURL(/\/learn$/);
