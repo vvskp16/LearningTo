@@ -22,7 +22,7 @@ async function guest(page: Page): Promise<string> {
 const endSitting = (page: Page) => page.evaluate(() => localStorage.setItem("learningto.sat", "1"));
 
 const offer = (page: Page) => page.getByRole("region", { name: "Save your garden" });
-const account = (page: Page) => page.locator(".app-side-link").filter({ hasText: /Kept in this browser|Saved to your account/ }).first();
+const account = (page: Page) => page.locator(".app-side-link").filter({ hasText: /Kept in this browser|Kept here · Sign in|Saved to your account/ }).first();
 
 async function openAccount(page: Page) {
   if (!(await account(page).isVisible())) await page.getByRole("button", { name: "Open the menu" }).click();
@@ -162,6 +162,24 @@ test("a cancelled sign-in goes back to the offer, with one plain line, and chang
   await expect(page.getByRole("status").filter({ hasText: "Sign-in was cancelled. Your garden is just as it was." })).toHaveCount(1);
   await expect(offer(page).getByRole("alert")).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem("learningto.learner"))).toBe(learner);
+});
+
+test("on a phone, Sign in is two taps away and the sign-in comes back to the page it started on", async ({ page }) => {
+  // Acceptance B1 (at most two taps at 390, the entry says Sign in) and B3 ("where they were"); review F18, N6.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.request.get(`${STUB}/test/next-user?id=from-a-skill`);
+  const learner = await guest(page);
+  await solve(page.request, learner, "add-two-digit-numbers");
+  await page.goto("/skills/mental-addition");
+  await page.getByRole("button", { name: "Open the menu" }).click();
+  const entry = page.locator(".app-side-link").filter({ hasText: "Sign in" });
+  await expect(entry).toBeVisible();
+  await entry.click();
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page).toHaveURL(/\/skills\/mental-addition$/);
+  await expect(page.getByRole("heading", { name: "Your garden is saved" })).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Your garden is saved" })).toHaveCount(0);
 });
 
 test("a sign-in stopped from Learn comes back to Learn with its line in view", async ({ page }) => {

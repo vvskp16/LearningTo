@@ -176,7 +176,7 @@ async function readyToSave(ctx) {
 
 /** The account entry at the foot of the menu, opened (the drawer first on a phone). */
 async function openAccount({ page }) {
-  const entry = page.locator(".app-side-link").filter({ hasText: /Kept in this browser|Saved to your account/ }).first();
+  const entry = page.locator(".app-side-link").filter({ hasText: /Kept in this browser|Kept here · Sign in|Saved to your account/ }).first();
   if (!(await entry.isVisible())) await page.getByRole("button", { name: "Open the menu" }).click();
   await entry.click();
 }

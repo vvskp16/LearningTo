@@ -37,7 +37,9 @@ export function SignInCallback() {
           router.replace("/?deleted=1");
           return;
         }
-        router.replace(`/?saved=${done.merged ? "merged" : done.newAccount ? "new" : "back"}`);
+        // Back where they were, with the saved card there (acceptance B3, review N6).
+        const kind = done.merged ? "merged" : done.newAccount ? "new" : "back";
+        router.replace(`${from}${from.includes("?") ? "&" : "?"}saved=${kind}`);
       })
       .catch((e: unknown) => {
         const note = e instanceof Error ? e.message : "That sign-in didn't work. Try again.";

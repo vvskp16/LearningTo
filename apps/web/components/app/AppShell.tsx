@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { DeleteAccount, GoogleButton, PRIVACY_LINE, RemindersPlace, SignInNote, useSignIn } from "@/components/account/Account";
 import { ENTERED } from "@/components/home/FirstVisit";
+import { SavedHere } from "@/components/account/HomeAccount";
 import { StageIcon } from "@/components/tree/StageGlyph";
 import { api } from "@/lib/api/client";
 import { startingLearner } from "@/lib/api/learner";
@@ -140,6 +141,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="app-scrim" data-open={open || undefined} aria-hidden="true" onClick={close} />
       <div id="content" className="app-main" inert={open || undefined}>
         <SignInNote path={path} />
+        <SavedHere path={path} />
         {children}
       </div>
     </div>
@@ -370,7 +372,9 @@ function Profile({ garden, folded }: { garden: ApiGarden | null; folded: boolean
         </span>
         <span className={`app-side-label min-w-0 ${known ? "" : "invisible"}`}>
           <span className="block truncate font-medium text-ink">{name}</span>
-          <span className="block truncate text-caption text-ink-3">{account ? "Saved to your account" : "Kept in this browser"}</span>
+          <span className="block truncate text-caption text-ink-3">
+            {account ? "Saved to your account" : signIn ? "Kept here · Sign in" : "Kept in this browser"}
+          </span>
         </span>
       </button>
     </div>
