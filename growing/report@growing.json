@@ -1,0 +1,620 @@
+[
+  {
+    "route": "/",
+    "width": 390,
+    "files": [
+      "home@growing-390-view.png",
+      "home@growing-390-full.png",
+      "home@growing-390~menu-open-view.png",
+      "home@growing-390~menu-open-full.png",
+      "home@growing-390~search-view.png",
+      "home@growing-390~search-full.png",
+      "home@growing-390~list-view-view.png",
+      "home@growing-390~list-view-full.png",
+      "home@growing-390~keyboard-focus-view.png",
+      "home@growing-390~keyboard-focus-full.png",
+      "home@growing-390~recall-remove-warning-view.png",
+      "home@growing-390~recall-remove-warning-full.png",
+      "home@growing-390~away-paused-view.png",
+      "home@growing-390~away-paused-full.png"
+    ],
+    "issues": [],
+    "audit": {
+      "smallText": [],
+      "lowContrast": [],
+      "unnamed": [],
+      "smallTargets": [],
+      "headings": [
+        "h1 Your garden",
+        "  h2 All skills",
+        "  h2 2 checks ready",
+        "    h3 Note values",
+        "    h3 Bass clef notes",
+        "    h3 Mental addition",
+        "  h2 Next checks",
+        "  h2 Keep this garden"
+      ],
+      "imagesNoAlt": 0,
+      "overflowing": [],
+      "sideways": -15
+    },
+    "aria": "- link \"Skip to today's task\":\n  - /url: \"#today-h\"\n- banner:\n  - button \"Open the menu\"\n  - link \"LearningTo\":\n    - /url: /\n  - link \"Learn\":\n    - /url: /learn\n- main:\n  - status\n  - heading \"Your garden\" [level=1]\n  - paragraph: Explore what you can learn and pick up where you left off.\n  - text: Search skills\n  - combobox \"Search skills\"\n  - status\n  - region \"Skill browser\":\n    - navigation \"Breadcrumb\":\n      - list:\n        - listitem: All skills\n    - group \"View\":\n      - button \"Map\"\n      - button \"List\" [pressed]\n    - heading \"All skills\" [level=2]\n    - paragraph: 2 skills · 3 topics · 13 concepts\n    - list:\n      - listitem:\n        - button \"Music 1 skill · 3 topics · 12 concepts\"\n      - listitem:\n        - button \"Math 1 skill · 1 concept\"\n    - link \"What the plants mean\":\n      - /url: /garden\n  - region \"2 checks ready\":\n    - heading \"2 checks ready\" [level=2]\n    - paragraph: See what you can still recall on your own, without help.\n    - link \"Start 2 checks\":\n      - /url: /check\n    - paragraph: \"Or choose for each one:\"\n    - list:\n      - listitem:\n        - group \"Note values\":\n          - heading \"Note values\" [level=3]\n          - paragraph: Last time you mixed up two note shapes. This recall asks about it.\n          - link \"Recall Note values\":\n            - /url: /check?concept=note-values\n          - button \"Pause Note values\"\n          - button \"Remove Note values from recall\"\n      - listitem:\n        - group \"Bass clef notes\":\n          - heading \"Bass clef notes\" [level=3]\n          - link \"Recall Bass clef notes\":\n            - /url: /check?concept=bass-notes\n          - button \"Pause Bass clef notes\"\n          - button \"Remove Bass clef notes from recall\"\n    - list:\n      - listitem:\n        - group \"Mental addition\":\n          - heading \"Mental addition\" [level=3]\n          - paragraph: Away 39 days · 1 check ready\n          - link \"Recall Two-digit addition from Mental addition\":\n            - /url: /check?concept=add-two-digit-numbers\n          - button \"Pause Mental addition\"\n          - button \"Remove Mental addition from recall\"\n  - region \"Next checks\":\n    - heading \"Next checks\" [level=2]\n    - paragraph: Nothing to do for these until the day comes.\n    - list:\n      - listitem:\n        - paragraph: Tomorrow Sat 26 Dec\n        - list:\n          - listitem: Ledger lines Solved alone, no check held yet\n      - listitem:\n        - paragraph: Next Friday Fri 1 Jan\n        - list:\n          - listitem: Treble clef notes Recalled, holding well\n      - listitem:\n        - paragraph: Next Monday Mon 4 Jan\n        - list:\n          - listitem: Lines and spaces Recalled, holding well\n  - region \"Keep this garden\":\n    - heading \"Keep this garden\" [level=2]\n    - paragraph: \"It lives in this browser only. Your private garden link opens it on another device. Keep the link to yourself: anyone who has it can use your garden.\"\n    - button \"Copy your garden link\"\n    - status\n  - group: Demo clock\n- alert",
+    "keyboard": {
+      "order": [
+        "button \"Open the menu\"",
+        "a \"LearningTo\"",
+        "a \"Learn\"",
+        "input \"Search skills and concepts\"",
+        "button \"Map\"",
+        "button \"☰ List\"",
+        "button \"Music 1 skill · 3 topics · 12 \"",
+        "button \"Math 1 skill · 1 concept ›\"",
+        "a \"What the plants mean\"",
+        "a \"Start 2 checks\"",
+        "a \"Recall Note values\"",
+        "button \"Pause Note values\"",
+        "button \"Remove Note values from recall\"",
+        "a \"Recall Bass clef notes\"",
+        "button \"Pause Bass clef notes\"",
+        "button \"Remove Bass clef notes from re\"",
+        "a \"Recall Two-digit addition from\"",
+        "button \"Pause Mental addition\"",
+        "button \"Remove Mental addition from re\"",
+        "button \"Copy your garden link\"",
+        "summary \"Demo clock\""
+      ],
+      "noRing": []
+    }
+  },
+  {
+    "route": "/",
+    "width": 1440,
+    "files": [
+      "home@growing-1440-view.png",
+      "home@growing-1440-full.png",
+      "home@growing-1440~sidebar-folded-view.png",
+      "home@growing-1440~sidebar-folded-full.png",
+      "home@growing-1440~search-view.png",
+      "home@growing-1440~search-full.png",
+      "home@growing-1440~list-view-view.png",
+      "home@growing-1440~list-view-full.png",
+      "home@growing-1440~keyboard-focus-view.png",
+      "home@growing-1440~keyboard-focus-full.png",
+      "home@growing-1440~recall-remove-warning-view.png",
+      "home@growing-1440~recall-remove-warning-full.png",
+      "home@growing-1440~recall-paused-view.png",
+      "home@growing-1440~recall-paused-full.png"
+    ],
+    "issues": [],
+    "audit": {
+      "smallText": [],
+      "lowContrast": [],
+      "unnamed": [],
+      "smallTargets": [],
+      "headings": [
+        "  h2 Recent",
+        "  h2 Skills",
+        "h1 Your garden",
+        "  h2 1 check ready",
+        "    h3 Bass clef notes",
+        "    h3 Mental addition",
+        "  h2 Browse all skills",
+        "  h2 Next checks",
+        "  h2 Keep this garden"
+      ],
+      "imagesNoAlt": 0,
+      "overflowing": [],
+      "sideways": -15
+    },
+    "aria": "- link \"Skip to today's task\":\n  - /url: \"#today-h\"\n- complementary \"LearningTo\":\n  - link \"LearningTo\":\n    - /url: /\n  - button \"Fold the sidebar\"\n  - navigation \"Main\":\n    - list:\n      - listitem:\n        - link \"Learn\":\n          - /url: /learn\n      - listitem:\n        - link \"Your garden\":\n          - /url: /\n      - listitem:\n        - link \"How skills grow\":\n          - /url: /garden\n  - region \"Recent\":\n    - heading \"Recent\" [level=2]\n    - list:\n      - listitem:\n        - link \"Ledger lines Read sheet music\":\n          - /url: /learn?concept=ledger-lines\n      - listitem:\n        - link \"Note values Read sheet music\":\n          - /url: /learn?concept=note-values\n      - listitem:\n        - link \"Bass clef notes Read sheet music\":\n          - /url: /learn?concept=bass-notes\n      - listitem:\n        - link \"Treble clef notes Read sheet music\":\n          - /url: /learn?concept=treble-notes\n      - listitem:\n        - link \"Lines and spaces Read sheet music\":\n          - /url: /learn?concept=lines-spaces\n      - listitem:\n        - link \"Two-digit addition Mental addition\":\n          - /url: /learn?concept=add-two-digit-numbers\n  - region \"Skills\":\n    - heading \"Skills\" [level=2]\n    - list:\n      - listitem:\n        - link \"Mental addition\":\n          - /url: /skills/mental-addition\n      - listitem:\n        - link \"Read sheet music\":\n          - /url: /skills/read-sheet-music\n  - button \"Guest Kept in this browser\"\n- main:\n  - status\n  - heading \"Your garden\" [level=1]\n  - paragraph: Explore what you can learn and pick up where you left off.\n  - text: Search skills\n  - combobox \"Search skills\"\n  - status\n  - region \"Skill browser\":\n    - navigation \"Breadcrumb\":\n      - list:\n        - listitem: All skills\n    - paragraph: 35% grown in All skills\n    - group \"View\":\n      - button \"Map\" [pressed]\n      - button \"List\"\n    - application \"A map of your garden with 4 topics, one island each. 13 of 13 concepts planted. Arrow keys turn it; the topic buttons below fly to each one.\": Sharps and keys\n    - group \"Zoom\":\n      - button \"Zoom in\": +\n      - button \"Zoom out\": −\n      - button \"Show the whole garden\" [disabled]\n    - navigation \"Topics\":\n      - button \"The staff, in Read sheet music, 64 percent grown, 1 check ready\": The staff\n      - button \"Sharps and keys, in Read sheet music, 14 percent grown\": Sharps and keys\n      - button \"Rhythm, in Read sheet music, 20 percent grown\": Rhythm\n      - button \"Mental addition, 57 percent grown, 1 check ready\": Mental addition\n    - link \"What the plants mean\":\n      - /url: /garden\n  - region \"1 check ready\":\n    - heading \"1 check ready\" [level=2]\n    - paragraph: See what you can still recall on your own, without help.\n    - link \"Start 1 check\":\n      - /url: /check\n    - paragraph: \"Or choose for each one:\"\n    - list:\n      - listitem:\n        - group \"Bass clef notes\":\n          - heading \"Bass clef notes\" [level=3]\n          - link \"Recall Bass clef notes\":\n            - /url: /check?concept=bass-notes\n          - button \"Pause Bass clef notes\"\n          - button \"Remove Bass clef notes from recall\"\n    - list:\n      - listitem:\n        - group \"Mental addition\":\n          - heading \"Mental addition\" [level=3]\n          - paragraph: Away 39 days · 1 check ready\n          - link \"Recall Two-digit addition from Mental addition\":\n            - /url: /check?concept=add-two-digit-numbers\n          - button \"Pause Mental addition\"\n          - button \"Remove Mental addition from recall\"\n  - region \"Browse all skills\":\n    - heading \"Browse all skills\" [level=2]\n    - paragraph: 2 areas and 13 concepts\n    - list \"What is inside\":\n      - listitem: 2 skills\n      - listitem: 3 topics\n      - listitem: 13 concepts\n    - list:\n      - listitem:\n        - button \"Music 1 skill · 3 topics · 12 concepts\"\n      - listitem:\n        - button \"Math 1 skill · 1 concept\"\n  - region \"Next checks\":\n    - heading \"Next checks\" [level=2]\n    - paragraph: Nothing to do for these until the day comes.\n    - list:\n      - listitem:\n        - paragraph: Tomorrow Sat 26 Dec\n        - list:\n          - listitem: Ledger lines Solved alone, no check held yet\n      - listitem:\n        - paragraph: Next Friday Fri 1 Jan\n        - list:\n          - listitem: Treble clef notes Recalled, holding well\n          - listitem: Note values Solved with help, no check held yet\n      - listitem:\n        - paragraph: Next Monday Mon 4 Jan\n        - list:\n          - listitem: Lines and spaces Recalled, holding well\n  - region \"Keep this garden\":\n    - heading \"Keep this garden\" [level=2]\n    - paragraph: \"It lives in this browser only. Your private garden link opens it on another device. Keep the link to yourself: anyone who has it can use your garden.\"\n    - button \"Copy your garden link\"\n    - status\n  - group: Demo clock\n- alert",
+    "keyboard": {
+      "order": [
+        "a \"LearningTo\"",
+        "button \"Fold the sidebar\"",
+        "a \"Learn\"",
+        "a \"Your garden\"",
+        "a \"How skills grow\"",
+        "a \"Ledger lines Read sheet music\"",
+        "a \"Note values Read sheet music\"",
+        "a \"Bass clef notes Read sheet mus\"",
+        "a \"Treble clef notes Read sheet m\"",
+        "a \"Lines and spaces Read sheet mu\"",
+        "a \"Two-digit addition Mental addi\"",
+        "a \"Mental addition\"",
+        "a \"Read sheet music\"",
+        "button \"G Guest Kept in this browser\"",
+        "input \"Search skills and concepts\"",
+        "button \"Map\"",
+        "button \"☰ List\"",
+        "svg \"A map of your garden with 4 to\"",
+        "button \"Zoom in\"",
+        "button \"Zoom out\"",
+        "button \"The staff, in Read sheet music\"",
+        "button \"Sharps and keys, in Read sheet\"",
+        "button \"Rhythm, in Read sheet music, 2\"",
+        "button \"Mental addition, 57 percent gr\"",
+        "a \"What the plants mean\"",
+        "a \"Start 1 check\"",
+        "a \"Recall Bass clef notes\"",
+        "button \"Pause Bass clef notes\"",
+        "button \"Remove Bass clef notes from re\"",
+        "a \"Recall Two-digit addition from\""
+      ],
+      "noRing": []
+    }
+  },
+  {
+    "route": "/learn",
+    "width": 390,
+    "files": [
+      "learn@growing-390-view.png",
+      "learn@growing-390-full.png",
+      "learn@growing-390~keyboard-focus-view.png",
+      "learn@growing-390~keyboard-focus-full.png"
+    ],
+    "issues": [],
+    "audit": {
+      "smallText": [],
+      "lowContrast": [],
+      "unnamed": [],
+      "smallTargets": [],
+      "headings": [
+        "h1 Intervals",
+        "  h2 What's the interval between these two no"
+      ],
+      "imagesNoAlt": 0,
+      "overflowing": [],
+      "sideways": -15
+    },
+    "aria": "- link \"Skip to where you are\":\n  - /url: \"#coach-now\"\n- banner:\n  - button \"Open the menu\"\n  - link \"LearningTo\":\n    - /url: /\n  - link \"Learn\":\n    - /url: /learn\n- main:\n  - heading \"Intervals\" [level=1]\n  - paragraph: Read sheet music\n  - log \"Conversation\":\n    - paragraph: Let's work on intervals. Count the distance between two notes.\n    - region \"Worked example\":\n      - paragraph: Worked example\n      - paragraph: What's the interval between these two notes?\n      - img \"Music notation for this example\"\n      - paragraph: Count letters, both ends included\n      - list:\n        - listitem: An interval's number counts letter names from the lower note to the upper one.\n        - listitem: \"The lower note counts as 1. C up to E is C, D, E: a 3rd.\"\n        - listitem: G(1) A(2) B(3) C(4).\n        - listitem: \"4 letters: a 4th.\"\n  - heading \"What's the interval between these two notes?\" [level=2]\n  - img \"Music notation for this problem\"\n  - group \"Choose one answer. Keys A to D pick a choice.\":\n    - text: Choose one answer. Keys A to D pick a choice.\n    - radio \"7th\"\n    - text: 7th\n    - radio \"6th\"\n    - text: 6th\n    - radio \"4th\"\n    - text: 4th\n    - radio \"5th\"\n    - text: 5th\n  - button \"Check answer\" [disabled]\n  - group \"This problem\":\n    - button \"Walk me through it\"\n    - button \"Skip this one\"\n  - 'button \"Help with each problem: Worked example\"'\n  - text: Type your answer or ask a question\n  - textbox \"Type your answer or ask a question\":\n    - /placeholder: Answer, or ask about it\n  - button \"Send\" [disabled]\n- alert",
+    "keyboard": {
+      "order": [
+        "button \"Open the menu\"",
+        "a \"LearningTo\"",
+        "a \"Learn\"",
+        "input \"INPUT\"",
+        "button \"Walk me through it\"",
+        "button \"Skip this one\"",
+        "button \"Help with each problem: Worked\"",
+        "input \"Answer, or ask about it\""
+      ],
+      "noRing": []
+    }
+  },
+  {
+    "route": "/learn",
+    "width": 1440,
+    "files": [
+      "learn@growing-1440-view.png",
+      "learn@growing-1440-full.png",
+      "learn@growing-1440~keyboard-focus-view.png",
+      "learn@growing-1440~keyboard-focus-full.png"
+    ],
+    "issues": [],
+    "audit": {
+      "smallText": [],
+      "lowContrast": [],
+      "unnamed": [],
+      "smallTargets": [],
+      "headings": [
+        "  h2 Recent",
+        "  h2 Skills",
+        "h1 Intervals",
+        "  h2 What's the interval between these two no"
+      ],
+      "imagesNoAlt": 0,
+      "overflowing": [],
+      "sideways": -15
+    },
+    "aria": "- link \"Skip to where you are\":\n  - /url: \"#coach-now\"\n- complementary \"LearningTo\":\n  - link \"LearningTo\":\n    - /url: /\n  - button \"Fold the sidebar\"\n  - navigation \"Main\":\n    - list:\n      - listitem:\n        - link \"Learn\":\n          - /url: /learn\n      - listitem:\n        - link \"Your garden\":\n          - /url: /\n      - listitem:\n        - link \"How skills grow\":\n          - /url: /garden\n  - region \"Recent\":\n    - heading \"Recent\" [level=2]\n    - list:\n      - listitem:\n        - link \"Intervals\":\n          - /url: /learn?concept=intervals\n      - listitem:\n        - link \"Ledger lines\":\n          - /url: /learn?concept=ledger-lines\n      - listitem:\n        - link \"Note values\":\n          - /url: /learn?concept=note-values\n      - listitem:\n        - link \"Bass clef notes\":\n          - /url: /learn?concept=bass-notes\n      - listitem:\n        - link \"Treble clef notes\":\n          - /url: /learn?concept=treble-notes\n      - listitem:\n        - link \"Lines and spaces\":\n          - /url: /learn?concept=lines-spaces\n  - region \"Skills\":\n    - heading \"Skills\" [level=2]\n    - list:\n      - listitem:\n        - link \"Mental addition\":\n          - /url: /skills/mental-addition\n      - listitem:\n        - link \"Read sheet music\":\n          - /url: /skills/read-sheet-music\n  - button \"Guest Kept in this browser\"\n- main:\n  - heading \"Intervals\" [level=1]\n  - paragraph: Read sheet music\n  - log \"Conversation\":\n    - paragraph: Let's work on intervals. Count the distance between two notes.\n  - heading \"What's the interval between these two notes?\" [level=2]\n  - img \"Music notation for this problem\"\n  - group \"Choose one answer. Keys A to D pick a choice.\":\n    - text: Choose one answer. Keys A to D pick a choice.\n    - radio \"7th\"\n    - text: 7th\n    - radio \"6th\"\n    - text: 6th\n    - radio \"4th\"\n    - text: 4th\n    - radio \"5th\"\n    - text: 5th\n  - button \"Check answer\" [disabled]\n  - group \"This problem\":\n    - button \"Walk me through it\"\n    - button \"Skip this one\"\n  - 'button \"Help with each problem: Worked example\"'\n  - text: Type your answer or ask a question\n  - textbox \"Type your answer or ask a question\":\n    - /placeholder: Answer, or ask about it\n  - button \"Send\" [disabled]\n  - complementary \"Help and progress\":\n    - region \"Worked example\":\n      - paragraph: Worked example\n      - paragraph: What's the interval between these two notes?\n      - img \"Music notation for this example\"\n      - paragraph: Count letters, both ends included\n      - list:\n        - listitem: An interval's number counts letter names from the lower note to the upper one.\n        - listitem: \"The lower note counts as 1. C up to E is C, D, E: a 3rd.\"\n        - listitem: G(1) A(2) B(3) C(4).\n        - listitem: \"4 letters: a 4th.\"\n    - region \"Intervals plant\":\n      - 'img \"Intervals: Seed — planted, not solved yet.\"'\n      - paragraph: This concept\n      - paragraph: Seed — planted\n      - paragraph: \"To reach Sprout: try a problem.\"\n- alert",
+    "keyboard": {
+      "order": [
+        "a \"LearningTo\"",
+        "button \"Fold the sidebar\"",
+        "a \"Learn\"",
+        "a \"Your garden\"",
+        "a \"How skills grow\"",
+        "a \"Intervals\"",
+        "a \"Ledger lines\"",
+        "a \"Note values\"",
+        "a \"Bass clef notes\"",
+        "a \"Treble clef notes\"",
+        "a \"Lines and spaces\"",
+        "a \"Mental addition\"",
+        "a \"Read sheet music\"",
+        "button \"G Guest Kept in this browser\"",
+        "input \"INPUT\"",
+        "button \"Walk me through it\"",
+        "button \"Skip this one\"",
+        "button \"Help with each problem: Worked\"",
+        "input \"Answer, or ask about it\""
+      ],
+      "noRing": []
+    }
+  },
+  {
+    "route": "/skills/read-sheet-music",
+    "width": 390,
+    "files": [
+      "skills-read-sheet-music@growing-390-view.png",
+      "skills-read-sheet-music@growing-390-full.png",
+      "skills-read-sheet-music@growing-390~concept-with-checks-view.png",
+      "skills-read-sheet-music@growing-390~concept-with-checks-full.png",
+      "skills-read-sheet-music@growing-390~maps-open-view.png",
+      "skills-read-sheet-music@growing-390~maps-open-full.png",
+      "skills-read-sheet-music@growing-390~maps-concept-picked-view.png",
+      "skills-read-sheet-music@growing-390~maps-concept-picked-full.png",
+      "skills-read-sheet-music@growing-390~maps-keyboard-view.png",
+      "skills-read-sheet-music@growing-390~maps-keyboard-full.png",
+      "skills-read-sheet-music@growing-390~links-checked-view.png",
+      "skills-read-sheet-music@growing-390~links-checked-full.png",
+      "skills-read-sheet-music@growing-390~due-concept-nudge-view.png",
+      "skills-read-sheet-music@growing-390~due-concept-nudge-full.png",
+      "skills-read-sheet-music@growing-390~selected-focus-view.png",
+      "skills-read-sheet-music@growing-390~selected-focus-full.png"
+    ],
+    "issues": [],
+    "audit": {
+      "smallText": [],
+      "lowContrast": [],
+      "unnamed": [],
+      "smallTargets": [],
+      "headings": [
+        "h1 Read sheet music",
+        "  h2 Your progress",
+        "  h2 The staff",
+        "  h2 Sharps and keys",
+        "  h2 Rhythm",
+        "  h2 Intervals"
+      ],
+      "imagesNoAlt": 0,
+      "overflowing": [],
+      "sideways": -15
+    },
+    "aria": "- link \"Skip to the page\":\n  - /url: \"#content\"\n- banner:\n  - button \"Open the menu\"\n  - link \"LearningTo\":\n    - /url: /\n  - link \"Learn\":\n    - /url: /learn\n- main:\n  - navigation \"Breadcrumb\":\n    - link \"← Your garden\":\n      - /url: /\n  - link \"See it on the map\":\n    - /url: /?at=s-read-sheet-music\n  - heading \"Read sheet music\" [level=1]\n  - paragraph: 5 of 12 concepts growing.\n  - button \"Pause skill Read sheet music\"\n  - button \"Remove skill Read sheet music from recall\"\n  - region \"Your progress\":\n    - heading \"Your progress\" [level=2]\n    - button \"Compare maps\"\n    - paragraph: 2 of the 5 growing have held a check.\n    - paragraph: Held a check Started Not started\n  - region \"The staff\":\n    - heading \"The staff\" [level=2]\n    - list:\n      - listitem:\n        - button \"Lines and spaces Holding well\"\n      - listitem:\n        - button \"Treble clef notes Holding well Builds on Lines and spaces\"\n      - listitem:\n        - button \"Bass clef notes Recall paused Builds on Lines and spaces\"\n      - listitem:\n        - button \"Ledger lines No check held yet Builds on Treble clef notes, Bass clef notes\"\n  - region \"Sharps and keys\":\n    - heading \"Sharps and keys\" [level=2]\n    - list:\n      - listitem:\n        - button \"Sharps, flats, naturals Not tried yet Builds on Treble clef notes\"\n      - listitem:\n        - button \"Intervals Start here Builds on Treble clef notes\" [pressed]\n      - listitem:\n        - button \"Key signatures Builds on Sharps, flats, naturals\"\n  - region \"Rhythm\":\n    - heading \"Rhythm\" [level=2]\n    - list:\n      - listitem:\n        - button \"Note values Recall paused Builds on Lines and spaces\"\n      - listitem:\n        - button \"Rests Not tried yet Builds on Note values\"\n      - listitem:\n        - button \"Dotted notes Not tried yet Builds on Note values\"\n      - listitem:\n        - button \"Time signatures Builds on Rests, Dotted notes\"\n      - listitem:\n        - button \"Ties Builds on Dotted notes\"\n  - complementary \"Intervals\":\n    - 'img \"Intervals: Seed — planted, not solved yet.\"'\n    - heading \"Intervals\" [level=2]\n    - paragraph: Count the distance between two notes.\n    - link \"Start practice\":\n      - /url: /learn?concept=intervals\n    - status\n- alert",
+    "keyboard": {
+      "order": [
+        "button \"Open the menu\"",
+        "a \"LearningTo\"",
+        "a \"Learn\"",
+        "a \"← Your garden\"",
+        "a \"See it on the map\"",
+        "button \"Pause skill Read sheet music\"",
+        "button \"Remove skill Read sheet music \"",
+        "button \"Compare maps\"",
+        "button \"Lines and spaces Holding well\"",
+        "button \"Treble clef notes Holding well\"",
+        "button \"Bass clef notes Recall paused \"",
+        "button \"Ledger lines No check held yet\"",
+        "button \"Sharps, flats, naturals Not tr\"",
+        "button \"Intervals Start here Builds on\"",
+        "button \"Key signatures Builds on Sharp\"",
+        "button \"Note values Recall paused Buil\"",
+        "button \"Rests Not tried yet Builds on \"",
+        "button \"Dotted notes Not tried yet Bui\"",
+        "button \"Time signatures Builds on Rest\"",
+        "button \"Ties Builds on Dotted notes\"",
+        "a \"Start practice\""
+      ],
+      "noRing": []
+    }
+  },
+  {
+    "route": "/skills/read-sheet-music",
+    "width": 1440,
+    "files": [
+      "skills-read-sheet-music@growing-1440-view.png",
+      "skills-read-sheet-music@growing-1440-full.png",
+      "skills-read-sheet-music@growing-1440~concept-with-checks-view.png",
+      "skills-read-sheet-music@growing-1440~concept-with-checks-full.png",
+      "skills-read-sheet-music@growing-1440~maps-open-view.png",
+      "skills-read-sheet-music@growing-1440~maps-open-full.png",
+      "skills-read-sheet-music@growing-1440~maps-concept-picked-view.png",
+      "skills-read-sheet-music@growing-1440~maps-concept-picked-full.png",
+      "skills-read-sheet-music@growing-1440~maps-keyboard-view.png",
+      "skills-read-sheet-music@growing-1440~maps-keyboard-full.png",
+      "skills-read-sheet-music@growing-1440~links-checked-view.png",
+      "skills-read-sheet-music@growing-1440~links-checked-full.png",
+      "skills-read-sheet-music@growing-1440~due-concept-nudge-view.png",
+      "skills-read-sheet-music@growing-1440~due-concept-nudge-full.png",
+      "skills-read-sheet-music@growing-1440~selected-focus-view.png",
+      "skills-read-sheet-music@growing-1440~selected-focus-full.png"
+    ],
+    "issues": [],
+    "audit": {
+      "smallText": [],
+      "lowContrast": [],
+      "unnamed": [],
+      "smallTargets": [],
+      "headings": [
+        "  h2 Recent",
+        "  h2 Skills",
+        "h1 Read sheet music",
+        "  h2 Your progress",
+        "  h2 The staff",
+        "  h2 Sharps and keys",
+        "  h2 Rhythm",
+        "  h2 Intervals"
+      ],
+      "imagesNoAlt": 0,
+      "overflowing": [],
+      "sideways": -15
+    },
+    "aria": "- link \"Skip to the page\":\n  - /url: \"#content\"\n- complementary \"LearningTo\":\n  - link \"LearningTo\":\n    - /url: /\n  - button \"Fold the sidebar\"\n  - navigation \"Main\":\n    - list:\n      - listitem:\n        - link \"Learn\":\n          - /url: /learn\n      - listitem:\n        - link \"Your garden\":\n          - /url: /\n      - listitem:\n        - link \"How skills grow\":\n          - /url: /garden\n  - region \"Recent\":\n    - heading \"Recent\" [level=2]\n    - list:\n      - listitem:\n        - link \"Ledger lines Read sheet music\":\n          - /url: /learn?concept=ledger-lines\n      - listitem:\n        - link \"Note values Read sheet music\":\n          - /url: /learn?concept=note-values\n      - listitem:\n        - link \"Bass clef notes Read sheet music\":\n          - /url: /learn?concept=bass-notes\n      - listitem:\n        - link \"Treble clef notes Read sheet music\":\n          - /url: /learn?concept=treble-notes\n      - listitem:\n        - link \"Lines and spaces Read sheet music\":\n          - /url: /learn?concept=lines-spaces\n      - listitem:\n        - link \"Two-digit addition Mental addition\":\n          - /url: /learn?concept=add-two-digit-numbers\n  - region \"Skills\":\n    - heading \"Skills\" [level=2]\n    - list:\n      - listitem:\n        - link \"Mental addition\":\n          - /url: /skills/mental-addition\n      - listitem:\n        - link \"Read sheet music\":\n          - /url: /skills/read-sheet-music\n  - button \"Guest Kept in this browser\"\n- main:\n  - navigation \"Breadcrumb\":\n    - link \"← Your garden\":\n      - /url: /\n  - link \"See it on the map\":\n    - /url: /?at=s-read-sheet-music\n  - heading \"Read sheet music\" [level=1]\n  - paragraph: 5 of 12 concepts growing.\n  - button \"Pause skill Read sheet music\"\n  - button \"Remove skill Read sheet music from recall\"\n  - region \"Your progress\":\n    - heading \"Your progress\" [level=2]\n    - button \"Compare maps\"\n    - paragraph: 2 of the 5 growing have held a check.\n    - paragraph: Held a check Started Not started\n  - region \"The staff\":\n    - heading \"The staff\" [level=2]\n    - list:\n      - listitem:\n        - button \"Lines and spaces Holding well\"\n      - listitem:\n        - button \"Treble clef notes Holding well Builds on Lines and spaces\"\n      - listitem:\n        - button \"Bass clef notes Recall paused Builds on Lines and spaces\"\n      - listitem:\n        - button \"Ledger lines No check held yet Builds on Treble clef notes, Bass clef notes\"\n  - region \"Sharps and keys\":\n    - heading \"Sharps and keys\" [level=2]\n    - list:\n      - listitem:\n        - button \"Sharps, flats, naturals Not tried yet Builds on Treble clef notes\"\n      - listitem:\n        - button \"Intervals Start here Builds on Treble clef notes\" [pressed]\n      - listitem:\n        - button \"Key signatures Builds on Sharps, flats, naturals\"\n  - region \"Rhythm\":\n    - heading \"Rhythm\" [level=2]\n    - list:\n      - listitem:\n        - button \"Note values Recall paused Builds on Lines and spaces\"\n      - listitem:\n        - button \"Rests Not tried yet Builds on Note values\"\n      - listitem:\n        - button \"Dotted notes Not tried yet Builds on Note values\"\n      - listitem:\n        - button \"Time signatures Builds on Rests, Dotted notes\"\n      - listitem:\n        - button \"Ties Builds on Dotted notes\"\n  - complementary \"Intervals\":\n    - 'img \"Intervals: Seed — planted, not solved yet.\"'\n    - heading \"Intervals\" [level=2]\n    - paragraph: Count the distance between two notes.\n    - link \"Start practice\":\n      - /url: /learn?concept=intervals\n    - status\n- alert",
+    "keyboard": {
+      "order": [
+        "a \"LearningTo\"",
+        "button \"Fold the sidebar\"",
+        "a \"Learn\"",
+        "a \"Your garden\"",
+        "a \"How skills grow\"",
+        "a \"Ledger lines Read sheet music\"",
+        "a \"Note values Read sheet music\"",
+        "a \"Bass clef notes Read sheet mus\"",
+        "a \"Treble clef notes Read sheet m\"",
+        "a \"Lines and spaces Read sheet mu\"",
+        "a \"Two-digit addition Mental addi\"",
+        "a \"Mental addition\"",
+        "a \"Read sheet music\"",
+        "button \"G Guest Kept in this browser\"",
+        "a \"← Your garden\"",
+        "a \"See it on the map\"",
+        "button \"Pause skill Read sheet music\"",
+        "button \"Remove skill Read sheet music \"",
+        "button \"Compare maps\"",
+        "button \"Lines and spaces Holding well\"",
+        "button \"Treble clef notes Holding well\"",
+        "button \"Bass clef notes Recall paused \"",
+        "button \"Ledger lines No check held yet\"",
+        "button \"Sharps, flats, naturals Not tr\"",
+        "button \"Intervals Start here Builds on\"",
+        "button \"Key signatures Builds on Sharp\"",
+        "button \"Note values Recall paused Buil\"",
+        "button \"Rests Not tried yet Builds on \"",
+        "button \"Dotted notes Not tried yet Bui\"",
+        "button \"Time signatures Builds on Rest\""
+      ],
+      "noRing": []
+    }
+  },
+  {
+    "route": "/garden",
+    "width": 390,
+    "files": [
+      "garden@growing-390-view.png",
+      "garden@growing-390-full.png",
+      "garden@growing-390~sandbox-grown-view.png",
+      "garden@growing-390~sandbox-grown-full.png",
+      "garden@growing-390~keyboard-focus-view.png",
+      "garden@growing-390~keyboard-focus-full.png"
+    ],
+    "issues": [],
+    "audit": {
+      "smallText": [],
+      "lowContrast": [],
+      "unnamed": [],
+      "smallTargets": [],
+      "headings": [
+        "h1 How skills grow",
+        "  h2 From seed to ripe fruit",
+        "    h3 Seed — planted",
+        "    h3 Sprout — tried",
+        "    h3 Seedling — solved with help",
+        "    h3 Sapling — solved alone",
+        "    h3 Blossom — recalled",
+        "    h3 Green fruit — held a week",
+        "    h3 Ripe fruit — held a month",
+        "  h2 When recall fades, the plant shows it",
+        "    h3 Lush",
+        "    h3 Thirsty",
+        "    h3 Wilting",
+        "    h3 Withering",
+        "    h3 Dormant",
+        "    h3 One check later",
+        "  h2 What each part means",
+        "    h3 Earned, never lost",
+        "    h3 Recall today",
+        "    h3 Long-term memory",
+        "    h3 What you do",
+        "  h2 Grow one yourself",
+        "    h3 Seed — planted",
+        "    h3 What happened"
+      ],
+      "imagesNoAlt": 0,
+      "overflowing": [],
+      "sideways": -15
+    },
+    "aria": "- link \"Skip to the page\":\n  - /url: \"#content\"\n- banner:\n  - button \"Open the menu\"\n  - link \"LearningTo\":\n    - /url: /\n  - link \"Learn\":\n    - /url: /learn\n- main:\n  - heading \"How skills grow\" [level=1]\n  - paragraph: Each concept in your garden is a plant. Practice waters the soil; recalling it on your own, days later, is what makes it grow. When recall fades the plant shows it slowly, and one check brings it back.\n  - navigation \"On this page\":\n    - link \"Seed to fruit\":\n      - /url: \"#life-h\"\n    - link \"When recall fades\":\n      - /url: \"#fade-h\"\n    - link \"What each part means\":\n      - /url: \"#parts-h\"\n    - link \"Grow one yourself\":\n      - /url: \"#lab-h\"\n  - region \"From seed to ripe fruit\":\n    - heading \"From seed to ripe fruit\" [level=2]\n    - paragraph: Each stage is earned by one thing you did. Growth is never taken away.\n    - list \"The seven growth stages\":\n      - listitem:\n        - 'img \"An example concept: Seed — planted, not solved yet.\"'\n        - paragraph: \"1\"\n        - heading \"Seed — planted\" [level=3]\n        - paragraph: You chose to learn it\n      - listitem:\n        - 'img \"An example concept: Sprout — tried, not solved yet.\"'\n        - paragraph: \"2\"\n        - heading \"Sprout — tried\" [level=3]\n        - paragraph: You tried it\n      - listitem:\n        - 'img \"An example concept: Seedling — solved with help, no check held yet.\"'\n        - paragraph: \"3\"\n        - heading \"Seedling — solved with help\" [level=3]\n        - paragraph: You solved one, help allowed\n      - listitem:\n        - 'img \"An example concept: Sapling — solved alone, no check held yet.\"'\n        - paragraph: \"4\"\n        - heading \"Sapling — solved alone\" [level=3]\n        - paragraph: You solved a similar one alone\n      - listitem:\n        - 'img \"An example concept: Blossom — recalled, holding well.\"'\n        - paragraph: \"5\"\n        - heading \"Blossom — recalled\" [level=3]\n        - paragraph: You recalled it alone a day later\n      - listitem:\n        - 'img \"An example concept: Green fruit — held a week, holding well.\"'\n        - paragraph: \"6\"\n        - heading \"Green fruit — held a week\" [level=3]\n        - paragraph: It held for a week\n      - listitem:\n        - 'img \"An example concept: Ripe fruit — held a month, holding well.\"'\n        - paragraph: \"7\"\n        - heading \"Ripe fruit — held a month\" [level=3]\n        - paragraph: It held for a month\n  - region \"When recall fades, the plant shows it\":\n    - heading \"When recall fades, the plant shows it\" [level=2]\n    - paragraph: One concept, last recalled on day 9, then left alone. The leaves dull and droop first, then fall. The roots hold, so nothing is lost.\n    - list \"Fading over time, then one check later\":\n      - listitem:\n        - 'img \"An example concept: Green fruit — held a week, holding well.\"'\n        - heading \"Lush\" [level=3]\n        - paragraph: 5 days without recall\n        - text: Recall 97%\n        - meter \"Recall\"\n      - listitem:\n        - 'img \"An example concept: Green fruit — held a week, starting to fade.\"'\n        - heading \"Thirsty\" [level=3]\n        - paragraph: 25 days without recall\n        - text: Recall 87%\n        - meter \"Recall\"\n      - listitem:\n        - 'img \"An example concept: Green fruit — held a week, faded for a while.\"'\n        - heading \"Wilting\" [level=3]\n        - paragraph: 60 days without recall\n        - text: Recall 74%\n        - meter \"Recall\"\n      - listitem:\n        - 'img \"An example concept: Green fruit — held a week, faded a lot, roots hold.\"'\n        - heading \"Withering\" [level=3]\n        - paragraph: 150 days without recall\n        - text: Recall 58%\n        - meter \"Recall\"\n      - listitem:\n        - 'img \"An example concept: Green fruit — held a week, dormant, roots alive.\"'\n        - heading \"Dormant\" [level=3]\n        - paragraph: 400 days without recall\n        - text: Recall 40%\n        - meter \"Recall\"\n      - listitem:\n        - 'img \"An example concept: Ripe fruit — held a month, holding well.\"'\n        - heading \"One check later\" [level=3]\n        - paragraph: Recalled alone, so it's lush, and it held long enough to ripen.\n        - text: Recall 100%\n        - meter \"Recall\"\n  - region \"What each part means\":\n    - heading \"What each part means\" [level=2]\n    - heading \"Earned, never lost\" [level=3]\n    - term: Stem and branches\n    - definition: How far the concept has come, from first try to first recall alone.\n    - term: Blossom\n    - definition: You recalled it alone on an unseen problem, a day or more after you last practised it.\n    - term: Fruit\n    - definition: Sets when you recall it again on a later day, a week or more after you last practised it. Ripens from green to red when a recall holds for a month, with checks passed on three different days.\n    - heading \"Recall today\" [level=3]\n    - term: Leaf colour and droop\n    - definition: Fade slowly as predicted recall drops below 90%.\n    - term: Soil\n    - definition: Dark and moist when recall is strong; pale and cracked when it has faded.\n    - term: Fallen leaves and fruit\n    - definition: Recall has faded for weeks. They lie on the soil, still yours.\n    - heading \"Long-term memory\" [level=3]\n    - term: Roots\n    - definition: How long the memory holds. They deepen with every well-spaced recall and never die.\n    - term: Winter buds\n    - definition: \"On a dormant plant: bare branches with buds. The roots are alive and one check wakes it.\"\n    - heading \"What you do\" [level=3]\n    - term: Rain\n    - definition: Practice, with or without help. It waters the soil but cannot make the plant grow.\n    - term: Pollen rising\n    - definition: Recalling it on your own. When that earns a stage, the plant grows there leaf by leaf.\n  - region \"Grow one yourself\":\n    - heading \"Grow one yourself\" [level=2]\n    - paragraph: Practise, take checks and let time pass. Watch what grows it and what only waters it.\n    - text: Day 0 Ledger lines\n    - 'img \"Ledger lines: Seed — planted, not solved yet.\"'\n    - paragraph: Seed — planted, lush.\n    - region \"Plant state\":\n      - heading \"Seed — planted\" [level=3]\n      - paragraph: You chose to learn it.\n      - paragraph: Lush\n      - paragraph: Nothing to fade until you first solve it.\n      - paragraph: No check scheduled yet.\n    - region \"Actions\":\n      - group \"Practise (waters the soil)\":\n        - text: Practise (waters the soil)\n        - button \"Try it\"\n        - button \"Solve with help\"\n        - button \"Solve alone\"\n      - 'group \"Check: an unseen problem, no help\"':\n        - text: \"Check: an unseen problem, no help\"\n        - button \"Recalled it\" [disabled]\n        - button \"Not yet\" [disabled]\n        - paragraph: Solve it once first, with or without help.\n      - group \"Let time pass\":\n        - text: Let time pass\n        - button \"A day\"\n        - button \"A week\"\n        - button \"A month\"\n        - button \"A season\"\n    - region \"What happened\":\n      - heading \"What happened\" [level=3]\n      - button \"Start over\"\n      - paragraph: The seed is planted. Try it to make it sprout.\n    - paragraph: Memory fades a little each day and holds longer after every recall. This example uses a simple stand-in for that; your own plants are timed from your real answers.\n- alert",
+    "keyboard": {
+      "order": [
+        "button \"Open the menu\"",
+        "a \"LearningTo\"",
+        "a \"Learn\"",
+        "a \"Seed to fruit\"",
+        "a \"When recall fades\"",
+        "a \"What each part means\"",
+        "a \"Grow one yourself\"",
+        "ol \"The seven growth stages\"",
+        "ol \"Fading over time, then one che\"",
+        "button \"Try it\"",
+        "button \"Solve with help\"",
+        "button \"Solve alone\"",
+        "button \"A day\"",
+        "button \"A week\"",
+        "button \"A month\"",
+        "button \"A season\"",
+        "button \"Start over\""
+      ],
+      "noRing": []
+    }
+  },
+  {
+    "route": "/garden",
+    "width": 1440,
+    "files": [
+      "garden@growing-1440-view.png",
+      "garden@growing-1440-full.png",
+      "garden@growing-1440~sandbox-grown-view.png",
+      "garden@growing-1440~sandbox-grown-full.png",
+      "garden@growing-1440~keyboard-focus-view.png",
+      "garden@growing-1440~keyboard-focus-full.png"
+    ],
+    "issues": [],
+    "audit": {
+      "smallText": [],
+      "lowContrast": [],
+      "unnamed": [],
+      "smallTargets": [],
+      "headings": [
+        "  h2 Recent",
+        "  h2 Skills",
+        "h1 How skills grow",
+        "  h2 From seed to ripe fruit",
+        "    h3 Seed — planted",
+        "    h3 Sprout — tried",
+        "    h3 Seedling — solved with help",
+        "    h3 Sapling — solved alone",
+        "    h3 Blossom — recalled",
+        "    h3 Green fruit — held a week",
+        "    h3 Ripe fruit — held a month",
+        "  h2 When recall fades, the plant shows it",
+        "    h3 Lush",
+        "    h3 Thirsty",
+        "    h3 Wilting",
+        "    h3 Withering",
+        "    h3 Dormant",
+        "    h3 One check later",
+        "  h2 What each part means",
+        "    h3 Earned, never lost",
+        "    h3 Recall today",
+        "    h3 Long-term memory",
+        "    h3 What you do",
+        "  h2 Grow one yourself",
+        "    h3 Seed — planted",
+        "    h3 What happened"
+      ],
+      "imagesNoAlt": 0,
+      "overflowing": [],
+      "sideways": -15
+    },
+    "aria": "- link \"Skip to the page\":\n  - /url: \"#content\"\n- complementary \"LearningTo\":\n  - link \"LearningTo\":\n    - /url: /\n  - button \"Fold the sidebar\"\n  - navigation \"Main\":\n    - list:\n      - listitem:\n        - link \"Learn\":\n          - /url: /learn\n      - listitem:\n        - link \"Your garden\":\n          - /url: /\n      - listitem:\n        - link \"How skills grow\":\n          - /url: /garden\n  - region \"Recent\":\n    - heading \"Recent\" [level=2]\n    - list:\n      - listitem:\n        - link \"Ledger lines Read sheet music\":\n          - /url: /learn?concept=ledger-lines\n      - listitem:\n        - link \"Note values Read sheet music\":\n          - /url: /learn?concept=note-values\n      - listitem:\n        - link \"Bass clef notes Read sheet music\":\n          - /url: /learn?concept=bass-notes\n      - listitem:\n        - link \"Treble clef notes Read sheet music\":\n          - /url: /learn?concept=treble-notes\n      - listitem:\n        - link \"Lines and spaces Read sheet music\":\n          - /url: /learn?concept=lines-spaces\n      - listitem:\n        - link \"Two-digit addition Mental addition\":\n          - /url: /learn?concept=add-two-digit-numbers\n  - region \"Skills\":\n    - heading \"Skills\" [level=2]\n    - list:\n      - listitem:\n        - link \"Mental addition\":\n          - /url: /skills/mental-addition\n      - listitem:\n        - link \"Read sheet music\":\n          - /url: /skills/read-sheet-music\n  - button \"Guest Kept in this browser\"\n- main:\n  - heading \"How skills grow\" [level=1]\n  - paragraph: Each concept in your garden is a plant. Practice waters the soil; recalling it on your own, days later, is what makes it grow. When recall fades the plant shows it slowly, and one check brings it back.\n  - navigation \"On this page\":\n    - link \"Seed to fruit\":\n      - /url: \"#life-h\"\n    - link \"When recall fades\":\n      - /url: \"#fade-h\"\n    - link \"What each part means\":\n      - /url: \"#parts-h\"\n    - link \"Grow one yourself\":\n      - /url: \"#lab-h\"\n  - region \"From seed to ripe fruit\":\n    - heading \"From seed to ripe fruit\" [level=2]\n    - paragraph: Each stage is earned by one thing you did. Growth is never taken away.\n    - list \"The seven growth stages\":\n      - listitem:\n        - 'img \"An example concept: Seed — planted, not solved yet.\"'\n        - paragraph: \"1\"\n        - heading \"Seed — planted\" [level=3]\n        - paragraph: You chose to learn it\n      - listitem:\n        - 'img \"An example concept: Sprout — tried, not solved yet.\"'\n        - paragraph: \"2\"\n        - heading \"Sprout — tried\" [level=3]\n        - paragraph: You tried it\n      - listitem:\n        - 'img \"An example concept: Seedling — solved with help, no check held yet.\"'\n        - paragraph: \"3\"\n        - heading \"Seedling — solved with help\" [level=3]\n        - paragraph: You solved one, help allowed\n      - listitem:\n        - 'img \"An example concept: Sapling — solved alone, no check held yet.\"'\n        - paragraph: \"4\"\n        - heading \"Sapling — solved alone\" [level=3]\n        - paragraph: You solved a similar one alone\n      - listitem:\n        - 'img \"An example concept: Blossom — recalled, holding well.\"'\n        - paragraph: \"5\"\n        - heading \"Blossom — recalled\" [level=3]\n        - paragraph: You recalled it alone a day later\n      - listitem:\n        - 'img \"An example concept: Green fruit — held a week, holding well.\"'\n        - paragraph: \"6\"\n        - heading \"Green fruit — held a week\" [level=3]\n        - paragraph: It held for a week\n      - listitem:\n        - 'img \"An example concept: Ripe fruit — held a month, holding well.\"'\n        - paragraph: \"7\"\n        - heading \"Ripe fruit — held a month\" [level=3]\n        - paragraph: It held for a month\n  - region \"When recall fades, the plant shows it\":\n    - heading \"When recall fades, the plant shows it\" [level=2]\n    - paragraph: One concept, last recalled on day 9, then left alone. The leaves dull and droop first, then fall. The roots hold, so nothing is lost.\n    - list \"Fading over time, then one check later\":\n      - listitem:\n        - 'img \"An example concept: Green fruit — held a week, holding well.\"'\n        - heading \"Lush\" [level=3]\n        - paragraph: 5 days without recall\n        - text: Recall 97%\n        - meter \"Recall\"\n      - listitem:\n        - 'img \"An example concept: Green fruit — held a week, starting to fade.\"'\n        - heading \"Thirsty\" [level=3]\n        - paragraph: 25 days without recall\n        - text: Recall 87%\n        - meter \"Recall\"\n      - listitem:\n        - 'img \"An example concept: Green fruit — held a week, faded for a while.\"'\n        - heading \"Wilting\" [level=3]\n        - paragraph: 60 days without recall\n        - text: Recall 74%\n        - meter \"Recall\"\n      - listitem:\n        - 'img \"An example concept: Green fruit — held a week, faded a lot, roots hold.\"'\n        - heading \"Withering\" [level=3]\n        - paragraph: 150 days without recall\n        - text: Recall 58%\n        - meter \"Recall\"\n      - listitem:\n        - 'img \"An example concept: Green fruit — held a week, dormant, roots alive.\"'\n        - heading \"Dormant\" [level=3]\n        - paragraph: 400 days without recall\n        - text: Recall 40%\n        - meter \"Recall\"\n      - listitem:\n        - 'img \"An example concept: Ripe fruit — held a month, holding well.\"'\n        - heading \"One check later\" [level=3]\n        - paragraph: Recalled alone, so it's lush, and it held long enough to ripen.\n        - text: Recall 100%\n        - meter \"Recall\"\n  - region \"What each part means\":\n    - heading \"What each part means\" [level=2]\n    - heading \"Earned, never lost\" [level=3]\n    - term: Stem and branches\n    - definition: How far the concept has come, from first try to first recall alone.\n    - term: Blossom\n    - definition: You recalled it alone on an unseen problem, a day or more after you last practised it.\n    - term: Fruit\n    - definition: Sets when you recall it again on a later day, a week or more after you last practised it. Ripens from green to red when a recall holds for a month, with checks passed on three different days.\n    - heading \"Recall today\" [level=3]\n    - term: Leaf colour and droop\n    - definition: Fade slowly as predicted recall drops below 90%.\n    - term: Soil\n    - definition: Dark and moist when recall is strong; pale and cracked when it has faded.\n    - term: Fallen leaves and fruit\n    - definition: Recall has faded for weeks. They lie on the soil, still yours.\n    - heading \"Long-term memory\" [level=3]\n    - term: Roots\n    - definition: How long the memory holds. They deepen with every well-spaced recall and never die.\n    - term: Winter buds\n    - definition: \"On a dormant plant: bare branches with buds. The roots are alive and one check wakes it.\"\n    - heading \"What you do\" [level=3]\n    - term: Rain\n    - definition: Practice, with or without help. It waters the soil but cannot make the plant grow.\n    - term: Pollen rising\n    - definition: Recalling it on your own. When that earns a stage, the plant grows there leaf by leaf.\n  - region \"Grow one yourself\":\n    - heading \"Grow one yourself\" [level=2]\n    - paragraph: Practise, take checks and let time pass. Watch what grows it and what only waters it.\n    - text: Day 0 Ledger lines\n    - 'img \"Ledger lines: Seed — planted, not solved yet.\"'\n    - paragraph: Seed — planted, lush.\n    - region \"Plant state\":\n      - heading \"Seed — planted\" [level=3]\n      - paragraph: You chose to learn it.\n      - paragraph: Lush\n      - paragraph: Nothing to fade until you first solve it.\n      - paragraph: No check scheduled yet.\n    - region \"Actions\":\n      - group \"Practise (waters the soil)\":\n        - text: Practise (waters the soil)\n        - button \"Try it\"\n        - button \"Solve with help\"\n        - button \"Solve alone\"\n      - 'group \"Check: an unseen problem, no help\"':\n        - text: \"Check: an unseen problem, no help\"\n        - button \"Recalled it\" [disabled]\n        - button \"Not yet\" [disabled]\n        - paragraph: Solve it once first, with or without help.\n      - group \"Let time pass\":\n        - text: Let time pass\n        - button \"A day\"\n        - button \"A week\"\n        - button \"A month\"\n        - button \"A season\"\n    - region \"What happened\":\n      - heading \"What happened\" [level=3]\n      - button \"Start over\"\n      - paragraph: The seed is planted. Try it to make it sprout.\n    - paragraph: Memory fades a little each day and holds longer after every recall. This example uses a simple stand-in for that; your own plants are timed from your real answers.\n- alert",
+    "keyboard": {
+      "order": [
+        "a \"LearningTo\"",
+        "button \"Fold the sidebar\"",
+        "a \"Learn\"",
+        "a \"Your garden\"",
+        "a \"How skills grow\"",
+        "a \"Ledger lines Read sheet music\"",
+        "a \"Note values Read sheet music\"",
+        "a \"Bass clef notes Read sheet mus\"",
+        "a \"Treble clef notes Read sheet m\"",
+        "a \"Lines and spaces Read sheet mu\"",
+        "a \"Two-digit addition Mental addi\"",
+        "a \"Mental addition\"",
+        "a \"Read sheet music\"",
+        "button \"G Guest Kept in this browser\"",
+        "a \"Seed to fruit\"",
+        "a \"When recall fades\"",
+        "a \"What each part means\"",
+        "a \"Grow one yourself\"",
+        "ol \"The seven growth stages\"",
+        "ol \"Fading over time, then one che\"",
+        "button \"Try it\"",
+        "button \"Solve with help\"",
+        "button \"Solve alone\"",
+        "button \"A day\"",
+        "button \"A week\"",
+        "button \"A month\"",
+        "button \"A season\"",
+        "button \"Start over\""
+      ],
+      "noRing": []
+    }
+  },
+  {
+    "route": "/check",
+    "width": 390,
+    "files": [
+      "check@growing-390-view.png",
+      "check@growing-390-full.png",
+      "check@growing-390~keyboard-focus-view.png",
+      "check@growing-390~keyboard-focus-full.png"
+    ],
+    "issues": [
+      "state \"choice-selected\" failed: locator.click: Timeout 30000ms exceeded."
+    ],
+    "audit": {
+      "smallText": [],
+      "lowContrast": [],
+      "unnamed": [],
+      "smallTargets": [],
+      "headings": [
+        "h1 Nothing to check yet"
+      ],
+      "imagesNoAlt": 0,
+      "overflowing": [],
+      "sideways": -15
+    },
+    "aria": "- link \"Skip to the check\":\n  - /url: \"#task-h\"\n- banner:\n  - button \"Open the menu\"\n  - link \"LearningTo\":\n    - /url: /\n  - link \"Learn\":\n    - /url: /learn\n- main:\n  - heading \"Nothing to check yet\" [level=1]\n  - paragraph: No concept is due for a check yet.\n  - paragraph: The next check opens now.\n  - link \"Practise Intervals\":\n    - /url: /learn?concept=intervals\n  - link \"Back to your garden\":\n    - /url: /\n- alert",
+    "keyboard": {
+      "order": [
+        "button \"Open the menu\"",
+        "a \"LearningTo\"",
+        "a \"Learn\"",
+        "a \"Practise Intervals\"",
+        "a \"Back to your garden\""
+      ],
+      "noRing": []
+    }
+  },
+  {
+    "route": "/check",
+    "width": 1440,
+    "files": [
+      "check@growing-1440-view.png",
+      "check@growing-1440-full.png",
+      "check@growing-1440~keyboard-focus-view.png",
+      "check@growing-1440~keyboard-focus-full.png"
+    ],
+    "issues": [
+      "state \"choice-selected\" failed: locator.click: Timeout 30000ms exceeded."
+    ],
+    "audit": {
+      "smallText": [],
+      "lowContrast": [],
+      "unnamed": [],
+      "smallTargets": [],
+      "headings": [
+        "  h2 Recent",
+        "  h2 Skills",
+        "h1 Nothing to check yet"
+      ],
+      "imagesNoAlt": 0,
+      "overflowing": [],
+      "sideways": -15
+    },
+    "aria": "- link \"Skip to the check\":\n  - /url: \"#task-h\"\n- complementary \"LearningTo\":\n  - link \"LearningTo\":\n    - /url: /\n  - button \"Fold the sidebar\"\n  - navigation \"Main\":\n    - list:\n      - listitem:\n        - link \"Learn\":\n          - /url: /learn\n      - listitem:\n        - link \"Your garden\":\n          - /url: /\n      - listitem:\n        - link \"How skills grow\":\n          - /url: /garden\n  - region \"Recent\":\n    - heading \"Recent\" [level=2]\n    - list:\n      - listitem:\n        - link \"Ledger lines Read sheet music\":\n          - /url: /learn?concept=ledger-lines\n      - listitem:\n        - link \"Note values Read sheet music\":\n          - /url: /learn?concept=note-values\n      - listitem:\n        - link \"Bass clef notes Read sheet music\":\n          - /url: /learn?concept=bass-notes\n      - listitem:\n        - link \"Treble clef notes Read sheet music\":\n          - /url: /learn?concept=treble-notes\n      - listitem:\n        - link \"Lines and spaces Read sheet music\":\n          - /url: /learn?concept=lines-spaces\n      - listitem:\n        - link \"Two-digit addition Mental addition\":\n          - /url: /learn?concept=add-two-digit-numbers\n  - region \"Skills\":\n    - heading \"Skills\" [level=2]\n    - list:\n      - listitem:\n        - link \"Mental addition\":\n          - /url: /skills/mental-addition\n      - listitem:\n        - link \"Read sheet music\":\n          - /url: /skills/read-sheet-music\n  - button \"Guest Kept in this browser\"\n- main:\n  - heading \"Nothing to check yet\" [level=1]\n  - paragraph: No concept is due for a check yet.\n  - paragraph: The next check opens now.\n  - link \"Practise Intervals\":\n    - /url: /learn?concept=intervals\n  - link \"Back to your garden\":\n    - /url: /\n- alert",
+    "keyboard": {
+      "order": [
+        "a \"LearningTo\"",
+        "button \"Fold the sidebar\"",
+        "a \"Learn\"",
+        "a \"Your garden\"",
+        "a \"How skills grow\"",
+        "a \"Ledger lines Read sheet music\"",
+        "a \"Note values Read sheet music\"",
+        "a \"Bass clef notes Read sheet mus\"",
+        "a \"Treble clef notes Read sheet m\"",
+        "a \"Lines and spaces Read sheet mu\"",
+        "a \"Two-digit addition Mental addi\"",
+        "a \"Mental addition\"",
+        "a \"Read sheet music\"",
+        "button \"G Guest Kept in this browser\"",
+        "a \"Practise Intervals\"",
+        "a \"Back to your garden\""
+      ],
+      "noRing": []
+    }
+  }
+]

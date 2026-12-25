@@ -1,0 +1,45 @@
+- link "Skip to where you are":
+  - /url: "#coach-now"
+- banner:
+  - button "Open the menu"
+  - link "LearningTo":
+    - /url: /
+  - link "Learn":
+    - /url: /learn
+- main:
+  - heading "Intervals" [level=1]
+  - paragraph: Read sheet music
+  - log "Conversation":
+    - paragraph: Let's work on intervals. Count the distance between two notes.
+    - region "Worked example":
+      - paragraph: Worked example
+      - paragraph: What's the interval between these two notes?
+      - img "Music notation for this example"
+      - paragraph: Count letters, both ends included
+      - list:
+        - listitem: An interval's number counts letter names from the lower note to the upper one.
+        - listitem: "The lower note counts as 1. C up to E is C, D, E: a 3rd."
+        - listitem: G(1) A(2) B(3) C(4).
+        - listitem: "4 letters: a 4th."
+  - heading "What's the interval between these two notes?" [level=2]
+  - img "Music notation for this problem"
+  - group "Choose one answer. Keys A to D pick a choice.":
+    - text: Choose one answer. Keys A to D pick a choice.
+    - radio "7th"
+    - text: 7th
+    - radio "6th"
+    - text: 6th
+    - radio "4th"
+    - text: 4th
+    - radio "5th"
+    - text: 5th
+  - button "Check answer" [disabled]
+  - group "This problem":
+    - button "Walk me through it"
+    - button "Skip this one"
+  - 'button "Help with each problem: Worked example"'
+  - text: Type your answer or ask a question
+  - textbox "Type your answer or ask a question":
+    - /placeholder: Answer, or ask about it
+  - button "Send" [disabled]
+- alert

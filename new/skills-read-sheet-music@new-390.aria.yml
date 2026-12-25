@@ -1,0 +1,64 @@
+- link "Skip to the page":
+  - /url: "#content"
+- banner:
+  - button "Open the menu"
+  - link "LearningTo":
+    - /url: /
+  - link "Learn":
+    - /url: /learn
+- main:
+  - navigation "Breadcrumb":
+    - link "← Your garden":
+      - /url: /
+  - link "See it on the map":
+    - /url: /?at=s-read-sheet-music
+  - heading "Read sheet music" [level=1]
+  - paragraph: 0 of 12 concepts growing.
+  - button "Pause skill Read sheet music"
+  - button "Remove skill Read sheet music from recall"
+  - region "Your progress":
+    - heading "Your progress" [level=2]
+    - button "Compare maps"
+    - paragraph: Nothing started yet. Each segment below is one concept.
+    - paragraph: Held a check Started Not started
+  - region "The staff":
+    - heading "The staff" [level=2]
+    - list:
+      - listitem:
+        - button "Lines and spaces Start here" [pressed]
+      - listitem:
+        - button "Treble clef notes Builds on Lines and spaces"
+      - listitem:
+        - button "Bass clef notes Builds on Lines and spaces"
+      - listitem:
+        - button "Ledger lines Builds on Treble clef notes, Bass clef notes"
+  - region "Sharps and keys":
+    - heading "Sharps and keys" [level=2]
+    - list:
+      - listitem:
+        - button "Sharps, flats, naturals Builds on Treble clef notes"
+      - listitem:
+        - button "Intervals Builds on Treble clef notes"
+      - listitem:
+        - button "Key signatures Builds on Sharps, flats, naturals"
+  - region "Rhythm":
+    - heading "Rhythm" [level=2]
+    - list:
+      - listitem:
+        - button "Note values Builds on Lines and spaces"
+      - listitem:
+        - button "Rests Builds on Note values"
+      - listitem:
+        - button "Dotted notes Builds on Note values"
+      - listitem:
+        - button "Time signatures Builds on Rests, Dotted notes"
+      - listitem:
+        - button "Ties Builds on Dotted notes"
+  - complementary "Lines and spaces":
+    - 'img "Lines and spaces: Seed — planted, not solved yet."'
+    - heading "Lines and spaces" [level=2]
+    - paragraph: Find any spot on the five-line staff.
+    - link "Start practice":
+      - /url: /learn?concept=lines-spaces
+    - status
+- alert
