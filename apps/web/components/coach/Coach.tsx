@@ -18,6 +18,7 @@ import { StageIcon } from "@/components/tree/StageGlyph";
 import { Composer } from "./Composer";
 import { SupportSetting } from "./SupportSetting";
 import { Thread, Turn } from "./Thread";
+import { useStayAtFoot } from "./useStayAtFoot";
 
 type Failure = { message: string; retry?: { command: CoachCommand; key: string } };
 
@@ -43,6 +44,7 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
   const seen = useRef<{ session: string; turn: number }>({ session: "", turn: 0 });
   const input = useRef<HTMLInputElement>(null);
   const wide = useWide();
+  useStayAtFoot(Boolean(snap?.live));
 
   const send = useCallback(async (lid: string, command: CoachCommand, key: string = crypto.randomUUID()) => {
     if (inFlight.current) return;

@@ -1,0 +1,293 @@
+{
+  "reviewer": {
+    "id": "visual-reviewer-pr23-fresh",
+    "role": "visual-reviewer"
+  },
+  "revision": "6c1e41d",
+  "browser": "Local Chromium (/tmp/chromium) against scripts/review-stack.sh --prod at 6c1e41d (API 3311, web 3100, throwaway SQLite). Screens from scripts/ui-shot.mjs --states --mutating --dpr=2 for growing and new at 390 and 1440, plus my own Playwright runs (drive6/7/8/10.cjs at /tmp/maps-review/scripts): fresh learners building right and wrong links, every bed combination at 390 and 1440, live resize, every possible wrong link inside a bed (28) and 9 cross-bed wrong links drawn alone, a learner with 12 links at once (the e2e set plus cross-bed matched, missing and wrong), and a route-overlap measure. GitHub Actions cannot run (billing): 6c1e41d-checks.txt is the only check evidence. Plugin reviewers (ux-grandmaster, ux-ui-audit) not run. I did not write 6c1e41d.",
+  "imagesOpened": [
+    "c6/B-390-yours-all (3 crops) and B-390-skill-all: both maps at 390, every bed open, fresh learner with 3 wrong links",
+    "combo/390-yours (3 crops), z-gutter-pitch (3x zoom of the gutter ends at Sharps and keys), z-rhythm-tangle: 12 links at once at 390",
+    "combo/s1440-top (skill's map at 1440) and y1440-bot (Your map's Sharps and Rhythm at 1440 with the e2e set)",
+    "combo/pk-nv: Note values picked at 390 with the transparent ring and the words under the map",
+    "c6/C-resize-360-12 (live resize to 360) and c6/D-t80ms (80 ms after opening The staff)",
+    "ui-shot 6c1e41d: growing-1440~maps-open-view, growing-390~links-checked-view, growing-390~maps-concept-picked-view, new-390~maps-open-view (reports: no failures)",
+    "design/calibration: read in this session before scoring 0bf3b7c (2026-12-17-painted-tree.webp, 2026-12-18-island-focused.webp, 2026-12-18-daybreak-skill-page.webp); CAL-4 to CAL-7 have no image"
+  ],
+  "verification": {
+    "status": "passed",
+    "evidence": "Task: 'see how this skill fits together and where my understanding has gaps, then connect the parts myself.' Live at 6c1e41d with a fresh learner at 1440: Compare maps opens both maps with one guidance line above them; 'The staff' in 'Build your links' puts focus on the heading 'Build your links: The staff'; three toggles (Treble<-Lines right, Lines<-Ledger and Treble<-Bass wrong) survive Close the builder and Hide/Compare maps; Check my links: '1 link matches, 2 not in the skill's map, 3 missing. Your links are saved.'; Rhythm built the same way. After reload Your map at 390 and 1440 draws the match green, wrong links solid amber with a cross (going round plants, through none), missing ones dashed; picking Lines and spaces says 'Lines and spaces is a starting point. Treble clef notes builds on it. You said Lines and spaces builds on Ledger lines; the skill's map doesn't have that link. 2 links still to build.' Keyboard open/close with focus return is in the e2e (passes). The task completes at 390, 1440 and by keyboard. Caveat: with several wrong links in one bed, or a missing and a wrong link between the same two beds, vines draw over each other (n7, Major)."
+  },
+  "live": {
+    "source": "local-browser",
+    "evidence": "6c1e41d-live.json (Playwright on scripts/review-stack.sh --prod). Live resize with every bed open and with only The staff open, no reload, 1440>1280>1100>1024>1023>900>768>600>480>420>390>360>390>600>1024>1440: 0 orphan ends at 60 ms and 800 ms, 0 vines through a plant or name in either map at every width, svg = map box, no sideways scroll, side by side from 1024 and stacked at 1023. All 28 in-bed and 9 cross-bed wrong links drawn alone: 0 crossings at 390 and 1440. 12 links at once: 0 crossings but shared routes (sharedRoutes). Video of runs A and C at /tmp/maps-review/video-c6 (outside the repo)."
+  },
+  "dispositions": [
+    {
+      "id": "UX-1",
+      "status": "fixed",
+      "evidence": "Holds at 6c1e41d: a tap bolds the plant's vines and fades the rest, with its links in words; the picked ring is now transparent (combo/pk-nv). Residuals: n6, n7."
+    },
+    {
+      "id": "UX-2",
+      "status": "fixed",
+      "evidence": "Key under each map at every state; bed details in full at 390 ('0 of 4 growing, 3 links to build', B-390-yours-all)."
+    },
+    {
+      "id": "UX-3",
+      "status": "fixed",
+      "evidence": "Unchanged at b53dc65: while building, the skill's map and 'Builds on' lines are hidden. R6's chip leak is now closed by decoys (see R6)."
+    },
+    {
+      "id": "UX-4",
+      "status": "fixed",
+      "evidence": "A wrong link is solid amber ending in a circled cross, distinct from green matches and dashed missing links (B-1440-yours-all). Residual marker stacking in R7."
+    },
+    {
+      "id": "UX-5",
+      "status": "open",
+      "evidence": "Re-scored at 6c1e41d: 3.25 weighted (quality 3, originality 4, craft 3, function 3), still below the 3.5 bar. The leaves on the vines help the skill's map read as vines, and nothing now runs through a plant. But the soil 'mound' reads as a grey drop shadow, the twelve identical flowers still sit centred in wide flat beds with arrow-headed connectors, and the learner's wrong links now go round as orthogonal wires: at 1440 two rounded rectangles run out to the Rhythm bed's far edge and share one lane (n7). See design."
+    },
+    {
+      "id": "m1",
+      "status": "fixed",
+      "evidence": "No count labels. Note: cross-bed links are now one vine per pair of beds with no count or plant ends; the plants involved are named only on a tap (raised as n6, minor)."
+    },
+    {
+      "id": "m2",
+      "status": "fixed",
+      "evidence": "Page: '5 of 12 concepts growing.' Gauge: '2 of the 5 growing have held a check.' One word for the five (growing@1440 maps-open)."
+    },
+    {
+      "id": "m3",
+      "status": "fixed",
+      "evidence": "'Close the builder' beside 'Check my links' (growing@390~links-checked)."
+    },
+    {
+      "id": "m4",
+      "status": "fixed",
+      "evidence": "Keyboard verified live at 390 and 1440 (verification above), and R4's focus loss is fixed: the builder heading takes focus on open and the picker button gets it back, with a 3 px ring, on close."
+    },
+    {
+      "id": "m5",
+      "status": "fixed",
+      "evidence": "Builder chips: 'Missing' has a dashed amber border, the wrong link a solid amber border and '✕ Not in the map' (computed border-style dashed vs solid, A11). They differ by more than colour."
+    }
+  ],
+  "behaviours": [
+    {
+      "id": "M1",
+      "status": "passed",
+      "evidence": "Gauge unchanged: one segment per concept and a count sentence, no percentage (ui-shot growing and new)."
+    },
+    {
+      "id": "M2",
+      "status": "passed",
+      "evidence": "Compare maps opens both; side by side from 1024, stacked at 1023 and below, no sideways scroll at any width down to 360 (live resize)."
+    },
+    {
+      "id": "M3",
+      "status": "passed",
+      "evidence": "With every bed closed both maps draw 2 bed-to-bed gutter vines (The staff to Sharps and keys, The staff to Rhythm); opening beds keeps them and adds each bed's own vines (12 paths with all open in the skill's map). Cross-bed relationships stay visible between the top blocks, as the agreed decision asks, but only as bed to bed (n6)."
+    },
+    {
+      "id": "M4",
+      "status": "passed",
+      "evidence": "The skill's map draws no amber (B-1440-skill-all). Your map's amber marks are the not-started soil lines, dashed gap vines, the amber gutter vine where a cross-bed link is missing, and the wrong-link cross; matches are green."
+    },
+    {
+      "id": "M5",
+      "status": "passed",
+      "evidence": "Fresh learner: '1 link matches, 2 not in the skill's map, 3 missing. Your links are saved.'; drawn after reload; e2e/skill-map.spec.ts 4 passed locally."
+    },
+    {
+      "id": "M6",
+      "status": "passed",
+      "evidence": "New learner, beds closed: the guidance line above the maps and nothing repeated under them; growing learner shows no guidance (ui-shot)."
+    }
+  ],
+  "newFindings": [
+    {
+      "id": "n1",
+      "severity": "minor",
+      "status": "fixed",
+      "title": "Your map's block details truncate at 390 px",
+      "evidence": "'0 of 3 growing, 3 links to build' fits in full at 390 (0bf3b7c-390-growing-maps-open.png)."
+    },
+    {
+      "id": "n2",
+      "severity": "minor",
+      "status": "fixed",
+      "title": "The words do not say which of the learner's links is wrong",
+      "evidence": "'You said Treble clef notes builds on Bass clef notes; the skill's map doesn't have that link.' (B 390/1440 pickTreble). With several wrong links at one plant the list runs on in semicolons into the closing clause: 'You said Note values builds on Ties; Ties builds on Note values; Time signatures builds on Note values; the skill's map doesn't have those links.' (combo words note-values). Readable; worth a polish (one sentence per link, or a comma list with 'and').",
+      "nextAction": "Say it in the map's own words: 'You said Treble clef notes builds on Bass clef notes; the skill's map doesn't have that link.'"
+    },
+    {
+      "id": "n3",
+      "severity": "minor",
+      "status": "fixed",
+      "title": "Prompts repeated",
+      "evidence": "New learner, beds closed: the guidance line shows only above the maps and the words under each map are empty (live A0: skillWords '', yourWords ''); with a bed open the under-map line is 'Tap a plant to see its links.' only."
+    },
+    {
+      "id": "n4",
+      "severity": "minor",
+      "status": "fixed",
+      "title": "Wrong and missing arcs share amber and arrowheads",
+      "evidence": "Wrong ends in a circled cross and is solid; missing is dashed with an open tip; key says both. Residual overlap noted in R7."
+    },
+    {
+      "id": "R1",
+      "severity": "major",
+      "status": "fixed",
+      "title": "The learner's own wrong links can still run through another plant and its name",
+      "route": "/skills/read-sheet-music",
+      "viewport": "390 and 1440 (every width)",
+      "learnerState": "any learner with a wrong link that skips a row in Rhythm",
+      "steps": "Build Rhythm with 'Ties builds on Note values' (or 'Time signatures builds on Note values'), check, open Rhythm in Your map.",
+      "observation": "Fixed for the skill's links: with rows by how plants build and bed-to-bed vines in the gutter, the skill's map and Your map's matched and missing vines cross no name or plant in any bed combination at 390 and 1440, and none during live resize from 1440 to 360 (b53dc65-live.json). Not fixed for wrong links: rows follow the skill's links, but a learner's wrong link can run up or skip a row. Of the 28 possible wrong links inside a bed, drawn alone, 4 run straight through another plant and its name at both widths, all in Rhythm: Note values/Ties through Dotted notes, Note values/Time signatures through Rests (either direction). At 390 the solid amber line for 'Ties builds on Note values' strikes through 'Dotted notes', and the dashed Dotted-notes-to-Ties tip lands where it meets Ties, so it reads as Dotted notes or Note values running into Ties with an arrow (B-390-yours-all, crop-390-rhythm-wrong). The new e2e guard never builds a wrong link, so it passes; and the spec's new line 'No vine crosses a name or a plant at any width' is not true for wrong links.",
+      "impact": "The two links that cross are among the most plausible misconceptions (ties and time signatures do involve note values), and the wrong link is the misconception the map exists to show. Drawn through a third plant, the learner's own mistake reads as being about that plant, on the phone and on the desktop, untapped. Confuses the 'where my understanding has gaps' half of the main task (heuristics 1, 4; CAL-2 'the picture carries the meaning'): Major.",
+      "evidence": "Fixed at 6c1e41d: of the 28 possible wrong links inside a bed and 9 cross-bed wrong links, each drawn alone, 0 run through a plant or a name at 390 and 1440 (6c1e41d-live.json everyWrongLink); a vine whose S would cross a plant now goes down to the row gap, along the bed's right margin and in above its target. 0 crossings in every bed combination and during live resize 1440 to 360. The new e2e builds three of the wrong Rhythm links and fails on b53dc65 ('vines through: Dotted notes, a plant, a plant'), passes on 6c1e41d. The spec line now holds. What the detour does to several wrong links at once is raised separately as n7.",
+      "nextAction": "Route a vine that skips a row or runs up around the plants between (out the side of its plant, down the bed's side lane, back in), or draw wrong links that go against the rows in the gutter at the bed's side; extend the e2e guard to build every wrong link in Rhythm (or all 28) and assert no crossing; correct the spec line once it holds."
+    },
+    {
+      "id": "R2",
+      "severity": "minor",
+      "status": "fixed",
+      "title": "A concept not started is a green ring in a dashed amber circle, not bare soil, and not the seed the list below shows",
+      "route": "/skills/read-sheet-music",
+      "viewport": "390 and 1440",
+      "learnerState": "new, growing, lapsed",
+      "observation": "Your map draws a not-started concept with the 'not planted' ring glyph inside a dashed amber outline; the concept list on the same page shows the same concept as a brown seed ('Not tried yet'). The spec says bare soil.",
+      "impact": "Two pictures for one state on one screen, and a double ring that reads as a UI target rather than a plant (heuristics 2 and 4; quality).",
+      "evidence": "A not-started concept in Your map is the same seed the concept list shows ('Ties' at 390, E-ties-compare), standing on a short amber soil line; no dashed circle remains. A concept ready for its first check is the brown seed in both places (Lines and spaces for a fresh learner).",
+      "nextAction": "Draw the same seed or a patch of soil the list uses, with the dashed amber mark around it, or update the spec if the ring is meant."
+    },
+    {
+      "id": "R3",
+      "severity": "minor",
+      "status": "open",
+      "title": "Dashed amber means opposite things on /learn and in the builder",
+      "route": "/learn and /skills/read-sheet-music",
+      "viewport": "any",
+      "learnerState": "any",
+      "observation": "On /learn a ruled-out answer is a dashed amber border with strike-through (components/learn/Choices.tsx, 'border-dashed border-attn/60 … line-through'): 'not this one'. In the builder and the maps a dashed amber chip or vine is a right link the learner hasn't built: 'this one, you missed it'. The home island's dotted path between plants is cream, not amber, so it does not clash.",
+      "impact": "A learner moving between practice and the map meets one mark with two meanings (heuristic 4; CAL-2's 'picture carries the meaning').",
+      "evidence": "Unchanged at 6c1e41d (stated in the brief): /learn still marks a ruled-out answer with a dashed amber border and strike-through (components/learn/Choices.tsx), while dashed amber in the maps and builder means a right link not built yet.",
+      "nextAction": "Pick one meaning for dashed amber across the app (the spec's 'gap'), and give ruled-out answers another mark (e.g. faded with strike-through only)."
+    },
+    {
+      "id": "R4",
+      "severity": "minor",
+      "status": "fixed",
+      "title": "Focus drops to the page when the builder opens and when it closes",
+      "route": "/skills/read-sheet-music",
+      "viewport": "1440 (any)",
+      "learnerState": "any with a learner",
+      "observation": "Enter on 'The staff' in 'Build your links' removes the picker, and document.activeElement becomes body (A8); 'Close the builder' does the same (A13). Nothing is announced and the builder heading is not focused.",
+      "impact": "Keyboard and screen-reader learners lose their place at the start and end of the build step (heuristic 3; WCAG 2.4.3).",
+      "evidence": "Live at 1440 (mouse) and 390 (keyboard): opening a builder focuses 'Build your links: The staff' / 'Rhythm' (h3, tabIndex -1); Close the builder returns focus to that bed's picker button, with a visible 3 px ring when closed by keyboard (:focus-visible, E-390-builder-closed-focus). Guarded by the new e2e test, which fails on 0bf3b7c.",
+      "nextAction": "Focus the builder's heading (tabIndex -1) on open, and return focus to that bed's picker button on close."
+    },
+    {
+      "id": "R5",
+      "severity": "minor",
+      "status": "fixed",
+      "title": "Closing the builder throws away unchecked choices without a word",
+      "route": "/skills/read-sheet-music",
+      "viewport": "any",
+      "learnerState": "any",
+      "observation": "Links are saved only on 'Check my links'; toggled chips live in the builder's state and are discarded when 'Close the builder' or 'Hide the maps' is pressed.",
+      "impact": "A learner who toggles several links and closes loses them silently (stress set: nothing is lost; heuristic 5).",
+      "evidence": "Three unchecked toggles survive Close the builder and Hide the maps / Compare maps (live A keptAfterCloseAndHide). They live in page state only, so a reload or leaving the page still drops them silently; acceptable for now, noted for the founder.",
+      "nextAction": "Save on close, or say 'Your choices aren't checked yet' with Check and Discard when there are unchecked changes."
+    },
+    {
+      "id": "R6",
+      "severity": "minor",
+      "status": "fixed",
+      "title": "The '(other block)' chip gives an answer away",
+      "route": "/skills/read-sheet-music",
+      "viewport": "any",
+      "learnerState": "any with a learner",
+      "observation": "kit() offers only the outside concepts that the skill's map links into the bed, labelled '(other block)'. Building Rhythm, 'Lines and spaces (other block)' is under every concept and is the one right part for Note values; picking it everywhere gave '1 link matches, 4 not in the skill's map, 5 missing' (E2).",
+      "impact": "Small leak in a step meant to test the learner (learning integrity); Kit-Build offers the parts but does not mark which cross the boundary.",
+      "evidence": "kit() now adds decoys from other beds, at least one: The staff offers 'Sharps, flats, naturals (other bed)' (no real outside part), Rhythm offers 'Lines and spaces (other bed)' (real) and 'Treble clef notes (other bed)' (decoy). Being offered no longer marks a part as an answer. The decoys are always the first concepts of the other beds, so they never change; fine for one skill.",
+      "nextAction": "Offer a few outside distractors too, or drop the '(other block)' label."
+    },
+    {
+      "id": "R7",
+      "severity": "minor",
+      "status": "open",
+      "title": "Polish: overlapping amber vines, arrowheads before their vines, tight focus box",
+      "route": "/skills/read-sheet-music",
+      "viewport": "1440 and 390",
+      "learnerState": "any with a wrong link",
+      "observation": "The wrong Lines-to-Ledger vine and the dashed Treble-to-Ledger and Bass-to-Ledger vines share one arch, ending in a stack of cross and tips at Ledger lines. During the 0.9 s grow-in the arrowheads already sit at the far plant while the stroke is still on its way (C t0). The picked plant's ring touches 'Treble clef notes' on both sides.",
+      "impact": "Craft; the one misconception is still the hardest mark to pick out.",
+      "evidence": "Part fixed: the picked plant's ring is transparent and no longer hides a mark (combo/pk-nv); the spec says vines 'fade in'; ends at one plant are spread 8 px apart. Still open: 8 px is about one tip's width, so tips still touch: in the seeded growing learner at 1440 the wrong Lines->Ledger vine's cross sits between the two dashed tips at Ledger lines (ui-shot growing-1440~maps-open); at Time signatures and Ties a cross sits on a dashed arrowhead (combo/z-rhythm-tangle); gutter vines are not spread at all (n7). On short vines the new mid leaf sits on the arrowhead (Dotted notes->Ties at 390, B-390-yours-all).",
+      "nextAction": "Spread ends by at least a tip's width plus a gap (about 14 px), spread gutter ends too, and drop or shrink the mid leaf on vines shorter than about 50 px."
+    },
+    {
+      "id": "n5",
+      "severity": "minor",
+      "status": "fixed",
+      "title": "Picking a starting point in Your map asks for a link that doesn't exist",
+      "route": "/skills/read-sheet-music",
+      "viewport": "any",
+      "learnerState": "any with a learner",
+      "observation": "Picking Lines and spaces in Your map says 'You haven't linked what Lines and spaces builds on.' (live B pickLines). Lines and spaces builds on nothing; the skill's map calls it a starting point. Present since before b53dc65 (focusWords).",
+      "impact": "Sends the learner to look for a link that isn't there (heuristics 2 and 9).",
+      "evidence": "Picking Lines and spaces in Your map: 'Lines and spaces is a starting point. Treble clef notes builds on it. ...' (B 390/1440 pickLines). Other plants with no learner link still say 'You haven't linked what X builds on.', which is right for them.",
+      "nextAction": "When the skill's map has no 'builds on' for the concept, say 'Lines and spaces is a starting point.' in Your map too."
+    },
+    {
+      "id": "n6",
+      "severity": "minor",
+      "status": "open",
+      "title": "Cross-bed links are drawn only bed to bed, so their plants look unlinked",
+      "route": "/skills/read-sheet-music",
+      "viewport": "390 and 1440",
+      "learnerState": "any",
+      "observation": "Between beds there is now one gutter vine per pair of beds, from bed title to bed title. With The staff and Sharps and keys both open, nothing in the picture says that Intervals and Sharps, flats, naturals build on Treble clef notes: both stand in the top row of their bed with no incoming vine, exactly like the true starting point Lines and spaces (B-1440-skill-all). In Your map the pair's vine is dashed amber when any one of its links is missing, even when another is built and matching. Only a tap names the plants.",
+      "impact": "The agreed 'cross-branch links stay visible' holds at bed level, but the plant-level picture now understates the structure, and a matched cross-bed link is shown as missing (heuristic 1; CAL-2).",
+      "evidence": "Part fixed: between two beds there is now one vine per kind, in separate lanes when the kinds are matched and missing (Staff->Sharps with Intervals matched and Sharps, flats, naturals missing: 0 px shared, live sharedRoutes), so a matched cross-bed link no longer shows as missing. Still open: the vines run bed edge to bed edge, so Intervals and Sharps, flats, naturals still stand like starting points with no incoming vine (combo/s1440-top). The lane clash when a pair has a missing and a wrong link is n7.",
+      "nextAction": "When both beds are open, end the gutter vine at the plants it joins (out of the gutter into the plant's side) or mark the plant with a small incoming stub; colour each cross-bed link by its own state. Ask the founder whether bed-to-bed is enough."
+    },
+    {
+      "id": "n7",
+      "severity": "major",
+      "status": "open",
+      "title": "Vines that share a route draw over each other: several wrong links merge into one wire, and a missing cross-bed link hides under a wrong one",
+      "route": "/skills/read-sheet-music",
+      "viewport": "390 and 1440",
+      "learnerState": "a learner with two or more wrong links that go round in one bed, or a missing and a wrong link between the same two beds",
+      "steps": "Build Rhythm with 'Ties builds on Note values', 'Time signatures builds on Note values', 'Note values builds on Ties' (the commit's own e2e set); or build Sharps and keys with 'Intervals builds on Treble clef notes' and 'Key signatures builds on Lines and spaces (other bed)', leaving Sharps, flats, naturals unlinked; check; open every bed in Your map.",
+      "observation": "Every detour uses the same lane, the bed's right margin, and the same row gaps. With the e2e set the two wrong vines from Note values share 318 px (390) / 522 px (1440) of one line and the vine from Ties shares 114 px with each, up and down the same margin: at 1440 they draw two rounded rectangles out to the Rhythm bed's far edge, and the line to Time signatures passes just above the Ties cross, so nothing in the picture says which plant each of the three crosses comes from (combo/y1440-bot, z-rhythm-tangle). Between beds, missing and wrong vines of one pair get the same lane ((span-1)*2 + 1), so the dashed missing Staff->Sharps vine lies exactly under the solid wrong one (all 428 px shared) and disappears; all vines of a pair end at one point, where the cross hides the green and dashed tips (z-gutter-pitch). None of this touches a plant or a name, so the e2e guard and my crossing sweep pass.",
+      "impact": "The wrong links are the misconceptions the map exists to show and the dashed vines are the gaps; here three misconceptions read as one wire with three crosses, and a real gap vanishes from the picture, on phone and desktop, until a tap. The decoys (R6) make a wrong cross-bed pick beside a missing real one likely. Confuses the 'where my understanding has gaps' half of the main task (heuristics 1, 4; CAL-2 'the picture carries the meaning'): Major.",
+      "evidence": "6c1e41d-live.json sharedRoutes and manyLinksAtOnce; 6c1e41d-checks.txt; screenshots combo/390-yours, y1440-bot, z-rhythm-tangle, z-gutter-pitch in /tmp/maps-review/c6 (PNG not kept in the repo)",
+      "nextAction": "Give each detour its own lane (step the margin x and the row-gap y by link, e.g. 6 px apart) or route a vine that would cross plants out on the side nearest its two ends; give gutter vines a lane per link, not per kind, and spread their ends along the bed edge; add to the e2e a check that no two vines share more than ~20 px, run on the e2e set and on a missing + wrong pair between two beds."
+    }
+  ],
+  "design": {
+    "quality": {
+      "score": 3,
+      "why": "Livelier in the skill's map than b53dc65: every vine now carries a leaf, so the joins read as vines, and nothing runs through a plant. But it is still not a place: the new soil 'mound' is a faint grey ellipse that reads as a drop shadow, twelve identical flowers sit centred in wide flat tinted beds (at 1440 the plants fill about a third of each bed), the connectors still end in arrowheads, and in Your map the learner's wrong links now go round as orthogonal wires with rounded corners: at 1440 two rectangles frame the Rhythm bed's empty right half. A tidy diagram with garden icons, not the CAL-2 island."
+    },
+    "originality": {
+      "score": 4,
+      "why": "Product-only choices hold: the skill's garden in flower beside the learner's own seeds and plants, the gap as amber soil and dashed vines, a wrong link ending in a cross, leaves on vines, the expert map hidden while building with decoy parts. Held from 5 by generic flowchart arrowheads, the elbow gutter bundle and the new circuit-style detours."
+    },
+    "craft": {
+      "score": 3,
+      "why": "Holds: tokens, type scale, no text under 13 px, no contrast or target failures, focus moves and rings, a real refit on live resize 1440 to 360 with 0 stray ends, and no vine through a plant or name for any single wrong link (0 of 37). Fails: routes collide (n7: 318 to 522 px of shared line in the e2e set, a missing gutter vine fully hidden under a wrong one), end marks still touch at 8 px spread and gutter ends all meet at one point (R7), and the mid leaf sits on the arrowhead of short vines."
+    },
+    "function": {
+      "score": 3,
+      "why": "Better: R1 is fixed and guarded, the pick words now say a starting point and say a wrong link with its direction, the picked ring hides nothing, matched and missing cross-bed links show separately, and the task completes at 390, 1440 and by keyboard. Still: with several wrong links in a bed the picture can't say which plant each misconception joins, and a missing cross-bed link can vanish under a wrong one (n7, Major); cross-bed vines name no plants (n6)."
+    },
+    "weighted": 3.25,
+    "calibration": "CAL-1 to CAL-7 (design/calibration/examples.json and README); images 2026-12-17-painted-tree.webp, 2026-12-18-island-focused.webp, 2026-12-18-daybreak-skill-page.webp opened earlier in this session; CAL-4 to CAL-7 have none. CAL-5 stress set (close, hide, reopen, reload) and CAL-6 motion judged from live runs.",
+    "founderPrediction": "Not yet. He would notice the leaves and that his mistakes no longer cut through other plants, but like CAL-1 and CAL-2 he asked for life and a place, and the beds still read as a diagram; and the first time he builds a few wrong Rhythm links he gets wires round the bed that he can't trace, the kind of confusing picture CAL-3 says to fix first."
+  }
+}

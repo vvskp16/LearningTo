@@ -1,0 +1,72 @@
+{
+  "reviewer": { "id": "visual-reviewer-fit-any-window", "role": "visual-reviewer" },
+  "revision": "0425684",
+  "walkthrough": {
+    "status": "passed",
+    "evidence": "Growing learner, one open page per route resized without reload. Six routes through 16 sizes from 1920x1080 to 320x568 and 844x390: no sideways scroll, nothing outside the window, no control under 24 px on the first view of each route. On /learn, reached Practise instead by keyboard (Tab 17), then resized the open problem through 16 sizes: Check answer stayed above the input at every size, the half-typed text and input focus were kept, and returning to 1440x900 restored the first layout. Chose an answer with Space at 390, resized to 820 (choice kept), pressed Check answer with Enter, and feedback took focus and stayed in view at 390 and 320. Scrolled to the top, a resize did not pull the page down. Focused island on / resized through 14 sizes; the first 30 Tab stops on / all show a focus ring in reading order. Skill page progress readable at every size."
+  },
+  "live": {
+    "source": "local-browser",
+    "evidence": "Chromium with Playwright on http://localhost:3100, reduced motion. Scripts a.mjs, b.mjs, c.mjs, d.mjs and screenshots in /tmp/review (not committed). Contact sheets s-home, s-learn, s-check, s-garden, s-read-sheet-music, s-treble-notes, s-L, s-H, s-M and menus.png were viewed. Limits: no video or motion check, no real phone, no screen reader, and 400% zoom was approximated by the 320 px window. The new and lapsed learners were not run."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "minor",
+      "heuristic": 4,
+      "title": "Send sits at the left on a phone when there is no help menu",
+      "reproduction": "/learn as the growing learner before starting a problem, at 500x700, 390x844 and 320x568. Send is alone on the second row at the left, then moves to the right once a problem opens.",
+      "impact": "The first Learn screen on every phone puts Send where chat apps do not, and the button moves between states.",
+      "evidence": "/tmp/review/learn-11-390x844.png, learn-12-320x568.png; compare L-09-390x844.png",
+      "fix": "In coach.css's narrow container rule add .coach-say button[type=submit] { margin-left: auto; }. Better: wrap only when .coach-help is present (.coach-say:has(.coach-help)), so the plain input keeps one row."
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "heuristic": 8,
+      "title": "Open help menu spills over the right edge on the narrowest phones",
+      "reproduction": "/learn, open problem, open the help menu at 320x568 or 340x700. Menu spans 23 to 311 at 320 (331 at 340), while the page area ends 15 px before the window edge where scrollbar room is reserved. The page's scroll width grows from 305 to 311 and the menu's right corners are clipped.",
+      "impact": "Its right edge is cut and, where a scrollbar takes room, the page can scroll 6 px sideways. All text stays readable. resize.spec.ts never opens the menu.",
+      "evidence": "/tmp/review/menu-320.png; d.mjs output",
+      "fix": "Size it from the dock, which is now a container: width: min(20rem, calc(100cqw - 3rem)). Add an open-menu step to resize.spec.ts at 320."
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "heuristic": 1,
+      "title": "Help menu's top goes behind the header in short landscape windows",
+      "reproduction": "/learn, open problem, open the help menu at 844x390 (menu top 37, header bottom 61), 700x400 (top 47) or 667x375 (top 22).",
+      "impact": "At 667x375 the title Help with each problem is hidden. The three options stay visible.",
+      "evidence": "/tmp/review/menu-667.png, menu-844.png",
+      "fix": "In the max-height: 34rem rule give .coach-help-menu max-height: calc(100dvh - 11rem) and overflow-y: auto, and hide its closing note there."
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "heuristic": 8,
+      "title": "Plant names touch when the map is short",
+      "reproduction": "/ at 1440x900, choose The staff or Rhythm, resize to 1100x600 (map 368 px high). Lines and spaces overlaps Bass clef notes by 4 px; Note values overlaps Dotted notes by 5 px. No overlap at the 13 other sizes tried.",
+      "impact": "Two names run together and are harder to read.",
+      "evidence": "/tmp/review/M-The-1100.png, M-Rhy-1100.png",
+      "fix": "In PlanetScene.ts, show names by the island's drawn scale or by both width and height, or skip an unselected name whose box meets one already placed."
+    },
+    {
+      "id": "F5",
+      "severity": "minor",
+      "heuristic": 8,
+      "title": "Short two-note answers still wrap at 320 px",
+      "reproduction": "/practice/treble-notes at 320x568. D then B breaks into D then / B in all four choices.",
+      "impact": "Answers are taller than needed; still readable and tappable.",
+      "evidence": "/tmp/review/treble-notes-12-320x568.png",
+      "fix": "Below the xs breakpoint reduce the workbench card's side padding or the choice grid gap by about 8 px, or use one column when a label does not fit."
+    }
+  ],
+  "design": {
+    "quality": { "score": 4, "why": "One calm paper look at every size; the globe scales as one object and stays the richest thing." },
+    "originality": { "score": 4, "why": "Garden map, plant stages and the growing stem carry the product's own idea; this change keeps them at small sizes." },
+    "craft": { "score": 3, "why": "Edges and columns hold across sizes, but Send changes sides, the help menu clips at 320 and plant names touch at 1100x600." },
+    "function": { "score": 4, "why": "Problem finished by keyboard across a live resize, with the choice, draft and focus kept. Very short windows still scroll the question out of view." },
+    "calibration": "CAL-1, CAL-2, CAL-3, CAL-4, CAL-5, CAL-6, CAL-7",
+    "founderPrediction": "Pass on resizing; would probably notice Send on the left of the phone input."
+  }
+}

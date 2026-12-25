@@ -18,7 +18,7 @@
     { "id": "S3", "check": "Web: no offer and no permission request on a first visit; one offer after the first sitting (Home, or beside Learn after Stop here); Not now is remembered (e2e/signin.spec.ts)." },
     { "id": "S4", "check": "Web: sign-in through the stand-in keeps the garden, hides Keep this garden, names the account in the sidebar; a second device merges; a dead garden link says so once; sign out returns a fresh guest (e2e/signin.spec.ts)." },
     { "id": "S5", "check": "Web: the daily sender signs a valid VAPID token, sends an empty push, and reports sent and gone devices (lib/reminders/send.test.ts); the service worker shows fixed private words." },
-    { "id": "S6", "check": "Off by default: with no Supabase or VAPID settings, /api/sign-in says disabled and nothing about sign-in or reminders shows; migration 0009 adds two new tables only." }
+    { "id": "S6", "check": "Off by default: with no Supabase or VAPID settings, /api/sign-in says disabled and nothing about sign-in or reminders shows; migration 0010 (renumbered from 0009 on Dec 25) adds two new tables only." }
   ],
   "branches": [],
   "noParallelWorkReason": "One contract (account and reminder endpoints) feeds the sign-in flow, the sidebar and the daily job, so one lead writes it; acceptance came from a separate writer before the code, and the breaker reviews the integrated result. Coach.tsx gets two small additions only, since PR 30 owns the coach."

@@ -1,0 +1,1227 @@
+{
+ "revision": "b53dc65",
+ "source": "local-browser: Playwright + /tmp/chromium against scripts/review-stack.sh --prod (web 3100, API 3311, throwaway SQLite)",
+ "scripts": "/tmp/maps-review/scripts/drive3.cjs, drive4.cjs, drive5.cjs (outside the repo)",
+ "geometry": "A vine 'hits' an obstacle when a sample point between 4% and 96% of its length falls inside a plant icon (open or closed bed), a plant name, a bed title or a bed detail, other than the plants at its own ends. orphanEnds: ends not on a plant or on a bed's left edge.",
+ "steps": [
+  {
+   "name": "A0 new learner guidance",
+   "above": 1,
+   "skillWords": "",
+   "yourWords": ""
+  },
+  {
+   "name": "A builder",
+   "focusOnOpen": {
+    "tag": "H3",
+    "name": "Build your links: The staff",
+    "ring": true
+   },
+   "focusOnClose": {
+    "tag": "BUTTON",
+    "name": "The staff",
+    "ring": false
+   },
+   "outsideStaff": [
+    {
+     "g": "Lines and spaces builds on",
+     "parts": [
+      "+Treble clef notes",
+      "+Bass clef notes",
+      "+Ledger lines",
+      "+Sharps, flats, naturals (other bed)"
+     ]
+    },
+    {
+     "g": "Treble clef notes builds on",
+     "parts": [
+      "+Lines and spaces",
+      "+Bass clef notes",
+      "+Ledger lines",
+      "+Sharps, flats, naturals (other bed)"
+     ]
+    },
+    {
+     "g": "Bass clef notes builds on",
+     "parts": [
+      "+Lines and spaces",
+      "+Treble clef notes",
+      "+Ledger lines",
+      "+Sharps, flats, naturals (other bed)"
+     ]
+    },
+    {
+     "g": "Ledger lines builds on",
+     "parts": [
+      "+Lines and spaces",
+      "+Treble clef notes",
+      "+Bass clef notes",
+      "+Sharps, flats, naturals (other bed)"
+     ]
+    }
+   ],
+   "outsideRhythm": [
+    {
+     "g": "Note values builds on",
+     "parts": [
+      "+Rests",
+      "+Dotted notes",
+      "+Time signatures",
+      "+Ties",
+      "+Lines and spaces (other bed)",
+      "+Treble clef notes (other bed)"
+     ]
+    },
+    {
+     "g": "Rests builds on",
+     "parts": [
+      "+Note values",
+      "+Dotted notes",
+      "+Time signatures",
+      "+Ties",
+      "+Lines and spaces (other bed)",
+      "+Treble clef notes (other bed)"
+     ]
+    },
+    {
+     "g": "Dotted notes builds on",
+     "parts": [
+      "+Note values",
+      "+Rests",
+      "+Time signatures",
+      "+Ties",
+      "+Lines and spaces (other bed)",
+      "+Treble clef notes (other bed)"
+     ]
+    },
+    {
+     "g": "Time signatures builds on",
+     "parts": [
+      "+Note values",
+      "+Rests",
+      "+Dotted notes",
+      "+Ties",
+      "+Lines and spaces (other bed)",
+      "+Treble clef notes (other bed)"
+     ]
+    },
+    {
+     "g": "Ties builds on",
+     "parts": [
+      "+Note values",
+      "+Rests",
+      "+Dotted notes",
+      "+Time signatures",
+      "+Lines and spaces (other bed)",
+      "+Treble clef notes (other bed)"
+     ]
+    }
+   ],
+   "keptAfterCloseAndHide": [
+    "Lines and spaces builds on <- \u2713Ledger lines",
+    "Treble clef notes builds on <- \u2713Lines and spaces",
+    "Treble clef notes builds on <- \u2713Bass clef notes"
+   ],
+   "verdict": [
+    "",
+    "1 link matches, 2 not in the skill\u2019s map, 3 missing. Your links are saved."
+   ]
+  },
+  {
+   "name": "B 390 Your map with wrong links",
+   "rows": [
+    {
+     "open": [],
+     "figs": [
+      {
+       "title": "The skill\u2019s map",
+       "paths": 2,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "title": "Your map",
+       "paths": 2,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ],
+     "overflowX": false
+    },
+    {
+     "open": [
+      "The staff"
+     ],
+     "figs": [
+      {
+       "title": "The skill\u2019s map",
+       "paths": 6,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "title": "Your map",
+       "paths": 8,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ],
+     "overflowX": false
+    },
+    {
+     "open": [
+      "Rhythm"
+     ],
+     "figs": [
+      {
+       "title": "The skill\u2019s map",
+       "paths": 7,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "title": "Your map",
+       "paths": 8,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": [
+        "name:Dotted notes",
+        "icon:dotted-notes"
+       ]
+      }
+     ],
+     "overflowX": false
+    },
+    {
+     "open": [
+      "The staff",
+      "Sharps and keys"
+     ],
+     "figs": [
+      {
+       "title": "The skill\u2019s map",
+       "paths": 7,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "title": "Your map",
+       "paths": 9,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ],
+     "overflowX": false
+    },
+    {
+     "open": [
+      "The staff",
+      "Sharps and keys",
+      "Rhythm"
+     ],
+     "figs": [
+      {
+       "title": "The skill\u2019s map",
+       "paths": 12,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "title": "Your map",
+       "paths": 15,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": [
+        "name:Dotted notes",
+        "icon:dotted-notes"
+       ]
+      }
+     ],
+     "overflowX": false
+    }
+   ],
+   "pickLines": "You haven\u2019t linked what Lines and spaces builds on. Treble clef notes builds on it. You linked Lines and spaces on Ledger lines, which the skill\u2019s map doesn\u2019t have. 2 links still to build.",
+   "pickTreble": "Treble clef notes builds on Lines and spaces. You linked Treble clef notes on Bass clef notes, which the skill\u2019s map doesn\u2019t have. 3 links still to build.",
+   "pickTrebleSkill": "Tap a plant to see its links.",
+   "pickedFaded": [
+    {
+     "title": "The skill\u2019s map",
+     "bold": [
+      "gutter plain",
+      "plain",
+      "plain"
+     ]
+    },
+    {
+     "title": "Your map",
+     "bold": [
+      "gutter gap dashed",
+      "gap dashed",
+      "plain",
+      "wrong"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "B 1440 Your map with wrong links",
+   "rows": [
+    {
+     "open": [],
+     "figs": [
+      {
+       "title": "The skill\u2019s map",
+       "paths": 2,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "title": "Your map",
+       "paths": 2,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ],
+     "overflowX": false
+    },
+    {
+     "open": [
+      "The staff"
+     ],
+     "figs": [
+      {
+       "title": "The skill\u2019s map",
+       "paths": 6,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "title": "Your map",
+       "paths": 8,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ],
+     "overflowX": false
+    },
+    {
+     "open": [
+      "Rhythm"
+     ],
+     "figs": [
+      {
+       "title": "The skill\u2019s map",
+       "paths": 7,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "title": "Your map",
+       "paths": 8,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": [
+        "name:Dotted notes",
+        "icon:dotted-notes"
+       ]
+      }
+     ],
+     "overflowX": false
+    },
+    {
+     "open": [
+      "The staff",
+      "Sharps and keys"
+     ],
+     "figs": [
+      {
+       "title": "The skill\u2019s map",
+       "paths": 7,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "title": "Your map",
+       "paths": 9,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      }
+     ],
+     "overflowX": false
+    },
+    {
+     "open": [
+      "The staff",
+      "Sharps and keys",
+      "Rhythm"
+     ],
+     "figs": [
+      {
+       "title": "The skill\u2019s map",
+       "paths": 12,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": []
+      },
+      {
+       "title": "Your map",
+       "paths": 15,
+       "gutter": 2,
+       "orphanEnds": 0,
+       "hits": [
+        "name:Dotted notes",
+        "icon:dotted-notes"
+       ]
+      }
+     ],
+     "overflowX": false
+    }
+   ],
+   "pickLines": "You haven\u2019t linked what Lines and spaces builds on. Treble clef notes builds on it. You linked Lines and spaces on Ledger lines, which the skill\u2019s map doesn\u2019t have. 2 links still to build.",
+   "pickTreble": "Treble clef notes builds on Lines and spaces. You linked Treble clef notes on Bass clef notes, which the skill\u2019s map doesn\u2019t have. 3 links still to build.",
+   "pickTrebleSkill": "Tap a plant to see its links.",
+   "pickedFaded": [
+    {
+     "title": "The skill\u2019s map",
+     "bold": [
+      "gutter plain",
+      "plain",
+      "plain"
+     ]
+    },
+    {
+     "title": "Your map",
+     "bold": [
+      "gutter gap dashed",
+      "gap dashed",
+      "plain",
+      "wrong"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "C live resize (all open)",
+   "rows": [
+    {
+     "w": 1440,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1280,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1100,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1024,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1023,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 900,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 768,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 600,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 480,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 420,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 390,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 360,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 390,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 600,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 1024,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1440,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      [
+       "name:Dotted notes",
+       "icon:dotted-notes"
+      ]
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    }
+   ]
+  },
+  {
+   "name": "C live resize (staff open)",
+   "rows": [
+    {
+     "w": 1440,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1280,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1100,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1024,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1023,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 900,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 768,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 600,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 480,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 420,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 390,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 360,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 390,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 600,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false
+    },
+    {
+     "w": 1024,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    },
+    {
+     "w": 1440,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "hits": [
+      [],
+      []
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true
+    }
+   ]
+  },
+  {
+   "name": "D motion",
+   "opacityAt80ms": [
+    "0.307396",
+    "0.307396",
+    "0.161043",
+    "0.161043"
+   ],
+   "runningAnimations": {
+    "map-sway": 24,
+    "map-vine": 12
+   },
+   "sway": "map-sway"
+  }
+ ],
+ "everyWrongLink": {
+  "note": "Fresh learner; each wrong link inside a bed saved alone through PUT /map, Your map reloaded with that bed open, at 390 and 1440 (reduced motion).",
+  "total": 28,
+  "crossing": 4,
+  "crossingLinks": [
+   {
+    "390": [
+     "name:Rests",
+     "icon:rests"
+    ],
+    "1440": [
+     "name:Rests",
+     "icon:rests"
+    ],
+    "link": "note-values builds on time-signatures",
+    "status": 200
+   },
+   {
+    "390": [
+     "name:Dotted notes",
+     "icon:dotted-notes"
+    ],
+    "1440": [
+     "name:Dotted notes",
+     "icon:dotted-notes"
+    ],
+    "link": "note-values builds on ties",
+    "status": 200
+   },
+   {
+    "390": [
+     "icon:rests",
+     "name:Rests"
+    ],
+    "1440": [
+     "icon:rests",
+     "name:Rests"
+    ],
+    "link": "time-signatures builds on note-values",
+    "status": 200
+   },
+   {
+    "390": [
+     "icon:dotted-notes",
+     "name:Dotted notes"
+    ],
+    "1440": [
+     "icon:dotted-notes",
+     "name:Dotted notes"
+    ],
+    "link": "ties builds on note-values",
+    "status": 200
+   }
+  ]
+ },
+ "keyboard390": {
+  "openFocus": "Build your links: Rhythm",
+  "closeFocus": {
+   "t": "Rhythm",
+   "fv": true,
+   "outline": "solid 3px"
+  },
+  "listRowText": "TiesBuilds on Dotted notes"
+ }
+}

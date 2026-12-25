@@ -31,6 +31,7 @@
 ## Design and UI work
 
 - **Process.** For any change in `apps/web` or `design/samples`, follow the [UI design loop skill](.claude/skills/ui-design-loop/SKILL.md). The lead applies it inline and runs the primary user task. Use the visual reviewer for the independent pass. Ask for the full UI walkthrough on redesigns or changes to the main task. A report with unresolved Blocker or Major findings cannot receive a ready verdict.
+- **Fit any window.** Every UI change holds at any size from 320 × 568 up, live-resized, under the rules in the [design system](docs/design/design-system.md#fit-any-window-decision-2026-12-23). `e2e/resize.spec.ts` checks them on every page; extend it when you add a new kind of widget.
 - **Conventions.** Each surface works like the products learners already use ([conventions](docs/design/conventions.md)) unless the design spec gives a written reason to depart.
 - **Targets.** A picture the screen must look like is saved in [`design/reference/`](design/reference/README.md) and listed in its `targets.json` before work starts. Build to the file, never to a description of it. `node scripts/ui-target-check.mjs` scores the build, and a screen with a target is not done below its minimum. No screen has one now: the tree targets were retired on 2026-12-18.
 - **Priority when design guidance conflicts.**

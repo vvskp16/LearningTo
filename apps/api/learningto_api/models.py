@@ -208,3 +208,20 @@ class PushSubscription(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
     # The learner's own date of the last reminder sent, so a day brings at most one.
     last_sent_on: Mapped[str | None] = mapped_column(String(10), nullable=True)
+
+
+class MapLink(Base):
+    """One link the learner built in their own map of a skill: `concept` builds on `builds_on`.
+
+    Guided building (design-system "Guided building, not building from scratch", 2026-12-22): the learner
+    connects the skill map's own parts, then compares. Links are the learner's claims, never evidence of
+    skill.
+    """
+
+    __tablename__ = "map_links"
+
+    learner_id: Mapped[str] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"), primary_key=True)
+    skill_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    concept_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    builds_on: Mapped[str] = mapped_column(String(64), primary_key=True)
+    at: Mapped[datetime] = mapped_column(UTCDateTime())

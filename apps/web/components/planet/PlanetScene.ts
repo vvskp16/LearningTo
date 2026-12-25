@@ -1133,7 +1133,8 @@ export class PlanetScene {
         pv.sy = p[1];
         pv.s = sc;
         const isSel = pv.p.id === sel;
-        const showL = (!phone || isSel) && op > 0.5;
+        // Names go by the room in the window, not the phone layout: a narrowed desktop window keeps them.
+        const showL = ((this.W >= 480 && this.H >= 420) || isSel) && op > 0.5;
         if (showL) {
           pv.lbl.removeAttribute("display");
           pv.lbl.setAttribute("transform", `translate(${f1(p[0])},${f1(p[1] + 18 + 8 * sc)})`);
