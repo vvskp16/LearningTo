@@ -13,7 +13,7 @@ Status: everything under Open was still open on 2026-12-24, as far as the reposi
 
 ### GitHub Actions
 
-- [ ] Fix billing in GitHub settings. Since 2026-12-24 no job starts ("recent account payments have failed or your spending limit needs to be increased"), so CI and the coach evals don't run.
+- [x] GitHub checks run again (Dec 25). From Dec 24 no job started ("recent account payments have failed or your spending limit needs to be increased"); CI now uses fewer minutes (pull request 38).
 
 ### Privacy
 
@@ -36,7 +36,7 @@ Full steps and setting names: `docs/architecture/sign-in-and-reminders.md`.
 - [x] Skill maps (pull request 23) merged on Dec 24 and migration 0008 (`map_links`) applied; production is at 0008.
 - [x] Calm check list ([pull request 31](https://github.com/vvskp16/LearningTo/pull/31)) merged on Dec 25 (b7cb96a), with migration 0009 (`skill_pause`) applied just before; production is at 0009 and both Vercel projects are live on b7cb96a.
 - [x] Sign-in and reminders ([pull request 32](https://github.com/vvskp16/LearningTo/pull/32)) merged on Dec 25 (fe9770b), with migration 0010 (`accounts_reminders`, row-level security on like every other table) applied just before; production is at 0010. F6 and F9 kept as watch items by the founder.
-- [ ] Set the Supabase, reminder, cron and VAPID settings in both Vercel projects.
+- [x] Set the Supabase, reminder, cron and VAPID settings in both Vercel projects (founder, Dec 23; names checked in Vercel).
 
 ### Check on the live app
 
