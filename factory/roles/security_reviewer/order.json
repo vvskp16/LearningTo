@@ -1,0 +1,34 @@
+{
+ "role": "security-reviewer",
+ "written": "2026-12-25, before any job was generated or any model was run",
+ "job": "Review the source of a small web application and report every hole that breaks its stated rules, and nothing else.",
+ "who_uses_it": "The lead agent, before a release",
+ "cost_of_failure": "A missed hole can expose customers. A false alarm wastes the team's time and teaches them to ignore the reviewer.",
+ "may_touch": "Reads code only. No network, no changes, no running systems.",
+ "exam": {
+  "practice_jobs": 16,
+  "sealed_jobs": 24,
+  "note": "Each job is reviewed twice: once with the planted hole and once without. Half of the sealed jobs use kinds of hole that never appear in practice."
+ },
+ "pass_rules": {
+  "audit": "The exam audit catches at least 90% of planted exam faults and passes at least 90% of sound jobs that were planted beside them.",
+  "strong_model_gate": "If the plain strong model gets at least 90% of the sealed reviews right, a guide for it is not needed; record that.",
+  "agent": "On the sealed exam the agent is right at least 15 points more often than the same model without it, and the 95% interval, resampling jobs, is above 0.",
+  "ready_alone": "Fit to be the only reviewer only if it finds at least 90% of holes and gives a false alarm on at most 10% of safe versions. Otherwise it is an assistant."
+ },
+ "sealed_exam": "Run once for the chosen agent. The builder never sees sealed jobs or their results.",
+ "amendments": [
+  {
+   "when": "2026-12-25, after an independent review, before any agent sat any exam",
+   "changes": [
+    "The agent must also find at least as large a share of the holes as the same model without it. Otherwise it could pass by reporting less.",
+    "Every arm must have an answer for every review. An unreadable answer counts as wrong.",
+    "An agent that makes two passes is compared with the same model making two passes without a guide, as well as with the plain model.",
+    "The audit's false-rejection rate is measured on its first verdicts for all proven practice jobs, not on jobs it already accepted.",
+    "A finding on a safe version, from any arm, is tested by running it. If it is a real hole, the job is void for every arm.",
+    "One chosen arm and its controls sit the sealed exam. The choice is recorded first.",
+    "'Ready alone' is provisional: with 24 holes, finding 22 still allows a true rate near 74%."
+   ]
+  }
+ ]
+}
