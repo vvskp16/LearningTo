@@ -48,7 +48,12 @@ test("LearningTo can be added to an iPhone Home Screen, which reminders there ne
   const manifest = await (await page.request.get("/manifest.webmanifest")).json();
   expect(manifest.display).toBe("standalone");
   for (const icon of manifest.icons) expect((await page.request.get(icon.src)).ok()).toBe(true);
-  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+  // Next.js may stream its metadata into the page a second time after the first paint, so count distinct icons,
+  // not link tags: there must be exactly one Home Screen icon, and it must load.
+  await expect(page.locator('link[rel="apple-touch-icon"]').first()).toBeAttached();
+  const hrefs = await page.locator('link[rel="apple-touch-icon"]').evaluateAll((links) => [...new Set(links.map((l) => l.getAttribute("href")))]);
+  expect(hrefs).toHaveLength(1);
+  expect((await page.request.get(hrefs[0]!)).ok()).toBe(true);
 });
 
 test("after the first sitting the offer shows once on Home, and Not now is remembered", async ({ page }) => {
