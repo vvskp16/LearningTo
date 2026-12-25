@@ -69,10 +69,8 @@ export function GoogleButton({ className = "" }: { className?: string }) {
 export function SaveOffer({ ready }: { ready: boolean }) {
   const enabled = useSignIn();
   const [state, setState] = useState<"new" | "dismissed" | "done" | null>(null);
-  const [note, setNote] = useState<string | null>(null);
   useEffect(() => {
     setState(currentAccount() ? "done" : offerState());
-    setNote(takeSignInNote());
   }, []);
   const showing = !!enabled && ready && state === "new";
   // Shown once: from the next page on, the offer lives only in the account entry (review F13).
@@ -84,7 +82,6 @@ export function SaveOffer({ ready }: { ready: boolean }) {
     <section aria-labelledby="save-offer-h" className="card reveal">
       <h2 id="save-offer-h" className="font-display text-lg font-bold">Save your garden</h2>
       <p className="mt-1 text-sm text-ink-2">Open it on any device, with reminders.</p>
-      {note && <p role="status" className="mt-1 text-sm text-ink">{note}</p>}
       <p className="mt-1 text-caption text-ink-3">{PRIVACY_LINE}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <GoogleButton />
@@ -100,6 +97,30 @@ export function SaveOffer({ ready }: { ready: boolean }) {
         </button>
       </div>
     </section>
+  );
+}
+
+/**
+ * The one line a stopped sign-in leaves (cancelled, refused, a different Google account, a failed delete or
+ * save), shown on whichever page it returned to, under the page's top, until the learner moves on or closes it
+ * (review N10: it used to show only inside the save offer, so a failed delete came back silent).
+ */
+export function SignInNote({ path }: { path: string }) {
+  const [note, setNote] = useState<{ text: string; at: string } | null>(null);
+  useEffect(() => {
+    const text = takeSignInNote();
+    if (text) setNote({ text, at: path });
+  }, [path]);
+  if (!note || note.at !== path) return null;
+  return (
+    <div className="page pt-3">
+      <p role="status" className="card flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink">
+        <span>{note.text}</span>
+        <button type="button" className={`${btn.quiet} ml-auto min-h-11`} onClick={() => setNote(null)}>
+          OK
+        </button>
+      </p>
+    </div>
   );
 }
 
@@ -187,6 +208,11 @@ const BLOCKED = "Your browser has blocked notifications for this site. Allow the
  * Asked once, right after signing in: "Remind me Thursday when this is due?". The browser is asked only
  * after the learner presses Remind me.
  */
+/** Whether the reminders question can be asked in this browser (it renders a button, not only a line). */
+export function canAskReminders(): boolean {
+  return pushSupport() === "ok" && permission() !== "denied";
+}
+
 export function RemindersQuestion({ learnerId, day, onDone }: { learnerId: string; day: string | null; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [line, setLine] = useState<string | null>(null);

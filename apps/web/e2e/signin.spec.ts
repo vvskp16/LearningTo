@@ -138,6 +138,8 @@ test("signing out returns this device to a fresh guest and keeps the account's g
   await expect(page.getByText("signs-out@example.com", { exact: false }).first()).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("learningto.learner"))).not.toBe(saved);
+  // Review N12: the fresh guest starts as on a first visit, so no offer comes mid-sitting.
+  expect(await page.evaluate(() => [localStorage.getItem("learningto.sat"), sessionStorage.getItem("learningto.offer-open"), sessionStorage.getItem("learningto.saved")])).toEqual([null, null, null]);
   await expect(page.getByText("signs-out@example.com")).toHaveCount(0);
   expect((await page.request.get(`${API}/learners/${saved}/garden`)).ok()).toBe(true);
   await page.goBack();
@@ -156,9 +158,31 @@ test("a cancelled sign-in goes back to the offer, with one plain line, and chang
   await page.goto("/auth/callback?error=access_denied");
   await expect(page).toHaveURL(/\/$/);
   await expect(offer(page)).toBeVisible();
-  await expect(offer(page).getByRole("status")).toHaveText("Sign-in was cancelled. Your garden is just as it was.");
-  await expect(offer(page).getByRole("alert")).toHaveCount(0); // a plain line, not an alarm (Next.js has its own route alert)
+  // One plain line under the page top, not an alarm (Next.js has its own route alert) and not inside the offer.
+  await expect(page.getByRole("status").filter({ hasText: "Sign-in was cancelled. Your garden is just as it was." })).toHaveCount(1);
+  await expect(offer(page).getByRole("alert")).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem("learningto.learner"))).toBe(learner);
+});
+
+test("deleting with a different Google account says so on the page and deletes nothing", async ({ page }) => {
+  // Review N10: the note from a stopped sign-in used to show only inside the save offer, so this came back silent.
+  await page.request.get(`${STUB}/test/next-user?id=keeps-garden`);
+  const learner = await guest(page);
+  await solve(page.request, learner, "add-two-digit-numbers");
+  await endSitting(page);
+  await page.goto("/");
+  await offer(page).getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page.getByRole("heading", { name: "Your garden is saved" })).toBeVisible();
+  const saved = await page.evaluate(() => localStorage.getItem("learningto.learner"));
+  await page.request.get(`${STUB}/test/next-user?id=someone-else`);
+  await openAccount(page);
+  await page.getByRole("button", { name: "Delete my account and garden" }).click();
+  await page.getByRole("button", { name: "Delete everything" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "different Google account" })).toHaveCount(1);
+  await expect(page.getByRole("status").filter({ hasText: "Nothing was deleted" })).toHaveCount(1);
+  expect((await page.request.get(`${API}/learners/${saved}/garden`)).ok()).toBe(true);
+  await page.getByRole("button", { name: "OK" }).click();
+  await expect(page.getByText("different Google account")).toHaveCount(0);
 });
 
 test("deleting the account asks once, Keep it changes nothing, and Delete leaves a fresh guest", async ({ page }) => {

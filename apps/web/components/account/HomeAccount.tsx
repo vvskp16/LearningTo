@@ -6,7 +6,7 @@
  */
 import { currentAccount, sittingEnded } from "@/lib/auth/account";
 import { useEffect, useState } from "react";
-import { RemindersQuestion, SaveOffer } from "@/components/account/Account";
+import { canAskReminders, RemindersQuestion, SaveOffer } from "@/components/account/Account";
 import { conceptCheckAt } from "@/lib/api/garden";
 import { takeGoneLink } from "@/lib/api/learner";
 import type { ApiGarden } from "@/lib/api/types";
@@ -30,7 +30,9 @@ export function HomeAccount({ garden, now, started }: { garden: ApiGarden; now: 
     const s = url.searchParams.get("saved") ?? (currentAccount() ? sessionStorage.getItem(SAVED) : null);
     if (s === "new" || s === "merged" || s === "back") {
       setSaved(s);
-      sessionStorage.setItem(SAVED, s);
+      // Kept only while there is a question to answer; with none, the card shows once (review N11).
+      if (canAskReminders()) sessionStorage.setItem(SAVED, s);
+      else sessionStorage.removeItem(SAVED);
       url.searchParams.delete("saved");
       window.history.replaceState(window.history.state, "", url);
     }

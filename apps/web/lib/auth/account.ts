@@ -152,6 +152,10 @@ export function signOut(): void {
   } catch { /* nothing to drop */ }
   localStorage.removeItem(ACCOUNT);
   localStorage.removeItem(OFFER);
+  // The next guest starts as on a first visit: no sitting yet, no offer open in this tab (review N12).
+  localStorage.removeItem(SAT);
+  sessionStorage.removeItem(OFFER_TAB);
+  sessionStorage.removeItem("learningto.saved");
   forgetLearner();
   announce();
 }

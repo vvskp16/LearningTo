@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { DeleteAccount, GoogleButton, PRIVACY_LINE, RemindersPlace, useSignIn } from "@/components/account/Account";
+import { DeleteAccount, GoogleButton, PRIVACY_LINE, RemindersPlace, SignInNote, useSignIn } from "@/components/account/Account";
 import { ENTERED } from "@/components/home/FirstVisit";
 import { StageIcon } from "@/components/tree/StageGlyph";
 import { api } from "@/lib/api/client";
@@ -139,6 +139,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
       <div className="app-scrim" data-open={open || undefined} aria-hidden="true" onClick={close} />
       <div id="content" className="app-main" inert={open || undefined}>
+        <SignInNote path={path} />
         {children}
       </div>
     </div>
