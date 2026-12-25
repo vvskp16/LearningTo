@@ -1,0 +1,891 @@
+{
+ "revision": "0bf3b7c",
+ "source": "local-browser",
+ "how": "scripts/review-stack.sh --prod (API 3311, web 3100, throwaway SQLite); Chromium /tmp/chromium driven by Playwright; script kept outside the repo at /tmp/maps-review/scripts/drive.cjs and drive2.cjs. Learner A/B/C: a fresh learner created through /api/learners with read-sheet-music planted; D: seeded 'lapsed'; E: a second fresh learner at 390 with touch.",
+ "notes": {
+  "orphanEnds": "vine ends more than 4 px from a plant's centre line, per map, after 400 ms (quickOrphans after 60 ms)",
+  "crossesText": "bed titles, bed details and plant names that a full-opacity vine passes through",
+  "D amberMarks": "skill's map count (3) is the three unused <marker> definitions in <defs>, not drawn marks"
+ },
+ "steps": [
+  {
+   "name": "A1 tab to Compare maps",
+   "presses": 10
+  },
+  {
+   "name": "A2 after Enter",
+   "active": {
+    "tag": "BUTTON",
+    "name": "Hide the maps",
+    "expanded": "true",
+    "pressed": null,
+    "ring": true,
+    "inFig": null
+   }
+  },
+  {
+   "name": "A3 tab to skill map bed",
+   "presses": 1,
+   "a": {
+    "tag": "BUTTON",
+    "name": "The staff4 concepts",
+    "expanded": "false",
+    "pressed": null,
+    "ring": true,
+    "inFig": "The skill\u2019s map"
+   }
+  },
+  {
+   "name": "A4 bed after Enter",
+   "active": {
+    "tag": "BUTTON",
+    "name": "The staff4 concepts",
+    "expanded": "true",
+    "pressed": null,
+    "ring": true,
+    "inFig": "The skill\u2019s map"
+   }
+  },
+  {
+   "name": "A5 tab to Treble plant",
+   "presses": 2,
+   "a": {
+    "tag": "BUTTON",
+    "name": "Treble clef notes",
+    "expanded": null,
+    "pressed": "false",
+    "ring": true,
+    "inFig": "The skill\u2019s map"
+   }
+  },
+  {
+   "name": "A6 picked words (skill map)",
+   "active": {
+    "tag": "BUTTON",
+    "name": "Treble clef notes",
+    "expanded": null,
+    "pressed": "true",
+    "ring": true,
+    "inFig": "The skill\u2019s map"
+   },
+   "words": "Treble clef notes builds on Lines and spaces. Ledger lines, Sharps, flats, naturals, Intervals build on it."
+  },
+  {
+   "name": "A7 tab to Build your links: The staff",
+   "presses": 12,
+   "seen": [
+    "Bass clef notes",
+    "Ledger lines",
+    "Sharps and keys3 concepts",
+    "Rhythm5 concepts",
+    "The staff0 of 4 growing, 4 links to build",
+    "Lines and spaces, not started yet",
+    "Treble clef notes, not started yet",
+    "Bass clef notes, not started yet",
+    "Ledger lines, not started yet",
+    "Sharps and keys0 of 3 growing, 3 links to build",
+    "Rhythm0 of 5 growing, 6 links to build",
+    "The staff"
+   ]
+  },
+  {
+   "name": "A8 focus after opening builder",
+   "active": {
+    "tag": "BODY",
+    "name": ""
+   }
+  },
+  {
+   "name": "A9 toggled",
+   "group": "Treble clef notes builds on",
+   "part": "Lines and spaces",
+   "active": {
+    "tag": "BUTTON",
+    "name": "\u2713Lines and spaces",
+    "expanded": null,
+    "pressed": "true",
+    "ring": true,
+    "inFig": null
+   }
+  },
+  {
+   "name": "A9 toggled",
+   "group": "Bass clef notes builds on",
+   "part": "Lines and spaces",
+   "active": {
+    "tag": "BUTTON",
+    "name": "\u2713Lines and spaces",
+    "expanded": null,
+    "pressed": "true",
+    "ring": true,
+    "inFig": null
+   }
+  },
+  {
+   "name": "A9 toggled",
+   "group": "Ledger lines builds on",
+   "part": "Lines and spaces",
+   "active": {
+    "tag": "BUTTON",
+    "name": "\u2713Lines and spaces",
+    "expanded": null,
+    "pressed": "true",
+    "ring": true,
+    "inFig": null
+   }
+  },
+  {
+   "name": "A10 tab to Check my links",
+   "presses": 3,
+   "totalTabsInBuilder": 13
+  },
+  {
+   "name": "A11 checked",
+   "status": "2 links match, 1 not in the skill\u2019s map, 2 missing. Your links are saved.",
+   "chips": [
+    {
+     "t": "\u2713Lines and spacesMatches",
+     "border": "solid",
+     "color": "rgb(42, 104, 73)"
+    },
+    {
+     "t": "\u2713Lines and spacesMatches",
+     "border": "solid",
+     "color": "rgb(42, 104, 73)"
+    },
+    {
+     "t": "\u2713Lines and spaces\u2715 Not in the map",
+     "border": "solid",
+     "color": "rgb(138, 82, 0)"
+    },
+    {
+     "t": "+Treble clef notesMissing",
+     "border": "dashed",
+     "color": "rgb(138, 82, 0)"
+    },
+    {
+     "t": "+Bass clef notesMissing",
+     "border": "dashed",
+     "color": "rgb(138, 82, 0)"
+    }
+   ],
+   "puts": 1
+  },
+  {
+   "name": "A12 double-click Check",
+   "putsAdded": 1,
+   "statusNodes": 1,
+   "text": "2 links match, 1 not in the skill\u2019s map, 2 missing. Your links are saved."
+  },
+  {
+   "name": "A13 focus after Close the builder",
+   "active": {
+    "tag": "BODY",
+    "name": ""
+   }
+  },
+  {
+   "name": "A14 after reload, Your map The staff open",
+   "innerWidth": 1440,
+   "scrollW": 1425,
+   "figs": [
+    {
+     "title": "The skill\u2019s map",
+     "wrapW": 492,
+     "wrapH": 293,
+     "svgW": 492,
+     "svgH": 293,
+     "plants": 12,
+     "paths": 7,
+     "orphanEnds": 0,
+     "crossesText": [
+      "Sharps and keys",
+      "3 concepts"
+     ],
+     "tones": {
+      "plain": 7
+     }
+    },
+    {
+     "title": "Your map",
+     "wrapW": 492,
+     "wrapH": 293,
+     "svgW": 492,
+     "svgH": 293,
+     "plants": 12,
+     "paths": 8,
+     "orphanEnds": 0,
+     "crossesText": [
+      "Sharps and keys",
+      "0 of 3 growing, 3 links to build"
+     ],
+     "tones": {
+      "gap": 5,
+      "plain": 2,
+      "wrong": 1
+     }
+    }
+   ],
+   "sideBySide": true
+  },
+  {
+   "name": "A15 Ledger picked in Your map",
+   "words": "Ledger lines builds on Lines and spaces. 1 of your links isn\u2019t in the skill\u2019s map. 2 links still to build.",
+   "sr": ", not started yet"
+  },
+  {
+   "name": "A16 picked then bed closed",
+   "words": "Ledger lines builds on Lines and spaces. 1 of your links isn\u2019t in the skill\u2019s map. 2 links still to build.",
+   "geom": {
+    "innerWidth": 1440,
+    "scrollW": 1425,
+    "figs": [
+     {
+      "title": "The skill\u2019s map",
+      "wrapW": 492,
+      "wrapH": 158,
+      "svgW": 492,
+      "svgH": 158,
+      "plants": 12,
+      "paths": 3,
+      "orphanEnds": 0,
+      "crossesText": [],
+      "tones": {
+       "plain": 3
+      }
+     },
+     {
+      "title": "Your map",
+      "wrapW": 492,
+      "wrapH": 158,
+      "svgW": 492,
+      "svgH": 158,
+      "plants": 12,
+      "paths": 3,
+      "orphanEnds": 0,
+      "crossesText": [],
+      "tones": {
+       "gap": 3
+      }
+     }
+    ],
+    "sideBySide": true
+   }
+  },
+  {
+   "name": "A errors",
+   "errors": []
+  },
+  {
+   "name": "C motion no-preference",
+   "sway": [
+    "map-sway"
+   ],
+   "vine": [
+    "map-vine"
+   ],
+   "running": {
+    "CSSTransition": 2,
+    "map-sway": 24,
+    "map-vine": 9
+   },
+   "vineVisible": [
+    [
+     "1px, 1px",
+     "0.850906px"
+    ],
+    [
+     "1px, 1px",
+     "0.850906px"
+    ],
+    [
+     "1px, 1px",
+     "0.739734px"
+    ]
+   ]
+  },
+  {
+   "name": "C motion reduce",
+   "sway": [
+    "none"
+   ],
+   "vine": [
+    "none"
+   ],
+   "running": {
+    "CSSTransition": 2
+   },
+   "vineVisible": [
+    [
+     "1px, 1px",
+     "0px"
+    ],
+    [
+     "1px, 1px",
+     "0px"
+    ],
+    [
+     "1px, 1px",
+     "0px"
+    ]
+   ]
+  },
+  {
+   "name": "D amber marks (lapsed)",
+   "amber": [
+    {
+     "title": "The skill\u2019s map",
+     "attn": "#8a5200",
+     "amberMarks": 0,
+     "kinds": []
+    },
+    {
+     "title": "Your map",
+     "attn": "#8a5200",
+     "amberMarks": 0,
+     "kinds": []
+    }
+   ]
+  },
+  {
+   "name": "E answers while building (Rhythm, 390)",
+   "skillMapShown": false,
+   "buildsOnLines": 0,
+   "outsideChips": [
+    "Note values builds on / +Lines and spaces (other block)",
+    "Rests builds on / +Lines and spaces (other block)",
+    "Dotted notes builds on / +Lines and spaces (other block)",
+    "Time signatures builds on / +Lines and spaces (other block)",
+    "Ties builds on / +Lines and spaces (other block)"
+   ],
+   "detailText": "LearningToOpen the sidebarClose the menuLearnYour gardenHow skills growRecentThe concepts you work on show here.GGuestKept in this browser"
+  },
+  {
+   "name": "E2 every '(other block)' chip picked",
+   "status": "1 link matches, 4 not in the skill\u2019s map, 5 missing. Your links are saved."
+  },
+  {
+   "name": "B live resize",
+   "rows": [
+    {
+     "w": 1440,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "paths": [
+      12,
+      13
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true,
+     "crossesText": [
+      [
+       "Sharps and keys",
+       "3 concepts",
+       "Rhythm",
+       "5 concepts"
+      ],
+      [
+       "Sharps and keys",
+       "0 of 3 growing, 3 links to build",
+       "Rhythm",
+       "0 of 5 growing, 6 links to build"
+      ]
+     ]
+    },
+    {
+     "w": 1280,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "paths": [
+      12,
+      13
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true,
+     "crossesText": [
+      [
+       "Sharps and keys",
+       "3 concepts",
+       "Rhythm",
+       "5 concepts"
+      ],
+      [
+       "Sharps and keys",
+       "0 of 3 growing, 3 links to build",
+       "Rhythm",
+       "0 of 5 growing, 6 links to build"
+      ]
+     ]
+    },
+    {
+     "w": 1100,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "paths": [
+      12,
+      13
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true,
+     "crossesText": [
+      [
+       "Sharps and keys",
+       "3 concepts",
+       "Rhythm",
+       "5 concepts"
+      ],
+      [
+       "Sharps and keys",
+       "0 of 3 growing, 3 links to build",
+       "Rhythm",
+       "0 of 5 growing, 6 links to build"
+      ]
+     ]
+    },
+    {
+     "w": 1024,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "paths": [
+      12,
+      13
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true,
+     "crossesText": [
+      [
+       "Sharps and keys",
+       "3 concepts",
+       "Rhythm",
+       "5 concepts"
+      ],
+      [
+       "Sharps and keys",
+       "0 of 3 growing, 3 links to build",
+       "Rhythm",
+       "0 of 5 growing, 6 links to build"
+      ]
+     ]
+    },
+    {
+     "w": 1023,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "paths": [
+      12,
+      13
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false,
+     "crossesText": [
+      [
+       "Sharps and keys",
+       "3 concepts",
+       "Rhythm",
+       "5 concepts"
+      ],
+      [
+       "Sharps and keys",
+       "0 of 3 growing, 3 links to build",
+       "Rhythm",
+       "0 of 5 growing, 6 links to build"
+      ]
+     ]
+    },
+    {
+     "w": 900,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "paths": [
+      12,
+      13
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false,
+     "crossesText": [
+      [
+       "Sharps and keys",
+       "3 concepts",
+       "Rhythm",
+       "5 concepts"
+      ],
+      [
+       "Sharps and keys",
+       "0 of 3 growing, 3 links to build",
+       "Rhythm",
+       "0 of 5 growing, 6 links to build"
+      ]
+     ]
+    },
+    {
+     "w": 768,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "paths": [
+      12,
+      13
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false,
+     "crossesText": [
+      [
+       "Sharps and keys",
+       "3 concepts",
+       "Rhythm",
+       "5 concepts"
+      ],
+      [
+       "Sharps and keys",
+       "0 of 3 growing, 3 links to build",
+       "Rhythm",
+       "0 of 5 growing, 6 links to build"
+      ]
+     ]
+    },
+    {
+     "w": 600,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "paths": [
+      12,
+      13
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false,
+     "crossesText": [
+      [
+       "Sharps and keys",
+       "3 concepts",
+       "Rhythm",
+       "5 concepts"
+      ],
+      [
+       "Sharps and keys",
+       "0 of 3 growing, 3 links to build",
+       "Rhythm",
+       "0 of 5 growing, 6 links to build"
+      ]
+     ]
+    },
+    {
+     "w": 480,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "paths": [
+      12,
+      13
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false,
+     "crossesText": [
+      [
+       "Sharps and keys",
+       "3 concepts",
+       "Rhythm",
+       "5 concepts"
+      ],
+      [
+       "Sharps and keys",
+       "0 of 3 growing, 3 links to build",
+       "Rhythm",
+       "0 of 5 growing, 6 links to build"
+      ]
+     ]
+    },
+    {
+     "w": 390,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "paths": [
+      12,
+      13
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false,
+     "crossesText": [
+      [
+       "Sharps and keys",
+       "3 concepts",
+       "Rhythm",
+       "5 concepts",
+       "Ledger lines"
+      ],
+      [
+       "Sharps and keys",
+       "0 of 3 growing, 3 links to build",
+       "Rhythm",
+       "0 of 5 growing, 6 links to build",
+       "Ledger lines"
+      ]
+     ]
+    },
+    {
+     "w": 600,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "paths": [
+      12,
+      13
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": false,
+     "crossesText": [
+      [
+       "Sharps and keys",
+       "3 concepts",
+       "Rhythm",
+       "5 concepts"
+      ],
+      [
+       "Sharps and keys",
+       "0 of 3 growing, 3 links to build",
+       "Rhythm",
+       "0 of 5 growing, 6 links to build"
+      ]
+     ]
+    },
+    {
+     "w": 1024,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "paths": [
+      12,
+      13
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true,
+     "crossesText": [
+      [
+       "Sharps and keys",
+       "3 concepts",
+       "Rhythm",
+       "5 concepts"
+      ],
+      [
+       "Sharps and keys",
+       "0 of 3 growing, 3 links to build",
+       "Rhythm",
+       "0 of 5 growing, 6 links to build"
+      ]
+     ]
+    },
+    {
+     "w": 1440,
+     "quickOrphans": [
+      0,
+      0
+     ],
+     "orphans": [
+      0,
+      0
+     ],
+     "paths": [
+      12,
+      13
+     ],
+     "svgFits": [
+      true,
+      true
+     ],
+     "overflowX": false,
+     "sideBySide": true,
+     "crossesText": [
+      [
+       "Sharps and keys",
+       "3 concepts",
+       "Rhythm",
+       "5 concepts"
+      ],
+      [
+       "Sharps and keys",
+       "0 of 3 growing, 3 links to build",
+       "Rhythm",
+       "0 of 5 growing, 6 links to build"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "B2 builder open/close at 390",
+   "during": [
+    [
+     "Your map",
+     0
+    ]
+   ],
+   "after": [
+    [
+     "The skill\u2019s map",
+     0,
+     12
+    ],
+    [
+     "Your map",
+     0,
+     13
+    ]
+   ]
+  },
+  {
+   "name": "D amber marks (lapsed)",
+   "amber": [
+    {
+     "title": "The skill\u2019s map",
+     "attn": "rgb(138, 82, 0)",
+     "amberMarks": 3,
+     "kinds": [
+      "path",
+      "circle",
+      "path"
+     ]
+    },
+    {
+     "title": "Your map",
+     "attn": "rgb(138, 82, 0)",
+     "amberMarks": 18,
+     "kinds": [
+      "SPAN",
+      "SPAN:intervals",
+      "SPAN:accidentals",
+      "SPAN:key-signatures",
+      "SPAN:rests",
+      "SPAN:dotted-notes",
+      "SPAN:time-signatures",
+      "SPAN:ties",
+      "path",
+      "circle",
+      "path",
+      "path",
+      "path",
+      "path",
+      "path",
+      "path",
+      "path",
+      "path"
+     ]
+    }
+   ]
+  }
+ ]
+}

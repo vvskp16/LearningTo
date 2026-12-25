@@ -9,6 +9,7 @@ import { StageIcon } from "@/components/tree/StageGlyph";
 import { CheckLog } from "@/components/skill/CheckLog";
 import { RecallNudge, ResumeRecall, type NudgeDone } from "@/components/recall/RecallNudge";
 import { SkillChoices, SkillResting, type SkillDone } from "@/components/recall/SkillNudge";
+import { SkillMap } from "@/components/map/SkillMap";
 import { api, ApiError } from "@/lib/api/client";
 import { useLearner } from "@/lib/api/learner";
 import { plantFor } from "@/lib/api/plant";
@@ -26,6 +27,8 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
   const [said, setSaid] = useState<{ message: string; conceptId: string } | null>(null);
   const [skillSaid, setSkillSaid] = useState<{ message: string; undo: boolean } | null>(null);
   const [undoing, setUndoing] = useState(false);
+  // While the learner builds their own map, the "Builds on" lines would give the answers away.
+  const [building, setBuilding] = useState(false);
   const detailRef = useRef<HTMLElement>(null);
 
   const load = useCallback(
@@ -138,10 +141,15 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
         </div>
       </section>
 
+      <div className="mt-6">
+        <SkillMap plot={plot} learnerId={learnerId} onPlot={setPlot} onBuilding={setBuilding} />
+      </div>
+
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <ConceptList
           plot={plot}
           states={states}
+          hideLinks={building}
           selected={concept.id}
           onSelect={(id) => {
             setSelected(id);
@@ -183,11 +191,13 @@ export function SkillBed({ skillId, initial }: { skillId: string; initial: strin
 function ConceptList({
   plot,
   states,
+  hideLinks,
   selected,
   onSelect,
 }: {
   plot: ApiPlot;
   states: Map<string, PlantState>;
+  hideLinks: boolean;
   selected: string;
   onSelect: (id: string) => void;
 }) {
@@ -228,7 +238,7 @@ function ConceptList({
                     <span className="min-w-0">
                       <span className="block font-medium leading-tight">{c.title}</span>
                       {st.text && <span className={`mt-1 inline-block rounded-full text-caption ${st.tone === "due" ? "px-2" : ""} ${STATUS_CLASS[st.tone]}`}>{st.text}</span>}
-                      {after.length > 0 && <span className="mt-0.5 block text-caption text-ink-3">Builds on {after.join(", ")}</span>}
+                      {after.length > 0 && !hideLinks && <span className="mt-0.5 block text-caption text-ink-3">Builds on {after.join(", ")}</span>}
                     </span>
                   </button>
                 </li>

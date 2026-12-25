@@ -111,7 +111,7 @@ body {
 /* Reserve the scrollbar's room on every page, so the header and page edges stay put between short and long pages. */
 html { scrollbar-gutter: stable; }
 /* One page title and one intro line for every page. */
-.page-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.6rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; color: var(--color-ink); }
+.page-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.6rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; color: var(--color-ink); text-wrap: balance; }
 .page-lede { margin-top: 0.5rem; max-width: 44rem; font-size: 1.05rem; line-height: 1.55; color: var(--color-ink-2); }
 .page-main { padding-top: var(--page-top); padding-bottom: var(--page-bottom); }
 
@@ -130,4 +130,51 @@ html { scrollbar-gutter: stable; }
    In the components layer, so a colour class beside it (text-grow, text-help) still wins. */
 @layer components {
   .eyebrow { font-size: var(--text-caption); line-height: var(--text-caption--line-height); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+}
+
+/* The skill page's garden map: beds of soil, plants that sway a little, vines that grow in when drawn. */
+.map-bed {
+  background: color-mix(in srgb, var(--soil-dry) 38%, var(--color-surface));
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--soil-line) 45%, transparent);
+}
+.map-sway {
+  transform-origin: 50% 100%;
+  animation: map-sway 6s ease-in-out infinite;
+}
+@keyframes map-sway {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(3.5deg); }
+}
+/* A vine and its tip fade in together, so no tip waits at a plant before its vine (review R7). */
+.map-vine {
+  animation: map-vine 0.7s ease-out both;
+}
+@keyframes map-vine {
+  from { opacity: 0; }
+}
+/* Each plant in an open bed stands on its own small mound of soil, so a bed reads as a planted garden. */
+.map-soil::before {
+  content: "";
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  bottom: -4px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--soil-line) 70%, transparent), transparent 70%);
+  pointer-events: none;
+}
+/* A concept not started in "Your map": amber soil under its seed, the gap's one colour (review R2). */
+.map-bare::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -3px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-attn);
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-sway, .map-vine { animation: none; }
 }

@@ -1,0 +1,24 @@
+{
+  "depth": "substantive",
+  "goal": "Build the founder's agreed map decisions (2026-12-22): an adaptive map view (gauge by default, two maps on a tap, only the gap highlighted), a layered skill map with links between blocks always visible, and guided building of the learner's map from the skill map's parts.",
+  "success": "On a skill page a learner sees a progress gauge, opens both maps with one tap, opens a block to its concepts, builds links for one block from the given parts, and is told which match, which are wrong and which are missing; their links persist.",
+  "lead": {
+    "id": "lead",
+    "skills": [
+      ".agents/skills/web-engineering/SKILL.md",
+      ".agents/skills/api-engineering/SKILL.md",
+      ".agents/skills/product-design/SKILL.md"
+    ]
+  },
+  "reviewRole": "visual-reviewer",
+  "behaviours": [
+    { "id": "M1", "check": "The skill page shows 'Your progress' with one segment per concept and a sentence of counts; no percentage or recall figure appears anywhere in it." },
+    { "id": "M2", "check": "'Compare maps' (aria-expanded) opens two maps, 'The skill's map' and 'Your map'; at 1440 px they sit side by side, at 390 px stacked, with nothing cut off." },
+    { "id": "M3", "check": "With every block closed the skill's map shows 3 blocks and the links between blocks (staff to pitch, count 2; staff to rhythm); opening a block shows its concepts in both maps and keeps every cross-block link drawn (unit test lib/map/model.test.ts)." },
+    { "id": "M4", "check": "In 'Your map' only the gap is highlighted (dashed): concepts not started and links the learner has not built; built links and started concepts are drawn plainly." },
+    { "id": "M5", "check": "Building 'The staff': toggling 'Treble clef notes builds on Lines and spaces' and checking reports 1 matches, 0 wrong, 3 missing, marks each toggle, and the link is still there after a reload (e2e skill-map.spec.ts, API test test_map.py)." },
+    { "id": "M6", "check": "Hint lines show for a new learner and are gone once three concepts are started or three links built (unit test showGuidance)." }
+  ],
+  "branches": [],
+  "noParallelWorkReason": "The founder agreed the design in review and asked for implementation; the map model, API and component depend on one another, so one lead writes them. Independent judgement comes from the visual reviewer on the CI screens."
+}

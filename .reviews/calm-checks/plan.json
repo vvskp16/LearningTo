@@ -18,7 +18,7 @@
     { "id": "C3", "check": "API: a concept pause takes length week or month (default week, so old clients keep working); start_check on a concept of a resting skill brings the skill back (tests/test_calm_checks.py)." },
     { "id": "C4", "check": "Web: Home's Today card shows at most 3 check rows, an 'N more can wait' line when N > 0, and one away row per away skill with Recall (not primary), Pause and Remove; 'Start N checks' counts at most 3; pause asks a week or a month (unit tests and e2e)." },
     { "id": "C5", "check": "Web: the skill page and tree panel offer Pause skill and Remove skill, show the paused or removed state with Bring it back, and Undo after a choice restores it; repeats, reload and Back add nothing (e2e with the stress set)." },
-    { "id": "C6", "check": "Migration 0008 adds nullable beds.paused_until and beds.removed_at, upgrade and downgrade run on SQLite and Postgres; production waits for the founder's yes after merge." }
+    { "id": "C6", "check": "Migration 0009 (renumbered from 0008 after main took 0008 for map_links) adds nullable beds.paused_until and beds.removed_at, upgrade and downgrade run on SQLite and Postgres; production waits for the founder's yes after merge." }
   ],
   "branches": [],
   "noParallelWorkReason": "One small contract (garden fields and one endpoint) feeds both UI surfaces, so one lead writes both; acceptance came from a separate acceptance writer before the build, and the breaker reviews the integrated result. PR 30 owns the coach files, so this change leaves services/coach.py untouched and caps the coach through garden.due."

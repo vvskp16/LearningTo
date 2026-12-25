@@ -76,6 +76,8 @@ export interface ApiPlot {
   concepts: ApiConcept[];
   areas: ApiArea[];
   edges: { from: string; to: string }[];
+  /** The links the learner built in their own map of this skill (guided building), shaped like `edges`. */
+  my_links?: { from: string; to: string }[];
   due_count: number;
   suggested: string | null;
   /** The learner paused the whole skill until this time: none of its concepts is due until then. */

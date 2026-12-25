@@ -59,7 +59,7 @@ export function Choices({
           <label
             key={c.id}
             className={[
-              "flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border-2 bg-surface px-4 py-2 text-lg transition-colors sm:min-h-14 sm:py-3",
+              "flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border-2 bg-surface px-4 py-2 text-lg max-xs:gap-1 max-xs:px-1.5 max-xs:text-base transition-colors sm:min-h-14 sm:py-3",
               "has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-deck",
               right
                 ? "border-grow bg-[color-mix(in_oklab,var(--color-grow)_8%,transparent)]"
@@ -67,7 +67,7 @@ export function Choices({
                   ? "cursor-not-allowed border-dashed border-attn/60 text-ink-3 line-through decoration-attn/70"
                   : isSelected
                     ? "border-deck bg-sunk"
-                    : "border-rule hover:border-rule-strong",
+                    : "border-rule-strong hover:border-deck",
               disabled && !right ? "cursor-default" : "",
             ].join(" ")}
           >
@@ -83,7 +83,7 @@ export function Choices({
             />
             <kbd
               aria-hidden
-              className={`grid size-7 shrink-0 place-items-center rounded border font-mono text-xs ${
+              className={`grid size-7 shrink-0 place-items-center max-xs:size-6 rounded border font-mono text-xs ${
                 isSelected || right ? "border-deck bg-deck text-on-deck" : "border-rule-strong text-ink-3"
               }`}
             >

@@ -90,6 +90,34 @@ export const STATES = {
       seeds: ["growing", "lapsed"],
       steps: [{ css: 'button[aria-pressed]:visible:has-text("Lines and spaces")', wait: 400 }],
     },
+    // The maps: both open with The staff opened, and one block's links built and checked.
+    {
+      name: "maps-open",
+      steps: [
+        { role: "button", name: "Compare maps", wait: 300 },
+        { css: 'figure:has-text("The skill’s map") button:has-text("The staff")', wait: 400 },
+      ],
+    },
+    {
+      name: "maps-concept-picked",
+      steps: [
+        { role: "button", name: "Compare maps", wait: 300 },
+        { css: 'figure:has-text("Your map") button:has-text("The staff")', wait: 300 },
+        { css: 'figure:has-text("Your map") button[aria-pressed]:has-text("Treble clef notes")', wait: 300 },
+      ],
+    },
+    { name: "maps-keyboard", steps: [{ role: "button", name: "Compare maps", wait: 300 }, { press: "Tab", times: 3 }] },
+    {
+      name: "links-checked",
+      mutates: true,
+      steps: [
+        { role: "button", name: "Compare maps", wait: 300 },
+        { css: '[role="group"][aria-label="Build your links for a bed"] button:has-text("The staff")', wait: 300 },
+        { css: '[role="group"][aria-label="Treble clef notes builds on"] button:has-text("Lines and spaces")' },
+        { css: '[role="group"][aria-label="Ledger lines builds on"] button:has-text("Lines and spaces")' },
+        { role: "button", name: "Check my links", wait: 900 },
+      ],
+    },
     {
       name: "due-concept-nudge",
       seeds: ["growing"],
