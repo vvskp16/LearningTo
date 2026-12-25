@@ -1,0 +1,1333 @@
+{
+  "field": "User experience design",
+  "question": "What must a competent UX design practitioner know and be able to do, as set out by the bodies that define the field?",
+  "areas": [
+    {
+      "id": "A1",
+      "name": "Human-centred design process and core concepts",
+      "source": {
+        "url": "https://www.iso.org/standard/77520.html",
+        "quote": "This document provides requirements and recommendations for human-centred design principles and activities throughout the life cycle of computer-based interactive systems."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A2",
+      "name": "User research and context of use",
+      "source": {
+        "url": "https://sfia-online.org/en/sfia-9/skills/user-research",
+        "quote": "Identifying users' behaviours, needs and motivations using observational research methods."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A3",
+      "name": "Analysing research and representing users (personas, journeys, scenarios)",
+      "source": {
+        "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+        "quote": "Write descriptions of users that can be used for design."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A4",
+      "name": "User needs, requirements and problem framing",
+      "source": {
+        "url": "https://sfia-online.org/en/sfia-9/skills/user-experience-analysis",
+        "quote": "Understanding the context of use for systems, products and services and specifying user experience requirements and design goals."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A5",
+      "name": "Information architecture and navigation",
+      "source": {
+        "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+        "quote": "A method for evaluating the navigation structure of an interactive system."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A6",
+      "name": "Interaction design and usability principles",
+      "source": {
+        "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+        "quote": "The design activity of structuring the user interface in views, pages / screens as well as determining the interaction sequences."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A7",
+      "name": "Forms, validation and error recovery",
+      "source": {
+        "url": "https://design-system.service.gov.uk/patterns/validation/",
+        "quote": "If there’s a validation error, tell the user what’s gone wrong and how to fix it."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A8",
+      "name": "Visual and information design",
+      "source": {
+        "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+        "quote": "List fundamental principles of visual design."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A9",
+      "name": "Content design, interface writing and user assistance",
+      "source": {
+        "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+        "quote": "List the fundamental basics on web content writing."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A10",
+      "name": "Ideation, prototyping and iteration",
+      "source": {
+        "url": "https://sfia-online.org/en/sfia-9/skills/user-experience-design",
+        "quote": "Producing design concepts and prototypes for user interactions and experiences of a product, system or service."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A11",
+      "name": "Usability evaluation",
+      "source": {
+        "url": "https://sfia-online.org/en/sfia-9/skills/user-experience-evaluation",
+        "quote": "Validating systems, products or services against user experience goals, metrics and targets."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A12",
+      "name": "Measurement, metrics and analytics",
+      "source": {
+        "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+        "quote": "Illustrate how the definition of usability can be used to construct measures of usability."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A13",
+      "name": "Accessibility and inclusion",
+      "source": {
+        "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+        "quote": "Identify W3C’s Web Content Accessibility Guidelines as an important standard in the field of web accessibility."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A14",
+      "name": "Human psychology and ergonomics",
+      "source": {
+        "url": "https://bcpe.org/wp-content/uploads/BCPE_Core-Competencies-2019.pdf",
+        "quote": "Identify cognitive, behavioral and social characteristics of individuals and groups that impact performance and wellbeing, including efficiency, effectiveness, health, safety, attitudes, value belief systems, and motivation"
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A15",
+      "name": "Ethics, consent, privacy and deceptive design",
+      "source": {
+        "url": "https://uxqb.org/public/documents/CPUX-M_EN_Curriculum.pdf",
+        "quote": "Know the concept: ethical design, and why it is important"
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A16",
+      "name": "Safety and use-related harm",
+      "source": {
+        "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+        "quote": "The extent to which negative consequences to health, safety, finances or the environment that result from use of the interactive system are minimised."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A17",
+      "name": "Communication, facilitation and critique",
+      "source": {
+        "url": "https://ddat-capability-framework.service.gov.uk/role/interaction-designer",
+        "quote": "clearly explain design decisions to others using appropriate tools and methods"
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A18",
+      "name": "Design systems, patterns and specification",
+      "source": {
+        "url": "https://ddat-capability-framework.service.gov.uk/role/interaction-designer",
+        "quote": "contribute to the development of design patterns and components"
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A19",
+      "name": "Strategy, business value, planning and UX leadership",
+      "source": {
+        "url": "https://uxqb.org/public/documents/CPUX-M_EN_Curriculum.pdf",
+        "quote": "Know the concepts: business goal, business objective, and business strategy"
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A20",
+      "name": "Delivery with product and engineering teams",
+      "source": {
+        "url": "https://sfia-online.org/en/sfia-9/skills/user-experience-design",
+        "quote": "communicating the design to those responsible for design, development and implementation of products, systems and services"
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A21",
+      "name": "Whole-service and cross-channel experience",
+      "source": {
+        "url": "https://www.gov.uk/service-manual/service-standard",
+        "quote": "Provide a joined up experience across all channels"
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A22",
+      "name": "Internationalisation and culture",
+      "source": {
+        "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+        "quote": "A process of adequately designing an interactive system considering the cultural aspects of the context of use."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A23",
+      "name": "Platforms, responsive layout, motion and other senses",
+      "source": {
+        "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+        "quote": "A development approach that results in dynamic changes to the appearance of a website or an app, depending on the screen size and the orientation of the device used to view it."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A24",
+      "name": "Voice, conversational and spatial interfaces",
+      "source": {
+        "url": "https://www.w3.org/TR/naur/",
+        "quote": "Provide a mode of operation in which the spoken output of the system is accompanied by a synchronized text transcript."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A25",
+      "name": "Designing AI-based features and using AI in UX work",
+      "source": {
+        "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2019/01/Guidelines-for-Human-AI-Interaction-camera-ready.pdf",
+        "quote": "Help the user understand what the AI system is capable of doing."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A26",
+      "name": "Dashboards",
+      "source": {
+        "url": "https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-testing-dashboards-for-design-and-accessibility/",
+        "quote": "Users should be able to get the dashboard data in as few steps as possible."
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A27",
+      "name": "Sustainable design",
+      "source": {
+        "url": "https://uxqb.org/public/documents/CPUX-M_EN_Curriculum.pdf",
+        "quote": "Know the concept: sustainable design, and why it is important"
+      },
+      "status": "covered"
+    },
+    {
+      "id": "A28",
+      "name": "Professional conduct, reflection and development",
+      "source": {
+        "url": "https://uxpa.org/uxpa-code-of-professional-conduct/",
+        "quote": "UX practitioners shall undertake ongoing efforts to develop and maintain their competence."
+      },
+      "status": "covered"
+    }
+  ],
+  "standards": [
+    {
+      "id": "S1",
+      "area": "A1",
+      "standard": "Understand human-centred design as an approach that aims to make interactive systems more usable by focusing on their use and applying human factors, ergonomics and usability knowledge and methods.",
+      "kind": "official guideline",
+      "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+      "quote": "An approach to design that aims to make interactive systems more usable by focusing on the use of the interactive system and applying human factors, ergonomics and usability knowledge and methods.",
+      "limits": "A certification body's definition, not the ISO text itself."
+    },
+    {
+      "id": "S2",
+      "area": "A1",
+      "standard": "Judge human-centred quality by usability, user experience, accessibility and avoidance of harm from use together.",
+      "kind": "official guideline",
+      "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+      "quote": "The extent to which requirements for usability, user experience, accessibility and avoidance of harm from use are met.",
+      "limits": "Defines human-centred quality; gives no thresholds."
+    },
+    {
+      "id": "S3",
+      "area": "A1",
+      "standard": "Apply human-centred design across the life cycle of an interactive system.",
+      "kind": "formal standard",
+      "url": "https://www.iso.org/standard/77520.html",
+      "quote": "This document provides requirements and recommendations for human-centred design principles and activities throughout the life cycle of computer-based interactive systems.",
+      "limits": "Public abstract of ISO 9241-210 only. The requirements themselves are paywalled and were not read."
+    },
+    {
+      "id": "S4",
+      "area": "A1",
+      "standard": "Be able to state the key principles of user-centred design.",
+      "kind": "official guideline",
+      "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+      "quote": "Paraphrase the key principles of user centred design.",
+      "limits": "Foundation-level syllabus, v1.4, May 2022."
+    },
+    {
+      "id": "S5",
+      "area": "A2",
+      "standard": "Choose a research method that fits the question and the context.",
+      "kind": "official guideline",
+      "url": "https://sfia-online.org/en/sfia-9/skills/user-research",
+      "quote": "Identifies appropriate user research methods for specific questions and contexts.",
+      "limits": "SFIA describes this at one responsibility level; junior levels assist."
+    },
+    {
+      "id": "S6",
+      "area": "A2",
+      "standard": "Include a range of users in research so the diversity of behaviours, needs and motivations is captured.",
+      "kind": "official guideline",
+      "url": "https://sfia-online.org/en/sfia-9/skills/user-research",
+      "quote": "including a range of users in research activities to capture the diversity of users' behaviours, needs and motivations.",
+      "limits": "Does not say how many or how to sample."
+    },
+    {
+      "id": "S7",
+      "area": "A2",
+      "standard": "Recognise good and poor interview questions.",
+      "kind": "official guideline",
+      "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+      "quote": "Recognise good and poor questions to ask in user interviews.",
+      "limits": "Foundation level: recognition, not running interviews well."
+    },
+    {
+      "id": "S8",
+      "area": "A2",
+      "standard": "Know what to pay attention to when preparing and carrying out contextual interviews.",
+      "kind": "official guideline",
+      "url": "https://uxqb.org/public/documents/CPUX-UR_EN_Curriculum.pdf",
+      "quote": "Know what to pay attention to when preparing and conducting contextual interviews.",
+      "limits": "Learning objective from an advanced-level curriculum. The detail behind it was not extracted."
+    },
+    {
+      "id": "S9",
+      "area": "A2",
+      "standard": "Look at everything the user is trying to achieve, not only the part that touches your organisation.",
+      "kind": "official guideline",
+      "url": "https://www.gov.uk/service-manual/service-standard/point-1-understand-user-needs",
+      "quote": "Look at the full context to understand what the user is trying to achieve, not just the part where they have to interact with government.",
+      "limits": "Written for UK government services."
+    },
+    {
+      "id": "S10",
+      "area": "A3",
+      "standard": "Analyse and synthesise research data into insights people can act on.",
+      "kind": "official guideline",
+      "url": "https://sfia-online.org/en/sfia-9/skills/user-research",
+      "quote": "analysing and synthesising research data to generate actionable insights",
+      "limits": "Gives no method."
+    },
+    {
+      "id": "S11",
+      "area": "A3",
+      "standard": "Build personas from empirical data such as observations or interviews, and treat them as representations, not real people.",
+      "kind": "official guideline",
+      "url": "https://uxqb.org/public/documents/CPUX-F_EN_Curriculum-and-Glossary_v3.16.pdf",
+      "quote": "Personas are not real people; they are realistic representations of users, constructed from empirically determined data, for example from observations or interviews.",
+      "limits": "Version 3.16, superseded by v4.01 on 31 March 2023."
+    },
+    {
+      "id": "S12",
+      "area": "A3",
+      "standard": "Know the case against personas: critics argue they cannot be adequately verified or falsified.",
+      "kind": "research",
+      "url": "https://cnchapman.files.wordpress.com/2007/03/chapman-milham-personas-hfes2006-0139-0330.pdf",
+      "quote": "Personas cannot be adequately verified or falsified and therefore have no demonstrable validity",
+      "limits": "A 2006 argument paper by two Microsoft researchers, not an experiment. It excludes personas used only as inspiration and says the method's efficacy is open to debate."
+    },
+    {
+      "id": "S13",
+      "area": "A3",
+      "standard": "Map the touchpoints that influence a customer's experience.",
+      "kind": "official guideline",
+      "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+      "quote": "A graphical or tabular description of all encounters customers have with a product, service brand, or company, covering all touchpoints that influence the customer experience, making the over-all customer experience tangible for others",
+      "limits": "Part of a glossary definition of a customer journey map."
+    },
+    {
+      "id": "S14",
+      "area": "A3",
+      "standard": "Keep observation separate from interpretation.",
+      "kind": "official guideline",
+      "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+      "quote": "State the difference between observation and interpretation.",
+      "limits": "Foundation level."
+    },
+    {
+      "id": "S15",
+      "area": "A4",
+      "standard": "Express a user need without tying it to a solution.",
+      "kind": "official guideline",
+      "url": "https://uxqb.org/public/documents/CPUX-F_EN_Curriculum-and-Glossary_v3.16.pdf",
+      "quote": "A user need is independent of any proposed solution for that need.",
+      "limits": "Version 3.16, superseded by v4.01."
+    },
+    {
+      "id": "S16",
+      "area": "A4",
+      "standard": "Tell what users want apart from what they need.",
+      "kind": "official guideline",
+      "url": "https://uxqb.org/public/documents/CPUX-UR_EN_Curriculum.pdf",
+      "quote": "Understand the difference between user wants and user needs",
+      "limits": "Advanced-level learning objective."
+    },
+    {
+      "id": "S17",
+      "area": "A4",
+      "standard": "Base requirements on user needs found in the context of use.",
+      "kind": "official guideline",
+      "url": "https://uxqb.org/public/documents/CPUX-UR_EN_Curriculum.pdf",
+      "quote": "Understand that requirements must be based on user needs in the context of use.",
+      "limits": "Advanced-level learning objective."
+    },
+    {
+      "id": "S18",
+      "area": "A4",
+      "standard": "Set measurable criteria for the usability and accessibility a product must reach.",
+      "kind": "official guideline",
+      "url": "https://sfia-online.org/en/sfia-9/skills/user-experience-analysis",
+      "quote": "Specifies measurable criteria for the required usability and accessibility of systems, products, services and devices.",
+      "limits": "SFIA places this at level 4, above entry level."
+    },
+    {
+      "id": "S19",
+      "area": "A4",
+      "standard": "Work with stakeholders to prioritise requirements and resolve conflicts.",
+      "kind": "official guideline",
+      "url": "https://sfia-online.org/en/sfia-9/skills/user-experience-analysis",
+      "quote": "Works with stakeholders to prioritise requirements and resolve conflicts.",
+      "limits": "SFIA level 3. Names no prioritisation method."
+    },
+    {
+      "id": "S20",
+      "area": "A5",
+      "standard": "Name and structure the information that users must be able to reach.",
+      "kind": "official guideline",
+      "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+      "quote": "The naming and structuring of the information that must be available to the user.",
+      "limits": "Definition of information architecture only."
+    },
+    {
+      "id": "S21",
+      "area": "A5",
+      "standard": "Describe how to run open and closed card sorts.",
+      "kind": "official guideline",
+      "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+      "quote": "Describe the steps in carrying out an open and a closed card sort.",
+      "limits": "Foundation level."
+    },
+    {
+      "id": "S22",
+      "area": "A5",
+      "standard": "Know tree testing as a way to evaluate a navigation structure.",
+      "kind": "official guideline",
+      "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+      "quote": "A method for evaluating the navigation structure of an interactive system.",
+      "limits": "Definition; gives no procedure or pass mark."
+    },
+    {
+      "id": "S23",
+      "area": "A6",
+      "standard": "Keep users informed about what is happening, with timely feedback.",
+      "kind": "practitioner opinion",
+      "url": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+      "quote": "The design should always keep users informed about what is going on, through appropriate feedback within a reasonable amount of time.",
+      "limits": "The page itself calls the heuristics broad rules of thumb and not specific usability guidelines."
+    },
+    {
+      "id": "S24",
+      "area": "A6",
+      "standard": "Keep words, situations and actions consistent in meaning.",
+      "kind": "practitioner opinion",
+      "url": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+      "quote": "Users should not have to wonder whether different words, situations, or actions mean the same thing.",
+      "limits": "Rule of thumb."
+    },
+    {
+      "id": "S25",
+      "area": "A6",
+      "standard": "Choose the right interactive control for the job.",
+      "kind": "official guideline",
+      "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+      "quote": "Choose the correct interactive control in a user interface design.",
+      "limits": "Foundation level."
+    },
+    {
+      "id": "S26",
+      "area": "A6",
+      "standard": "Design so the system helps users avoid errors, tolerates them and helps users recover.",
+      "kind": "official guideline",
+      "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+      "quote": "The interactive system assists the user in avoiding errors and in case of identifiable errors treats them tolerantly and assists the user when recovering from errors.",
+      "limits": "UXQB's wording of one interaction principle; the ISO 9241-110 text was not read."
+    },
+    {
+      "id": "S27",
+      "area": "A6",
+      "standard": "Choose tools, methods and design patterns suited to the interaction being designed.",
+      "kind": "official guideline",
+      "url": "https://sfia-online.org/en/sfia-9/skills/user-experience-design",
+      "quote": "Selects appropriate tools, methods and design patterns to design user interactions with and experiences of a product, system or service.",
+      "limits": "Does not say which are appropriate. From SFIA level 4, above entry level."
+    },
+    {
+      "id": "S28",
+      "area": "A7",
+      "standard": "Write error messages in plain language that name the problem and suggest a solution.",
+      "kind": "practitioner opinion",
+      "url": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+      "quote": "Error messages should be expressed in plain language (no error codes), precisely indicate the problem, and constructively suggest a solution.",
+      "limits": "Rule of thumb."
+    },
+    {
+      "id": "S29",
+      "area": "A7",
+      "standard": "By default, do not validate a field when the user leaves it; wait until they try to go to the next part of the service, usually by pressing Continue or Submit.",
+      "kind": "official guideline",
+      "url": "https://design-system.service.gov.uk/patterns/validation/",
+      "quote": "Do not validate when the user moves away from a field.",
+      "limits": "GOV.UK pattern. The page allows earlier validation where user research shows it helps more than it harms."
+    },
+    {
+      "id": "S30",
+      "area": "A7",
+      "standard": "Accept answers entered in different ways, so fewer users hit an error.",
+      "kind": "official guideline",
+      "url": "https://www.gov.uk/service-manual/design/designing-good-questions",
+      "quote": "Set up your validation so it’s as tolerant as possible of users entering information in different ways.",
+      "limits": "Written for UK government forms."
+    },
+    {
+      "id": "S31",
+      "area": "A8",
+      "standard": "Present text, labels, icons and symbols so people can understand and interpret them.",
+      "kind": "official guideline",
+      "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+      "quote": "Designing the presentation of meaningful information (text, labels, icons, symbols, etc.) to support the comprehensibility and interpretability of the contents presented in the task objects.",
+      "limits": "Definition of information design."
+    },
+    {
+      "id": "S32",
+      "area": "A8",
+      "standard": "Know that white space can be used to separate unrelated interface elements.",
+      "kind": "official guideline",
+      "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+      "quote": "Designers can use white space to separate unrelated user interface elements and add aesthetic and effective value to the design.",
+      "limits": "Says what designers can do, not how much space to use."
+    },
+    {
+      "id": "S33",
+      "area": "A8",
+      "standard": "Group related items so their relationship is clear.",
+      "kind": "official guideline",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/layout",
+      "quote": "Group related items to clearly express related information or functions.",
+      "limits": "Apple platforms."
+    },
+    {
+      "id": "S34",
+      "area": "A8",
+      "standard": "Bring visual design and branding into the experience where appropriate.",
+      "kind": "official guideline",
+      "url": "https://sfia-online.org/en/sfia-9/skills/user-experience-design",
+      "quote": "Considers and integrates appropriate visual design and branding elements in user experience designs.",
+      "limits": "Sets no measure of visual quality. From SFIA level 4, above entry level."
+    },
+    {
+      "id": "S35",
+      "area": "A9",
+      "standard": "Use the language users use and be as clear as possible, to keep mental effort low.",
+      "kind": "official guideline",
+      "url": "https://www.gov.uk/service-manual/design/writing-for-user-interfaces",
+      "quote": "Aim to minimise cognitive load by being as clear as possible and using the same language as your users",
+      "limits": "UK government guidance; its tone advice is specific to government."
+    },
+    {
+      "id": "S36",
+      "area": "A9",
+      "standard": "Put the important words first and cut words that are not needed.",
+      "kind": "official guideline",
+      "url": "https://www.gov.uk/service-manual/design/writing-for-user-interfaces",
+      "quote": "So put the important words first and drop any unnecessary words.",
+      "limits": "UK government guidance on interface text."
+    },
+    {
+      "id": "S37",
+      "area": "A9",
+      "standard": "If you find yourself explaining how the interface works, fix the interface so it does not need explaining.",
+      "kind": "official guideline",
+      "url": "https://www.gov.uk/service-manual/design/writing-for-user-interfaces",
+      "quote": "Fix the interface so it does not need explaining.",
+      "limits": "UK government guidance, mainly for transactional services."
+    },
+    {
+      "id": "S38",
+      "area": "A9",
+      "standard": "Put the most important information at the start of a text.",
+      "kind": "official guideline",
+      "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+      "quote": "A guideline for the structuring of information within a text which states that the most important (often summarising) information should be placed at the beginning of the text, followed by supporting details and background information",
+      "limits": "Describes the inverted pyramid."
+    },
+    {
+      "id": "S39",
+      "area": "A10",
+      "standard": "Pick a type of prototype that suits the phase of design.",
+      "kind": "official guideline",
+      "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+      "quote": "Recognise the appropriate type of prototype for the phase of design.",
+      "limits": "Foundation level."
+    },
+    {
+      "id": "S40",
+      "area": "A10",
+      "standard": "Explore several different solutions before committing to one.",
+      "kind": "official guideline",
+      "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+      "quote": "Recognise the importance of identifying multiple different design solutions before deciding on a specific design solution",
+      "limits": "Foundation level; sets no number of options."
+    },
+    {
+      "id": "S41",
+      "area": "A10",
+      "standard": "Improve a design through successive rounds of research.",
+      "kind": "official guideline",
+      "url": "https://ddat-capability-framework.service.gov.uk/role/interaction-designer",
+      "quote": "iterate and improve a design based on successive rounds of research",
+      "limits": "UK government role framework; expectations rise with seniority."
+    },
+    {
+      "id": "S42",
+      "area": "A10",
+      "standard": "Weigh alternative designs against performance, security, usability and accessibility.",
+      "kind": "official guideline",
+      "url": "https://sfia-online.org/en/sfia-9/skills/user-experience-design",
+      "quote": "Evaluates alternative design options and recommends designs taking into account performance, security, usability and accessibility requirements.",
+      "limits": "Expected above entry level."
+    },
+    {
+      "id": "S43",
+      "area": "A11",
+      "standard": "Tell good usability test tasks from poor ones.",
+      "kind": "official guideline",
+      "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+      "quote": "Choose between good and poor tasks for a usability test.",
+      "limits": "Foundation level."
+    },
+    {
+      "id": "S44",
+      "area": "A11",
+      "standard": "Use test data to separate high-severity from low-severity problems.",
+      "kind": "official guideline",
+      "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+      "quote": "Interpret the data from usability tests to distinguish high and low severity usability problems.",
+      "limits": "Foundation level."
+    },
+    {
+      "id": "S45",
+      "area": "A11",
+      "standard": "Know Nielsen's heuristics and that other sets of usability principles exist.",
+      "kind": "official guideline",
+      "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+      "quote": "Recall Nielsen’s Usability Heuristics and have an awareness of other usability principles.",
+      "limits": "Asks for recall, not skill in expert review."
+    },
+    {
+      "id": "S46",
+      "area": "A11",
+      "standard": "Do not rely on heuristic evaluation alone: one research firm reports it typically finds 30% to 50% of the problems a concurrent usability test finds.",
+      "kind": "research",
+      "url": "https://measuringu.com/effective-he/",
+      "quote": "Heuristic evaluations will typically find between 30% and 50% of problems found in a concurrent usability test—a finding also echoed by Law and Hvannberg",
+      "limits": "A research firm's own summary, not a peer-reviewed paper. In the same study evaluators found all ten of the most common issues."
+    },
+    {
+      "id": "S47",
+      "area": "A11",
+      "standard": "Do not assume five test users are enough: in one study, sets of five found anywhere from 55% to nearly 100% of the problems.",
+      "kind": "research",
+      "url": "https://link.springer.com/content/pdf/10.3758/BF03195514.pdf",
+      "quote": "Table 2 shows that groups of 5 found as few as 55% of the problems, whereas no group of 20 found fewer than 95",
+      "limits": "One 2003 study. Problem discovery depends on the product, tasks and users."
+    },
+    {
+      "id": "S48",
+      "area": "A11",
+      "standard": "Do not use focus groups to evaluate usability; they show attitude and opinion.",
+      "kind": "official guideline",
+      "url": "https://uxqb.org/public/documents/CPUX-F_EN_Curriculum-and-Glossary_v3.16.pdf",
+      "quote": "Do not use focus groups for usability evaluation. Focus groups are about attitude and opinion.",
+      "limits": "Version 3.16, superseded by v4.01."
+    },
+    {
+      "id": "S49",
+      "area": "A11",
+      "standard": "Check designs against the standards, guidelines, style guides and laws that apply.",
+      "kind": "official guideline",
+      "url": "https://sfia-online.org/en/sfia-9/skills/user-experience-evaluation",
+      "quote": "Checks systems, products, services or devices for adherence to applicable standards, guidelines, style guides and legislation.",
+      "limits": "SFIA level 3. Does not list them."
+    },
+    {
+      "id": "S50",
+      "area": "A12",
+      "standard": "Pick metrics that show whether the service solves its problem, and track them.",
+      "kind": "official guideline",
+      "url": "https://www.gov.uk/service-manual/service-standard/point-10-define-success-publish-performance-data",
+      "quote": "identify metrics which will indicate how well the service is solving the problem it’s meant to solve, and track performance against them",
+      "limits": "Addressed to whole service teams, not only designers."
+    },
+    {
+      "id": "S51",
+      "area": "A12",
+      "standard": "Explain how quantitative and qualitative usability research differ.",
+      "kind": "official guideline",
+      "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+      "quote": "Explain the key differences between quantitative and qualitive usability research.",
+      "limits": "Foundation level. 'Qualitive' is the source's spelling."
+    },
+    {
+      "id": "S52",
+      "area": "A12",
+      "standard": "Know A/B testing, Net Promoter Score, user surveys and the System Usability Scale.",
+      "kind": "official guideline",
+      "url": "https://uxqb.org/public/documents/CPUX-M_EN_Curriculum.pdf",
+      "quote": "Know A/B testing, Net Promoter Score, NPS, user surveys, and the System Usability Scale, SUS",
+      "limits": "Management curriculum: knowing them, not running the statistics."
+    },
+    {
+      "id": "S53",
+      "area": "A12",
+      "standard": "Work with researchers and analysts to interpret evidence such as web analytics.",
+      "kind": "official guideline",
+      "url": "https://ddat-capability-framework.service.gov.uk/role/interaction-designer",
+      "quote": "work with researchers and analysts to draw together, analyse and clearly explain commonly available evidence relevant to users or a service, for example, web analytics data",
+      "limits": "UK government role framework."
+    },
+    {
+      "id": "S54",
+      "area": "A13",
+      "standard": "Never use colour as the only visual way to convey information, an action or a difference.",
+      "kind": "formal standard",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "quote": "Color is not used as the only visual means of conveying information, indicating an action, prompting a response, or distinguishing a visual element",
+      "limits": "WCAG 2.2 level A, for web content."
+    },
+    {
+      "id": "S55",
+      "area": "A13",
+      "standard": "Give text and images of text a contrast ratio of at least 4.5:1, apart from the listed exceptions (large text needs at least 3:1).",
+      "kind": "formal standard",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "quote": "The visual presentation of text and images of text has a contrast ratio of at least 4.5:1, except for the following",
+      "limits": "WCAG 2.2 minimum contrast rule for text and images of text. Large text is among the exceptions. Level AA."
+    },
+    {
+      "id": "S56",
+      "area": "A13",
+      "standard": "Provide text alternatives for non-text content so it can be changed into other forms.",
+      "kind": "formal standard",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "quote": "Provide text alternatives for any non-text content so that it can be changed into other forms people need, such as large print, braille, speech, symbols or simpler language",
+      "limits": "Guideline-level text; the success criterion under it lists exceptions."
+    },
+    {
+      "id": "S57",
+      "area": "A13",
+      "standard": "Know that meeting WCAG does not cover every need of disabled users.",
+      "kind": "formal standard",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "quote": "but will not address every user need for people with these disabilities",
+      "limits": "A statement about WCAG's own scope."
+    },
+    {
+      "id": "S58",
+      "area": "A13",
+      "standard": "Design for cognitive and learning disabilities, for example by not relying on memory.",
+      "kind": "official guideline",
+      "url": "https://www.w3.org/TR/coga-usable/",
+      "quote": "Ensure processes do not rely on memory.",
+      "limits": "Supplementary W3C guidance beyond the requirements of WCAG."
+    },
+    {
+      "id": "S59",
+      "area": "A13",
+      "standard": "Deliver inclusive, accessible content or services that meet the needs of all users.",
+      "kind": "official guideline",
+      "url": "https://ddat-capability-framework.service.gov.uk/role/interaction-designer",
+      "quote": "design and deliver inclusive, accessible and environmentally sustainable content or services that meet the needs of all users, working with others",
+      "limits": "UK government role framework."
+    },
+    {
+      "id": "S60",
+      "area": "A14",
+      "standard": "Compare implementation, mental and conceptual models.",
+      "kind": "official guideline",
+      "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+      "quote": "Compare and contrast an implementation model, a mental model and a conceptual model.",
+      "limits": "Foundation level."
+    },
+    {
+      "id": "S61",
+      "area": "A14",
+      "standard": "Evaluate the cognitive aspects of an interface to reduce human error, optimise mental workload and improve performance and wellbeing.",
+      "kind": "official guideline",
+      "url": "https://bcpe.org/wp-content/uploads/BCPE_Core-Competencies-2019.pdf",
+      "quote": "Identify and apply methods of evaluation of cognitive aspects of human-technology interfaces to reduce human error, optimize mental workload, and enhance performance and wellbeing, including efficiency, effectiveness, health and safety",
+      "limits": "Covers certified ergonomists, a wider profession than UX design."
+    },
+    {
+      "id": "S62",
+      "area": "A14",
+      "standard": "Know the Gestalt laws: people perceive individual shapes as a single unit when they share characteristics such as proximity and similarity.",
+      "kind": "official guideline",
+      "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+      "quote": "Rules that describe how people perceive individual shapes – lines, surfaces, edges, colours – as a single unit, due to shared characteristics such as proximity and similarity",
+      "limits": "Opening of the glossary entry on Gestalt laws."
+    },
+    {
+      "id": "S63",
+      "area": "A14",
+      "standard": "Describe how the choice of control affects how long users take.",
+      "kind": "official guideline",
+      "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+      "quote": "Describe how the choice of user interface control has an impact on the time it takes users to achieve their goals",
+      "limits": "Foundation level."
+    },
+    {
+      "id": "S64",
+      "area": "A15",
+      "standard": "Get informed consent from study participants for use of all data collected.",
+      "kind": "official guideline",
+      "url": "https://uxpa.org/uxpa-code-of-professional-conduct/",
+      "quote": "UX practitioners shall ensure that participants in any study provide informed consent for use of all data collected.",
+      "limits": "A professional association's code, not law."
+    },
+    {
+      "id": "S65",
+      "area": "A15",
+      "standard": "Recognise deceptive patterns: they push users' behaviour and can weaken their control over personal data.",
+      "kind": "official guideline",
+      "url": "https://www.edpb.europa.eu/system/files/2023-02/edpb_03-2022_guidelines_on_deceptive_design_patterns_in_social_media_platform_interfaces_v2_en_0.pdf",
+      "quote": "Deceptive design patterns aim to influence users’ behaviour and can hinder their ability to effectively protect their personal data and make conscious choices",
+      "limits": "EU data protection guidance for social media platforms. Only the first 15 of 74 pages were read."
+    },
+    {
+      "id": "S66",
+      "area": "A15",
+      "standard": "Put user needs before personal or organisational objectives.",
+      "kind": "official guideline",
+      "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+      "quote": "A behavioural principle that prioritises user needs over personal or organisational objectives.",
+      "limits": "UXQB's definition of ethical design; other sources see the role differently (see conflicts)."
+    },
+    {
+      "id": "S67",
+      "area": "A15",
+      "standard": "Expect defaults that process only the personal data each purpose needs.",
+      "kind": "law",
+      "url": "https://gdpr-info.eu/art-25-gdpr/",
+      "quote": "e controller shall implement appropriate technical and organisational measures for ensuring that, by default, only personal data which are necessary for each specific purpose of the processing are processed",
+      "limits": "EU law. The duty falls on the data controller, not the designer. Read on an unofficial copy of the GDPR text."
+    },
+    {
+      "id": "S68",
+      "area": "A15",
+      "standard": "Do not expose participants to unreasonable physical, mental or emotional stress.",
+      "kind": "official guideline",
+      "url": "https://uxpa.org/uxpa-code-of-professional-conduct/",
+      "quote": "UX practitioners shall not expose participants to any unreasonable physical, mental or emotional stress.",
+      "limits": "Professional code; 'unreasonable' is not defined in the quote."
+    },
+    {
+      "id": "S69",
+      "area": "A16",
+      "standard": "Address use-related hazards by changing the design first; this is usually more effective than revising labels or training.",
+      "kind": "official guideline",
+      "url": "https://www.fda.gov/media/80481/download",
+      "quote": "Addressing use-related hazards by modifying the device design is usually more effective than revising the labeling or training",
+      "limits": "US medical device guidance; the page says 'usually'. Only the first 15 of 45 pages were read."
+    },
+    {
+      "id": "S70",
+      "area": "A16",
+      "standard": "Know design principles for safety and warning systems.",
+      "kind": "official guideline",
+      "url": "https://bcpe.org/wp-content/uploads/BCPE_Core-Competencies-2019.pdf",
+      "quote": "Requirements, regulations, principles, guidelines, and standards for hardware design Input/output modalities, interfaces, and feedback mechanisms for hardware design principles and specifications Design principles of safety and warning systems, including perceptual environments Systems design processes, including modeling, prototyping and iterative methods",
+      "limits": "Covers certified ergonomists; may be more than most UX designers need."
+    },
+    {
+      "id": "S71",
+      "area": "A17",
+      "standard": "Plan and run design sessions with the team, users or stakeholders.",
+      "kind": "official guideline",
+      "url": "https://ddat-capability-framework.service.gov.uk/role/interaction-designer",
+      "quote": "effectively plan and run a design session with your team, users or stakeholders",
+      "limits": "UK government role framework."
+    },
+    {
+      "id": "S72",
+      "area": "A17",
+      "standard": "Give and receive constructive design feedback.",
+      "kind": "official guideline",
+      "url": "https://ddat-capability-framework.service.gov.uk/role/interaction-designer",
+      "quote": "give and receive constructive design feedback",
+      "limits": "UK government role framework."
+    },
+    {
+      "id": "S73",
+      "area": "A17",
+      "standard": "Communicate with, work with and mediate among others: UX managers named this ability most often.",
+      "kind": "research",
+      "url": "https://dl.acm.org/doi/fullHtml/10.1145/3670653.3670656",
+      "quote": "can communicate with, work with, and mediate among others.",
+      "limits": "Interviews with 25 UX managers in Germany, 21 of them men. Its predictive power was not tested."
+    },
+    {
+      "id": "S74",
+      "area": "A18",
+      "standard": "Reuse common components and patterns, and share new ones.",
+      "kind": "official guideline",
+      "url": "https://www.gov.uk/service-manual/service-standard/point-13-use-common-standards-components-patterns",
+      "quote": "use common components and patterns, and share details of any new components or patterns they create or adapt (for example, by contributing to the GOV",
+      "limits": "UK government services."
+    },
+    {
+      "id": "S75",
+      "area": "A18",
+      "standard": "Use shared interface guidelines to keep appearance and behaviour consistent across an organisation's products.",
+      "kind": "official guideline",
+      "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+      "quote": "A collection of user interface guidelines used to ensure consistency in the appearance and behaviour of user interfaces across interactive systems produced by the same organisation.",
+      "limits": "Definition of a style guide."
+    },
+    {
+      "id": "S76",
+      "area": "A18",
+      "standard": "Specify design decisions and interface attributes precisely.",
+      "kind": "official guideline",
+      "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+      "quote": "A precise description of relevant design decisions and of all attributes of the user interface of an interactive system.",
+      "limits": "Definition of a specification; does not say when a full one is worth writing."
+    },
+    {
+      "id": "S77",
+      "area": "A19",
+      "standard": "Align design work with team goals and the organisation's strategy.",
+      "kind": "official guideline",
+      "url": "https://ddat-capability-framework.service.gov.uk/role/interaction-designer",
+      "quote": "align your design work to both the goals and vision of your team and the strategic objectives of your organisation",
+      "limits": "UK government role framework."
+    },
+    {
+      "id": "S78",
+      "area": "A19",
+      "standard": "Translate UX work into business value, including return on investment.",
+      "kind": "official guideline",
+      "url": "https://uxqb.org/public/documents/CPUX-M_EN_Curriculum.pdf",
+      "quote": "Understand how to translate UX and HCD involvement into business value by computing Return On Investment (ROI)",
+      "limits": "Management curriculum, not an entry-level expectation."
+    },
+    {
+      "id": "S79",
+      "area": "A19",
+      "standard": "Prioritise human-centred design activities.",
+      "kind": "official guideline",
+      "url": "https://uxqb.org/public/documents/CPUX-M_EN_Curriculum.pdf",
+      "quote": "Understand how to prioritise HCD activities",
+      "limits": "Management curriculum."
+    },
+    {
+      "id": "S80",
+      "area": "A19",
+      "standard": "Have business-related competencies as well as design ones.",
+      "kind": "research",
+      "url": "https://dl.acm.org/doi/fullHtml/10.1145/3670653.3670656",
+      "quote": "To mediate between the needs of the organisation and the needs of the users, UX professionals must have, among other abilities, business-related competencies, as organisation management usually pushes economic needs in communications",
+      "limits": "From a study of 25 UX managers in Germany."
+    },
+    {
+      "id": "S81",
+      "area": "A19",
+      "standard": "Win organisational commitment to strategies that deliver the required user experience, usability, accessibility and security.",
+      "kind": "official guideline",
+      "url": "https://sfia-online.org/en/sfia-9/skills/user-experience-design",
+      "quote": "Obtains organisational commitment to strategies to deliver required user experience, usability, accessibility and security.",
+      "limits": "Senior SFIA level."
+    },
+    {
+      "id": "S82",
+      "area": "A20",
+      "standard": "Communicate the design to the people responsible for designing, developing and implementing it.",
+      "kind": "official guideline",
+      "url": "https://sfia-online.org/en/sfia-9/skills/user-experience-design",
+      "quote": "communicating the design to those responsible for design, development and implementation of products, systems and services",
+      "limits": "Names no handoff format."
+    },
+    {
+      "id": "S83",
+      "area": "A20",
+      "standard": "Know the basic technical principles behind interaction design.",
+      "kind": "research",
+      "url": "https://dl.acm.org/doi/fullHtml/10.1145/3670653.3670656",
+      "quote": "User experience professionals must have a basic knowledge of the technical principles of interaction design.",
+      "limits": "From a study of 25 UX managers in Germany. The passage does not mention coding."
+    },
+    {
+      "id": "S84",
+      "area": "A20",
+      "standard": "Expect to collaborate with front-end and back-end developers across the full scope of web development projects.",
+      "kind": "research",
+      "url": "https://www.onetonline.org/link/summary/15-1255.00",
+      "quote": "Collaborate with web development professionals, such as front-end or back-end developers, to complete the full scope of Web development projects.",
+      "limits": "US job description data for web and digital interface designers: what people do, not a competence rule."
+    },
+    {
+      "id": "S85",
+      "area": "A21",
+      "standard": "Test and be able to change both online and offline parts of the experience.",
+      "kind": "official guideline",
+      "url": "https://www.gov.uk/service-manual/service-standard/point-3-join-up-across-channels",
+      "quote": "they are testing and can make changes to users’ experience of both online and offline channels (for example, call centre scripts and letters",
+      "limits": "Expected of UK government service teams, not one designer."
+    },
+    {
+      "id": "S86",
+      "area": "A21",
+      "standard": "Solve the user's whole problem, not one part of it.",
+      "kind": "official guideline",
+      "url": "https://www.gov.uk/service-manual/service-standard",
+      "quote": "Solve a whole problem for users",
+      "limits": "Heading of a UK government service standard point."
+    },
+    {
+      "id": "S87",
+      "area": "A22",
+      "standard": "Do not assume names and addresses follow your own format.",
+      "kind": "official guideline",
+      "url": "https://www.w3.org/International/quicktips/",
+      "quote": "You should also try to avoid making assumptions that things such as the user's name and address will follow the same formatting rules as your own",
+      "limits": "W3C quick tips, last updated 2015. The page says they are not complete guidelines."
+    },
+    {
+      "id": "S88",
+      "area": "A22",
+      "standard": "Check images and examples with people from the target country.",
+      "kind": "official guideline",
+      "url": "https://www.w3.org/International/quicktips/",
+      "quote": "You should get feedback on the suitability and relevance of your images, video-clips, and examples from in-country users.",
+      "limits": "W3C quick tips, last updated 2015."
+    },
+    {
+      "id": "S89",
+      "area": "A22",
+      "standard": "Remember that icons may not carry the same meaning across cultures.",
+      "kind": "official guideline",
+      "url": "https://www.bcs.org/media/1834/ux-foundation-syllabus.pdf",
+      "quote": "They should also remember that icons do not always translate well across cultures",
+      "limits": "Foundation level."
+    },
+    {
+      "id": "S90",
+      "area": "A23",
+      "standard": "Design layouts that adapt to size and orientation while staying consistent.",
+      "kind": "official guideline",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/layout",
+      "quote": "Design a layout that adapts gracefully and consistently.",
+      "limits": "Apple platforms."
+    },
+    {
+      "id": "S91",
+      "area": "A23",
+      "standard": "Know responsive design: a site or app changes with screen size and orientation.",
+      "kind": "official guideline",
+      "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+      "quote": "A development approach that results in dynamic changes to the appearance of a website or an app, depending on the screen size and the orientation of the device used to view it.",
+      "limits": "Definition."
+    },
+    {
+      "id": "S92",
+      "area": "A23",
+      "standard": "Use motion for a purpose, without letting it overshadow the experience.",
+      "kind": "official guideline",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/motion",
+      "quote": "Add motion purposefully, supporting the experience without overshadowing it.",
+      "limits": "Apple platforms."
+    },
+    {
+      "id": "S93",
+      "area": "A23",
+      "standard": "Do not use motion as the only way to communicate important information.",
+      "kind": "official guideline",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/motion",
+      "quote": "Not everyone can or wants to experience the motion in your app or game, so it’s essential to avoid using it as the only way to communicate important information",
+      "limits": "Apple platforms."
+    },
+    {
+      "id": "S94",
+      "area": "A24",
+      "standard": "In conversational interfaces, provide a mode in which spoken output comes with a synchronised text transcript.",
+      "kind": "official guideline",
+      "url": "https://www.w3.org/TR/naur/",
+      "quote": "Provide a mode of operation in which the spoken output of the system is accompanied by a synchronized text transcript.",
+      "limits": "W3C Group Draft Note from 2022, not endorsed by W3C. Accessibility needs only."
+    },
+    {
+      "id": "S95",
+      "area": "A24",
+      "standard": "Map out the conversation between user and system when designing for voice.",
+      "kind": "official guideline",
+      "url": "https://developer.amazon.com/en-US/alexa/alexa-haus/voice-fundamentals",
+      "quote": "When you design a voice experience between a user and a system, the role of the designer is to map out these conversations, delving into the user's needs and journey, as well as storyboarding out a full experience",
+      "limits": "Amazon's guide for Alexa skills."
+    },
+    {
+      "id": "S96",
+      "area": "A24",
+      "standard": "In visionOS apps, avoid anchoring content to the wearer's head.",
+      "kind": "official guideline",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/spatial-layout",
+      "quote": "Avoid anchoring content to the wearer’s head.",
+      "limits": "Apple Vision Pro only."
+    },
+    {
+      "id": "S97",
+      "area": "A25",
+      "standard": "Help users understand how often an AI feature may be wrong.",
+      "kind": "research",
+      "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2019/01/Guidelines-for-Human-AI-Interaction-camera-ready.pdf",
+      "quote": "Help the user understand how often the AI system may make mistakes.",
+      "limits": "Published in 2019, before today's generative AI products."
+    },
+    {
+      "id": "S98",
+      "area": "A25",
+      "standard": "Make it easy to edit, refine or recover when the AI is wrong.",
+      "kind": "research",
+      "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2019/01/Guidelines-for-Human-AI-Interaction-camera-ready.pdf",
+      "quote": "Make it easy to edit, refine, or recover when the AI system is wrong.",
+      "limits": "Published in 2019."
+    },
+    {
+      "id": "S99",
+      "area": "A25",
+      "standard": "Do not replace research with real people by AI-generated users.",
+      "kind": "practitioner opinion",
+      "url": "https://www.nngroup.com/articles/synthetic-users/",
+      "quote": "Synthetic users cannot replace the depth and empathy gained from studying and speaking with real people",
+      "limits": "A consultancy's view from a small comparison. It accepts synthetic users for desk research and hypotheses."
+    },
+    {
+      "id": "S100",
+      "area": "A25",
+      "standard": "Have base UX skills strong enough to judge what generative AI produces.",
+      "kind": "research",
+      "url": "https://dl.acm.org/doi/fullHtml/10.1145/3643834.3660720",
+      "quote": "This in part highlights that UX practitioners must build their own fundamental base skills to be able to assess GenAI outputs",
+      "limits": "Interviews with 24 practitioners. The source says its findings highlight this 'in part'."
+    },
+    {
+      "id": "S101",
+      "area": "A26",
+      "standard": "Make every part of a dashboard usable by keyboard.",
+      "kind": "official guideline",
+      "url": "https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-testing-dashboards-for-design-and-accessibility/",
+      "quote": "The entire dashboard must be accessible using keyboard navigation for users who rely on keyboards.",
+      "limits": "Written for UK government analysts, not UX designers."
+    },
+    {
+      "id": "S102",
+      "area": "A26",
+      "standard": "Offer dashboard data in another accessible format too.",
+      "kind": "official guideline",
+      "url": "https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-testing-dashboards-for-design-and-accessibility/",
+      "quote": "In addition to the dashboard being as accessible as possible, make the data available elsewhere in an accessible format (such as data tables or commentary",
+      "limits": "UK government dashboards. Choosing the right chart is not covered here."
+    },
+    {
+      "id": "S103",
+      "area": "A27",
+      "standard": "Keep the resources needed to use a system low.",
+      "kind": "official guideline",
+      "url": "https://www.uxqb.org/ux-training-and-certification/glossary/",
+      "quote": "An approach to design that prioritises people and planet by minimising the resources required for the use of interactive systems.",
+      "limits": "Definition of sustainable design."
+    },
+    {
+      "id": "S104",
+      "area": "A27",
+      "standard": "Avoid unnecessary messages and give users clear control over each type of notification.",
+      "kind": "official guideline",
+      "url": "https://www.w3.org/TR/web-sustainability-guidelines/",
+      "quote": "Give users clear control over each notification type.",
+      "limits": "W3C Group Note of 14 December 2026, not a W3C Recommendation."
+    },
+    {
+      "id": "S105",
+      "area": "A28",
+      "standard": "Take on only work you are qualified for by education or experience.",
+      "kind": "official guideline",
+      "url": "https://uxpa.org/uxpa-code-of-professional-conduct/",
+      "quote": "UX practitioners shall undertake professional assignments only when qualified by education or experience.",
+      "limits": "Professional code."
+    },
+    {
+      "id": "S106",
+      "area": "A28",
+      "standard": "Report positive and negative findings accurately.",
+      "kind": "official guideline",
+      "url": "https://uxpa.org/uxpa-code-of-professional-conduct/",
+      "quote": "UX practitioners shall accurately report both the positive and negative feedback from UX activities.",
+      "limits": "Professional code."
+    },
+    {
+      "id": "S107",
+      "area": "A28",
+      "standard": "Reflect on your own actions.",
+      "kind": "research",
+      "url": "https://dl.acm.org/doi/fullHtml/10.1145/3670653.3670656",
+      "quote": "Hence, UX professionals need the ability to reflect on their own actions",
+      "limits": "From a study of 25 UX managers in Germany."
+    },
+    {
+      "id": "S108",
+      "area": "A17",
+      "standard": "Know that one study describes a mediating role for UX professionals, balancing the organisation's needs with users' needs, which it says complements other roles.",
+      "kind": "research",
+      "url": "https://dl.acm.org/doi/fullHtml/10.1145/3670653.3670656",
+      "quote": "At the same time, UX professionals need to be able to balance the needs of the organisation with those of the users",
+      "limits": "From a study of 25 UX managers in Germany."
+    }
+  ],
+  "conflicts": [
+    {
+      "standards": [
+        "S11",
+        "S12"
+      ],
+      "note": "Personas are taught as a standard way to represent users; Chapman and Milham argue they cannot be verified or falsified. A clear disagreement."
+    },
+    {
+      "standards": [
+        "S66",
+        "S77",
+        "S108"
+      ],
+      "note": "A tension, not a contradiction: UXQB puts users' needs above organisational objectives, the UK framework asks for alignment with the organisation's strategy, and one study describes a mediating role that complements others."
+    }
+  ],
+  "missingSearches": [
+    {
+      "query": "UX design competency framework skills UXPA OR IxDA OR \"Interaction Design\" body of knowledge practitioner",
+      "found": "The ACM 2024 competence model: mediation, business knowledge, reflection and basic technical knowledge (S73, S80, S83, S107)."
+    },
+    {
+      "query": "what do experienced UX designers say junior designers get wrong missing skills business technical constraints",
+      "found": "Blog and forum leads only, none opened. They pointed to business impact and technical constraints, both already covered."
+    },
+    {
+      "query": "HCI curriculum ACM SIGCHI CS2023 human-computer interaction knowledge area topics competencies list",
+      "found": "The CS2023 curriculum draft, which added immersive interfaces (A24)."
+    },
+    {
+      "query": "UXQB CPUX-M curriculum UX management leadership PDF English",
+      "found": "The CPUX-M curriculum, which filled strategy, value and maturity (A19)."
+    },
+    {
+      "query": "motion animation sound haptics voice interface design competency UX guideline official",
+      "found": "Led to Apple's motion guidance (S92, S93). No competency framework for sound or haptics."
+    },
+    {
+      "query": "voice user interface conversational design guidelines official Amazon Alexa design guide OR ETSI OR ISO",
+      "found": "Amazon's voice guide (S95). No formal standard."
+    },
+    {
+      "query": "UX designer using generative AI skills guidance professional body synthetic users risks research evidence",
+      "found": "NN/g on synthetic users and an ACM interview study (S99, S100). No guidance from a professional body."
+    },
+    {
+      "query": "data visualisation dashboard design guidance official government analysis function charts accessibility",
+      "found": "Added data visualisation and dashboards as an area (A26)."
+    },
+    {
+      "query": "criticism of heuristic evaluation and usability guidelines evaluator effect research limitations",
+      "found": "MeasuringU on how few test problems heuristic evaluation finds (S46)."
+    },
+    {
+      "query": "persona method criticism evidence validity research personas not falsifiable Chapman Milham",
+      "found": "The main critique of personas (S12)."
+    }
+  ],
+  "couldNotRead": [
+    {
+      "url": "https://www.iso.org/obp/ui/#iso:std:iso:9241:-210:ed-2:v1:en",
+      "why": "Showed only a terms-of-use gate. The full text of ISO 9241-210 is paywalled, so only its public abstract was used."
+    },
+    {
+      "url": "https://aodr.org/xml/30110/30110.pdf",
+      "why": "A UX design competency model. The site returned a maintenance page."
+    },
+    {
+      "url": "https://www.gov.uk/service-manual/user-research/taking-users-consent-for-user-research",
+      "why": "Returned 'Page not found' (404)."
+    }
+  ],
+  "notSure": [
+    "How good is good enough. These sources name skills; few give a pass mark, and none found here defines great visual or interaction craft.",
+    "Current CPUX-F v4.01: the curriculum itself was not opened. Three standards (S11, S15, S48) rest on the superseded v3.16; the rest of UXQB comes from its current glossary and other curricula.",
+    "ISO 9241-110 and ISO 9241-210 are cited by the syllabuses, but their full text was not read.",
+    "The CS2023 source is the March 2023 beta. A later version exists and was not opened.",
+    "Which skills belong to every practitioner and which to seniors or specialists. SFIA and the UK framework set levels; this record only notes some of them in 'limits'.",
+    "Regional balance: the sources are mostly British, German, American and EU. No body from Asia, Africa or Latin America was searched for.",
+    "Design for children, games, physical products and enterprise tools was not researched as its own area.",
+    "Limits of accepted methods, which are not disagreements: heuristic review misses problems that a usability test finds (S46), and WCAG says it does not meet every need (S57).",
+    "No accepted number of test users was found (S47).",
+    "Named by a separate reviewer as missing areas: children, older and vulnerable users; behaviour over time (onboarding, motivation, habit); loading, empty, offline and slow states; search and findability; co-design.",
+    "Thin inside covered areas: typography, hierarchy and colour choice (A8); touch targets, gestures and input methods (A23); sampling, statistics and experiments (A12); accessibility law (A13); charts (A26); user assistance (A9).",
+    "About 15 standards restate definitions from the UXQB glossary, so they show what to know, not what to do."
+  ],
+  "droppedAreas": [
+    {
+      "name": "Information architecture",
+      "why": "An early draft name, kept as A5 Information architecture and navigation."
+    },
+    {
+      "name": "Interaction design",
+      "why": "An early draft name, kept as A6 Interaction design and usability principles."
+    },
+    {
+      "name": "Data visualisation and dashboards",
+      "why": "Renamed A26 Dashboards, because its quote does not cover charts."
+    }
+  ]
+}

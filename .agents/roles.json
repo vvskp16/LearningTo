@@ -74,5 +74,12 @@
     "optionalSkills": [
       ".agents/skills/product-design/SKILL.md"
     ]
+  },
+  "standards-researcher": {
+    "kind": "specialist",
+    "scope": "Accepted standards of a professional field, each with an exact quote checked against the session log",
+    "skills": [
+      ".agents/skills/standards-research/SKILL.md"
+    ]
   }
 }

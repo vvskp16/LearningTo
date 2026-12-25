@@ -24,6 +24,7 @@ Updated 2026-12-22, after the founder found the help setting repeating its lines
 | Screens for review | `scripts/ui-states.mjs` | Pictures of each state at 390 and 1440 px, read by the visual reviewer |
 | Break journeys | `scripts/ui-break.mjs`, `scripts/ui-journeys.mjs` | Video and traces of the main flows done the way people break them, read by the breaker reviewer |
 | Escape log | `docs/quality/escapes.md`, `scripts/check-escapes.mjs` | Each problem the founder found first names the guard its fix added; CI checks the guard exists |
+| Standards research | `scripts/standards-check.mjs`, `scripts/standards-check.test.mjs` | Invented quotes, unopened pages, searches never run, reused or cut-off quotes, failed pages left out and thin maps are mostly caught from the session log. It can't tell whether a quote supports its standard; a separate reviewer does |
 
 ## Writing an acceptance test
 
