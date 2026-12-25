@@ -1,5 +1,5 @@
 """Shared parts of the agent factory: calling a model, running generated code safely, statistics, files."""
-import hashlib, json, os, random, re, subprocess, sys, tempfile, time
+import hashlib, json, os, random, re, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -52,7 +52,10 @@ def json_in(text):
     return json.JSONDecoder().raw_decode(raw.strip())[0]
 
 
-def sandbox(files, script, timeout=25):
+SLOTS = threading.BoundedSemaphore(4)  # a crowded machine must not turn a slow run into a failed one
+
+
+def sandbox(files, script, timeout=60):
     """Run a script beside the files in a container with no network and nothing writable but /tmp.
     Returns the last line the script printed, or 'crash: ...'."""
     with tempfile.TemporaryDirectory(dir=WORK) as d:
@@ -70,7 +73,8 @@ def sandbox(files, script, timeout=25):
                "-e", "PYTHONDONTWRITEBYTECODE=1", "-v", f"{os.path.join(WORK, 'deps')}:/deps:ro", "-v", f"{d}:/app:ro",
                "-w", "/tmp", "python:3.13-slim", "python", "/app/_run.py"]
         try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+            with SLOTS:
+                r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             subprocess.run(["docker", "kill", name], capture_output=True)
             return "crash: timeout"
