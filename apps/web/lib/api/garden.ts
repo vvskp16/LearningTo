@@ -32,7 +32,10 @@ export function normalizeGarden(raw: ApiGarden): ApiGarden {
       outline,
     };
   });
-  return { ...raw, beds: raw.beds ?? [], catalog };
+  // An older API lists every due check and has no away skills: show the first three, count the rest.
+  const due = raw.due ?? [];
+  const waiting = raw.waiting ?? Math.max(0, due.length - 3);
+  return { ...raw, beds: raw.beds ?? [], catalog, due: due.slice(0, 3), waiting, away: raw.away ?? [] };
 }
 
 /**
@@ -61,14 +64,20 @@ export function checkOpensAt(memory: ApiMemory): number {
   return gap !== null && Number.isFinite(gap) ? Math.max(due, gap) : due;
 }
 
+/** A skill's own rest: the learner paused or removed the whole skill (calm check list). */
+export type SkillRest = { paused_until?: string | null; removed?: boolean };
+
 /**
- * When a concept's next check opens, after the learner's answer to a recall nudge: never while removed from
- * recall, and not before a pause ends. Null when it has no memory yet or was removed.
+ * When a concept's next check opens, after the learner's answer to a recall nudge: never while it or its whole
+ * skill is removed from recall, and not before its own or its skill's pause ends (follow-up review N11). Null when
+ * it has no memory yet or was removed.
  */
-export function conceptCheckAt(concept: ApiConcept): number | null {
-  if (!concept.memory || concept.removed) return null;
-  const at = checkOpensAt(concept.memory);
-  return concept.paused_until ? Math.max(at, Date.parse(concept.paused_until)) : at;
+export function conceptCheckAt(concept: ApiConcept, skill?: SkillRest): number | null {
+  if (!concept.memory || concept.removed || skill?.removed) return null;
+  let at = checkOpensAt(concept.memory);
+  if (concept.paused_until) at = Math.max(at, Date.parse(concept.paused_until));
+  if (skill?.paused_until) at = Math.max(at, Date.parse(skill.paused_until));
+  return at;
 }
 
 /** Why there's no check to take right now, so the empty state can say something true for this learner. */
@@ -83,8 +92,7 @@ export function checkIdle(garden: ApiGarden): CheckIdle {
   const fresh = bed?.concepts.find((c) => c.id === bed.suggested);
   const practice = fresh ? { id: fresh.id, title: fresh.title } : null;
   const next = garden.beds
-    .flatMap((b) => b.concepts)
-    .map(conceptCheckAt)
+    .flatMap((b) => b.concepts.map((c) => conceptCheckAt(c, b)))
     .filter((d): d is number => d !== null)
     .sort((a, b) => a - b)[0];
   return next === undefined ? { kind: "unstarted", practice } : { kind: "waiting", next, practice };

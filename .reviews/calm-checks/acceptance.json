@@ -1,0 +1,130 @@
+{
+  "author": { "id": "acceptance-1", "role": "acceptance-writer" },
+  "goal": "LearningTo \"nudges and helps learners improve but never forces\"; \"learners may start 10 to 30 skills over a month or two and won't pursue all of them\"; day 30 must \"never\" show \"a list of 12 things due\" (Sravan). Agreed decision \"Nudge, never force\": a recall nudge offers Recall, Pause and Remove, and warns before removing something recalled only once. Gap fixed here, agreed 2026-12-23 (\"Okay do it\"): \"Dropped skills keep asking\": a whole skill cannot be paused or removed, a pause lasts exactly one week, and Home's list of checks ready has no limit, so a skill left 25 days ago leads the list.",
+  "definitions": {
+    "widths": "Phone is 390 x 844; desktop is 1440 x 813. Every scenario holds at both unless it names one.",
+    "skills today": "Only two skills are playable: Read sheet music (12 concepts) and Mental addition (1 concept). Scenarios are written with these.",
+    "used": "A skill is used on a day when the learner practised or took a check in any of its concepts that day. Recent means used in the last 14 days; away means not used for 14 days or more (a skill last used 13 days ago is recent, 14 days ago is away).",
+    "checks ready list": "The rows on Home that each offer one concept's check (with Recall, Pause and Remove), under \"Start N checks\". A row for an away skill is not a check row.",
+    "can wait line": "One short line on Home (and in the coach's opening) that gives the number of further checks ready and says they can wait, and names none of them. It does not show when that number is 0 (never \"0 more can wait\").",
+    "away row": "One row for an away skill with checks ready: it names the skill, says how long the learner has been away in plain words (for example \"25 days\" or \"3 weeks\"), and offers Recall, Pause and Remove for the whole skill.",
+    "primary button": "A button styled as the screen's primary action (leaf green, lib/ui.ts primary). Home keeps exactly one: \"Start N checks\" while checks are ready.",
+    "a month": "A pause for a month ends on a date 28 to 31 days after the day it was chosen; a pause for a week ends 7 days after. The date is shown in words, as the app already shows dates (for example \"Fri 22 Jan\").",
+    "out of checks": "None of the skill's (or concept's) concepts appears in the checks ready list, in the count on \"Start N checks\" or in the can wait line, in the run that \"Start N checks\" opens, or in the Learn coach's opening, and no check for it opens unless the learner asks for it.",
+    "kept": "The skill still shows in the garden and on its skill page with every plant at the stage it had before, and its practised, solved and held counts are unchanged."
+  },
+  "scenarios": [
+    {
+      "id": "A1",
+      "given": "The day-30 learner on Home (/), at 390 x 844 and at 1440 x 813: Read sheet music used 2 days ago with 5 checks ready, and Mental addition last used 25 days ago with its 1 check ready. Repeat with all 12 Read sheet music concepts ready.",
+      "when": "They open Home and look at what is ready today",
+      "then": "The checks ready list shows at most 3 check rows, all from Read sheet music (the recent skill comes first), each with Recall, Pause and Remove. One can wait line counts the rest (\"2 more can wait\" with 5 ready; \"9 more can wait\" with 12 ready) and names none of them. Mental addition shows as one away row (\"Mental addition\", away 25 days or about 3 weeks, with Recall, Pause and Remove), not as a check row, is not counted in the can wait line, and is not at the top of the list. Nowhere on Home is there a list of more than 3 checks; the whole list is at most 4 rows (3 check rows and the away row). Exactly one primary button is in view: \"Start 3 checks\" (the number never exceeds 3). A learner with only 2 checks ready sees both rows, \"Start 2 checks\", and no can wait line.",
+      "stress": {
+        "twice": "Opening Home a second time the same day shows the same 3 rows in the same order, the same can wait count and the same away row; nothing added",
+        "toggle-back": "Going Home, to the garden and back to Home five times shows the same 3 rows and one can wait line each time; no row or line repeats",
+        "back": "From Home, opening a skill page and pressing Back shows the same list, the same count and the away row; Forward returns to the skill page",
+        "reload": "A reload shows the same 3 check rows, the same count and the one away row; never the full list",
+        "double-click": "A double-click on the can wait line, if it can be pressed, does nothing harmful: no checks start and no rows are added",
+        "slow-network": "With a 2 s delay while Home loads, no long list flashes in before the capped list; the page shows its loading state, then at most 3 check rows, without the primary button jumping"
+      }
+    },
+    {
+      "id": "A2",
+      "given": "The day-30 learner from A1 (Read sheet music with 5 checks ready, used 2 days ago; Mental addition away 25 days with 1 check ready), on Home",
+      "when": "They press \"Start 3 checks\" and answer each check until the run ends",
+      "then": "The run asks exactly 3 checks, the 3 listed on Home, one question each with no help, and none from Mental addition; it does not go on to the checks that can wait. When it ends, back on Home, the list shows at most 3 check rows again (now the remaining Read sheet music checks, so 2 rows, \"Start 2 checks\", and no can wait line) and the Mental addition away row is still one row.",
+      "stress": {
+        "twice": "Pressing \"Start 3 checks\" twice in a row opens one run of 3, not 6",
+        "toggle-back": "Leaving the run after the first check for Home and starting again offers the 2 left of the 3, not a fresh 3 and not more",
+        "back": "Pressing Back mid-run returns to Home with the checks already answered gone from the list; Forward returns to the open check without adding a question",
+        "reload": "A reload mid-run shows the same open check; the run still ends after the 3rd",
+        "double-click": "A double-click on \"Start 3 checks\" starts one run; a double-click on Check records one answer",
+        "slow-network": "With a 2 s delay \"Start 3 checks\" shows it is busy and a second press is ignored; the run still has exactly 3 checks"
+      }
+    },
+    {
+      "id": "A3",
+      "given": "The day-30 learner from A1 on /learn with no conversation open, at 390 x 844 and at 1440 x 813",
+      "when": "They read the coach's opening and press its primary action",
+      "then": "The opening says how many checks are ready now as at most 3, names at most 3 concepts, all from Read sheet music, and counts any others as able to wait without naming them. It does not name Mental addition's check as one of the 3; if it mentions Mental addition at all, it is one short line naming the skill and how long they've been away. At most 40 coach words, exactly one primary button (\"Start 3 checks\"). Pressing it runs exactly the 3 named checks.",
+      "stress": {
+        "twice": "Opening /learn twice shows one opening, not two stacked openings",
+        "toggle-back": "Going between /learn and Home five times leaves one opening in the conversation with the same 3 names",
+        "back": "Back from the first check returns to the same opening with nothing added",
+        "reload": "A reload shows the same opening, the same 3 names and the same count, nothing added",
+        "double-click": "A double-click on \"Start 3 checks\" opens one run of 3",
+        "slow-network": "With a 2 s delay the primary button shows it is busy and a second press is ignored; the opening never lists more than 3 while loading"
+      }
+    },
+    {
+      "id": "A4",
+      "given": "The day-30 learner (Mental addition away 25 days with its check ready; Read sheet music with 5 ready) on Home, and the same learner on the Mental addition skill page (/skills/<id>)",
+      "when": "On Home they press Pause on the Mental addition away row and choose a month; separately, on the Read sheet music skill page (or its panel on Home) they pause the whole skill for a week",
+      "then": "Pause asks how long, a week or a month, before anything changes. After a month on Mental addition: the away row is gone, a status line says Mental addition is paused until a date about a month on, with Undo; the skill page says the same with Bring it back. After a week on Read sheet music: the skill is out of checks until a date 7 days on, so Home shows no check rows from it, no \"Start N checks\" for its concepts and no can wait count for them; the Learn coach's opening does not name them. Both skills are kept: their plants and counts in the garden and on their pages are as before. While a skill is paused, no single concept of it reappears in any check list.",
+      "stress": {
+        "twice": "Once paused, Pause is replaced by Bring it back; nothing can pause it again for a second month, and the end date stays one month on",
+        "toggle-back": "Pause, Undo, Pause, Undo five times leaves one status line for the latest choice and the skill in the state of the last choice; no lines pile up",
+        "back": "After pausing, leaving the page and pressing Back shows the skill still paused with the same date and Bring it back",
+        "reload": "A reload shows the skill paused until the same date, still out of checks",
+        "double-click": "A double-click on the length (a week or a month) pauses once, with one status line and a date one length on, not two",
+        "slow-network": "With a 2 s delay Pause and its choices show they are busy and a second press is ignored; the row leaves the list once, when the answer arrives"
+      }
+    },
+    {
+      "id": "A5",
+      "given": "A learner whose Mental addition concept has been recalled only once (one held check) and has its check ready, on the Mental addition skill page and on Home's away row; and a second learner whose every Read sheet music concept has held at least two checks",
+      "when": "The first learner presses Remove for the whole Mental addition skill; then presses Keep it; then presses Remove again and Remove anyway. The second learner presses Remove for the whole Read sheet music skill",
+      "then": "For the first learner, Remove does not remove at once: a warning says the skill has been recalled only once (or not yet after a break) and that people who drop something this early tend to remember it less well later, with \"Keep it\" as the stronger button and \"Remove anyway\" as the quieter one, and focus moves to the warning. Keep it closes the warning and changes nothing; focus returns to Remove. Remove anyway takes the skill out of checks (no row on Home, nothing in \"Start N checks\" or the coach's opening), the status says it is out of recall and its progress is kept, with Undo, and the skill is kept in the garden with its plants. For the second learner, Remove takes the skill out of checks without a warning, with the same status and Undo.",
+      "stress": {
+        "twice": "Pressing Remove twice shows one warning, not two; after removal Remove is replaced by Bring it back",
+        "toggle-back": "Remove then Keep it five times leaves no warning open, nothing removed and no lines added",
+        "back": "With the warning open, leaving the page and pressing Back shows the skill not removed (the warning may be closed); after Remove anyway, Back shows it still removed",
+        "reload": "A reload with the warning open shows the skill not removed; after Remove anyway, a reload shows it removed with Bring it back",
+        "double-click": "A double-click on Remove opens one warning and never removes without the second, separate press; a double-click on Remove anyway removes once",
+        "slow-network": "With a 2 s delay Remove anyway shows it is busy, Keep it and a second press are ignored while it waits, and the skill is removed once"
+      }
+    },
+    {
+      "id": "A6",
+      "given": "The learner from A4 and A5 with Mental addition paused for a month (or removed) and Read sheet music paused for a week, on Home right after the choice and later on each skill's page",
+      "when": "They press Undo on Home's status line straight away; later they press Bring it back on each skill page",
+      "then": "Undo puts the skill back exactly as it was: the Mental addition away row returns in its place with Recall, Pause and Remove, and the status line goes. Bring it back on a skill page puts every concept of that skill back into checks: its checks that are ready return to Home under the same rules (at most 3 check rows, recent skills first, the rest counted as can wait, an away skill as one row), and nothing comes back twice. Concepts the learner had paused or removed one at a time before the whole-skill choice stay paused or removed. Plants and counts are unchanged throughout.",
+      "stress": {
+        "twice": "Pressing Bring it back twice brings it back once; the second press finds the skill already back and adds nothing",
+        "toggle-back": "Pause, Bring it back, Pause, Bring it back five times ends in the last choice with one status line and no duplicate rows on Home",
+        "back": "After Bring it back, leaving and pressing Back shows the skill back in recall, not paused again",
+        "reload": "A reload after Undo or Bring it back shows the skill in recall and its rows on Home once",
+        "double-click": "A double-click on Undo or Bring it back acts once",
+        "slow-network": "With a 2 s delay Undo and Bring it back show they are busy and a second press is ignored; rows return once, when the answer arrives"
+      }
+    },
+    {
+      "id": "A7",
+      "given": "A learner with a Read sheet music concept ready on Home and on the Read sheet music skill page",
+      "when": "They press Pause on that one concept's row and choose a month; on another concept they choose a week",
+      "then": "Pausing one concept asks how long, a week or a month; it is no longer always a week. The status line says the concept is paused until a date a month on (or 7 days on) with Undo; that concept is out of checks until then while the skill's other concepts stay in. On the skill page the concept says it is paused until that date with Bring it back, and \"Next checks\" dates it from the end of the pause. The concept's plant is kept.",
+      "stress": {
+        "twice": "Once paused, the row leaves the list; pausing again is not offered, and the date stays one length on",
+        "toggle-back": "Pause a month, Undo, Pause a week, Undo five times leaves one status line for the latest choice and the concept in that state",
+        "back": "Back after pausing shows the concept still paused until the same date",
+        "reload": "A reload shows the same pause date, on Home and on the skill page",
+        "double-click": "A double-click on a length pauses once, for that length",
+        "slow-network": "With a 2 s delay the length choices show they are busy and a second press is ignored; the date shown is for the length picked"
+      }
+    },
+    {
+      "id": "A8",
+      "given": "The day-30 learner from A1 on Home, with the Mental addition away row (away 25 days, 1 check ready)",
+      "when": "They press Recall on the away row and answer the check",
+      "then": "Recall opens a check from Mental addition: one question, no help. It is not the primary button on Home (\"Start 3 checks\" stays the one primary). After the check, back on Home, Mental addition no longer shows as away (they've just used it), its check is no longer ready, and Read sheet music's list and can wait count are as before.",
+      "stress": {
+        "twice": "Pressing Recall twice opens one check",
+        "toggle-back": "Opening the check, going back to Home and pressing Recall again opens the same check, not a second one",
+        "back": "Back from the open check returns to Home with the away row unchanged; Forward returns to the same check",
+        "reload": "A reload on the open check shows the same question, nothing added",
+        "double-click": "A double-click on Recall opens one check; a double-click on Check records one answer",
+        "slow-network": "With a 2 s delay Recall shows it is busy and a second press is ignored; one check opens"
+      }
+    }
+  ]
+}

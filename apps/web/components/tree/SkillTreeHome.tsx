@@ -20,7 +20,8 @@ import type { ApiGarden } from "@/lib/api/types";
 import { downloadCheckEvent } from "@/lib/calendar";
 import type { GrowthStage, HealthBand } from "@/lib/plant/lifecycle";
 import { stageWord } from "@/lib/plant/stage-words";
-import { checksReady, FIRST_SESSION_ID, startChecks } from "@/lib/home/mission";
+import { checksReady, continueChecks, FIRST_SESSION_ID, startChecks } from "@/lib/home/mission";
+import { unfinishedRun } from "@/lib/learn/run";
 import { nextCheckDays } from "@/lib/home/today";
 import { FirstSession } from "@/components/home/FirstSession";
 import { NextChecks } from "@/components/home/SidePanels";
@@ -567,9 +568,17 @@ function TodayCard({
 }) {
   const due = garden.due.length;
   const all = garden.beds.flatMap((b) => b.concepts);
+  // A run left part-way is continued, not replaced by a fresh three (follow-up review N5). Read after mount,
+  // since the run lives in this tab's session storage.
+  const [open, setOpen] = useState<{ id: string; left: number } | null>(null);
+  useEffect(() => {
+    setOpen(learnerId ? unfinishedRun(learnerId, new Set(all.filter((c) => c.due).map((c) => c.id))) : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [learnerId, garden]);
   const suggested = garden.beds.map((b) => b.concepts.find((c) => c.suggested)).find((c) => c !== undefined);
-  const nextDue = all
-    .map(conceptCheckAt)
+  // The next check still to come: a check that is ready now (an away skill's) is not "next" (review N14).
+  const nextDue = garden.beds
+    .flatMap((b) => b.concepts.filter((c) => !c.due).map((c) => conceptCheckAt(c, b)))
     .filter((d): d is number => d !== null)
     .sort((a, b) => a - b)[0];
   const dueConcepts = garden.due.flatMap(
@@ -588,7 +597,7 @@ function TodayCard({
   let subject: { stage: GrowthStage | null; health: HealthBand | null; name: string; line: string } | null = null;
   let cta: React.ReactNode = null;
   if (due > 0) {
-    title = checksReady(due);
+    title = open ? `${checksReady(open.left).replace(/ ready$/, "")} left in this run` : checksReady(due);
     body = "See what you can still recall on your own, without help.";
     // With the nudges below, each due concept shows its own plant, so the single "Most faded" line is left out.
     if (faintest && !learnerId) {
@@ -599,7 +608,11 @@ function TodayCard({
         line: `Most faded: ${statusPhrase(faintest.c, faintest.s)}`,
       };
     }
-    cta = <Link href="/check" className={action}>{startChecks(due)}</Link>;
+    cta = open ? (
+      <Link href={`/check?run=${open.id}`} className={action}>{continueChecks(open.left)}</Link>
+    ) : (
+      <Link href="/check" className={action}>{startChecks(due)}</Link>
+    );
   } else if (suggested) {
     const s = plantFor(suggested, now, garden.desired_retention);
     title = `Up next: ${suggested.title}`;
@@ -638,6 +651,8 @@ function TodayCard({
       {learnerId && (
         <RecallList
           concepts={dueConcepts}
+          away={garden.away}
+          waiting={garden.waiting}
           learnerId={learnerId}
           onChanged={onChanged}
           icon={(c) => {

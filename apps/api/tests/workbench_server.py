@@ -58,7 +58,21 @@ if __name__ == "__main__":
             "LEARNINGTO_PRACTICE_MODEL_BASE_URL": "http://127.0.0.1:3302/v1",
         })
         Thread(target=model.serve_forever, daemon=True).start()
+        # Imported after the environment is set, so the app reads this test database.
+        from learningto_api import db
+        from learningto_api.main import app
+        from learningto_api.models import ServedItem
+
+        def answer_key(item_id: str) -> dict[str, str]:
+            """Test server only: the right choice, so browser tests can seed a learner's history quickly."""
+            session = next(db.get_session())
+            try:
+                return {"choice_id": session.get(ServedItem, item_id).snapshot["answer_id"]}
+            finally:
+                session.close()
+
+        app.add_api_route("/test/answer/{item_id}", answer_key, methods=["GET"])
         try:
-            uvicorn.run("learningto_api.main:app", host="127.0.0.1", port=3301)
+            uvicorn.run(app, host="127.0.0.1", port=3301)
         finally:
             model.shutdown()

@@ -39,7 +39,8 @@ test("a concept ready for recall can be paused, brought back and removed after a
   const nudge = page.getByRole("group", { name: "Two-digit addition" });
   await expect(nudge.getByText(/^Last time you /)).toBeVisible();
   await expect(nudge.getByRole("link", { name: "Recall Two-digit addition" })).toHaveAttribute("href", /\/check\?concept=/);
-  await nudge.getByRole("button", { name: "Pause Two-digit addition a week" }).click();
+  await nudge.getByRole("button", { name: "Pause Two-digit addition" }).click();
+  await nudge.getByRole("button", { name: /pause Two-digit addition for a week/ }).click();
   const said = page.getByRole("status").filter({ hasText: "is paused until" });
   await expect(said).toBeVisible();
   await expect(nudge).toHaveCount(0);
@@ -47,7 +48,8 @@ test("a concept ready for recall can be paused, brought back and removed after a
   await expect(page.getByRole("region", { name: "Next checks" }).getByText("Later today")).toHaveCount(0);
   await said.getByRole("button", { name: "Undo" }).click();
   await expect(nudge).toBeVisible();
-  await nudge.getByRole("button", { name: "Pause Two-digit addition a week" }).click();
+  await nudge.getByRole("button", { name: "Pause Two-digit addition" }).click();
+  await nudge.getByRole("button", { name: /pause Two-digit addition for a week/ }).click();
   await expect(nudge).toHaveCount(0);
 
   await page.goto("/skills/mental-addition");

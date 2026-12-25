@@ -107,6 +107,8 @@ class NudgeBody(BaseModel):
     action: Literal["pause", "remove", "resume"]
     # Remove asks first while the concept has held fewer than two checks; the second request confirms.
     confirm: bool = False
+    # How long Pause lasts. A week when left out, so older pages keep working.
+    length: Literal["week", "month"] = "week"
 
 
 class MapLinkBody(BaseModel):
@@ -260,7 +262,32 @@ def nudge(
     """Answer a recall nudge with Pause, Remove or bring it back. Recall itself starts a check."""
     learner = lock_learner(session, learner_id)
     plot = loop.answer_nudge(
-        session, learner, concept_id, body.action, loop.learner_now(learner, now), confirm=body.confirm
+        session,
+        learner,
+        concept_id,
+        body.action,
+        loop.learner_now(learner, now),
+        confirm=body.confirm,
+        length=body.length,
+    )
+    session.commit()
+    return plot
+
+
+@app.post("/api/learners/{learner_id}/skills/{skill_id}/nudge")
+def skill_nudge(
+    learner_id: str, skill_id: str, body: NudgeBody, session: SessionDep, now: NowDep
+) -> dict[str, Any]:
+    """Pause a whole skill for a week or a month, remove it from recall, or bring it back."""
+    learner = lock_learner(session, learner_id)
+    plot = loop.answer_skill_nudge(
+        session,
+        learner,
+        skill_id,
+        body.action,
+        loop.learner_now(learner, now),
+        confirm=body.confirm,
+        length=body.length,
     )
     session.commit()
     return plot

@@ -52,6 +52,23 @@ describe("normalizeGarden", () => {
     expect(tree.nodes.get("s-mental-addition")?.leaves).toBe(2);
   });
 
+  it("shows at most three checks from an older API that lists them all, and counts the rest", () => {
+    const g = oldGarden(true);
+    const due = (n: number) => ({ skill_id: "mental-addition", concept_id: `c${n}`, title: `C${n}`, recall: 0.5, due_at: "" });
+    g.due = [due(1), due(2), due(3), due(4), due(5)];
+    const out = normalizeGarden(g);
+    expect(out.due.map((d) => d.concept_id)).toEqual(["c1", "c2", "c3"]);
+    expect(out.waiting).toBe(2);
+    expect(out.away).toEqual([]);
+  });
+
+  it("keeps a current API's capped list, count and away skills", () => {
+    const g = { ...oldGarden(true), waiting: 4, away: [{ skill_id: "x" }] } as unknown as ApiGarden;
+    const out = normalizeGarden(g);
+    expect(out.waiting).toBe(4);
+    expect(out.away).toHaveLength(1);
+  });
+
   it("leaves a current API's catalog as it is", () => {
     const current = oldGarden(false);
     const skill = { ...current.catalog[0], domain: "Music", areas: [], outline: [{ id: "c", title: "C", summary: "" }] };

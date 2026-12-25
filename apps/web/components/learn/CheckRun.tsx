@@ -7,6 +7,12 @@ import { api, ApiError } from "@/lib/api/client";
 import { checkIdle, checkOpensAt, type CheckIdle } from "@/lib/api/garden";
 import { isMissingLearner, useLearner } from "@/lib/api/learner";
 import { FIRST_CHECK_RULE, opensWhen } from "@/lib/home/today";
+import { waitingLine } from "@/lib/home/calm";
+import { loadRun, saveRun, type SavedRun } from "@/lib/learn/run";
+
+/** At most this many checks in one run (design-system "Calm check list"; the API's DUE_LIMIT). */
+const CHECK_LIMIT = 3;
+
 import type { ApiConcept, ApiGarden } from "@/lib/api/types";
 import { ExerciseInterrupted, runExercise, type ExerciseAction, type ExerciseFrame, type ExerciseItem } from "@/lib/api/workbench";
 import { btn } from "@/lib/ui";
@@ -15,7 +21,11 @@ import { PlantCard } from "./PlantCard";
 import { reducedMotion, reveal } from "./reveal";
 import { useTaskFocus } from "./useTaskFocus";
 
-export function CheckRun({ conceptId }: { conceptId: string | null }) {
+export function CheckRun({ conceptId, skillId = null, runId = null }: {
+  conceptId: string | null;
+  skillId?: string | null;
+  runId?: string | null;
+}) {
   const { learnerId, error: learnerError, reset } = useLearner();
   const [frame, setFrame] = useState<ExerciseFrame | null>(null);
   const [problem, setProblem] = useState<{
@@ -28,7 +38,18 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
   const [concept, setConcept] = useState<ApiConcept | null>(null);
   const [now, setNow] = useState(0);
   const [remaining, setRemaining] = useState(0);
+  // Checks due beyond this run, which can wait for another day (design-system "Calm check list").
+  const [later, setLater] = useState(0);
+  // The checks this run will ask, fixed when it starts: "Start 3 checks" asks three and ends, however many
+  // more become due behind them (review F1, 2026-12-23).
+  const run = useRef<string[] | null>(null);
+  // A run is named in the address (?run=…) once planned, so a reload or Back finds it; a fresh press starts anew.
+  const runName = useRef<string | null>(runId);
+  const doneRef = useRef(0);
+  const [runDone, setRunDone] = useState<number | null>(null);
   const [nextNew, setNextNew] = useState<{ id: string; title: string } | null>(null);
+  // Where this run started: Home continues only its own runs, never a single Recall or a skill's (review N7).
+  const origin: SavedRun["from"] = conceptId ? "concept" : skillId ? "skill" : "home";
   const [done, setDone] = useState(0);
   const [busy, setBusy] = useState(false);
   const [pulseKey, setPulseKey] = useState(0);
@@ -45,7 +66,10 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
     const [plot, garden] = await Promise.all([api.plot(lid, item.skill_id), api.garden(lid)]);
     setNow(Date.parse(plot.now));
     setConcept(plot.concepts.find((entry) => entry.id === item.concept_id) ?? null);
-    setRemaining(garden.due.filter((entry) => entry.concept_id !== item.concept_id).length);
+    const left = run.current ?? [];
+    setRemaining(left.length);
+    const beyond = garden.due.filter((entry) => entry.concept_id !== item.concept_id && !left.includes(entry.concept_id));
+    setLater(beyond.length + (garden.waiting ?? 0));
     const bed = garden.beds.find((entry) => entry.suggested);
     const fresh = bed?.concepts.find((entry) => entry.id === bed.suggested);
     setNextNew(fresh ? { id: fresh.id, title: fresh.title } : null);
@@ -65,7 +89,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
         title: found?.title ?? null,
         opens: found?.memory ? checkOpensAt(found.memory) : null,
         now: Date.parse(garden.now),
-        due: garden.due.length,
+        due: run.current?.length ?? 0,
         voided,
       });
     } catch {
@@ -82,13 +106,51 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
     setProblem(undefined);
     let restart: string | null = null;
     try {
-      if (!action && !resend && target === null) {
-        // Ask for a check only when one is due, so an empty visit is an empty state, not a refused request.
+      if (!action && !resend && run.current === null) {
+        // Plan the run once: the one concept asked for, a skill's most at-risk checks, or Home's offered ones.
+        // After a reload, carry on with the run this tab started rather than planning a new one.
         const garden = await api.garden(lid);
-        if (garden.due.length === 0) {
+        const saved = loadRun(lid, runName.current);
+        if (saved) {
+          doneRef.current = saved.done;
+          setDone(saved.done);
+          if (saved.open === null && saved.left.length === 0) {
+            run.current = [];
+            setFrame(null);
+            setRunDone(garden.due.length + (garden.waiting ?? 0));
+            setIdle({ ...checkIdle(garden), now: Date.parse(garden.now) });
+            return;
+          }
+          run.current = saved.open ? [saved.open, ...saved.left] : saved.left;
+        } else if (conceptId) run.current = [conceptId];
+        else if (skillId) {
+          const plot = await api.plot(lid, skillId);
+          run.current = plot.concepts
+            .filter((c) => c.due)
+            .sort((a, b) => (a.recall ?? 1) - (b.recall ?? 1))
+            .slice(0, CHECK_LIMIT)
+            .map((c) => c.id);
+        } else run.current = garden.due.map((entry) => entry.concept_id);
+        if (!saved) {
+          runName.current = Math.random().toString(36).slice(2, 10);
+          const url = new URL(window.location.href);
+          url.searchParams.set("run", runName.current);
+          window.history.replaceState(window.history.state, "", url);
+        }
+        if (target === null && run.current.length === 0) {
+          // Ask for a check only when one is due, so an empty visit is an empty state, not a refused request.
           showIdle(garden);
           return;
         }
+      }
+      if (!action && !resend) {
+        if (target === null) target = run.current?.[0] ?? null;
+        if (target === null) {
+          showIdle(await api.garden(lid));
+          return;
+        }
+        run.current = (run.current ?? []).filter((id) => id !== target);
+        saveRun({ learner: lid, id: runName.current ?? "", from: origin, left: run.current, done: doneRef.current, open: target });
       }
       if (voided && target !== null) {
         // The closed check's concept was just practised, so a new check would be refused as too soon.
@@ -109,7 +171,9 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
       shownConcept.current = next.item.concept_id;
       setFrame(next);
       if (action && next.result?.resolved) {
-        setDone((count) => count + 1);
+        doneRef.current += 1;
+        setDone(doneRef.current);
+        saveRun({ learner: lid, id: runName.current ?? "", from: origin, left: run.current ?? [], done: doneRef.current, open: null });
         if (next.result.correct) setPulseKey((key) => key + 1);
       }
       if (!action) window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
@@ -145,7 +209,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
       setBusy(false);
     }
     if (restart) await play(lid, restart, undefined, undefined, true);
-  }, [refresh, reset, showIdle, showSoon]);
+  }, [conceptId, skillId, refresh, reset, showIdle, showSoon]);
 
   useEffect(() => {
     if (learnerId && started.current !== learnerId) {
@@ -180,7 +244,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
       </div>
     </Problem></Shell>
   );
-  if (!frame && idle) return <Shell><Idle idle={idle} done={done} /></Shell>;
+  if (!frame && idle) return <Shell><Idle idle={idle} done={done} later={runDone} /></Shell>;
   if (!frame && soon) return (
     <Shell>
       <TooSoon soon={soon} busy={busy} onNext={() => learnerId && play(learnerId, null)} />
@@ -236,7 +300,7 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
                 </p>
                 <p className="text-ink-2">
                   {result.correct
-                    ? `You answered on your own${gapPhrase(result.gap_days)}.${opensAt !== null ? ` The next check opens ${opensWhen(opensAt, now)}.` : ""}${remaining === 0 ? " That's every check for now." : ""}`
+                    ? `You answered on your own${gapPhrase(result.gap_days)}.${opensAt !== null ? ` The next check opens ${opensWhen(opensAt, now)}.` : ""}${remaining === 0 ? (later === 0 ? " That's every check for now." : ` That's the run done. ${waitingLine(later)}`) : ""}`
                     : `${result.why ? result.why + " " : ""}Practise it now with help.${opensAt !== null ? ` The next check opens ${opensWhen(opensAt, now)}, or a day after you practise it if that is later.` : ` ${FIRST_CHECK_RULE}`}`}
                 </p>
                 {result.solution && (
@@ -289,7 +353,19 @@ export function CheckRun({ conceptId }: { conceptId: string | null }) {
 }
 
 /** Nothing to check: say why in terms of this learner's garden, and offer the one next step. */
-function Idle({ idle, done }: { idle: CheckIdle & { now: number }; done: number }) {
+function Idle({ idle, done, later = null }: { idle: CheckIdle & { now: number }; done: number; later?: number | null }) {
+  if (later !== null && later > 0) {
+    // Back on a finished run (a reload, or Back from another page): it stays finished.
+    return (
+      <div className="card my-10 max-w-2xl">
+        <h1 className="font-display text-2xl font-bold">That&apos;s the run done</h1>
+        <p className="mt-2 text-ink-2">{waitingLine(later)} They&apos;ll be on your garden next time.</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link className={btn.primary} href="/">Back to your garden</Link>
+        </div>
+      </div>
+    );
+  }
   const heading = idle.kind === "unplanted"
     ? "You haven't planted a skill yet"
     : done > 0 ? "All caught up" : "Nothing to check yet";
