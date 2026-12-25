@@ -1,0 +1,5 @@
+{
+  "revision": "e6596e5dce64676932c84ed8c988aa2beb860697",
+  "leadEvidence": "Lead checks on e6596e5 (main b8a842f merged in; skill_pause migration renumbered 0008 -> 0009 after main's map_links): apps/api ruff and pytest pass; apps/web tsc clean and vitest 228 passed (27 files). CI run 51757670128 at this head: 'API lint and tests', 'Migrations on Postgres' (upgrade to 0009, downgrade, upgrade), 'Browser tests (layout, design audit, learning flows)' and 'UI screenshots for review' passed; the web job failed only on the review-records step, which this handoff completes. Breaker follow-up at this head (ui-shots/pr-31 91a5139) passed every behaviour including A5 (keyboard focus to the remove warning, Keep it, back to Remove, on video at both widths). Open minors N8, N9, N12, N13, N17, N18 are left for later and do not block the primary task.",
+  "results": []
+}
