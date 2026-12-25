@@ -1,0 +1,212 @@
+[
+ {
+  "id": "01",
+  "app": "Nextcloud (file storage)",
+  "device": "desktop",
+  "task": "You want to find a document you worked on recently.",
+  "image": "screens/01.webp"
+ },
+ {
+  "id": "02",
+  "app": "Easy!Appointments (booking)",
+  "device": "desktop",
+  "task": "You want to book a physiotherapy visit for next week.",
+  "image": "screens/02.webp"
+ },
+ {
+  "id": "03",
+  "app": "Vikunja (to-do list)",
+  "device": "desktop",
+  "task": "You want to know what to do next.",
+  "image": "screens/03.webp"
+ },
+ {
+  "id": "04",
+  "app": "Mealie (recipe book)",
+  "device": "desktop",
+  "task": "You have just installed the app and want to start using it.",
+  "image": "screens/04.webp"
+ },
+ {
+  "id": "05",
+  "app": "Excalidraw (drawing)",
+  "device": "desktop",
+  "task": "You want to sketch an idea and have never used this before.",
+  "image": "screens/05.webp"
+ },
+ {
+  "id": "06",
+  "app": "Actual Budget (money)",
+  "device": "phone",
+  "task": "You just paid for lunch and want to record it.",
+  "image": "screens/06.webp"
+ },
+ {
+  "id": "07",
+  "app": "Uptime Kuma (website monitor)",
+  "device": "phone",
+  "task": "You want to know if any of your sites are down.",
+  "image": "screens/07.webp"
+ },
+ {
+  "id": "08",
+  "app": "WordPress (website builder)",
+  "device": "desktop",
+  "task": "You want to change the name of your website.",
+  "image": "screens/08.webp"
+ },
+ {
+  "id": "09",
+  "app": "GitLab (code hosting)",
+  "device": "desktop",
+  "task": "You want to create a free account.",
+  "image": "screens/09.webp"
+ },
+ {
+  "id": "10",
+  "app": "Actual Budget (money)",
+  "device": "desktop",
+  "task": "You want to see whether you have overspent this month.",
+  "image": "screens/10.webp"
+ },
+ {
+  "id": "11",
+  "app": "Mattermost (team chat)",
+  "device": "phone",
+  "task": "Your manager asked you to join the team chat.",
+  "image": "screens/11.webp"
+ },
+ {
+  "id": "12",
+  "app": "OpenCart (online shop)",
+  "device": "phone",
+  "task": "You have one item in your basket and want to pay.",
+  "image": "screens/12.webp"
+ },
+ {
+  "id": "13",
+  "app": "Easy!Appointments (booking)",
+  "device": "phone",
+  "task": "You picked a time and now want to finish booking.",
+  "image": "screens/13.webp"
+ },
+ {
+  "id": "14",
+  "app": "OpenCart (online shop)",
+  "device": "desktop",
+  "task": "You want to buy this monitor.",
+  "image": "screens/14.webp"
+ },
+ {
+  "id": "15",
+  "app": "Flarum (forum)",
+  "device": "desktop",
+  "task": "You are new here and want to see what people talk about.",
+  "image": "screens/15.webp"
+ },
+ {
+  "id": "16",
+  "app": "FreshRSS (news reader)",
+  "device": "desktop",
+  "task": "You have ten minutes to catch up on the news.",
+  "image": "screens/16.webp"
+ },
+ {
+  "id": "17",
+  "app": "FreshRSS (news reader)",
+  "device": "desktop",
+  "task": "You want the newest articles to appear first.",
+  "image": "screens/17.webp"
+ },
+ {
+  "id": "18",
+  "app": "Flarum (forum)",
+  "device": "phone",
+  "task": "You want to read the replies and add your own.",
+  "image": "screens/18.webp"
+ },
+ {
+  "id": "19",
+  "app": "Home Assistant (smart home)",
+  "device": "desktop",
+  "task": "You have just installed the app and want to set up your home.",
+  "image": "screens/19.webp"
+ },
+ {
+  "id": "20",
+  "app": "Nextcloud (file storage)",
+  "device": "desktop",
+  "task": "You want to send your holiday photos to a friend.",
+  "image": "screens/20.webp"
+ },
+ {
+  "id": "21",
+  "app": "Stirling PDF (PDF tools)",
+  "device": "desktop",
+  "task": "You want to make this PDF small enough to email.",
+  "image": "screens/21.webp"
+ },
+ {
+  "id": "22",
+  "app": "WordPress (website builder)",
+  "device": "desktop",
+  "task": "You want to make a new page for your café.",
+  "image": "screens/22.webp"
+ },
+ {
+  "id": "23",
+  "app": "Home Assistant (smart home)",
+  "device": "desktop",
+  "task": "You want to turn off the lights in the kitchen.",
+  "image": "screens/23.webp"
+ },
+ {
+  "id": "24",
+  "app": "Vikunja (to-do list)",
+  "device": "desktop",
+  "task": "You want to change when this task is due.",
+  "image": "screens/24.webp"
+ },
+ {
+  "id": "25",
+  "app": "Audiobookshelf (audiobooks)",
+  "device": "phone",
+  "task": "You have just installed the app and want to start listening.",
+  "image": "screens/25.webp"
+ },
+ {
+  "id": "26",
+  "app": "Uptime Kuma (website monitor)",
+  "device": "desktop",
+  "task": "You want an alert when your website goes down.",
+  "image": "screens/26.webp"
+ },
+ {
+  "id": "27",
+  "app": "Excalidraw (drawing)",
+  "device": "desktop",
+  "task": "You want to make the first box blue.",
+  "image": "screens/27.webp"
+ },
+ {
+  "id": "28",
+  "app": "Stirling PDF (PDF tools)",
+  "device": "desktop",
+  "task": "You want to join two PDFs into one.",
+  "image": "screens/28.webp"
+ },
+ {
+  "id": "29",
+  "app": "Mattermost (team chat)",
+  "device": "desktop",
+  "task": "You want to find out who is working on Tuesday.",
+  "image": "screens/29.webp"
+ },
+ {
+  "id": "30",
+  "app": "Mealie (recipe book)",
+  "device": "phone",
+  "task": "You are in the kitchen and want to cook this.",
+  "image": "screens/30.webp"
+ }
+]
