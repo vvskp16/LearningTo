@@ -164,6 +164,20 @@ test("a cancelled sign-in goes back to the offer, with one plain line, and chang
   expect(await page.evaluate(() => localStorage.getItem("learningto.learner"))).toBe(learner);
 });
 
+test("a sign-in stopped from Learn comes back to Learn with its line in view", async ({ page }) => {
+  // Review N14: Learn opens at the foot of the conversation, which used to scroll the line out of view.
+  const learner = await guest(page);
+  await solve(page.request, learner, "add-two-digit-numbers");
+  await page.goto("/learn");
+  await page.evaluate(() => sessionStorage.setItem("learningto.pkce", JSON.stringify({ verifier: "v", from: "/learn" })));
+  await page.goto("/auth/callback?error=access_denied");
+  await expect(page).toHaveURL(/\/learn$/);
+  const line = page.getByRole("status").filter({ hasText: "Sign-in was cancelled." });
+  await expect(line).toHaveCount(1);
+  await page.waitForTimeout(800); // let Learn's opening scroll finish
+  await expect(line).toBeInViewport();
+});
+
 test("deleting with a different Google account says so on the page and deletes nothing", async ({ page }) => {
   // Review N10: the note from a stopped sign-in used to show only inside the save offer, so this came back silent.
   await page.request.get(`${STUB}/test/next-user?id=keeps-garden`);

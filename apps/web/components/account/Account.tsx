@@ -111,15 +111,20 @@ export function SignInNote({ path }: { path: string }) {
     const text = takeSignInNote();
     if (text) setNote({ text, at: path });
   }, [path]);
-  if (!note || note.at !== path) return null;
+  const shown = !!note && note.at === path;
+  // The status line is always in the page and only its words arrive, so screen readers announce them; OK sits
+  // beside it, not inside (review N15). It stays in view while the page scrolls, as Learn opens at its foot
+  // (review N14).
   return (
-    <div className="page pt-3">
-      <p role="status" className="card flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink">
-        <span>{note.text}</span>
-        <button type="button" className={`${btn.quiet} ml-auto min-h-11`} onClick={() => setNote(null)}>
-          OK
-        </button>
-      </p>
+    <div className={shown ? "signin-note page pt-3" : "sr-only"}>
+      <div className={shown ? "card flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink" : undefined}>
+        <p role="status" className="min-w-0 flex-1">{shown ? note.text : ""}</p>
+        {shown && (
+          <button type="button" className={`${btn.quiet} min-h-11`} onClick={() => setNote(null)}>
+            OK
+          </button>
+        )}
+      </div>
     </div>
   );
 }
