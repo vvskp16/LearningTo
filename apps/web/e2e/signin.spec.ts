@@ -190,11 +190,11 @@ test("on a phone, Sign in is two taps away and the sign-in comes back to the pag
 test("signing in from the offer in Learn comes back to Learn with the saved card in view", async ({ page }) => {
   // Review N18: Learn opens at its foot, so the saved card belongs where the offer stood, not above the page.
   await page.request.get(`${STUB}/test/next-user?id=from-learn`);
-  const learner = await guest(page);
-  await solve(page.request, learner, "add-two-digit-numbers");
-  // The offer already showing in this tab, as after Stop here (the flag a reload keeps, review N5).
-  await page.evaluate(() => { localStorage.setItem("learningto.sat", "1"); sessionStorage.setItem("learningto.offer-open", "1"); });
+  await guest(page);
   await page.goto("/learn");
+  await page.getByRole("button", { name: /^Mental addition/ }).click();
+  await page.locator("#coach-now h2").first().waitFor();
+  await page.getByRole("button", { name: "Stop here" }).first().click();
   await offer(page).locator("visible=true").first().getByRole("button", { name: "Continue with Google" }).click();
   await expect(page).toHaveURL(/\/learn$/);
   const saved = page.getByRole("heading", { name: "Your garden is saved" });
