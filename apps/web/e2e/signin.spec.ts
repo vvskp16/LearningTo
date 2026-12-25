@@ -192,8 +192,9 @@ test("signing in from the offer in Learn comes back to Learn with the saved card
   await page.request.get(`${STUB}/test/next-user?id=from-learn`);
   const learner = await guest(page);
   await solve(page.request, learner, "add-two-digit-numbers");
+  // The offer already showing in this tab, as after Stop here (the flag a reload keeps, review N5).
+  await page.evaluate(() => { localStorage.setItem("learningto.sat", "1"); sessionStorage.setItem("learningto.offer-open", "1"); });
   await page.goto("/learn");
-  await page.evaluate(() => window.dispatchEvent(new Event("learningto:sitting-ended")));
   await offer(page).locator("visible=true").first().getByRole("button", { name: "Continue with Google" }).click();
   await expect(page).toHaveURL(/\/learn$/);
   const saved = page.getByRole("heading", { name: "Your garden is saved" });
