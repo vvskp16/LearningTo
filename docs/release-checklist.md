@@ -34,7 +34,7 @@ Full steps and setting names: `docs/architecture/sign-in-and-reminders.md`, whic
 ### Merge and set up
 
 - [x] Skill maps (pull request 23) merged on Dec 24 and migration 0008 (`map_links`) applied; production is at 0008.
-- [ ] Merge [pull request 31](https://github.com/vvskp16/LearningTo/pull/31) and apply its migration 0009 (`skill_pause`) straight after. Conflicts resolved and the migration renumbered on Dec 25.
+- [x] Calm check list ([pull request 31](https://github.com/vvskp16/LearningTo/pull/31)) merged on Dec 25 (b7cb96a), with migration 0009 (`skill_pause`) applied just before; production is at 0009 and both Vercel projects are live on b7cb96a.
 - [ ] Point pull request 32 at `main`, renumber its migrations to follow 0009, merge it and apply them straight after.
 - [ ] Set the Supabase, reminder, cron and VAPID settings in both Vercel projects.
 
