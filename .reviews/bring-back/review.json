@@ -1,0 +1,296 @@
+{
+  "reviewer": {
+    "id": "breaker-bring-back-1",
+    "role": "breaker"
+  },
+  "revision": "c2038cfc5eb7e2667ebd74aa20288835bcbd511c",
+  "walkthrough": {
+    "status": "failed",
+    "evidence": "Watched break/sign-in-1440.webm (0-13.1 s, recorded 1280x800) at 2 fps and 2.0-5.5 s at 4 fps, and break/sign-in-390.webm (0-9 s) as a 2 fps contact sheet, frames in order. What the video shows working: the offer card sits in the page on Home with Continue with Google and Not now (1440 2.5-3.5 s), the press goes to 'Saving your garden / Signing you in...' (3.9 s) and back to Home with 'Your garden is saved' and the account named at the sidebar foot (4.5 s), a reload drops the saved card so it is said once (5.0-6.5 s), the account panel names the email with Sign out and Delete (7.6 s), Sign out lands on a fresh guest Home with no name (9.3 s), Back shows the guest again (10-13 s), and page changes fade. What it also shows: the offer appears on Home after a single answered problem with no sitting ended (the journey never presses Stop: readyToSave = startLearning + one answer + goto '/'), the Google button is the app's plain bordered button with no Google mark, at 390 the offer is below the fold under All skills (390 2.5-3.0 s), and the 1440 run signed in to the stand-in's 'learner-one' already created by the 390 run, so it shows the merge line, not a first save. Reminders never appear in any recording: CI sets no VAPID key, so the reminders question, the reminders place, the browser permission prompt and the iPhone line are judged from code only. Real Google, Supabase Auth and push delivery can't run here: PKCE exchange, cancel errors, Back over Google's chooser, VAPID against FCM/APNs and the service worker's click rest on code and unit tests. To aim at what the video can't show I read the diff, ran apps/api tests/test_accounts.py (16 passed) and an API probe outside the repo (/tmp/probe, the branch's FastAPI app with the repo's own fixtures). CI at this head: API, web unit, browser tests (signin.spec.ts) and screenshots green; only the records job red (no review yet). Krug: obvious first action holds on a first visit (no offer, no permission request, e2e asks=0); scanning: the offer is 51 words and at 390 sits below the fold; recovery: Not now, Keep it and Sign out are one step, but a cancelled sign-in strands the learner on /auth/callback; familiar patterns: no Google-branded button, no visible 'Sign in' in the account entry, the account panel is a paragraph rather than the account menu ChatGPT and Claude use, and conventions.md has no row for sign-in or account menus."
+  },
+  "live": {
+    "source": "ci-recording",
+    "evidence": "ui-shots/pr-32 commit e733a54 'UI screens for PR #32 at c2038cfc5eb7e2667ebd74aa20288835bcbd511c' (names the head): break/sign-in-1440.webm 0-13.1 s (offer 2.5-3.5 s, saving 3.9 s, saved card 4.5 s, reload 5.0-6.5 s, account panel 7.6 s, sign out 8.0-9.3 s, Back 10-13 s); break/sign-in-390.webm 0-9 s (offer below the fold at 2.5-3.0 s, saved card 4.5 s, drawer account 5.4-6.3 s, sign out and Back 6.3-9 s); frames .ui-shots/frames/signin-1440-*.png, signin1440-step-*.png (2.0-5.5 s at 4 fps), signin-390-montage.png. break/report.md lists all six steps 'ok' at both widths. Traces not downloaded. API behaviour beyond the video from tests/test_accounts.py and /tmp/probe/test_probe.py, test_probe2.py, marked as such."
+  },
+  "behaviours": [
+    {
+      "id": "B1",
+      "status": "failed",
+      "evidence": "First visit itself is clean: e2e 'a first visit asks for nothing' (requestPermission counted 0, no offer on / or /learn), green in CI; the account entry no longer says 'There are no accounts yet'. Fails the scenario's 'answer two problems ... visit Your garden': Home renders SaveOffer ready={started}, so any guest with one answered problem sees 'Save your garden' on Your garden before any sitting ended (1440 2.5-3.5 s, frame signin1440-step-04.png; HomeAccount.tsx; the e2e test even asserts it after an API-solved problem) (F1). At 390 starting sign-in from the drawer is three taps and the entry says 'Guest / Kept in this browser', not Sign in (F18). Slow network and the drawer toggle five times not recorded."
+    },
+    {
+      "id": "B2",
+      "status": "failed",
+      "evidence": "Not now folds the offer away and is remembered across reload and Back (e2e 'after the first sitting...' with a double-click, green). Fails: at phone width the offer at the end of a sitting never shows, because LearnSaveOffer is inside .coach-side, display:none below 1024 px (F2); the offer is 51 words, not at most 40 (F12); Google's button is the app's own bordered button (F11); ignored rather than answered, it returns on every Home visit and after every Stop (F13). Ending a sitting on /learn at 1440 is in no recording or test."
+    },
+    {
+      "id": "B3",
+      "status": "failed",
+      "evidence": "Home path works on video: saving shows a loading state, returns to Home with 'Your garden is saved', the email at the sidebar foot, Keep this garden gone (1440 3.9-4.5 s); reload says it once (5.0-6.5 s); e2e checks the old link opens 'That garden link no longer works' and the moved garden keeps its concepts. Fails: signing in from the Learn offer or the account entry on any page but Home returns with no confirmation, no merge line and no reminders question, and ?saved= stays in the URL (F3); a cancelled or failed sign-in stays on /auth/callback under 'Saving your garden' with an alert and a primary button instead of returning as a guest with the offer (F14); a browser that adopted the old link earlier silently restarts as an empty garden (F7); 'Recently opened' is lost with the id change (F20). Back over Google's real chooser can't be checked (the stand-in answers with a 302)."
+    },
+    {
+      "id": "B4",
+      "status": "blocked",
+      "evidence": "Merge passes in API tests (test_a_second_device_merges..., both skills once, overlap concept once with 2 attempts, phone id 404) and e2e 'a second device...' (390 phone, merge line, same id), and the 1440 recording incidentally shows the merge line after signing in to the stand-in's existing 'learner-one' (4.5 s). Probe: a merge with coach sessions on both devices keeps one conversation and 4 attempts. Laptop reload after merge, switching devices five times, sign out and in on the phone with counts, double-click and slow network are not recorded. Merge keeps the memory with more checks and drops the other's pause or removal (by design in services/accounts.py). Two first sign-ins racing for a new account would 500 (F23, code only)."
+    },
+    {
+      "id": "B5",
+      "status": "failed",
+      "evidence": "Video: the panel names the account (1440 7.6 s), one press of Sign out gives a fresh guest Home with no name (9.3 s), Back still shows the guest (10-13 s); e2e 'signing out returns this device to a fresh guest' green; code turns this device's push subscription off first. Fails the slow-network stress: Sign out has no busy state and does not ignore a second press while turnOff waits on the network (F17). Reminders stopping and the second device staying signed in are code-only. After 'Delete my account' on one device, another signed-in device keeps claiming 'Saved to your account' over an unsaved garden (F8)."
+    },
+    {
+      "id": "B6",
+      "status": "failed",
+      "evidence": "Not on any recording (no VAPID key in CI), so code only. Permission is requested only inside turnOn after a press; double press guarded by busy. Fails: the question can name the wrong day for any learner outside India because reminders go at 03:30 UTC while firstReminderDay assumes 09:00 local (F9); signing in from anywhere but Home never asks the question (F3); a reload before answering removes it for good (F16); a blocked browser sees 'Off' and a Turn on button until it is pressed, and the place never shows the morning time (F15)."
+    },
+    {
+      "id": "B7",
+      "status": "failed",
+      "evidence": "Code and API tests only: one device listed per day, none when nothing is ready or a skill is paused, the push is empty and sw.js shows the fixed words 'A check is ready in your garden.' with tag learningto-check. Fails: the send time is one cron at 03:30 UTC for everyone, the learner's morning only in India (F9); tapping the reminder does nothing when the open LearningTo tab isn't controlled by the worker (sw.js never claims clients; WindowClient.navigate rejects) (F10). Real push delivery and the notification click can't run here."
+    },
+    {
+      "id": "B8",
+      "status": "failed",
+      "evidence": "Code only (no iPhone run, no VAPID in CI): pushSupport returns 'ios-home-screen' for iOS not in standalone, and both the question and the place then show a line with no button and no permission request. The guest line reads 'Save your garden first to get reminders. On iPhone, add LearningTo to your Home Screen first ...' and never says the Home Screen copy starts with an empty garden until they sign in there (F19)."
+    },
+    {
+      "id": "S1",
+      "status": "passed",
+      "evidence": "tests/test_accounts.py 16 passed locally at c2038cf: token checked by Supabase /auth/v1/user (stubbed), only the user id stored (accounts table: id, learner_id, created_at), first save moves to a new id with the old one 404, a second device merges with nothing doubled, another account can't take a saved garden. Notes outside S1's wording: the account's garden is still opened and deleted by its bare id (F6), and a concurrent first sign-in can 500 (F23)."
+    },
+    {
+      "id": "S2",
+      "status": "failed",
+      "evidence": "Tests pass: reminders need a saved garden (409 save-first), the internal list 404s without or with a wrong secret, lists a device only when a check is due or away and not already sent on the learner's today, returns only id/endpoint/keys. Probe: a non-ASCII X-Reminder-Secret makes hmac.compare_digest raise TypeError, a 500 instead of 404 (F21); any https URL is accepted as a push endpoint, including https://169.254.169.254/latest/meta-data, which the daily job would then POST to (F22)."
+    },
+    {
+      "id": "S3",
+      "status": "failed",
+      "evidence": "No offer and no permission request on a first visit (e2e green). But the offer shows on Home for any guest with one answer, before a sitting ends (F1, 1440 2.5-3.5 s), and the Learn offer after Stop is hidden at phone width (F2). Not now is remembered (e2e, double-click)."
+    },
+    {
+      "id": "S4",
+      "status": "passed",
+      "evidence": "As worded, on the Home path: e2e signin.spec.ts green in CI and on video (1440 3.9-9.3 s): garden kept under a new id, Keep this garden hidden, email at the sidebar foot, second device merges, a followed dead link says so once, sign out leaves a fresh guest. Gaps outside S4's wording are filed: sign-in from other pages (F3), devices that adopted the old link (F7), other devices after delete (F8)."
+    },
+    {
+      "id": "S5",
+      "status": "blocked",
+      "evidence": "lib/reminders/send.test.ts runs in CI's web unit job (green): ES256 VAPID token, empty push, sent and gone reported. Real push services (FCM, Mozilla, APNs) can't be reached here, so delivery is unverified. The service worker's words are fixed and private, but its click handler fails for an uncontrolled tab (F10)."
+    },
+    {
+      "id": "S6",
+      "status": "passed",
+      "evidence": "With no Supabase settings /api/sign-in answers {enabled:false} (test_sign_in_is_off_until_supabase_is_set_up), SaveOffer and the account panel's Google button render nothing, RemindersPlace and the question render nothing without NEXT_PUBLIC_VAPID_PUBLIC_KEY, the cron route skips without its settings, and 0009 creates only accounts and push_subscriptions. Note: with Supabase set but VAPID unset the offer still promises 'a reminder when a check is ready', which then can't be turned on anywhere."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "major",
+      "title": "The save offer appears on Home before the first sitting ends",
+      "steps": "New guest: start Mental addition on /learn, answer one problem, do not press Stop, open Your garden.",
+      "learner_sees": "A 'Save your garden' card with Continue with Google on Your garden while they are still in their first go, the prompt B1 says must not appear during the first sitting. They meet it again after every later visit until they answer it (F13).",
+      "evidence": "break/sign-in-1440.webm 2.5-3.5 s, frame .ui-shots/frames/signin1440-step-04.png: offer on Home after the journey's single answer (readyToSave in scripts/ui-journeys.mjs never presses Stop). Cause: HomeAccount renders <SaveOffer ready={started} /> where started = any concept with a memory (SkillTreeHome.tsx). e2e 'after the first sitting the offer shows once on Home' solves through the API with no sitting and expects the offer, so the test encodes the miss.",
+      "guard": "Acceptance B1 as an e2e test in apps/web/e2e/signin.spec.ts: answer two problems on /learn without Stop, visit /, Back and Forward, expect region 'Save your garden' count 0; make readyToSave in scripts/ui-journeys.mjs press Stop (or Done for now) before going Home."
+    },
+    {
+      "id": "F2",
+      "severity": "major",
+      "title": "On a phone the offer at the end of a sitting never shows",
+      "steps": "At 390 x 844, as a guest, answer a problem on /learn and press Stop (Done for now).",
+      "learner_sees": "Nothing: the sitting ends with no offer. The offer only turns up later on Home, below Search, You're caught up and All skills, so a phone learner has to scroll past the fold to find it.",
+      "evidence": "Code: LearnSaveOffer is rendered inside <aside className='coach-side'> (Coach.tsx), and app/coach.css sets .coach-side { display: none } below min-width 1024px. break/sign-in-390.webm 2.5-3.0 s: the Home offer is reached only after scrolling below All skills (frame signin-390-06.png). No test or journey ends a sitting on /learn.",
+      "guard": "e2e in apps/web/e2e/signin.spec.ts at 390 and 1440: answer, press Stop, expect region 'Save your garden' visible in the viewport; a break-journey step in scripts/ui-journeys.mjs that ends the sitting on /learn at both widths."
+    },
+    {
+      "id": "F3",
+      "severity": "major",
+      "title": "Signing in from anywhere but Home gives no confirmation and never asks about reminders",
+      "steps": "At 1440, end a sitting on /learn and press Continue with Google in the side offer (or open the account entry on /learn or a skill page and press Continue with Google); finish signing in.",
+      "learner_sees": "They land back on /learn?saved=new with nothing saying the garden was saved or that the other device's work was added, and the 'Remind me Thursday when this is due?' question never appears there or later. The ?saved=new stays in the address bar.",
+      "evidence": "Code: SignInCallback returns to the page the press came from with ?saved=merged|new|back, but only HomeAccount.tsx reads and clears 'saved' (grep finds no other reader). The e2e tests and the recording only sign in from Home.",
+      "guard": "e2e in apps/web/e2e/signin.spec.ts: sign in from the Learn offer and from the account entry on /learn and /skills/[id]; expect 'Your garden is saved' (or the merge line) once and the reminders question, and no ?saved in the URL afterwards."
+    },
+    {
+      "id": "F4",
+      "severity": "major",
+      "title": "The privacy line says LearningTo keeps only an ID, but its own Supabase project keeps the Google email and name",
+      "steps": "Read the offer or the account entry: 'LearningTo keeps only an ID from your Google sign-in, to save your garden.'",
+      "learner_sees": "A promise that only an ID is kept. In fact LearningTo's Supabase Auth project stores the Google email, name and picture (auth.users and auth.identities), and the browser keeps the name or email in localStorage (learningto.account). The architecture doc itself says 'The email stays in Supabase Auth'.",
+      "evidence": "PRIVACY_LINE in components/account/Account.tsx; docs/architecture/sign-in-and-reminders.md 'What we keep'; lib/auth/account.ts stores user_metadata.full_name or email under learningto.account. The wording is a draft awaiting the founder under the DPDP Act, 2023, which is why an inaccurate draft matters.",
+      "guard": "A row in docs/architecture/sign-in-and-reminders.md listing every place learner data lives (API tables, Supabase Auth, browser storage), and a unit test in apps/web that PRIVACY_LINE is the founder-approved text, so a change needs his review."
+    },
+    {
+      "id": "F5",
+      "severity": "major",
+      "title": "'Delete my account and garden' can leave the Google sign-in and email in Supabase while saying it deleted them",
+      "steps": "With LEARNINGTO_SUPABASE_SECRET_KEY unset (the doc lists it as optional), sign in, open the account entry, Delete my account and garden, Delete everything.",
+      "learner_sees": "'This deletes your garden and your sign-in on every device. It can't be undone.', then a fresh guest. The Supabase Auth user with their email is still there; nothing tells them.",
+      "evidence": "API probe /tmp/probe/test_probe.py P2: DELETE /api/learners/{id}/account answers {'deleted': True, 'sign_in_deleted': False}; DeleteAccount in Account.tsx only checks r.ok and ignores sign_in_deleted. test_deleting_the_account_deletes_the_garden_everywhere asserts sign_in_deleted False as the normal result.",
+      "guard": "API test in apps/api/tests/test_accounts.py that delete refuses (or the UI says plainly that the sign-in remains) when the secret key is unset; make the secret key required when sign-in is on (config check at startup, /api/sign-in enabled only with it)."
+    },
+    {
+      "id": "F6",
+      "severity": "major",
+      "title": "A saved account's garden is still opened, and its account deleted, with the bare garden id and no sign-in",
+      "steps": "Sign in on device A. Read learningto.learner from A (or any request URL /api/learners/<id>/...). In another browser open /?garden=<id>, or send DELETE /api/learners/<id>/account.",
+      "learner_sees": "Nothing on their own screen. The other browser opens their account's garden as if it were theirs, with no sign-in, and can delete the account and its Supabase user. The design spec's own reason for accounts ('a plan that has to follow a person across devices can't ride on a shareable link: anyone holding the link would hold the plan') is not met: sign-in only renames the link.",
+      "evidence": "Probe P2: GET garden for the account's id 200 and DELETE account 200 with no token. adoptLinked in lib/api/learner.ts accepts any existing id; every learner route uses learner_or_404 only. Doubt: KeepGarden is hidden for signed-in learners, so the id is not shown in the UI today; it lives in localStorage and request URLs.",
+      "guard": "API test in apps/api/tests/test_accounts.py: once a garden has an account, garden, practice, reminders and DELETE require a valid Supabase token (or a server-issued session) for that account; an e2e test that /?garden=<account id> in a fresh browser does not open the garden."
+    },
+    {
+      "id": "F7",
+      "severity": "major",
+      "title": "A browser that used the old garden link silently restarts as an empty garden after the learner signs in elsewhere",
+      "steps": "Guest on a laptop opens Keep this garden and opens the link on a phone once (the phone now keeps that id). On the laptop, sign in with Google. Open LearningTo on the phone again.",
+      "learner_sees": "The phone shows 'Your first session' with an empty garden and no word why. This is the way two devices worked before this PR, so existing learners hit it first.",
+      "evidence": "Code: the first save moves the garden to a new id (old id 404, test_saving_keeps_everything...). The 'That garden link no longer works' line is set only in adoptLinked when the link is in the address bar; a kept id that 404s goes through isMissingLearner -> reset() in SkillTreeHome, Coach, Workbench and CheckRun, which creates a new guest silently. e2e covers only a link opened after the sign-in.",
+      "guard": "e2e in apps/web/e2e/signin.spec.ts: context B adopts /?garden=<guest id>, context A signs in, B reloads Home; expect the gone-garden line and Sign in, not the first-session screen."
+    },
+    {
+      "id": "F8",
+      "severity": "major",
+      "title": "After deleting the account on one device, another signed-in device claims 'Saved to your account' over an unsaved garden",
+      "steps": "Sign in with the same account on a laptop and a phone. On the laptop: Delete my account and garden. Open the phone.",
+      "learner_sees": "The phone resets to an empty garden but the sidebar still says 'Signed in as <email> / Saved to your account'. The save offer is hidden, Turn on reminders fails with 'Save your garden first', Delete fails with 'This garden isn't saved to an account', and anything they practise there is lost on Sign out.",
+      "evidence": "Code: the deleted id 404s, reset() makes a new guest, and learningto.account is cleared only by signOut() (lib/auth/account.ts). currentAccount() drives the sidebar, SaveOffer and KeepGarden. Not in any test or recording.",
+      "guard": "e2e in apps/web/e2e/signin.spec.ts with two contexts on one account: delete on one, reload the other; expect Guest / Kept in this browser and no email. In code, clear the account label wherever reset() replaces a missing learner."
+    },
+    {
+      "id": "F9",
+      "severity": "major",
+      "title": "Reminders go at 09:00 India time for everyone, and the question can name the wrong day",
+      "steps": "Learner in Europe/London or America/New_York signs in with a check opening Tuesday 05:00 local and presses Remind me.",
+      "learner_sees": "The question says 'Remind me Tuesday ...' (firstReminderDay assumes 09:00 local), but the one daily job runs at 03:30 UTC: 03:30 at night in London, and 22:30 the evening before in New York, and a check that opens after 03:30 UTC waits a day. B7's 'morning time in the learner's own time zone' holds only in India.",
+      "evidence": "apps/web/vercel.json crons '30 3 * * *'; REMINDER_HOUR = 9 in lib/home/calm.ts; reminders.due() only uses the learner's zone for the once-a-day date. Doubt: the founder may intend India-only for now; the acceptance defines the morning in the learner's own zone and the reminders place doesn't say the time at all (F15).",
+      "guard": "Unit test in apps/web/lib/home/calm.test.ts that firstReminderDay uses the actual send time (03:30 UTC window) for a non-IST zone; an API test in apps/api/tests/test_accounts.py that due() only lists a device whose learner-local time is in the morning window, or a written spec decision that reminders are 09:00 IST for all."
+    },
+    {
+      "id": "F10",
+      "severity": "major",
+      "title": "Tapping a reminder can do nothing when a LearningTo tab is already open",
+      "steps": "On a laptop, turn reminders on and keep that tab open (no reload). Next morning tap the reminder.",
+      "learner_sees": "The notification closes and nothing opens or comes to the front.",
+      "evidence": "Code only: public/sw.js has no activate handler calling clients.claim(), so the tab where reminders were turned on stays uncontrolled until it reloads. notificationclick takes it from clients.matchAll({includeUncontrolled: true}) and calls open.navigate('/'); WindowClient.navigate() rejects with TypeError for a client the worker doesn't control, so the chain rejects before focus() and openWindow is never reached. Can't be run here; no test covers the worker.",
+      "guard": "A unit test of public/sw.js's notificationclick with an uncontrolled client (apps/web/lib/reminders/), and in the worker: claim clients on activate, and fall back to focus() plus openWindow('/') when navigate fails."
+    },
+    {
+      "id": "F11",
+      "severity": "major",
+      "title": "The Google button is not Google's button",
+      "steps": "See the offer or the account entry.",
+      "learner_sees": "A plain bordered 'Continue with Google' in the app's own secondary style with no Google 'G' mark, unlike every 'Sign in with Google' button they know; acceptance B2 asks for Google's own button style, and Google's branding guidelines require it.",
+      "evidence": "break/sign-in-1440.webm 2.5-3.5 s (frame signin1440-step-04.png) and break/sign-in-390.webm 2.5-3.0 s; GoogleButton uses btn.secondary (Account.tsx). conventions.md makes an unexplained departure from a familiar pattern a Major; it has no row for sign-in at all.",
+      "guard": "A conventions.md row for sign-in buttons and account menus (Google's branded button, ChatGPT and Claude account menus), and an e2e assertion in apps/web/e2e/signin.spec.ts that the button carries the Google mark."
+    },
+    {
+      "id": "F12",
+      "severity": "minor",
+      "title": "The offer is 51 words; the limit is 40",
+      "steps": "Read the offer card.",
+      "learner_sees": "A heading, a sentence, a three-line privacy paragraph and two buttons: more to read than the scenario allows, and at 390 it fills most of a screen.",
+      "evidence": "Count of the rendered text (heading, body, PRIVACY_LINE, both buttons) = 51 words; break/sign-in-390.webm 2.5-3.0 s.",
+      "guard": "Add the offer to apps/web/e2e/ux-budget.spec.ts with a 40-word budget."
+    },
+    {
+      "id": "F13",
+      "severity": "minor",
+      "title": "An ignored offer never goes away",
+      "steps": "Guest with progress: don't press Not now or Continue; open Home on later days and end more sittings.",
+      "learner_sees": "The same 'Save your garden' card on every Home visit and after every Stop, indefinitely. 'Shown once' holds only after they answer it. Doubt: the acceptance's 'appears once' may be read as once per answer.",
+      "evidence": "offerState() stays 'new' until Not now or a sign-in (lib/auth/account.ts); SaveOffer shows whenever state is 'new'.",
+      "guard": "e2e in apps/web/e2e/signin.spec.ts: see the offer, leave it unanswered, end a second sitting and reload Home the next demo day; expect at most the quiet line."
+    },
+    {
+      "id": "F14",
+      "severity": "minor",
+      "title": "A cancelled or failed sign-in strands the learner on 'Saving your garden'",
+      "steps": "Press Continue with Google and cancel on Google's page (or the API refuses).",
+      "learner_sees": "A page titled 'Saving your garden' saying 'Sign-in was cancelled...', announced as an alert, with a leaf-green 'Back to your garden' button, instead of returning to where they were with the offer and one plain line.",
+      "evidence": "SignInCallback.tsx error branch; e2e 'a cancelled sign-in changes nothing' only checks the text and the kept id. Doubt: Supabase may report the cancel in the URL fragment, which this page doesn't read, giving 'That sign-in link has expired.' (not checkable without real Supabase).",
+      "guard": "e2e in apps/web/e2e/signin.spec.ts: cancel from /learn; expect /learn, the offer still there, one plain status line, no alert role."
+    },
+    {
+      "id": "F15",
+      "severity": "minor",
+      "title": "The reminders place hides a blocked browser behind a Turn on button and never shows the time",
+      "steps": "Block notifications for the site, open the account entry.",
+      "learner_sees": "'Reminders on this device: Off  Turn on' and 'At most one a day, in the morning...'; only after pressing Turn on do they learn the browser blocked it. The morning time is never named.",
+      "evidence": "RemindersPlace in Account.tsx doesn't check permission() before rendering the button (RemindersQuestion does); no time in its text. Code only (no VAPID in CI).",
+      "guard": "e2e in apps/web/e2e/signin.spec.ts with a VAPID test key and permissions denied: the place shows the blocked line and no Turn on button, and names the time."
+    },
+    {
+      "id": "F16",
+      "severity": "minor",
+      "title": "The reminders question is lost on a reload",
+      "steps": "Sign in from the Home offer, reload before answering Remind me or Not now.",
+      "learner_sees": "The saved card and its reminders question are gone for good; reminders are then only in the account entry.",
+      "evidence": "break/sign-in-1440.webm 4.5 s card shown, gone after the reload at 5.0-6.5 s (the question itself isn't drawn in CI because no VAPID key is set). HomeAccount drops ?saved on first read.",
+      "guard": "e2e with a VAPID test key: reload before answering, expect the question once more (or a written choice that it is asked only once)."
+    },
+    {
+      "id": "F17",
+      "severity": "minor",
+      "title": "Sign out shows no busy state and takes a second press",
+      "steps": "With a 2 s delay on requests, open the account entry and press Sign out twice.",
+      "learner_sees": "Nothing happens for two seconds while turnOff waits, then the page reloads; the second press runs turnOff and sign out again. Delete my account sits right under it in the same link style.",
+      "evidence": "Profile's Sign out onClick in AppShell.tsx awaits turnOff with no disabled or busy state. Not recorded under a slow network.",
+      "guard": "A slow-network step for Sign out in scripts/ui-journeys.mjs and an e2e assertion that the button is disabled while busy."
+    },
+    {
+      "id": "F18",
+      "severity": "minor",
+      "title": "Sign in is three taps away on a phone and the account entry never says Sign in",
+      "steps": "At 390 as a guest: open the menu, tap 'Guest / Kept in this browser', then Continue with Google.",
+      "learner_sees": "A guest returning on a new device has to guess that 'Guest' hides sign-in; ChatGPT and Claude show a visible Log in. B1 allows at most two taps.",
+      "evidence": "break/sign-in-390.webm 5.4-6.3 s drawer and panel; Profile in AppShell.tsx labels the entry with the name and 'Kept in this browser'.",
+      "guard": "conventions.md row for the account entry; e2e at 390 that Sign in is reachable in two taps."
+    },
+    {
+      "id": "F19",
+      "severity": "minor",
+      "title": "iPhone guest line doesn't say why to save first",
+      "steps": "iPhone Safari, guest, open the account entry.",
+      "learner_sees": "'Save your garden first to get reminders. On iPhone, add LearningTo to your Home Screen first ...': two 'first's and no warning that the Home Screen copy starts with an empty garden until they sign in there.",
+      "evidence": "RemindersPlace guest branch in Account.tsx. Code only.",
+      "guard": "Unit test of the iPhone guest line text in apps/web (B8 wording)."
+    },
+    {
+      "id": "F20",
+      "severity": "minor",
+      "title": "'Recently opened' is emptied by signing in, and old lists stay on the device after sign out",
+      "steps": "Guest opens a concept (Recently opened lists it), then signs in.",
+      "learner_sees": "Home's Recently opened panel is empty after saving, though 'nothing lost' was promised; after sign out the account's list is still in this browser's storage under the old id.",
+      "evidence": "lib/tree/recent.ts keys learningto.recent by learner id; the first save and a merge change the id and nothing moves the list; signOut() doesn't clear it.",
+      "guard": "Unit test that finishSignIn carries recent entries to the new id and signOut drops the account's; e2e check of Recently opened after sign-in."
+    },
+    {
+      "id": "F21",
+      "severity": "minor",
+      "title": "A non-ASCII reminder secret makes the internal endpoint answer 500",
+      "steps": "GET /api/internal/reminders with header X-Reminder-Secret: café.",
+      "learner_sees": "Nothing; the job's endpoint errors instead of answering 404, and the error is logged.",
+      "evidence": "Probe P1: hmac.compare_digest raises 'TypeError: comparing strings with non-ASCII characters is not supported' at main.py reminder_job.",
+      "guard": "API test in apps/api/tests/test_accounts.py with a non-ASCII secret expecting 404 (compare bytes)."
+    },
+    {
+      "id": "F22",
+      "severity": "minor",
+      "title": "Any https URL is accepted as a push endpoint, and the daily job will POST to it",
+      "steps": "With a saved garden, POST /api/learners/<id>/reminders with endpoint https://169.254.169.254/latest/meta-data.",
+      "learner_sees": "Nothing; the web app's server then sends a signed POST to that host each morning a check is ready.",
+      "evidence": "Probe P9: 200 {'on': True}. ReminderBody only requires ^https://.",
+      "guard": "API test in apps/api/tests/test_accounts.py that only known push-service hosts (fcm.googleapis.com, updates.push.services.mozilla.com, web.push.apple.com, *.notify.windows.com) are accepted."
+    },
+    {
+      "id": "F23",
+      "severity": "minor",
+      "title": "Two first sign-ins to a new account at once can fail with a server error",
+      "steps": "Two devices finish their first sign-in to the same new Google account at the same moment.",
+      "learner_sees": "One of them gets 'Couldn't save your garden' (a 500) instead of merging.",
+      "evidence": "Code only: link() reads session.get(Account, user_id) without a lock; both create a fresh learner and insert Account with the same primary key, so the second commit raises IntegrityError. Doubt: rare, not reproduced.",
+      "guard": "API test that a duplicate first link retries as a merge (catch IntegrityError, or lock on the user id)."
+    }
+  ]
+}

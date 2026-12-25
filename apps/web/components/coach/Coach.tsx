@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { LearnSaveOffer } from "@/components/account/Account";
+import { SavedHere } from "@/components/account/HomeAccount";
 import { Loading, Problem } from "@/components/app/States";
 import { ExerciseSurface, useExerciseSurfaces } from "@/components/learn/ExerciseSurface";
 import { PlantCard } from "@/components/learn/PlantCard";
@@ -64,6 +66,8 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
       // The sidebar's Recent and Skills lists read the garden; tell them it has changed.
       if (next.concept) recordRecent(lid, next.concept.id, Date.parse(next.now));
       window.dispatchEvent(new Event("learningto:progress"));
+      // The learner ended the sitting: the save-and-remind offer may show (design-system "Bringing learners back").
+      if (command.operation === "move" && command.move === "stop") window.dispatchEvent(new Event("learningto:sitting-ended"));
       setNewFrom(before && known ? known + 1 : Infinity);
       setSnap(next);
       const solved = before && next.turns.find((t) => t.id > known && t.kind === "task");
@@ -210,6 +214,8 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
               </div>
             )}
           </div>
+          {/* Below the wide layout the side column is hidden, so the offer sits under the conversation (review F2). */}
+          {!wide && <><LearnSaveOffer /><SavedHere path="/learn" inline /></>}
           <Composer notice={failed} support={support && <SupportSetting {...support} />} moves={snap.moves} solving={live !== null} busy={busy} draft={draft} inputRef={input} onDraft={setDraft}
             onSay={(text) => send(learnerId, { operation: "say", text })} onMove={(move) => send(learnerId, move.command)} />
         </div>
@@ -226,6 +232,7 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
           {plant && plant.concept.id === snap.concept?.id && (
             <PlantCard concept={plant.concept} now={plant.now} waterKey={growth.water} pulseKey={growth.pulse} />
           )}
+          {wide && <><LearnSaveOffer /><SavedHere path="/learn" inline /></>}
         </aside>
       </div>
     </Shell>

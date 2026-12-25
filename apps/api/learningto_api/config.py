@@ -32,6 +32,13 @@ class Settings(BaseSettings):
     practice_model_api_key: SecretStr | None = None
     practice_model_base_url: AnyHttpUrl = AnyHttpUrl(f"{OPENAI_API_BASE_URL}/")
     openai_api_key: SecretStr | None = Field(default=None, validation_alias="OPENAI_API_KEY")
+    # Google sign-in through Supabase Auth (design-system "Bringing learners back"). Unset: sign-in is off.
+    supabase_url: AnyHttpUrl | None = None
+    supabase_publishable_key: SecretStr | None = None
+    # Lets "Delete my account" also delete the Google sign-in from Supabase Auth. Server only, never sent out.
+    supabase_secret_key: SecretStr | None = None
+    # Shared with the web app's daily reminder job; unset turns the reminder endpoints off.
+    reminder_secret: SecretStr | None = None
 
     @property
     def practice_api_key(self) -> SecretStr | None:

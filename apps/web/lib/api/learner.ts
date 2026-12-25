@@ -8,6 +8,27 @@ import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "./client";
 
 const KEY = "learningto.learner";
+const GONE_LINK = "learningto.gone-link";
+
+/** Whether a followed garden link didn't open and Home hasn't said so yet. Reading leaves it in place. */
+export function goneLinkPending(): boolean {
+  try {
+    return sessionStorage.getItem(GONE_LINK) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Whether a garden link that no longer opens was just followed. Reading it clears it, so it is said once. */
+export function takeGoneLink(): boolean {
+  try {
+    const gone = sessionStorage.getItem(GONE_LINK) === "1";
+    sessionStorage.removeItem(GONE_LINK);
+    return gone;
+  } catch {
+    return false;
+  }
+}
 const ID = /^[0-9a-f]{32}$/;
 
 export function localZone(): string {
@@ -73,7 +94,9 @@ async function adoptLinked(): Promise<string | null> {
   if (!ID.test(linked)) return null;
   try {
     await api.garden(linked);
-  } catch {
+  } catch (e) {
+    // A garden saved to an account moves to a new id, so its old link no longer opens; Home says so once.
+    if (isMissingLearner(e)) sessionStorage.setItem(GONE_LINK, "1");
     return null; // a stale or mistyped link never replaces the garden kept here
   }
   localStorage.setItem(KEY, linked);
@@ -106,6 +129,15 @@ export function useLearner(): { learnerId: string | null; error: string | null; 
   }, [create]);
 
   const reset = useCallback(() => {
+    // The garden kept here is gone: saved to an account from another browser, or deleted there. Say so on Home,
+    // and stop calling this a saved garden (review F7, F8).
+    try {
+      sessionStorage.setItem(GONE_LINK, "1");
+      if (localStorage.getItem("learningto.account") !== null) {
+        localStorage.removeItem("learningto.account");
+        window.dispatchEvent(new Event("learningto:account"));
+      }
+    } catch { /* Private browsing: the new garden still opens. */ }
     forgetLearner();
     setLearnerId(null);
     void create();

@@ -9,13 +9,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { DeleteAccount, GoogleButton, PRIVACY_LINE, RemindersPlace, SignInNote, useSignIn } from "@/components/account/Account";
 import { ENTERED } from "@/components/home/FirstVisit";
+import { SavedHere } from "@/components/account/HomeAccount";
 import { StageIcon } from "@/components/tree/StageGlyph";
 import { api } from "@/lib/api/client";
 import { startingLearner } from "@/lib/api/learner";
 import { plantFor } from "@/lib/api/plant";
 import type { ApiConcept, ApiGarden } from "@/lib/api/types";
 import { loadRecent, type RecentEntry } from "@/lib/tree/recent";
+import { btn } from "@/lib/ui";
+import { ACCOUNT_CHANGED, currentAccount, signOut, type Account } from "@/lib/auth/account";
+import { turnOff } from "@/lib/reminders/push";
 
 const FOLDED = "learningto.sidebar-folded";
 
@@ -135,6 +140,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
       <div className="app-scrim" data-open={open || undefined} aria-hidden="true" onClick={close} />
       <div id="content" className="app-main" inert={open || undefined}>
+        <SignInNote path={path} />
+        <SavedHere path={path} />
         {children}
       </div>
     </div>
@@ -161,7 +168,11 @@ function useGarden(path: string): { garden: ApiGarden | null; loaded: boolean; o
   useEffect(() => {
     const bump = () => setChanged((n) => n + 1);
     window.addEventListener("learningto:progress", bump);
-    return () => window.removeEventListener("learningto:progress", bump);
+    window.addEventListener(ACCOUNT_CHANGED, bump);
+    return () => {
+      window.removeEventListener("learningto:progress", bump);
+      window.removeEventListener(ACCOUNT_CHANGED, bump);
+    };
   }, []);
   useEffect(() => {
     let live = true;
@@ -281,16 +292,70 @@ function Sidebar({ path, folded, onFold, onClose }: { path: string; folded: bool
   );
 }
 
-/** The learner at the foot of the sidebar. There are no accounts yet: the garden is kept in this browser. */
+/**
+ * The learner at the foot of the sidebar: a guest kept in this browser, or a garden saved to a Google sign-in
+ * (design-system "Bringing learners back"). Sign in, sign out and reminders live here, never as a pop-up.
+ */
 function Profile({ garden, folded }: { garden: ApiGarden | null; folded: boolean }) {
   const [open, setOpen] = useState(false);
+  const [account, setAccount] = useState<Account | null>(null);
+  // Until this browser's sign-in is read, show no name, so a signed-in learner never flashes "Guest" (review N4).
+  const [known, setKnown] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const signIn = useSignIn();
   const id = useId();
-  const name = garden?.learner.name?.trim() || "Guest";
+  // The shell stays mounted across the sign-in callback's redirect, so re-read on every sign-in or sign-out.
+  useEffect(() => {
+    const read = () => {
+      setAccount(currentAccount());
+      setKnown(true);
+    };
+    read();
+    window.addEventListener(ACCOUNT_CHANGED, read);
+    window.addEventListener("storage", read);
+    return () => {
+      window.removeEventListener(ACCOUNT_CHANGED, read);
+      window.removeEventListener("storage", read);
+    };
+  }, []);
+  const name = account?.label || garden?.learner.name?.trim() || "Guest";
+  const learnerId = garden?.learner.id ?? null;
   return (
     <div className="relative mt-auto border-t border-rule px-2 py-2">
       {open && (
         <div id={`${id}-about`} className="reveal mb-2 rounded-lg bg-surface p-3 text-caption text-ink-2 shadow-(--shadow-pop)">
-          <p>Your garden is kept in this browser. There are no accounts yet, so clearing this site&apos;s data starts a new garden.</p>
+          {account ? (
+            <>
+              <p>Signed in as <span className="font-medium text-ink">{account.label}</span>. Your garden is saved to this account.</p>
+              <RemindersPlace learnerId={learnerId} />
+              <button
+                type="button"
+                className={`${btn.quiet} mt-1.5 min-h-6`}
+                disabled={leaving}
+                aria-busy={leaving || undefined}
+                onClick={async () => {
+                  if (leaving) return; // one press signs out (review F17)
+                  setLeaving(true);
+                  await turnOff(learnerId).catch(() => undefined);
+                  signOut();
+                  window.location.assign("/");
+                }}
+              >
+                {leaving ? "Signing out…" : "Sign out"}
+              </button>
+              <DeleteAccount learnerId={learnerId} />
+            </>
+          ) : (
+            <>
+              <p>Your garden is kept in this browser, so clearing this site&apos;s data starts a new garden.</p>
+              {signIn && (
+                <>
+                  <p className="mt-1.5">Sign in to keep it on any device and get reminders. {PRIVACY_LINE}</p>
+                  <GoogleButton className="mt-2 text-caption" />
+                </>
+              )}
+            </>
+          )}
           {garden && <p className="mt-1.5">Time zone: {garden.learner.timezone}</p>}
         </div>
       )}
@@ -303,11 +368,13 @@ function Profile({ garden, folded }: { garden: ApiGarden | null; folded: boolean
         title={folded ? name : undefined}
       >
         <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-grow font-semibold text-surface">
-          {name[0]?.toUpperCase()}
+          {known ? name[0]?.toUpperCase() : ""}
         </span>
-        <span className="app-side-label min-w-0">
+        <span className={`app-side-label min-w-0 ${known ? "" : "invisible"}`}>
           <span className="block truncate font-medium text-ink">{name}</span>
-          <span className="block truncate text-caption text-ink-3">Kept in this browser</span>
+          <span className="block truncate text-caption text-ink-3">
+            {account ? "Saved to your account" : signIn ? "Kept here · Sign in" : "Kept in this browser"}
+          </span>
         </span>
       </button>
     </div>

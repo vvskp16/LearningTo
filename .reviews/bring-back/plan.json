@@ -1,0 +1,25 @@
+{
+  "depth": "substantive",
+  "goal": "Bring learners back (day walk 2026-12-23 gap 1): guests can save their garden with Google sign-in and get phone reminders, guest-first, so a paid plan can attach to the account later (founder: \"Yes, Google sign-in\", 2026-12-23).",
+  "success": "A guest who finishes a first sitting is offered, once, to save the garden with Google; signing in keeps everything, a second device opens the same garden with its guest work merged in, signing out returns the device to a guest; a saved learner can turn on reminders after a press, and the daily job sends at most one empty push a day to a device whose garden has a check ready.",
+  "lead": {
+    "id": "lead",
+    "skills": [
+      ".agents/skills/api-engineering/SKILL.md",
+      ".agents/skills/web-engineering/SKILL.md",
+      ".agents/skills/product-design/SKILL.md",
+      ".agents/skills/quality-loop/SKILL.md"
+    ]
+  },
+  "reviewRole": "breaker",
+  "behaviours": [
+    { "id": "S1", "check": "API: POST /learners/{id}/account verifies the token with Supabase Auth, keeps only the user id, moves a first guest garden to a new id (old link 404) and merges a later device's guest garden with nothing lost or doubled (tests/test_accounts.py)." },
+    { "id": "S2", "check": "API: reminders need a saved garden; the internal list needs the shared secret, lists a device only when its garden has a check ready (due or away) and it wasn't reminded on the learner's today, and names nothing about the learner (tests/test_accounts.py)." },
+    { "id": "S3", "check": "Web: no offer and no permission request on a first visit; one offer after the first sitting (Home, or beside Learn after Stop here); Not now is remembered (e2e/signin.spec.ts)." },
+    { "id": "S4", "check": "Web: sign-in through the stand-in keeps the garden, hides Keep this garden, names the account in the sidebar; a second device merges; a dead garden link says so once; sign out returns a fresh guest (e2e/signin.spec.ts)." },
+    { "id": "S5", "check": "Web: the daily sender signs a valid VAPID token, sends an empty push, and reports sent and gone devices (lib/reminders/send.test.ts); the service worker shows fixed private words." },
+    { "id": "S6", "check": "Off by default: with no Supabase or VAPID settings, /api/sign-in says disabled and nothing about sign-in or reminders shows; migration 0010 (renumbered from 0009 on Dec 25) adds two new tables only." }
+  ],
+  "branches": [],
+  "noParallelWorkReason": "One contract (account and reminder endpoints) feeds the sign-in flow, the sidebar and the daily job, so one lead writes it; acceptance came from a separate writer before the code, and the breaker reviews the integrated result. Coach.tsx gets two small additions only, since PR 30 owns the coach."
+}

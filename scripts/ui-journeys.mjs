@@ -162,6 +162,25 @@ async function undo({ page }) {
   await page.waitForLoadState("networkidle");
 }
 
+/** A guest ending a first sitting with Stop in Learn, where the save offer then shows (sign-in, 2026-12-23). */
+async function readyToSave(ctx) {
+  await startLearning(ctx);
+  await answer(ctx, true);
+  const { page } = ctx;
+  // A new test account each run, so every width records a first save, not a merge.
+  const auth = (process.env.REVIEW_API_ORIGIN ?? "http://127.0.0.1:3311").replace(/:(\d+)$/, (_, p) => `:${Number(p) + 1}`);
+  await page.request.get(`${auth}/test/next-user?id=journey-${Date.now()}`);
+  await page.getByRole("button", { name: "Stop here" }).first().click();
+  await page.getByRole("region", { name: "Save your garden" }).locator("visible=true").first().waitFor();
+}
+
+/** The account entry at the foot of the menu, opened (the drawer first on a phone). */
+async function openAccount({ page }) {
+  const entry = page.locator(".app-side-link").filter({ hasText: /Kept in this browser|Kept here · Sign in|Saved to your account/ }).first();
+  if (!(await entry.isVisible())) await page.getByRole("button", { name: "Open the menu" }).click();
+  await entry.click();
+}
+
 export const JOURNEYS = [
   {
     id: "learn-help",
@@ -245,6 +264,26 @@ export const JOURNEYS = [
       { name: "Pause the skill for a month: said once", run: (ctx) => pauseFor(ctx, "Pause skill Read sheet music", "month") },
       { name: "Undo", run: undo },
       { name: "Back to Home", moves: true, run: ({ page }) => page.goBack() },
+    ],
+  },
+  {
+    id: "sign-in",
+    title: "End a sitting, save the garden with Google, see it said once on Home, sign out",
+    why: "Sign-in and reminders (founder's decision 2026-12-23): the offer shows once after the first sitting, saving is said once, and signing out leaves a fresh guest.",
+    steps: [
+      { name: "Stop here in Learn: the save offer", run: readyToSave },
+      { name: "Continue with Google", moves: true, run: async ({ page }) => {
+        await page.getByRole("region", { name: "Save your garden" }).locator("visible=true").first()
+          .getByRole("button", { name: "Continue with Google" }).click();
+        await page.getByRole("heading", { name: "Your garden is saved" }).waitFor();
+      } },
+      { name: "Reload: said once", same: true, run: ({ page }) => page.reload() },
+      { name: "Open the account", run: openAccount },
+      { name: "Sign out", moves: true, run: async ({ page }) => {
+        await page.getByRole("button", { name: "Sign out" }).click();
+        await page.waitForLoadState("networkidle");
+      } },
+      { name: "Back", moves: true, run: ({ page }) => page.goBack() },
     ],
   },
   {

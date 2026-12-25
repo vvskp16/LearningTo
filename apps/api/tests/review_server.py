@@ -121,7 +121,19 @@ def main() -> None:
             "LEARNINGTO_DATABASE_URL": f"sqlite:///{Path(directory) / 'review.sqlite'}",
             "LEARNINGTO_ALLOW_TIME_TRAVEL": "true",
             "LEARNINGTO_AUTO_CREATE_SCHEMA": "true",
+            # Sign-in against the browser suite's stand-in for Supabase Auth and Google, so the review
+            # journeys can save a garden (founder's decision 2026-12-23). No real account is touched.
+            "LEARNINGTO_SUPABASE_URL": f"http://127.0.0.1:{args.port + 1}",
+            "LEARNINGTO_SUPABASE_PUBLISHABLE_KEY": "review-stack",
+            "LEARNINGTO_SUPABASE_SECRET_KEY": "review-stack",
         })
+        from http.server import ThreadingHTTPServer
+        from threading import Thread
+
+        from workbench_server import ModelDouble
+
+        auth = ThreadingHTTPServer(("127.0.0.1", args.port + 1), ModelDouble)
+        Thread(target=auth.serve_forever, daemon=True).start()
         import uvicorn
 
         from learningto_api import db, models

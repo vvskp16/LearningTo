@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import logging
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
@@ -22,13 +23,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import db
 from .config import get_settings
 from .content.catalog import SKILLS, find_concept, get_skill
 from .models import Learner, WorkbenchRun
-from .services import coach, coach_model, evidence, loop, practice_planner, workbench
+from .services import accounts, coach, coach_model, evidence, loop, practice_planner, reminders, workbench
 
 logger = logging.getLogger(__name__)
 workbench_commands = TypeAdapter(workbench.Command)
@@ -317,6 +319,109 @@ def answer(
 ) -> dict[str, Any]:
     learner = lock_learner(session, learner_id)
     result = loop.submit_answer(session, learner, item_id, body.choice_id, loop.learner_now(learner, now))
+    session.commit()
+    return result
+
+
+class AccountBody(BaseModel):
+    # Supabase Auth's access token from the Google sign-in, used once to learn the user id; never stored.
+    access_token: str = Field(min_length=10, max_length=8192)
+
+
+class ReminderBody(BaseModel):
+    # Only the browsers' own push services: the daily job POSTs to this address (review F22).
+    endpoint: str = Field(min_length=10, max_length=1024, pattern=reminders.PUSH_ENDPOINT)
+    p256dh: str = Field(default="", max_length=256)
+    auth: str = Field(default="", max_length=64)
+
+
+class SentBody(BaseModel):
+    sent: list[int] = Field(default_factory=list, max_length=10_000)
+    gone: list[int] = Field(default_factory=list, max_length=10_000)
+
+
+@app.get("/api/sign-in")
+def sign_in_config() -> dict[str, Any]:
+    """What the browser needs to start a Google sign-in. Off until the founder sets Supabase up."""
+    s = get_settings()
+    if not accounts.sign_in_enabled():
+        return {"enabled": False}
+    assert s.supabase_url is not None and s.supabase_publishable_key is not None
+    return {
+        "enabled": True,
+        "supabase_url": str(s.supabase_url).rstrip("/"),
+        # A publishable key is meant for browsers; it grants nothing without row-level access rules.
+        "publishable_key": s.supabase_publishable_key.get_secret_value(),
+    }
+
+
+@app.post("/api/learners/{learner_id}/account")
+def save_to_account(learner_id: str, body: AccountBody, session: SessionDep) -> dict[str, Any]:
+    """Save this device's garden to a Google sign-in, or merge it into the garden already saved there."""
+    user_id = accounts.user_id_for(body.access_token)
+    learner = lock_learner(session, learner_id)
+    try:
+        result = accounts.link(session, learner, user_id)
+        session.commit()
+    except IntegrityError:
+        # Two first sign-ins to one new account at once: the other device made it; merge into it (review F23).
+        session.rollback()
+        learner = lock_learner(session, learner_id)
+        result = accounts.link(session, learner, user_id)
+        session.commit()
+    return result
+
+
+@app.post("/api/learners/{learner_id}/account/delete")
+def delete_account(learner_id: str, body: AccountBody, session: SessionDep) -> dict[str, Any]:
+    """Delete the account, its garden on every device and the sign-in itself, after a fresh Google sign-in."""
+    user_id = accounts.user_id_for(body.access_token)
+    learner = lock_learner(session, learner_id)
+    result = accounts.delete_account(session, learner, user_id)
+    session.commit()
+    return result
+
+
+@app.get("/api/learners/{learner_id}/reminders")
+def reminder_status(learner_id: str, session: SessionDep, endpoint: str | None = None) -> dict[str, Any]:
+    learner = learner_or_404(session, learner_id)
+    return reminders.status(session, learner, endpoint)
+
+
+@app.post("/api/learners/{learner_id}/reminders")
+def reminders_on(learner_id: str, body: ReminderBody, session: SessionDep) -> dict[str, Any]:
+    learner = lock_learner(session, learner_id)
+    result = reminders.subscribe(session, learner, body.endpoint, body.p256dh, body.auth)
+    session.commit()
+    return result
+
+
+@app.post("/api/learners/{learner_id}/reminders/off")
+def reminders_off(learner_id: str, body: ReminderBody, session: SessionDep) -> dict[str, Any]:
+    learner = lock_learner(session, learner_id)
+    result = reminders.unsubscribe(session, learner, body.endpoint)
+    session.commit()
+    return result
+
+
+def reminder_job(x_reminder_secret: Annotated[str | None, Header()] = None) -> None:
+    """Only the web app's daily job, holding the shared secret, may list devices or mark them sent."""
+    secret = get_settings().reminder_secret
+    if secret is None or x_reminder_secret is None:
+        raise HTTPException(status_code=404, detail="Not found.")
+    # Bytes, so a header with non-ASCII characters is refused like any wrong secret (review F21).
+    if not hmac.compare_digest(secret.get_secret_value().encode(), x_reminder_secret.encode()):
+        raise HTTPException(status_code=404, detail="Not found.")
+
+
+@app.get("/api/internal/reminders", dependencies=[Depends(reminder_job)])
+def reminders_due(session: SessionDep, now: NowDep) -> dict[str, Any]:
+    return {"devices": reminders.due(session, now)}
+
+
+@app.post("/api/internal/reminders/sent", dependencies=[Depends(reminder_job)])
+def reminders_sent(body: SentBody, session: SessionDep, now: NowDep) -> dict[str, int]:
+    result = reminders.sent(session, now, body.sent, body.gone)
     session.commit()
     return result
 
