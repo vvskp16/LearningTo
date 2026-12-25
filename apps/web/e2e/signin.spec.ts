@@ -197,7 +197,12 @@ test("signing in from the offer in Learn comes back to Learn with the saved card
   // Answer it right; the coach then offers Stop here.
   const figure = await page.locator("#coach-now").getByText(/^\d+ \+ \d+$/).first().innerText();
   const sum = String(figure.split(" + ").map(Number).reduce((a, b) => a + b, 0));
-  await page.locator("#coach-now fieldset label:has(input:enabled)").filter({ hasText: new RegExp(`^${sum}$`) }).first().click();
+  for (const label of await page.locator("#coach-now fieldset label:has(input:enabled)").all()) {
+    if ((await label.locator("span").first().innerText()) === sum) {
+      await label.click();
+      break;
+    }
+  }
   await page.getByRole("button", { name: "Check answer" }).click();
   await page.getByRole("button", { name: "Stop here" }).first().click();
   await offer(page).locator("visible=true").first().getByRole("button", { name: "Continue with Google" }).click();
