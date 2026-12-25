@@ -17,6 +17,33 @@ type Saved = "new" | "merged" | "back";
 
 const SAVED = "learningto.saved";
 
+/**
+ * The saved card's state for the page a sign-in came back to: from `?saved=` on arrival (the param is removed),
+ * or, after a reload of that same page, from this tab, until the reminders question is answered (review F16,
+ * N20). It is kept only while there is a question to answer; with none, the card shows once (review N11).
+ */
+export function takeSaved(path: string): Saved | null {
+  const url = new URL(window.location.href);
+  const fresh = url.searchParams.get("saved");
+  if (fresh !== null) {
+    url.searchParams.delete("saved");
+    window.history.replaceState(window.history.state, "", url);
+  }
+  if (fresh === "new" || fresh === "merged" || fresh === "back") {
+    if (canAskReminders()) sessionStorage.setItem(SAVED, JSON.stringify({ kind: fresh, at: path }));
+    else sessionStorage.removeItem(SAVED);
+    return fresh;
+  }
+  if (!currentAccount()) return null;
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(SAVED) ?? "null") as { kind?: Saved; at?: string } | null;
+    return kept?.at === path && kept.kind ? kept.kind : null;
+  } catch {
+    return null;
+  }
+}
+export const clearSaved = () => sessionStorage.removeItem(SAVED);
+
 /** Activity this recent is the visit under way (the API's SITTING). */
 const SITTING_MS = 6 * 60 * 60 * 1000;
 
@@ -26,16 +53,7 @@ export function HomeAccount({ garden, now, started }: { garden: ApiGarden; now: 
   const [deleted, setDeleted] = useState(false);
   useEffect(() => {
     const url = new URL(window.location.href);
-    // Kept for this tab until the reminders question is answered, so a reload asks it again (review F16).
-    const s = url.searchParams.get("saved") ?? (currentAccount() ? sessionStorage.getItem(SAVED) : null);
-    if (s === "new" || s === "merged" || s === "back") {
-      setSaved(s);
-      // Kept only while there is a question to answer; with none, the card shows once (review N11).
-      if (canAskReminders()) sessionStorage.setItem(SAVED, s);
-      else sessionStorage.removeItem(SAVED);
-      url.searchParams.delete("saved");
-      window.history.replaceState(window.history.state, "", url);
-    }
+    setSaved(takeSaved("/"));
     if (url.searchParams.get("deleted") === "1") {
       setDeleted(true);
       url.searchParams.delete("deleted");
@@ -45,7 +63,7 @@ export function HomeAccount({ garden, now, started }: { garden: ApiGarden; now: 
   }, []);
 
   if (saved) {
-    return <SavedCard garden={garden} now={now} saved={saved} onAsked={() => sessionStorage.removeItem(SAVED)} />;
+    return <SavedCard garden={garden} now={now} saved={saved} onAsked={clearSaved} />;
   }
   if (deleted) {
     return <p role="status" className="card text-sm text-ink-2">Your account and garden are deleted. This is a new garden, kept in this browser.</p>;
@@ -92,29 +110,23 @@ export function SavedCard({ garden, now, saved, onAsked }: { garden: ApiGarden; 
 
 /**
  * A sign-in started on a page other than Home comes back to that page (acceptance B3, review N6), and the saved
- * card shows at its top there, once. Home keeps its own card in the right column.
+ * card shows there once: at the top of most pages, and in Learn where the save offer stood, because Learn opens
+ * at the foot of its conversation (review N18). Home keeps its own card in the right column.
  */
-export function SavedHere({ path }: { path: string }) {
+export function SavedHere({ path, inline = false }: { path: string; inline?: boolean }) {
   const [shown, setShown] = useState<{ saved: Saved; garden: ApiGarden; at: string } | null>(null);
   useEffect(() => {
-    if (path === "/") return;
-    const url = new URL(window.location.href);
-    const s = url.searchParams.get("saved");
-    if (s !== "new" && s !== "merged" && s !== "back") return;
-    url.searchParams.delete("saved");
-    window.history.replaceState(window.history.state, "", url);
+    if (path === "/" || (path === "/learn") !== inline) return;
+    const s = takeSaved(path);
     const id = localStorage.getItem("learningto.learner");
-    if (!id || !currentAccount()) return;
+    if (!s || !id || !currentAccount()) return;
     let live = true;
     void api.garden(id).then((garden) => live && setShown({ saved: s, garden, at: path })).catch(() => undefined);
     return () => {
       live = false;
     };
-  }, [path]);
+  }, [path, inline]);
   if (!shown || shown.at !== path) return null;
-  return (
-    <div className="page pt-3">
-      <SavedCard garden={shown.garden} now={Date.now()} saved={shown.saved} />
-    </div>
-  );
+  const card = <SavedCard garden={shown.garden} now={Date.now()} saved={shown.saved} onAsked={clearSaved} />;
+  return inline ? card : <div className="page pt-3">{card}</div>;
 }

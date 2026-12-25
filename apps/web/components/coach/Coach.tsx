@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LearnSaveOffer } from "@/components/account/Account";
+import { SavedHere } from "@/components/account/HomeAccount";
 import { Loading, Problem } from "@/components/app/States";
 import { ExerciseSurface, useExerciseSurfaces } from "@/components/learn/ExerciseSurface";
 import { PlantCard } from "@/components/learn/PlantCard";
@@ -214,7 +215,7 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
             )}
           </div>
           {/* Below the wide layout the side column is hidden, so the offer sits under the conversation (review F2). */}
-          {!wide && <LearnSaveOffer />}
+          {!wide && <><LearnSaveOffer /><SavedHere path="/learn" inline /></>}
           <Composer notice={failed} support={support && <SupportSetting {...support} />} moves={snap.moves} solving={live !== null} busy={busy} draft={draft} inputRef={input} onDraft={setDraft}
             onSay={(text) => send(learnerId, { operation: "say", text })} onMove={(move) => send(learnerId, move.command)} />
         </div>
@@ -231,7 +232,7 @@ export function Coach({ conceptId }: { conceptId: string | null }) {
           {plant && plant.concept.id === snap.concept?.id && (
             <PlantCard concept={plant.concept} now={plant.now} waterKey={growth.water} pulseKey={growth.pulse} />
           )}
-          {wide && <LearnSaveOffer />}
+          {wide && <><LearnSaveOffer /><SavedHere path="/learn" inline /></>}
         </aside>
       </div>
     </Shell>

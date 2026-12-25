@@ -187,6 +187,21 @@ test("on a phone, Sign in is two taps away and the sign-in comes back to the pag
   await expect(page.getByRole("heading", { name: "Your garden is saved" })).toHaveCount(0);
 });
 
+test("signing in from the offer in Learn comes back to Learn with the saved card in view", async ({ page }) => {
+  // Review N18: Learn opens at its foot, so the saved card belongs where the offer stood, not above the page.
+  await page.request.get(`${STUB}/test/next-user?id=from-learn`);
+  const learner = await guest(page);
+  await solve(page.request, learner, "add-two-digit-numbers");
+  await page.goto("/learn");
+  await page.evaluate(() => window.dispatchEvent(new Event("learningto:sitting-ended")));
+  await offer(page).locator("visible=true").first().getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page).toHaveURL(/\/learn$/);
+  const saved = page.getByRole("heading", { name: "Your garden is saved" });
+  await expect(saved).toHaveCount(1);
+  await page.waitForTimeout(800); // let Learn's opening scroll finish
+  await expect(saved).toBeInViewport();
+});
+
 test("a sign-in stopped from Learn comes back to Learn with its line in view", async ({ page }) => {
   // Review N14: Learn opens at the foot of the conversation, which used to scroll the line out of view.
   const learner = await guest(page);

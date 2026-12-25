@@ -46,7 +46,7 @@ export function GoogleButton({ className = "" }: { className?: string }) {
           setBusy(true);
           setError(null);
           try {
-            await startGoogleSignIn(window.location.pathname);
+            await startGoogleSignIn(window.location.pathname + window.location.search); // the page and its query (review N19)
           } catch (e) {
             setError(e instanceof Error ? e.message : "Couldn't start sign-in. Try again.");
             setBusy(false);
