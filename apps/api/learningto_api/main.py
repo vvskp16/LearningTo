@@ -75,9 +75,18 @@ async def loop_error(_request: Request, exc: loop.LoopError) -> JSONResponse:
 # ------------------------------------------------------------------ bodies
 
 
+# A secret the browser makes for its garden (see services/accounts.py).
+ClaimSecret = Annotated[str, Field(min_length=32, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")]
+
+
+class ClaimBody(BaseModel):
+    claim_key: ClaimSecret
+
+
 class NewLearner(BaseModel):
     name: str = Field("", max_length=80)
     timezone: str = Field("UTC", max_length=64)
+    claim_key: ClaimSecret | None = None
 
 
 class TimezoneBody(BaseModel):
@@ -175,7 +184,20 @@ def create_learner(body: NewLearner, session: SessionDep) -> dict[str, Any]:
     learner = Learner(name=body.name.strip(), timezone=tz)
     session.add(learner)
     session.commit()
-    return {"id": learner.id, "name": learner.name, "timezone": learner.timezone}
+    made = {"id": learner.id, "name": learner.name, "timezone": learner.timezone}
+    if body.claim_key:
+        accounts.keep_claim_key(session, learner.id, body.claim_key)
+    return made
+
+
+@app.post("/api/learners/{learner_id}/claim-key")
+def claim_key(learner_id: str, body: ClaimBody, session: SessionDep) -> dict[str, bool]:
+    """For gardens started without a key: the first browser already holding one gives it its key."""
+    learner = lock_learner(session, learner_id)
+    kept = accounts.keep_claim_key(session, learner.id, body.claim_key)
+    if kept is None:  # not a refusal: the browser keeps its key and sends it again
+        raise HTTPException(503, "Couldn't keep that just now.")
+    return {"kept": kept}
 
 
 @app.post("/api/learners/{learner_id}/timezone")
@@ -326,6 +348,8 @@ def answer(
 class AccountBody(BaseModel):
     # Supabase Auth's access token from the Google sign-in, used once to learn the user id; never stored.
     access_token: str = Field(min_length=10, max_length=8192)
+    claim_key: str | None = Field(default=None, max_length=128)
+    borrowed: bool = False  # this browser got the garden from a link
 
 
 class ReminderBody(BaseModel):
@@ -361,13 +385,13 @@ def save_to_account(learner_id: str, body: AccountBody, session: SessionDep) -> 
     user_id = accounts.user_id_for(body.access_token)
     learner = lock_learner(session, learner_id)
     try:
-        result = accounts.link(session, learner, user_id)
+        result = accounts.link(session, learner, user_id, body.claim_key, body.borrowed)
         session.commit()
     except IntegrityError:
         # Two first sign-ins to one new account at once: the other device made it; merge into it (review F23).
         session.rollback()
         learner = lock_learner(session, learner_id)
-        result = accounts.link(session, learner, user_id)
+        result = accounts.link(session, learner, user_id, body.claim_key, body.borrowed)
         session.commit()
     return result
 

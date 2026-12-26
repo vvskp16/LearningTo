@@ -69,6 +69,7 @@ def _send(client, learner, **command):
 def live_model(monkeypatch):
     """Put the real key back (the shared client fixture blanks it) and record every model reading."""
     readings = []
+    monkeypatch.setattr(coach_model.budget, "take", lambda: True)  # evals are not learners
     real_read = coach_model.read
 
     def recording_read(text, context):

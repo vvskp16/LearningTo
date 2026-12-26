@@ -270,3 +270,44 @@ test("deleting the account asks once, Keep it changes nothing, and Delete leaves
   await expect.poll(stored).not.toBe(saved);
   expect((await page.request.get(`${API}/learners/${saved}/garden`)).status()).toBe(404);
 });
+
+test("a garden link asks before it replaces the garden here, and a no keeps it", async ({ page, browser }) => {
+  const mine = await guest(page);
+  const other = await browser.newPage();
+  const theirs = await guest(other);
+  await other.close();
+
+  const asked: string[] = [];
+  page.once("dialog", (d) => { asked.push(d.message()); void d.dismiss(); });
+  await page.goto(`/?garden=${theirs}`);
+  await expect.poll(() => asked.length).toBe(1);
+  expect(asked[0]).toContain("can see what you do in it");
+  await expect(page).toHaveURL(/\/$/);
+  expect(await page.evaluate(() => localStorage.getItem("learningto.learner"))).toBe(mine);
+  // A reload asks nothing: the link has left the address bar.
+  await page.reload();
+  expect(await page.evaluate(() => localStorage.getItem("learningto.learner"))).toBe(mine);
+  expect(asked).toHaveLength(1);
+
+  page.once("dialog", (d) => void d.accept());
+  await page.goto(`/?garden=${theirs}`);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("learningto.learner"))).toBe(theirs);
+});
+
+test("a browser that opened a garden by link can't save it to its own account", async ({ page, browser }) => {
+  await page.request.get(`${STUB}/test/next-user?id=borrower`);
+  const owner = await browser.newPage();
+  const theirs = await guest(owner);
+  await solve(owner.request, theirs, "lines-spaces");
+
+  page.once("dialog", (d) => void d.accept());
+  await page.goto(`/?garden=${theirs}`);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("learningto.learner"))).toBe(theirs);
+  await endSitting(page);
+  await page.goto("/");
+  await offer(page).getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page.getByText("Sign in from the browser where you started it.")).toHaveCount(1);
+  expect(await page.evaluate(() => localStorage.getItem("learningto.learner"))).toBe(theirs);
+  expect((await owner.request.get(`${API}/learners/${theirs}/garden`)).ok()).toBe(true);
+  await owner.close();
+});

@@ -40,6 +40,8 @@ Full steps and setting names: `docs/architecture/sign-in-and-reminders.md`.
 
 ### Check on the live app
 
+- [ ] Apply migration 0011 (`claim_keys`, `model_calls`), just before or after merging the security fixes.
+- [ ] Set a monthly spending limit at OpenAI. The app's own daily ceiling (`LEARNINGTO_MODEL_DAILY_CAP`) is a second guard, not the only one.
 - [ ] Sign in with Google and open the same garden on a second device.
 - [ ] Delete the account and confirm the sign-in is gone from Supabase.
 - [ ] Turn reminders on and receive one, on Android and on iPhone. iPhone allows web push only for [Home Screen web apps](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/); the manifest it needs is live since Dec 25.

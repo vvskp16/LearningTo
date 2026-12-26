@@ -1,0 +1,38 @@
+{
+ "reviewer": {
+  "id": "a62e8acf4e90169d0",
+  "role": "independent-reviewer"
+ },
+ "revision": "b76bfbb",
+ "verification": {
+  "status": "failed",
+  "evidence": "Code reading, API pytest and web vitest at b76bfbb: A4 and A7 failed."
+ },
+ "findings": [
+  {
+   "id": "R1",
+   "severity": "major",
+   "summary": "A claim key could be lost if the reply never arrived."
+  },
+  {
+   "id": "R2",
+   "severity": "major",
+   "summary": "A garden made by an older page got a key nobody held."
+  },
+  {
+   "id": "R3",
+   "severity": "major",
+   "summary": "Saving failed until migration 0011 was applied."
+  },
+  {
+   "id": "R4",
+   "severity": "major",
+   "summary": "Some owners were refused as holding a borrowed garden."
+  },
+  {
+   "id": "R5",
+   "severity": "major",
+   "summary": "A brand-new browser was asked, against A7 as first written."
+  }
+ ]
+}

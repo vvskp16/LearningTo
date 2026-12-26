@@ -1,0 +1,38 @@
+{
+ "reviewer": {
+  "id": "a62e8acf4e90169d0",
+  "role": "independent-reviewer"
+ },
+ "revision": "8ad50dc",
+ "verification": {
+  "status": "passed",
+  "evidence": "Reviewer re-checked 83a9205: all five closed, A4 and A7 pass. Its two minor edges were then fixed in 8ad50dc, checked by the lead with API pytest. Playwright: 155 passed on 83a9205; web vitest, Postgres migration and API tests passed."
+ },
+ "dispositions": [
+  {
+   "id": "R1",
+   "status": "fixed",
+   "evidence": "The browser makes and stores the key before sending it; the server accepts a repeat. test_a_claim_sent_again_after_a_lost_reply_still_holds; learner.test.ts."
+  },
+  {
+   "id": "R2",
+   "status": "fixed",
+   "evidence": "A key is kept only when the browser supplies one. test_a_borrowed_garden_without_a_key_is_not_saved."
+  },
+  {
+   "id": "R3",
+   "status": "fixed",
+   "evidence": "The check is skipped only when the table is missing. test_saving_works_before_the_migration_is_applied."
+  },
+  {
+   "id": "R4",
+   "status": "fixed",
+   "evidence": "The server decides, and only for a garden not already the account's; the current garden is claimed before a link replaces it. Unit and API tests."
+  },
+  {
+   "id": "R5",
+   "status": "fixed",
+   "evidence": "Kept: the acceptance writer revised A7, because the sender can see what a new visitor types too."
+  }
+ ]
+}

@@ -30,6 +30,54 @@ export function takeGoneLink(): boolean {
   }
 }
 const ID = /^[0-9a-f]{32}$/;
+/** Proof, per garden, that this browser started it. It never goes into a garden link. */
+const CLAIMS = "learningto.claims";
+/** The garden this browser got from a link, so it never claims it. */
+const BORROWED = "learningto.borrowed";
+
+function claims(): Record<string, string> {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CLAIMS) ?? "{}") as unknown;
+    return raw && typeof raw === "object" ? (raw as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** A leading "~" marks a key the server hasn't confirmed yet; it is sent again until it is. */
+export function claimFor(id: string): string | null {
+  return claims()[id]?.replace(/^~/, "") ?? null;
+}
+
+export function rememberClaim(id: string, key: string | null): void {
+  try {
+    const next = claims();
+    if (key === null) delete next[id];
+    else next[id] = key;
+    localStorage.setItem(CLAIMS, JSON.stringify(next));
+  } catch { /* Private browsing: the garden still works. */ }
+}
+
+/** A new secret for a garden. It is made here so a lost reply can't lose it. */
+export function newClaimKey(): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** True when this garden came from a link and this browser holds no proof that it started it. */
+export function isBorrowed(id: string): boolean {
+  return localStorage.getItem(BORROWED) === id && claimFor(id) === null;
+}
+
+/** A garden started before claim keys is claimed by the browser that already keeps it. */
+export async function claimOlder(id: string): Promise<void> {
+  const held = claims()[id];
+  if ((held && !held.startsWith("~")) || isBorrowed(id)) return;
+  const key = claimFor(id) ?? newClaimKey();
+  rememberClaim(id, `~${key}`);
+  try {
+    rememberClaim(id, (await api.claimKey(id, key)).kept ? key : null);
+  } catch { /* Sent again on the next visit. */ }
+}
 
 export function localZone(): string {
   try {
@@ -48,9 +96,11 @@ export function gardenLink(id: string): string {
 let creating: Promise<string> | null = null;
 
 function createOnce(): Promise<string> {
+  const key = newClaimKey();
   creating ??= api
-    .createLearner(localZone())
+    .createLearner(localZone(), key)
     .then(({ id }) => {
+      rememberClaim(id, `~${key}`); // confirmed on the next visit
       localStorage.setItem(KEY, id);
       return id;
     })
@@ -75,7 +125,11 @@ export function savedLearner(): string | null {
 
 /** The garden to open: a garden link in the address bar, else the one kept here. */
 export async function startingLearner(): Promise<string | null> {
-  return (await adoptOnce()) ?? savedLearner();
+  const linked = await adoptOnce();
+  if (linked) return linked;
+  const saved = savedLearner();
+  if (saved) void claimOlder(saved);
+  return saved;
 }
 
 /** Forget the garden kept here, and any garden link already adopted, before starting a new one. */
@@ -99,7 +153,19 @@ async function adoptLinked(): Promise<string | null> {
     if (isMissingLearner(e)) sessionStorage.setItem(GONE_LINK, "1");
     return null; // a stale or mistyped link never replaces the garden kept here
   }
+  const current = savedLearner();
+  if (current === linked) return linked;
+  // A link never replaces a garden on its own: whoever made it can see what is done in that garden.
+  const replaces = current ? "\n\nIt replaces the garden in this browser. Copy your own garden link first if you want it back." : "";
+  if (!window.confirm(`Open the garden from this link?\n\nWhoever sent it can see what you do in it.${replaces}`)) return null;
+  if (current) await claimOlder(current); // so this browser can still save its own garden later
+  localStorage.setItem(BORROWED, linked);
   localStorage.setItem(KEY, linked);
+  // This device's sign-in belongs to the other garden, so stop calling the new one saved.
+  if (localStorage.getItem("learningto.account") !== null) {
+    localStorage.removeItem("learningto.account");
+    window.dispatchEvent(new Event("learningto:account"));
+  }
   return linked;
 }
 
