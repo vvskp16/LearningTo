@@ -1,0 +1,104 @@
+{
+  "author": { "id": "acceptance-1", "role": "acceptance-writer" },
+  "goal": "Show a simple highlighter or pop-up on the sidebar with crisp text saying quick tour, design and build that tour, and disable email and password login.",
+  "scenarios": [
+    {
+      "id": "A1",
+      "given": "A brand-new visitor on a phone at 390 x 844, and again at 320 x 568",
+      "when": "They open the site and, without touching the pop-up, pick a first skill and answer its first problem",
+      "then": "One small pop-up with a few words about a quick tour points at the menu button. It can be closed, and learning starts as quickly as before: the page stays usable and the pop-up never covers the skill choices, answer input or answer button, including with the keyboard up. The phone menu has a How it works entry.",
+      "stress": {
+        "twice": "Opening and closing the menu twice leaves one entry and at most one pop-up",
+        "toggle-back": "Moving between the garden and Learn several times never stacks a second pop-up",
+        "back": "Back from the first problem adds no second pop-up and nothing is covered",
+        "reload": "A reload before closing it shows at most one; after closing it, none",
+        "double-click": "A double-click on its close button closes it once and presses nothing underneath",
+        "slow-network": "With a 2 s delay it does not appear over a control already in use or move the page under a press"
+      }
+    },
+    {
+      "id": "A2",
+      "given": "A new visitor at 1280 px, with the sidebar open and then folded to a rail",
+      "when": "They close the pop-up; in a second fresh browser they instead follow it, or press How it works directly, to the tour",
+      "then": "The pop-up points at the How it works entry and is not a dialog that traps focus. Keyboard users can reach and close it. Following it opens /how. After closing it or visiting /how by any route, including typing the address, it never shows again in this browser, while the sidebar entry stays.",
+      "stress": {
+        "twice": "Visiting /how twice brings no pop-up back",
+        "toggle-back": "Folding, opening and live-resizing between phone and desktop neither revives a closed pop-up nor shows two",
+        "back": "Back from /how returns to the earlier page with no pop-up",
+        "reload": "A reload and a new tab both show no pop-up",
+        "double-click": "A double-click on the pop-up or the entry opens /how once, and one Back leaves it",
+        "slow-network": "With a 2 s delay one press is enough and the pop-up does not return while /how loads"
+      }
+    },
+    {
+      "id": "A3",
+      "given": "A new visitor on /how at 390 px who knows nothing about the app",
+      "when": "They answer the one easy question, skip a week, then answer again, trying a wrong answer on the way",
+      "then": "In about half a minute and three actions they see, on a plant clearly marked as a sample: a plant appears; after the week it droops and a check is due; after the second answer it recovers and the wait until the next check is visibly longer than before. Each change is said in a short line, not by picture or colour alone. A wrong answer gets one plain line and another try. A control to start learning is there from the first step and at the end.",
+      "stress": {
+        "twice": "Pressing answer or skip a week again does not grow a second plant, skip two weeks or repeat a line",
+        "toggle-back": "Starting over or leaving and returning several times gives one plant and one set of lines",
+        "back": "Back leaves the tour for the earlier page; going forward shows a whole step, never a half-finished one",
+        "reload": "A reload shows the first step or the same step cleanly, with nothing duplicated",
+        "double-click": "A double-click on any tour button advances exactly one step",
+        "slow-network": "With a 2 s delay or the connection dropped after the page loads, the steps still work and no press is lost or counted twice"
+      }
+    },
+    {
+      "id": "A4",
+      "given": "A learner with their own planted skill and a check due, both as a guest and signed in with Google",
+      "when": "They open How it works from the sidebar, finish the sample tour and go back to their garden",
+      "then": "No pop-up is shown to them unprompted by this feature once they have a garden with work in it. Their plants, checks due, Recent, conversation and reminders are exactly as before, and the tour sends no request that creates or changes anything on the server. A new visitor who only takes the tour has no garden or learner created by it.",
+      "stress": {
+        "twice": "Running the tour twice changes nothing of theirs",
+        "toggle-back": "Switching between /how and their garden several times leaves the same garden each time",
+        "back": "Back from /how returns to the same conversation or garden with nothing added",
+        "reload": "After a reload of the garden, the sample plant appears nowhere in it",
+        "double-click": "A double-click on a tour button changes nothing of theirs",
+        "slow-network": "With a 2 s delay the sample never flashes their plant, or theirs the sample"
+      }
+    },
+    {
+      "id": "A5",
+      "given": "A visitor on /how at 320 x 568, at a short wide window, and with reduced motion and keyboard only",
+      "when": "They go through the tour while resizing the window, then press start learning",
+      "then": "Every step's question, plant, line and button fit or scroll into reach with no sideways scroll or overlap. Focus and a screen reader follow each step. With reduced motion the same changes show without animation. Start learning goes straight to Learn, from any step.",
+      "stress": {
+        "twice": "Running it again by keyboard behaves the same",
+        "toggle-back": "Resizing small and large several times keeps the current step",
+        "back": "Back from Learn returns to /how without errors or stacked content",
+        "reload": "A reload at 320 x 568 lays out the same",
+        "double-click": "A double-click on start learning opens Learn once, and one Back returns",
+        "slow-network": "With a 2 s delay the pressed button is seen to respond and a second press does nothing more"
+      }
+    },
+    {
+      "id": "A6",
+      "given": "A guest with work on this device whose Google account signs in only with Google",
+      "when": "They press Continue with Google and finish, then later sign out and sign in again",
+      "then": "As before: the garden is saved, their name shows at the foot of the sidebar, their work is all there, and no email or password fields appear anywhere in the app.",
+      "stress": {
+        "twice": "Signing in a second time duplicates no plant or conversation",
+        "toggle-back": "Out and in several times returns the same saved garden",
+        "back": "Back after sign-in does not replay it or show an error",
+        "reload": "A reload stays signed in",
+        "double-click": "A double-click on Continue with Google starts one sign-in",
+        "slow-network": "With a 2 s delay the button stays busy and a second press waits"
+      }
+    },
+    {
+      "id": "A7",
+      "given": "A guest with work on this device holding a sign-in made outside the app: email and password only, or email and password joined with Google (test sign-in server on a throwaway copy)",
+      "when": "That sign-in returns to the app to save the garden",
+      "then": "One plain line says only Google sign-in can be used here. Nothing is saved to that account, they stay a guest, and their garden and work on this device are unchanged and still usable. An existing Google-only account is not affected.",
+      "stress": {
+        "twice": "A second attempt shows the one line once, not two stacked",
+        "toggle-back": "Refused, then signing in with a Google-only account, saves the guest work once",
+        "back": "Back after the refusal does not retry or repeat the line",
+        "reload": "A reload drops the line and they are still a guest with the same garden",
+        "double-click": "A double-click on OK closes the line and presses nothing underneath",
+        "slow-network": "With a 2 s delay they are never shown as signed in before the refusal arrives"
+      }
+    }
+  ]
+}
