@@ -6,7 +6,7 @@
       "id": "A1",
       "given": "A brand-new visitor on a phone at 390 x 844, and again at 320 x 568",
       "when": "They open the site and, without touching the pop-up, pick a first skill and answer its first problem",
-      "then": "One small pop-up with a few words about a quick tour points at the menu button. It can be closed, and learning starts as quickly as before: the page stays usable and the pop-up never covers the skill choices, answer input or answer button, including with the keyboard up. The phone menu has a How it works entry.",
+      "then": "One small pop-up with a few words about a quick tour points at the menu button. It can be closed, and learning starts as quickly as before: the page stays usable and the pop-up never covers the skill choices, answer input or answer button, including with the keyboard up. The phone menu has a Quick tour entry.",
       "stress": {
         "twice": "Opening and closing the menu twice leaves one entry and at most one pop-up",
         "toggle-back": "Moving between the garden and Learn several times never stacks a second pop-up",
@@ -19,8 +19,8 @@
     {
       "id": "A2",
       "given": "A new visitor at 1280 px, with the sidebar open and then folded to a rail",
-      "when": "They close the pop-up; in a second fresh browser they instead follow it, or press How it works directly, to the tour",
-      "then": "The pop-up points at the How it works entry and is not a dialog that traps focus. Keyboard users can reach and close it. Following it opens /how. After closing it or visiting /how by any route, including typing the address, it never shows again in this browser, while the sidebar entry stays.",
+      "when": "They close the pop-up; in a second fresh browser they instead follow it, or press Quick tour directly, to the tour",
+      "then": "The pop-up points at the Quick tour entry and is not a dialog that traps focus. Keyboard users can reach and close it. Following it opens /how. After closing it or visiting /how by any route, including typing the address, it never shows again in this browser, while the sidebar entry stays.",
       "stress": {
         "twice": "Visiting /how twice brings no pop-up back",
         "toggle-back": "Folding, opening and live-resizing between phone and desktop neither revives a closed pop-up nor shows two",
@@ -47,7 +47,7 @@
     {
       "id": "A4",
       "given": "A learner with their own planted skill and a check due, both as a guest and signed in with Google",
-      "when": "They open How it works from the sidebar, finish the sample tour and go back to their garden",
+      "when": "They open Quick tour from the sidebar, finish the sample tour and go back to their garden",
       "then": "No pop-up is shown to them unprompted by this feature once they have a garden with work in it. Their plants, checks due, Recent, conversation and reminders are exactly as before, and the tour sends no request that creates or changes anything on the server. A new visitor who only takes the tour has no garden or learner created by it.",
       "stress": {
         "twice": "Running the tour twice changes nothing of theirs",
