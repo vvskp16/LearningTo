@@ -44,15 +44,23 @@ function claims(): Record<string, string> {
   }
 }
 
+/** A leading "~" marks a key the server hasn't confirmed yet; it is sent again until it is. */
 export function claimFor(id: string): string | null {
-  return claims()[id] ?? null;
+  return claims()[id]?.replace(/^~/, "") ?? null;
 }
 
-export function rememberClaim(id: string, key: string | null | undefined): void {
-  if (!key) return;
+export function rememberClaim(id: string, key: string | null): void {
   try {
-    localStorage.setItem(CLAIMS, JSON.stringify({ ...claims(), [id]: key }));
+    const next = claims();
+    if (key === null) delete next[id];
+    else next[id] = key;
+    localStorage.setItem(CLAIMS, JSON.stringify(next));
   } catch { /* Private browsing: the garden still works. */ }
+}
+
+/** A new secret for a garden. It is made here so a lost reply can't lose it. */
+export function newClaimKey(): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 /** True when this garden came from a link and this browser holds no proof that it started it. */
@@ -62,10 +70,13 @@ export function isBorrowed(id: string): boolean {
 
 /** A garden started before claim keys is claimed by the browser that already keeps it. */
 export async function claimOlder(id: string): Promise<void> {
-  if (claimFor(id) !== null || isBorrowed(id)) return;
+  const held = claims()[id];
+  if ((held && !held.startsWith("~")) || isBorrowed(id)) return;
+  const key = claimFor(id) ?? newClaimKey();
+  rememberClaim(id, `~${key}`);
   try {
-    rememberClaim(id, (await api.claimKey(id)).claim_key);
-  } catch { /* Asked again on the next visit. */ }
+    rememberClaim(id, (await api.claimKey(id, key)).kept ? key : null);
+  } catch { /* Sent again on the next visit. */ }
 }
 
 export function localZone(): string {
@@ -85,10 +96,11 @@ export function gardenLink(id: string): string {
 let creating: Promise<string> | null = null;
 
 function createOnce(): Promise<string> {
+  const key = newClaimKey();
   creating ??= api
-    .createLearner(localZone())
-    .then(({ id, claim_key }) => {
-      rememberClaim(id, claim_key);
+    .createLearner(localZone(), key)
+    .then(({ id }) => {
+      rememberClaim(id, `~${key}`); // confirmed on the next visit
       localStorage.setItem(KEY, id);
       return id;
     })
@@ -146,6 +158,7 @@ async function adoptLinked(): Promise<string | null> {
   // A link never replaces a garden on its own: whoever made it can see what is done in that garden.
   const replaces = current ? "\n\nIt replaces the garden in this browser. Copy your own garden link first if you want it back." : "";
   if (!window.confirm(`Open the garden from this link?\n\nWhoever sent it can see what you do in it.${replaces}`)) return null;
+  if (current) await claimOlder(current); // so this browser can still save its own garden later
   localStorage.setItem(BORROWED, linked);
   localStorage.setItem(KEY, linked);
   // This device's sign-in belongs to the other garden, so stop calling the new one saved.

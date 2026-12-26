@@ -88,18 +88,19 @@
     },
     {
       "id": "A7",
-      "given": "Three cases: a browser following the link of the garden it already has, a browser following a dead link, and a brand-new browser with no garden following a good link",
+      "given": "Three cases: a brand-new browser with no garden of its own following a good link, a browser following the link of the garden it already has, and a browser following a dead link",
       "when": "The page opens",
-      "then": "No question is asked in any of them. The same garden opens as usual; the dead link leaves the current garden in place and says once that the linked garden isn't there; the new browser opens the linked garden",
+      "then": "The brand-new browser is asked before the linked garden opens: after OK it opens that garden, after Cancel it does not and starts its own as a first visit does. This changed from the first reading (a new browser was not asked, having nothing to replace): whoever sent the link can see everything typed in that garden, which applies to a first-time visitor just as much. The same-garden and dead-link cases still ask nothing: the same garden opens as usual, and the dead link leaves any current garden in place and says once that the linked garden isn't there",
       "stress": {
-        "twice": "Following each link again still asks nothing and replaces nothing; a dead link says its notice once per visit, never two at once",
-        "toggle-back": "n/a: nothing is chosen, so there is no setting to switch",
-        "back": "Leaving and pressing Back asks nothing and does not repeat the dead-link notice",
-        "reload": "A reload asks nothing, shows the same garden and drops the dead-link notice",
-        "double-click": "A double-click on any of the links opens the page with no question and one notice at most",
-        "slow-network": "With a 2 s delay no question or notice flashes before the app knows whether the link works"
+        "twice": "After OK, following the same link again asks nothing; after Cancel, following it again asks once more. Same-garden and dead links still ask nothing, and a dead link never shows two notices at once",
+        "toggle-back": "In the new browser, Cancel and then following again and pressing OK opens the linked garden; no garden is shown that was not chosen",
+        "back": "Leaving and pressing Back does not ask again, switch gardens or repeat the dead-link notice",
+        "reload": "A reload after OK or Cancel does not ask again and keeps the garden chosen, and drops the dead-link notice",
+        "double-click": "A double-click on any of the links gives at most one question and one notice",
+        "slow-network": "With a 2 s delay nothing from the linked garden shows before OK, and no question or notice appears before the app knows whether the link works"
       }
-    },
+    }
+    ,
     {
       "id": "A8",
       "given": "A guest who has drawn and checked their own links in a skill map, some the skill's map has and some it does not, signing in to an account that has no garden, one with the same skill and no drawn links, or one with its own drawn links in that skill, including one identical to a guest link",

@@ -25,25 +25,52 @@ def test_a_zero_ceiling_or_a_missing_table_means_no_calls(client, monkeypatch):
     assert budget.take() is False
 
 
+KEY = "k" * 43
+
+
+def started(client, **body):
+    return client.post("/api/learners", json=body).json()["id"]
+
+
+def sign_in(client, learner, **extra):
+    body = {"access_token": "tok-someoneabcdefgh", **extra}
+    return client.post(f"/api/learners/{learner}/account", json=body)
+
+
+def claim(client, learner, key):
+    return client.post(f"/api/learners/{learner}/claim-key", json={"claim_key": key}).json()["kept"]
+
+
 def test_only_the_browser_that_started_a_garden_can_save_it(client, signin):  # noqa: F811
-    made = client.post("/api/learners", json={}).json()
-    learner, key = made["id"], made["claim_key"]
-    body = {"access_token": "tok-someone-elseabcdefgh"}
-    for wrong in (body, {**body, "claim_key": "guess"}):
-        r = client.post(f"/api/learners/{learner}/account", json=wrong)
+    learner = started(client, claim_key=KEY)
+    for wrong in ({}, {"claim_key": "guess"}):
+        r = sign_in(client, learner, **wrong)
         assert r.status_code == 403 and r.json()["code"] == "not-your-garden"
     assert garden(client, learner)  # nothing moved
-    assert client.post(f"/api/learners/{learner}/claim-key").json() == {"claim_key": None}
-    assert client.post(f"/api/learners/{learner}/account", json={**body, "claim_key": key}).status_code == 200
+    assert claim(client, learner, "x" * 43) is False
+    assert sign_in(client, learner, claim_key=KEY).status_code == 200
 
 
-def test_an_older_garden_is_claimed_once(client, signin):  # noqa: F811
-    learner = client.post("/api/learners", json={}).json()["id"]
+def test_a_claim_sent_again_after_a_lost_reply_still_holds(client, signin):  # noqa: F811
+    learner = started(client)
+    assert claim(client, learner, KEY) and claim(client, learner, KEY)
+    assert sign_in(client, learner, claim_key=KEY).status_code == 200
+
+
+def test_a_borrowed_garden_without_a_key_is_not_saved(client, signin):  # noqa: F811
+    learner = started(client)  # as an older page makes it: no key
+    assert sign_in(client, learner, borrowed=True).status_code == 403
+    saved = sign_in(client, learner).json()["learner_id"]
+    # Once it is this account's garden, another browser that opened it by link signs in as usual.
+    assert sign_in(client, saved, borrowed=True).status_code == 200
+
+
+def test_saving_works_before_the_migration_is_applied(client, signin):  # noqa: F811
     with db.engine().begin() as conn:
-        conn.execute(text("DELETE FROM claim_keys"))
-    key = client.post(f"/api/learners/{learner}/claim-key").json()["claim_key"]
-    assert key and client.post(f"/api/learners/{learner}/claim-key").json() == {"claim_key": None}
-    assert save(client, learner).status_code == 403
+        conn.execute(text("DROP TABLE claim_keys"))
+    learner = started(client, claim_key=KEY)
+    assert claim(client, learner, KEY) is False
+    assert sign_in(client, learner, claim_key=KEY).status_code == 200
 
 
 def test_signing_in_keeps_the_guests_own_map_links(client, signin):  # noqa: F811
@@ -57,8 +84,8 @@ def test_signing_in_keeps_the_guests_own_map_links(client, signin):  # noqa: F81
         body = {"links": [{"concept": x, "builds_on": y} for x, y in links]}
         assert client.put(f"/api/learners/{learner}/skills/{skill.id}/map", json=body).status_code == 200
 
-    def saved_as(learner, key):
-        body = {"access_token": "tok-mapperabcdefgh", "claim_key": key}
+    def saved_as(learner):
+        body = {"access_token": "tok-mapperabcdefgh", "claim_key": KEY}
         r = client.post(f"/api/learners/{learner}/account", json=body)
         return r.json()["learner_id"]
 
@@ -66,12 +93,12 @@ def test_signing_in_keeps_the_guests_own_map_links(client, signin):  # noqa: F81
         plot = client.get(f"/api/learners/{learner}/skills/{skill.id}").json()
         return sorted((x["to"], x["from"]) for x in plot["my_links"])
 
-    first = client.post("/api/learners", json={}).json()
-    draw(first["id"], (b, a))
-    account = saved_as(first["id"], first["claim_key"])
+    first = started(client, claim_key=KEY)
+    draw(first, (b, a))
+    account = saved_as(first)
     assert links(account) == [(b, a)]
 
-    second = client.post("/api/learners", json={}).json()
-    draw(second["id"], (b, a), (c, a))
-    assert saved_as(second["id"], second["claim_key"]) == account
+    second = started(client, claim_key=KEY)
+    draw(second, (b, a), (c, a))
+    assert saved_as(second) == account
     assert links(account) == sorted([(b, a), (c, a)])

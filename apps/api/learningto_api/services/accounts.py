@@ -14,12 +14,11 @@ from __future__ import annotations
 import hashlib
 import hmac
 import logging
-import secrets
 from typing import Any
 
 import httpx
 from sqlalchemy import delete, select, update
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
@@ -54,25 +53,33 @@ def _hash(key: str) -> str:
     return hashlib.sha256(key.encode()).hexdigest()
 
 
-def new_claim_key(session: Session, learner_id: str) -> str | None:
-    """A key for a garden that has none yet, for the browser that holds it. None if it already has one."""
-    key = secrets.token_urlsafe(32)
+def keep_claim_key(session: Session, learner_id: str, key: str) -> bool:
+    """Keep the browser's key for its garden. The browser makes and stores it first, so a lost reply can be
+    sent again. False if the garden already has another key, or it can't be kept."""
     try:
-        if session.get(ClaimKey, learner_id) is not None:
-            return None
-        session.add(ClaimKey(learner_id=learner_id, key_hash=_hash(key)))
-        session.commit()
-    except (IntegrityError, SQLAlchemyError) as exc:
+        kept = session.get(ClaimKey, learner_id)
+        if kept is None:
+            session.add(ClaimKey(learner_id=learner_id, key_hash=_hash(key)))
+            session.commit()
+            return True
+        return hmac.compare_digest(kept.key_hash, _hash(key))
+    except SQLAlchemyError as exc:
         session.rollback()
         logger.warning("Couldn't keep a claim key (%s)", type(exc).__name__)
-        return None
-    return key
+        return False
 
 
-def _check_claim(session: Session, guest_id: str, claim_key: str | None) -> None:
-    """A garden with a key can only be saved by the browser holding it (a garden link does not carry it)."""
-    kept = session.get(ClaimKey, guest_id)
-    if kept is not None and not hmac.compare_digest(kept.key_hash, _hash(claim_key or "")):
+def _check_claim(session: Session, guest_id: str, claim_key: str | None, borrowed: bool) -> None:
+    """A garden is saved only by the browser that started it: a garden link carries no key."""
+    refused = borrowed
+    try:
+        with session.begin_nested():
+            kept = session.get(ClaimKey, guest_id)
+        if kept is not None:
+            refused = not hmac.compare_digest(kept.key_hash, _hash(claim_key or ""))
+    except SQLAlchemyError as exc:  # the code can deploy before the migration
+        logger.warning("Claim keys can't be read (%s)", type(exc).__name__)
+    if refused:
         raise NotYourGarden(
             "This garden was opened from a link. Sign in from the browser where you started it.",
             "not-your-garden",
@@ -172,14 +179,16 @@ def merge_learner(session: Session, src: Learner, dst: Learner) -> None:
     session.expire_all()
 
 
-def link(session: Session, guest: Learner, user_id: str, claim_key: str | None = None) -> dict[str, Any]:
+def link(
+    session: Session, guest: Learner, user_id: str, claim_key: str | None = None, borrowed: bool = False
+) -> dict[str, Any]:
     """Save this device's garden to the sign-in. Returns the garden the device should now use."""
     account = session.get(Account, user_id)
     own = session.scalar(select(Account).where(Account.learner_id == guest.id))
     if own is not None and own.id != user_id:
         raise Conflict("This garden is saved to another account. Sign out first.", "other-account")
     if own is None:
-        _check_claim(session, guest.id, claim_key)
+        _check_claim(session, guest.id, claim_key, borrowed)
     if account is None:
         # First sign-in: the garden moves to a new id, so the old private link stops opening it.
         fresh = Learner(id=new_id(), name=guest.name, timezone=guest.timezone)

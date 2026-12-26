@@ -5,7 +5,7 @@ const claimKey = vi.fn();
 const confirm = vi.fn();
 vi.mock("./client", async (actual) => ({
   ...(await actual<typeof import("./client")>()),
-  api: { garden: (id: string) => garden(id), claimKey: (id: string) => claimKey(id) },
+  api: { garden: (id: string) => garden(id), claimKey: (id: string, key: string) => claimKey(id, key) },
 }));
 
 const { ApiError } = await import("./client");
@@ -34,7 +34,7 @@ function browser(href: string) {
 
 beforeEach(() => {
   garden.mockReset();
-  claimKey.mockReset().mockResolvedValue({ claim_key: null });
+  claimKey.mockReset().mockResolvedValue({ kept: false });
   confirm.mockReset().mockReturnValue(true);
 });
 afterEach(() => {
@@ -108,6 +108,13 @@ describe("a garden link", () => {
     expect(await startingLearner()).toBe(Y);
     expect(confirm).not.toHaveBeenCalled();
   });
+  it("claims the garden here before a link replaces it", async () => {
+    browser(`https://example.test/?garden=${X}`).set(KEY, Y);
+    garden.mockResolvedValue({});
+    claimKey.mockResolvedValue({ kept: true });
+    expect(await startingLearner()).toBe(X);
+    expect(claimFor(Y)).not.toBeNull();
+  });
   it("marks an opened garden as borrowed, so it is never claimed", async () => {
     browser(`https://example.test/?garden=${X}`);
     garden.mockResolvedValue({});
@@ -118,9 +125,13 @@ describe("a garden link", () => {
   });
   it("claims an older garden this browser already keeps", async () => {
     browser("https://example.test/").set(KEY, Y);
-    claimKey.mockResolvedValue({ claim_key: "k1" });
+    claimKey.mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ kept: true });
     await startingLearner();
-    await vi.waitFor(() => expect(claimFor(Y)).toBe("k1"));
+    const sent = claimFor(Y); // kept before the reply, which was lost
+    expect(sent).toMatch(/^[0-9a-f]{64}$/);
+    await startingLearner();
+    await vi.waitFor(() => expect(claimKey).toHaveBeenLastCalledWith(Y, sent));
+    expect(claimFor(Y)).toBe(sent);
   });
 });
 

@@ -8,7 +8,7 @@
  * same garden under a new id, or the account's garden with this device's guest work merged in). No Supabase
  * session is kept in the browser: the garden id is what this device remembers, as for a guest.
  */
-import { claimFor, claimOlder, forgetLearner, isBorrowed, rememberClaim, savedLearner } from "@/lib/api/learner";
+import { claimFor, claimOlder, forgetLearner, isBorrowed, newClaimKey, rememberClaim, savedLearner } from "@/lib/api/learner";
 
 const ACCOUNT = "learningto.account";
 const VERIFIER = "learningto.pkce";
@@ -111,11 +111,10 @@ export async function finishSignIn(code: string): Promise<SignedIn> {
   }
   const guest = savedLearner() ?? (await createGuest());
   await claimOlder(guest);
-  if (isBorrowed(guest)) throw new Error("This garden was opened from a link. Sign in from the browser where you started it.");
   const saved = await fetch(`/api/learners/${guest}/account`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ access_token: token.access_token, claim_key: claimFor(guest) }),
+    body: JSON.stringify({ access_token: token.access_token, claim_key: claimFor(guest), borrowed: isBorrowed(guest) }),
   });
   if (!saved.ok) {
     const body = (await saved.json().catch(() => ({}))) as { detail?: string };
@@ -133,14 +132,15 @@ export async function finishSignIn(code: string): Promise<SignedIn> {
 }
 
 async function createGuest(): Promise<string> {
+  const key = newClaimKey();
   const r = await fetch("/api/learners", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: "", timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" }),
+    body: JSON.stringify({ name: "", timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", claim_key: key }),
   });
-  const made = (await r.json()) as { id: string; claim_key?: string };
-  rememberClaim(made.id, made.claim_key);
-  return made.id;
+  const { id } = (await r.json()) as { id: string };
+  rememberClaim(id, `~${key}`);
+  return id;
 }
 
 /** Sign this device out: it becomes a fresh guest. The account's garden is kept for the next sign-in. */
