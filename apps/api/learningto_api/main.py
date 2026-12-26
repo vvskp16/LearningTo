@@ -175,7 +175,17 @@ def create_learner(body: NewLearner, session: SessionDep) -> dict[str, Any]:
     learner = Learner(name=body.name.strip(), timezone=tz)
     session.add(learner)
     session.commit()
-    return {"id": learner.id, "name": learner.name, "timezone": learner.timezone}
+    made = {"id": learner.id, "name": learner.name, "timezone": learner.timezone}
+    key = accounts.new_claim_key(session, learner.id)
+    return made if key is None else {**made, "claim_key": key}
+
+
+@app.post("/api/learners/{learner_id}/claim-key")
+def claim_key(learner_id: str, session: SessionDep, response: Response) -> dict[str, str | None]:
+    """For gardens started before claim keys: the first browser already holding one gets the key."""
+    response.headers["Cache-Control"] = "no-store"
+    learner = lock_learner(session, learner_id)
+    return {"claim_key": accounts.new_claim_key(session, learner.id)}
 
 
 @app.post("/api/learners/{learner_id}/timezone")
@@ -326,6 +336,7 @@ def answer(
 class AccountBody(BaseModel):
     # Supabase Auth's access token from the Google sign-in, used once to learn the user id; never stored.
     access_token: str = Field(min_length=10, max_length=8192)
+    claim_key: str | None = Field(default=None, max_length=128)
 
 
 class ReminderBody(BaseModel):
@@ -361,13 +372,13 @@ def save_to_account(learner_id: str, body: AccountBody, session: SessionDep) -> 
     user_id = accounts.user_id_for(body.access_token)
     learner = lock_learner(session, learner_id)
     try:
-        result = accounts.link(session, learner, user_id)
+        result = accounts.link(session, learner, user_id, body.claim_key)
         session.commit()
     except IntegrityError:
         # Two first sign-ins to one new account at once: the other device made it; merge into it (review F23).
         session.rollback()
         learner = lock_learner(session, learner_id)
-        result = accounts.link(session, learner, user_id)
+        result = accounts.link(session, learner, user_id, body.claim_key)
         session.commit()
     return result
 

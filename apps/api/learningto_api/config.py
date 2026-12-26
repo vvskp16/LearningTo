@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     ] | None = None
     practice_model_api_key: SecretStr | None = None
     practice_model_base_url: AnyHttpUrl = AnyHttpUrl(f"{OPENAI_API_BASE_URL}/")
+    # The most paid model calls the whole app may make in one UTC day. Past it, the app uses its own words.
+    model_daily_cap: int = Field(500, ge=0)
     openai_api_key: SecretStr | None = Field(default=None, validation_alias="OPENAI_API_KEY")
     # Google sign-in through Supabase Auth (design-system "Bringing learners back"). Unset: sign-in is off.
     supabase_url: AnyHttpUrl | None = None

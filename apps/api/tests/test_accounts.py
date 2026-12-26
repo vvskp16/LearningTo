@@ -44,7 +44,9 @@ def signin(monkeypatch):
 
 
 def new_learner(client) -> str:
-    return client.post("/api/learners", json={"name": ""}).json()["id"]
+    made = client.post("/api/learners", json={"name": ""}).json()
+    KEYS[made["id"]] = made.get("claim_key")
+    return made["id"]
 
 
 def solve(client, learner, concept):
@@ -52,8 +54,12 @@ def solve(client, learner, concept):
     assert answer(client, learner, item["id"], answer_key(item["id"])[0]).status_code == 200
 
 
+KEYS: dict[str, str | None] = {}
+
+
 def save(client, learner, user="user-1"):
-    return client.post(f"/api/learners/{learner}/account", json={"access_token": f"tok-{user}abcdefgh"})
+    body = {"access_token": f"tok-{user}abcdefgh", "claim_key": KEYS.get(learner)}
+    return client.post(f"/api/learners/{learner}/account", json=body)
 
 
 def garden(client, learner):

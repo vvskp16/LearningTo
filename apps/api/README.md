@@ -37,6 +37,7 @@ Settings come from `LEARNINGTO_*` environment variables (see `learningto_api/con
 | `LEARNINGTO_PRACTICE_MODEL` | `gpt-6-luna` | Model used to rank verified practice variants when credentials are available. Set to an empty value to disable ranking. |
 | `LEARNINGTO_PRACTICE_MODEL_REASONING_EFFORT` | `high` for GPT-6 Luna | Override with a value supported by the selected model. The request omits this parameter by default for other models. |
 | `OPENAI_API_KEY` | unset | Existing server-side OpenAI credential. Used only with the official OpenAI API base URL. |
+| `LEARNINGTO_MODEL_DAILY_CAP` | `500` | The most paid model calls the whole app makes in one UTC day. Past it, or if calls can't be counted, the app uses its own words and practice order. `0` turns the model off. |
 | `LEARNINGTO_PRACTICE_MODEL_API_KEY` | unset | Optional provider-specific credential. Takes precedence over `OPENAI_API_KEY`. |
 | `LEARNINGTO_PRACTICE_MODEL_BASE_URL` | `https://api.openai.com/v1/` | Base URL for a Chat Completions API that supports structured outputs |
 
@@ -173,7 +174,7 @@ each memory's last relevant exposure (backfilled from its last review or latest 
 surfaces `sharp0` and `flat0` into `none0`, then backfills `fresh` for existing checks: a check is fresh
 unless an earlier item for the same learner and concept had its surface. Downgrading drops both
 columns and leaves `none0` in place. `0006` adds the two Learn chat tables, with row-level security on.
-Run it before the API that uses it goes live, or Learn fails. Web previews call the live API, so a
+Run it before the API that uses it goes live, or Learn fails. `0011` adds `claim_keys` and `model_calls`; until it is applied, saving to an account fails and the paid model is off, while everything else works. Web previews call the live API, so a
 preview can't show API changes that aren't on `main` yet. Enable row-level
 security for every table to keep Supabase's public Data API from reading them. The API connects as the
 database owner, which is not affected by row-level security.

@@ -455,6 +455,7 @@ def model(monkeypatch):
     monkeypatch.setenv("LEARNINGTO_PRACTICE_MODEL_API_KEY", "test")
     get_settings.cache_clear()
     monkeypatch.setattr(coach_model.httpx, "post", post)
+    monkeypatch.setattr(coach_model.budget, "take", lambda: True)  # the ceiling has its own tests
     return calls, reply
 
 

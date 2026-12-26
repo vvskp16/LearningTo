@@ -17,7 +17,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict
 
 from ..config import DEFAULT_PRACTICE_MODEL, get_settings
-from . import coach_words
+from . import budget, coach_words
 from .coach_words import Intent
 
 logger = logging.getLogger(__name__)
@@ -119,6 +119,8 @@ def read(text: str, context: Context) -> Reading | None:
 
 
 def _ask(settings: Any, api_key: Any, payload: dict[str, Any]) -> Reading | None:
+    if not budget.take():
+        return None
     try:
         response = httpx.post(
             f"{str(settings.practice_model_base_url).rstrip('/')}/chat/completions",

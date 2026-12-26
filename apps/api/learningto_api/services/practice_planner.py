@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict
 
 from ..config import DEFAULT_PRACTICE_MODEL, get_settings
 from ..content.items import ConceptSpec, Item, UnverifiedItem, generate_verified
+from . import budget
 
 logger = logging.getLogger(__name__)
 
@@ -59,6 +60,8 @@ def preferred_practice_seed(spec: ConceptSpec) -> int | None:
     if effort is not None:
         payload["reasoning_effort"] = effort
 
+    if not budget.take():
+        return None
     try:
         response = httpx.post(
             f"{str(settings.practice_model_base_url).rstrip('/')}/chat/completions",

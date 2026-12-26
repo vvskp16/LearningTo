@@ -43,7 +43,11 @@ async function call<T>(path: string, init?: { method?: "GET" | "POST" | "PUT"; b
 
 export const api = {
   createLearner: (timezone: string, name = "") =>
-    call<{ id: string; name: string; timezone: string }>("/learners", { method: "POST", body: { name, timezone } }),
+    call<{ id: string; name: string; timezone: string; claim_key?: string }>("/learners", {
+      method: "POST",
+      body: { name, timezone },
+    }),
+  claimKey: (lid: string) => call<{ claim_key: string | null }>(`/learners/${lid}/claim-key`, { method: "POST" }),
   setTimezone: (lid: string, timezone: string) =>
     call<{ timezone: string }>(`/learners/${lid}/timezone`, { method: "POST", body: { timezone } }),
   garden: async (lid: string) => normalizeGarden(await call<ApiGarden>(`/learners/${lid}/garden`)),

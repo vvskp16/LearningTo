@@ -34,6 +34,25 @@ class Learner(Base):
     beds: Mapped[list[Bed]] = relationship(back_populates="learner", cascade="all, delete-orphan")
 
 
+class ClaimKey(Base):
+    """Proof that a browser started a garden; only it may save the garden to a sign-in. Its own table, so the
+    app keeps running if the code deploys before the migration."""
+
+    __tablename__ = "claim_keys"
+
+    learner_id: Mapped[str] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"), primary_key=True)
+    key_hash: Mapped[str] = mapped_column(String(64))
+
+
+class ModelCalls(Base):
+    """Paid model calls made on one UTC day, across the whole app."""
+
+    __tablename__ = "model_calls"
+
+    day: Mapped[str] = mapped_column(String(10), primary_key=True)
+    calls: Mapped[int] = mapped_column(Integer)
+
+
 class Bed(Base):
     """A skill the learner has planted."""
 
