@@ -1,0 +1,74 @@
+- link "Skip to today's task":
+  - /url: "#today-h"
+- complementary "LearningTo":
+  - link "LearningTo":
+    - /url: /
+  - button "Fold the sidebar"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Learn":
+          - /url: /learn
+      - listitem:
+        - link "Your garden":
+          - /url: /
+      - listitem:
+        - link "How skills grow":
+          - /url: /garden
+  - region "Recent":
+    - heading "Recent" [level=2]
+    - paragraph: The concepts you work on show here.
+  - button "Guest Kept here · Sign in"
+- status
+- main:
+  - status
+  - heading "Your garden" [level=1]
+  - paragraph: Explore what you can learn and pick up where you left off.
+  - text: Search skills
+  - combobox "Search skills"
+  - status
+  - region "Skill browser":
+    - navigation "Breadcrumb":
+      - list:
+        - listitem: All skills
+    - paragraph: 0% grown in All skills
+    - group "View":
+      - button "Map" [pressed]
+      - button "List"
+    - application "A map of your garden with 4 topics, one island each. Nothing planted yet, so it shows an example garden in every stage. Arrow keys turn it; the topic buttons below fly to each one.": Sharps and keys
+    - note: Example garden. Tap an island to see each stage up close. Plant a skill to start your own.
+    - group "Zoom":
+      - button "Zoom in": +
+      - button "Zoom out": −
+      - button "Show the whole garden" [disabled]
+    - navigation "Topics":
+      - button "The staff, in Read sheet music, 0 percent grown": The staff
+      - button "Sharps and keys, in Read sheet music, 0 percent grown": Sharps and keys
+      - button "Rhythm, in Read sheet music, 0 percent grown": Rhythm
+      - button "Mental addition, 0 percent grown": Mental addition
+    - link "What the plants mean":
+      - /url: /garden
+  - region "Your first session":
+    - heading "Your first session" [level=2]
+    - paragraph: Plant a skill and try its first problem, with free hints. A one-question check comes the next day.
+    - list "Skills you can plant":
+      - listitem:
+        - text: Read sheet music Music Name notes on the staff, read rhythms and key signatures. 3 topics, 12 concepts.
+        - button "Plant Read sheet music"
+      - listitem:
+        - text: Mental addition Math Add two-digit numbers by grouping tens and ones. 1 concept.
+        - button "Plant Mental addition"
+    - paragraph: You can add more skills later.
+  - region "Browse all skills":
+    - heading "Browse all skills" [level=2]
+    - paragraph: 2 areas and 13 concepts
+    - list "What is inside":
+      - listitem: 2 skills
+      - listitem: 3 topics
+      - listitem: 13 concepts
+    - list:
+      - listitem:
+        - button "Music 1 skill · 3 topics · 12 concepts"
+      - listitem:
+        - button "Math 1 skill · 1 concept"
+- alert

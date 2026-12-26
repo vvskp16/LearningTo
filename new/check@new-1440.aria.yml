@@ -1,0 +1,36 @@
+- link "Skip to the check":
+  - /url: "#task-h"
+- complementary "LearningTo":
+  - link "LearningTo":
+    - /url: /
+  - button "Fold the sidebar"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Learn":
+          - /url: /learn
+      - listitem:
+        - link "Your garden":
+          - /url: /
+      - listitem:
+        - link "How skills grow":
+          - /url: /garden
+  - region "Recent":
+    - heading "Recent" [level=2]
+    - paragraph: The concepts you work on show here.
+  - region "Skills":
+    - heading "Skills" [level=2]
+    - list:
+      - listitem:
+        - link "Read sheet music":
+          - /url: /skills/read-sheet-music
+  - button "Guest Kept here · Sign in"
+- status
+- main:
+  - heading "Nothing to check yet" [level=1]
+  - paragraph: Solve a concept once. Its first check opens no sooner than a day after you last practise it.
+  - link "Practise Lines and spaces":
+    - /url: /learn?concept=lines-spaces
+  - link "Back to your garden":
+    - /url: /
+- alert
