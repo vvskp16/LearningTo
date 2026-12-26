@@ -194,7 +194,10 @@ def create_learner(body: NewLearner, session: SessionDep) -> dict[str, Any]:
 def claim_key(learner_id: str, body: ClaimBody, session: SessionDep) -> dict[str, bool]:
     """For gardens started without a key: the first browser already holding one gives it its key."""
     learner = lock_learner(session, learner_id)
-    return {"kept": accounts.keep_claim_key(session, learner.id, body.claim_key)}
+    kept = accounts.keep_claim_key(session, learner.id, body.claim_key)
+    if kept is None:  # not a refusal: the browser keeps its key and sends it again
+        raise HTTPException(503, "Couldn't keep that just now.")
+    return {"kept": kept}
 
 
 @app.post("/api/learners/{learner_id}/timezone")

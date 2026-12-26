@@ -17,7 +17,7 @@ import logging
 from typing import Any
 
 import httpx
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, inspect, select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -53,9 +53,9 @@ def _hash(key: str) -> str:
     return hashlib.sha256(key.encode()).hexdigest()
 
 
-def keep_claim_key(session: Session, learner_id: str, key: str) -> bool:
+def keep_claim_key(session: Session, learner_id: str, key: str) -> bool | None:
     """Keep the browser's key for its garden. The browser makes and stores it first, so a lost reply can be
-    sent again. False if the garden already has another key, or it can't be kept."""
+    sent again. False if the garden already has another key; None if it can't be kept just now."""
     try:
         kept = session.get(ClaimKey, learner_id)
         if kept is None:
@@ -66,19 +66,17 @@ def keep_claim_key(session: Session, learner_id: str, key: str) -> bool:
     except SQLAlchemyError as exc:
         session.rollback()
         logger.warning("Couldn't keep a claim key (%s)", type(exc).__name__)
-        return False
+        return None
 
 
 def _check_claim(session: Session, guest_id: str, claim_key: str | None, borrowed: bool) -> None:
     """A garden is saved only by the browser that started it: a garden link carries no key."""
     refused = borrowed
-    try:
-        with session.begin_nested():
-            kept = session.get(ClaimKey, guest_id)
+    # The code can deploy before the migration. Any other database error stops the save.
+    if inspect(session.connection()).has_table(ClaimKey.__tablename__):
+        kept = session.get(ClaimKey, guest_id)
         if kept is not None:
             refused = not hmac.compare_digest(kept.key_hash, _hash(claim_key or ""))
-    except SQLAlchemyError as exc:  # the code can deploy before the migration
-        logger.warning("Claim keys can't be read (%s)", type(exc).__name__)
     if refused:
         raise NotYourGarden(
             "This garden was opened from a link. Sign in from the browser where you started it.",

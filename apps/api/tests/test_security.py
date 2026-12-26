@@ -69,7 +69,8 @@ def test_saving_works_before_the_migration_is_applied(client, signin):  # noqa: 
     with db.engine().begin() as conn:
         conn.execute(text("DROP TABLE claim_keys"))
     learner = started(client, claim_key=KEY)
-    assert claim(client, learner, KEY) is False
+    r = client.post(f"/api/learners/{learner}/claim-key", json={"claim_key": KEY})
+    assert r.status_code == 503  # the browser keeps its key and sends it again
     assert sign_in(client, learner, claim_key=KEY).status_code == 200
 
 
