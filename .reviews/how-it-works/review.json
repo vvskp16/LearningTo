@@ -1,0 +1,62 @@
+{
+ "reviewer": {
+  "id": "a70bf84051450dc04",
+  "role": "visual-reviewer"
+ },
+ "revision": "0940aaa",
+ "walkthrough": {
+  "status": "passed",
+  "evidence": "From a fresh /learn at 390x844, 320x568, 1280x800 and 1100x760, the reviewer followed the note, answered wrong then right, skipped a week, answered again and reached Learn; the tour said the next check moved from 2 to 17 days."
+ },
+ "live": {
+  "source": "local-browser",
+  "evidence": "Local Chromium via Playwright against the seeded stack at http://localhost:3100, commit 0940aaa; screenshots at each step, plus keyboard-only, reduced-motion, offline, double-click, Back and reload runs. No video."
+ },
+ "design": {
+  "quality": {
+   "score": 4,
+   "why": "One calm card; the plant leads and moves."
+  },
+  "originality": {
+   "score": 4,
+   "why": "Wilting and blossom explain the spacing."
+  },
+  "craft": {
+   "score": 3,
+   "why": "Rail note and small text links (both adjusted after this review)."
+  },
+  "function": {
+   "score": 4,
+   "why": "Three actions, plain lines."
+  },
+  "calibration": "The reviewer reported reading CAL-1 to CAL-7 (design/calibration/) before scoring."
+ },
+ "findings": [
+  {
+   "id": "V1",
+   "severity": "minor",
+   "summary": "Folded-rail note cramped, arrow low. Fixed after review."
+  },
+  {
+   "id": "V2",
+   "severity": "minor",
+   "summary": "320x568 /learn opens scrolled; the note adds 52 px. Open; the scroll predates this change."
+  },
+  {
+   "id": "V3",
+   "severity": "minor",
+   "summary": "320x568 tour answer row 3 px below the fold. Smaller plant after review."
+  },
+  {
+   "id": "V4",
+   "severity": "minor",
+   "summary": "Tour text links only 24 px tall. Fixed after review."
+  },
+  {
+   "id": "V5",
+   "severity": "minor",
+   "summary": "A double-click can leave text selected. Open."
+  }
+ ],
+ "notes": "Before this review, a design critique and an accessibility audit (no AA failure found) were run and their points fixed in 0940aaa. Google sign-in, screen readers and real devices were not tested."
+}

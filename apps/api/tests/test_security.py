@@ -7,7 +7,9 @@ from test_accounts import garden, new_learner, save, signin, solve  # noqa: F401
 
 from learningto_api import db
 from learningto_api.config import get_settings
-from learningto_api.services import budget
+from learningto_api.services import accounts, budget
+
+REAL_USER_ID_FOR = accounts.user_id_for  # before the signin fixture stubs it
 
 
 def test_model_calls_stop_at_the_daily_ceiling(client, monkeypatch):
@@ -103,3 +105,22 @@ def test_signing_in_keeps_the_guests_own_map_links(client, signin):  # noqa: F81
     draw(second, (b, a), (c, a))
     assert saved_as(second) == account
     assert links(account) == sorted([(b, a), (c, a)])
+
+
+def test_only_a_google_sign_in_is_accepted(client, signin, monkeypatch):  # noqa: F811
+    class Reply:
+        status_code = 200
+
+        def __init__(self, providers):
+            self.providers = providers
+
+        def json(self):
+            return {"id": "someone", "app_metadata": {"providers": self.providers}}
+
+    monkeypatch.setattr(accounts, "user_id_for", REAL_USER_ID_FOR)
+    cases = ((["google"], True), (["email"], False), (["email", "google"], False), ([], False))
+    for providers, allowed in cases:
+        monkeypatch.setattr(accounts.httpx, "get", lambda *a, _p=providers, **k: Reply(_p))
+        r = sign_in(client, started(client), access_token="any-token-abcdefgh")
+        assert (r.status_code == 200) is allowed, providers
+        assert allowed or r.json()["code"] == "google-only"

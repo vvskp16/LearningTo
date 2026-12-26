@@ -112,7 +112,11 @@ def user_id_for(token: str) -> str:
         raise SignInError("Couldn't check your sign-in. Try again.", "sign-in-unavailable") from exc
     if response.status_code != 200:
         raise SignInError("That sign-in didn't work. Try again.", "sign-in-invalid")
-    user_id = response.json().get("id")
+    body = response.json()
+    # Google only: Supabase also offers email sign-up by default, which the app does not.
+    if body.get("app_metadata", {}).get("providers") != ["google"]:
+        raise SignInError("Sign in with Google to save your garden.", "google-only")
+    user_id = body.get("id")
     if not isinstance(user_id, str) or not user_id:
         raise SignInError("That sign-in didn't work. Try again.", "sign-in-invalid")
     return user_id
