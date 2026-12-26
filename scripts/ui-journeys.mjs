@@ -111,12 +111,18 @@ async function pauseFor({ page }, name, length) {
   await page.waitForLoadState("networkidle");
 }
 
+/** A garden link asks before it opens; say yes, as the learner being followed would. */
+async function openGardenLink(page, base, id) {
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page.goto(`${base}/?garden=${id}`);
+}
+
 /** The day-30 learner from the review server (tests/review_server.py): three checks offered, two waiting, one away. */
 async function day30({ page, base }) {
   const api = process.env.REVIEW_API_ORIGIN ?? "http://127.0.0.1:3311";
   const { id } = await (await page.request.post(`${api}/test/seed/day30`)).json();
   await page.addInitScript(() => sessionStorage.setItem("learningto.entered", "1"));
-  await page.goto(`${base}/?garden=${id}`);
+  await openGardenLink(page, base, id);
   await page.getByRole("link", { name: "Start 3 checks" }).waitFor();
 }
 
@@ -126,7 +132,7 @@ async function seeded({ page, base }, name) {
   const api = process.env.REVIEW_API_ORIGIN ?? "http://127.0.0.1:3311";
   const { id } = await (await page.request.post(`${api}/test/seed/${name}`)).json();
   await page.addInitScript(() => sessionStorage.setItem("learningto.entered", "1"));
-  await page.goto(`${base}/?garden=${id}`);
+  await openGardenLink(page, base, id);
   await page.waitForLoadState("networkidle");
 }
 
