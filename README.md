@@ -13,11 +13,11 @@ never from time spent.
 ## Run it
 
 ```bash
-./scripts/dev.sh        # API on :8000, web on :3000, SQLite, demo clock on
+./scripts/dev.sh        # API on :8000, web on :3000, SQLite
 ```
 
 Needs Python 3.12+ with [uv](https://docs.astral.sh/uv/) and Node 20+. Open http://localhost:3000,
-plant "Read sheet music", solve a few problems, then use the demo clock to skip ahead and take checks.
+plant "Read sheet music", solve a few problems. Checks fall due on the real days that follow.
 
 | Part | Where | What it is |
 | --- | --- | --- |

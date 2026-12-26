@@ -61,7 +61,7 @@
 
 | Topic and takeaway | File |
 | --- | --- |
-| Release checklist. What is still open before real learners get Google sign-in and reminders: privacy, sign-in settings, merges, live checks and the demo clock. Check it before a release and tick what you have seen done. | [`release-checklist.md`](release-checklist.md) |
+| Release checklist. What is still open before real learners get Google sign-in and reminders: privacy, sign-in settings, merges and live checks. Check it before a release and tick what you have seen done. | [`release-checklist.md`](release-checklist.md) |
 | Local setup. Start the FastAPI and Next.js apps and walk through planting and checking a capability. | [`README.md`](../README.md) |
 | API, deployment, and protocols. Configure GPT-6 Luna for verified practice ranking, use A2UI for exercise surfaces, use AG-UI for clients that need live agent events, and read the evidence audit route for pilot analysis. | [`apps/api/README.md`](../apps/api/README.md) |
 | Coach evals. Weekly live cases for the coach model and the loop for reading and labelling real conversations. | [`apps/api/evals/README.md`](../apps/api/evals/README.md) |

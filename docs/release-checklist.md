@@ -50,7 +50,7 @@ Full steps and setting names: `docs/architecture/sign-in-and-reminders.md`.
 
 ### Decide
 
-- [ ] Demo clock in production (`LEARNINGTO_ALLOW_TIME_TRAVEL=true`): keep or turn off. It lets a learner move their own clock forward, so a check can open early and count as delayed recall.
+- [x] Demo clock: removed from the app (founder's choice, 2026-12-26). Only the test servers can skip days.
 
 ## Done
 

@@ -92,7 +92,7 @@ export function stackedNotices(lines) {
 const toggles = (levels, { open }) =>
   levels.map((level) => ({ name: `Help: ${level}`, adds: open ? 2 : 1, run: (ctx) => setHelp(ctx, level) }));
 
-/** A learner with one concept solved five days ago, so a check is ready on Home (demo clock, time travel on). */
+/** A learner with one concept solved five days ago, so a check is ready on Home (the test server skips the days). */
 async function checkReady(ctx) {
   await startLearning(ctx);
   await answer(ctx, true);
@@ -137,7 +137,7 @@ async function seeded({ page, base }, name) {
 }
 
 /**
- * The coach's opening as a new sitting sees it: the demo clock moves on seven hours (a sitting ends after six,
+ * The coach's opening as a new sitting sees it: the test server's clock moves on seven hours (a sitting ends after six,
  * services/coach.py SITTING_GAP), then Learn opens afresh rather than reopening the earlier conversation (N15).
  */
 async function newSitting({ page, base }) {

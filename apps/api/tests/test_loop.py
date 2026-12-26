@@ -222,14 +222,9 @@ def test_bad_inputs(client, learner):
     assert answer(client, learner, item["id"], "dont-know").status_code == 400  # only checks allow it
 
 
-def test_time_travel_is_demo_only(client, learner, monkeypatch):
-    r = client.post(f"/api/learners/{learner}/clock", json={"days": 7})
-    assert r.status_code == 200 and r.json()["offset_days"] == 7
-    from learningto_api.config import get_settings
-
-    monkeypatch.setenv("LEARNINGTO_ALLOW_TIME_TRAVEL", "false")
-    get_settings.cache_clear()
-    assert client.post(f"/api/learners/{learner}/clock", json={"days": 1}).status_code == 403
+def test_the_app_has_no_way_to_skip_the_clock(client, learner):
+    assert client.post(f"/api/learners/{learner}/clock", json={"days": 7}).status_code == 404
+    assert "time_travel" not in client.get(f"/api/learners/{learner}/garden").json()
 
 
 def test_a_season_of_checks_ripens_the_plant(client, learner, clock):

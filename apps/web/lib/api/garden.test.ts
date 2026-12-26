@@ -29,8 +29,7 @@ function oldGarden(planted: boolean): ApiGarden {
       { id: "mental-addition", title: "Mental addition", summary: "Sums", concepts: 2, planted },
     ],
     desired_retention: 0.9,
-    time_travel: false,
-  } as unknown as ApiGarden;
+      } as unknown as ApiGarden;
 }
 
 describe("normalizeGarden", () => {

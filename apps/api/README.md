@@ -22,7 +22,7 @@ stores each learner's record.
 
 ```bash
 uv sync
-LEARNINGTO_ALLOW_TIME_TRAVEL=true uv run uvicorn learningto_api.main:app --port 8000
+uv run uvicorn learningto_api.main:app --port 8000
 ```
 
 Settings come from `LEARNINGTO_*` environment variables (see `learningto_api/config.py`):
@@ -32,7 +32,6 @@ Settings come from `LEARNINGTO_*` environment variables (see `learningto_api/con
 | `LEARNINGTO_DATABASE_URL` | `sqlite:///./learningto.db` | Use `postgresql+psycopg://user:pass@host/db` in production |
 | `LEARNINGTO_AUTO_CREATE_SCHEMA` | `true` | Set `false` in production and run `uv run alembic upgrade head` |
 | `LEARNINGTO_DESIRED_RETENTION` | `0.9` | A check falls due when predicted recall drops to this |
-| `LEARNINGTO_ALLOW_TIME_TRAVEL` | `false` | Demo only: lets a learner skip their clock forward |
 | `LEARNINGTO_CORS_ORIGINS` | `["http://localhost:3000"]` | Only needed if the web app calls the API directly |
 | `LEARNINGTO_PRACTICE_MODEL` | `gpt-6-luna` | Model used to rank verified practice variants when credentials are available. Set to an empty value to disable ranking. |
 | `LEARNINGTO_PRACTICE_MODEL_REASONING_EFFORT` | `high` for GPT-6 Luna | Override with a value supported by the selected model. The request omits this parameter by default for other models. |
@@ -132,7 +131,7 @@ returns `404 {"detail": "No such learner."}`, like the other learner routes. Res
 
 | Field | Contents |
 | --- | --- |
-| `generated_at` | The learner's clock when the record was read (the demo clock when time travel is on). |
+| `generated_at` | The learner's clock when the record was read. |
 | `checks` | One record per resolved or voided check, in serving order. Open checks are left out. |
 | `concepts` | One record per concept the learner has been served, in catalog order. |
 
@@ -160,7 +159,7 @@ The pilot runs as two Vercel projects from this repo, with Postgres on Supabase:
 
 | Project | Root directory | Settings |
 | --- | --- | --- |
-| API | `apps/api` | Framework FastAPI. Vercel finds the app through `[tool.vercel]` in `pyproject.toml`. Env: `LEARNINGTO_DATABASE_URL` (the Supabase session-pooler URI), `LEARNINGTO_AUTO_CREATE_SCHEMA=false`, `LEARNINGTO_ALLOW_TIME_TRAVEL=true` for the demo clock. |
+| API | `apps/api` | Framework FastAPI. Vercel finds the app through `[tool.vercel]` in `pyproject.toml`. Env: `LEARNINGTO_DATABASE_URL` (the Supabase session-pooler URI), `LEARNINGTO_AUTO_CREATE_SCHEMA=false`. |
 | Web | `apps/web` | Framework Next.js. Env: `LEARNINGTO_API_ORIGIN` = the API project's URL. The browser only calls `/api` on the web app, which forwards to the API. |
 
 Each app's `vercel.json` keeps previews to what changed, because the free plan allows 100 deployments a day and every push

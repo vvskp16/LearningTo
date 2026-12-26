@@ -37,7 +37,7 @@ describe("checkEvent", () => {
     expect(lines(ics, "TRIGGER")).toEqual(["TRIGGER:PT9H"]);
   });
 
-  it("moves an all-day event back by the days the demo clock skipped", () => {
+  it("moves an all-day event back by the days the learner's clock is ahead", () => {
     const real = new Date(2026, 11, 16, 10, 0).getTime();
     const learnerNow = real + 10 * DAY; // ten days skipped ahead
     const due = new Date(2026, 11, 29); // due on the learner's clock

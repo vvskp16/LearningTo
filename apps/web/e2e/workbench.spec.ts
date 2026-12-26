@@ -96,9 +96,9 @@ test("model-ranked practice, keyboard choice, help, an unseen check, and saved p
   await submit.click();
   await expect(page.getByText("Solved on your own")).toBeVisible();
   const learner = await page.evaluate(() => localStorage.getItem("learningto.learner"));
+  expect((await page.request.post(`/api/learners/${learner}/clock`, { data: { days: 7 } })).ok()).toBe(true);
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Your garden", exact: true }).click();
-  await page.getByText("Demo clock", { exact: true }).click();
-  await page.getByRole("button", { name: "Skip 1 week" }).click();
+  await expect(page.getByText("Demo clock")).toHaveCount(0);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("link", { name: /Start \d+ checks?/ }).click();

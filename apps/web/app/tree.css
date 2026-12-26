@@ -71,32 +71,6 @@
   .tree-top .tree-search { max-width: none; }
 }
 
-.tree-disclosure {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2rem;
-  width: fit-content;
-  cursor: pointer;
-  list-style: none;
-  font-weight: 500;
-  color: var(--color-ink-2);
-}
-.tree-disclosure::-webkit-details-marker { display: none; }
-.tree-disclosure::before {
-  content: "";
-  width: 0.45rem;
-  height: 0.45rem;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(-45deg);
-  transition: transform 120ms ease;
-}
-details[open] > .tree-disclosure::before { transform: rotate(45deg); }
-@media (prefers-reduced-motion: reduce) {
-  .tree-disclosure::before { transition: none; }
-}
-
 /* Today's action: a `.card` with the plant it is about and the one green button. */
 .tree-today-subject {
   display: flex;
