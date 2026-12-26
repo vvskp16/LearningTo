@@ -9,7 +9,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Loading, Problem } from "@/components/app/States";
-import { DemoClock } from "@/components/tree/DemoClock";
 import { KeepGarden } from "@/components/tree/KeepGarden";
 import { HomeAccount } from "@/components/account/HomeAccount";
 import { currentAccount } from "@/lib/auth/account";
@@ -359,20 +358,6 @@ export function SkillTreeHome() {
     router.push(concept.due ? `/check?concept=${concept.id}` : `/learn?concept=${concept.id}`);
   };
 
-  const skip = async (days: number) => {
-    if (!learnerId) return;
-    setBusy(true);
-    setActionError(null);
-    try {
-      await api.advanceClock(learnerId, days);
-      await load(learnerId);
-    } catch (e) {
-      setActionError(e instanceof Error ? e.message : "Couldn't advance the demo clock. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
   if (learnerError || error) {
     return (
       <Wrap>
@@ -548,7 +533,6 @@ export function SkillTreeHome() {
           <NextChecks days={nextCheckDays(garden, now)} />
           <RecentPanel tree={tree} recent={recent.slice(0, SHOWN)} leaves={leaves} now={now} onSelect={(id) => select(id, "panel")} />
           {started && !signedIn && <KeepGarden id={garden.learner.id} />}
-          {garden.time_travel && garden.beds.length > 0 && <DemoClock busy={busy} onSkip={skip} />}
         </div>
         </div>
       </div>

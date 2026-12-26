@@ -22,7 +22,6 @@ class Settings(BaseSettings):
     # A check falls due when predicted recall drops to this.
     desired_retention: float = Field(0.9, gt=0.5, lt=0.99)
     # Lets a learner fast-forward their own clock. Demo and test use only.
-    allow_time_travel: bool = False
     cors_origins: list[str] = ["http://localhost:3000"]
     # Optional. Only verified practice candidates are offered to this model.
     practice_model: str = DEFAULT_PRACTICE_MODEL

@@ -124,7 +124,7 @@ def test_luna_reuses_the_openai_key_only_on_openai(client, learner, monkeypatch,
         assert not calls
 
 
-def test_model_selected_practice_to_delayed_check(client, learner, model):
+def test_model_selected_practice_to_delayed_check(client, learner, model, clock):
     start = {"operation": "practice", "conceptId": ADDITION}
     run_id = uuid4().hex
     initial = run(client, learner, start, run_id)
@@ -153,8 +153,7 @@ def test_model_selected_practice_to_delayed_check(client, learner, model):
     assert state["result"]["outcome"] == "with-help"
     error(run(client, learner, {"operation": "check", "conceptId": ADDITION}), "too-soon")
 
-    clock_url = f"/api/learners/{learner}/clock"
-    assert client.post(clock_url, json={"days": 3}).is_success
+    clock.advance(3)
     state, check_messages = frame(run(client, learner, {"operation": "check"}))
     next_expression, next_right, _ = option_ids(check_messages)
     assert next_expression != expression and len(check_messages) == 3

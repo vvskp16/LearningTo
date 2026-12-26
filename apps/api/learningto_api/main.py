@@ -133,10 +133,6 @@ class MapBody(BaseModel):
     links: list[MapLinkBody] = Field(default_factory=list, max_length=200)
 
 
-class ClockBody(BaseModel):
-    days: float = Field(ge=0, le=400)
-
-
 # ------------------------------------------------------------------ helpers
 
 
@@ -448,17 +444,6 @@ def reminders_sent(body: SentBody, session: SessionDep, now: NowDep) -> dict[str
     result = reminders.sent(session, now, body.sent, body.gone)
     session.commit()
     return result
-
-
-@app.post("/api/learners/{learner_id}/clock")
-def advance_clock(learner_id: str, body: ClockBody, session: SessionDep, now: NowDep) -> dict[str, Any]:
-    """Demo only: move this learner's clock forward to watch plants grow and fade."""
-    if not get_settings().allow_time_travel:
-        raise HTTPException(403, "Time travel is switched off on this server.")
-    learner = lock_learner(session, learner_id)
-    learner.clock_offset_days += body.days
-    session.commit()
-    return {"offset_days": learner.clock_offset_days, "now": loop.learner_now(learner, now)}
 
 
 @app.post("/api/learners/{learner_id}/workbench/commands")

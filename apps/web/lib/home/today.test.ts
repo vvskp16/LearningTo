@@ -71,7 +71,7 @@ function plot(skillId: string, title: string, concepts: ApiConcept[], areas: Api
 }
 
 function garden(beds: ApiPlot[], due: ApiGarden["due"] = []): ApiGarden {
-  return { now: new Date(NOW).toISOString(), learner: { id: "l", name: "", timezone: "UTC" }, beds, due, catalog: DEMO_CATALOG, desired_retention: 0.9, time_travel: false };
+  return { now: new Date(NOW).toISOString(), learner: { id: "l", name: "", timezone: "UTC" }, beds, due, catalog: DEMO_CATALOG, desired_retention: 0.9 };
 }
 
 describe("dueItems", () => {

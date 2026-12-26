@@ -46,7 +46,6 @@ def client(tmp_path, clock: Clock, monkeypatch) -> Iterator[TestClient]:
     # LEARNINGTO_TEST_DATABASE_URL runs the suite against Postgres.
     url = os.environ.get("LEARNINGTO_TEST_DATABASE_URL") or f"sqlite:///{tmp_path / 'test.db'}"
     monkeypatch.setenv("LEARNINGTO_DATABASE_URL", url)
-    monkeypatch.setenv("LEARNINGTO_ALLOW_TIME_TRAVEL", "true")
     monkeypatch.setenv("OPENAI_API_KEY", "")
     monkeypatch.setenv("LEARNINGTO_PRACTICE_MODEL_API_KEY", "")
     get_settings.cache_clear()

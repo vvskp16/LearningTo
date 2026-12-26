@@ -119,7 +119,6 @@ def main() -> None:
     with TemporaryDirectory(prefix="learningto-review-") as directory:
         os.environ.update({
             "LEARNINGTO_DATABASE_URL": f"sqlite:///{Path(directory) / 'review.sqlite'}",
-            "LEARNINGTO_ALLOW_TIME_TRAVEL": "true",
             "LEARNINGTO_AUTO_CREATE_SCHEMA": "true",
             # Sign-in against the browser suite's stand-in for Supabase Auth and Google, so the review
             # journeys can save a garden (founder's decision 2026-12-23). No real account is touched.
@@ -150,7 +149,11 @@ def main() -> None:
         Path(args.ids).parent.mkdir(parents=True, exist_ok=True)
         Path(args.ids).write_text(json.dumps(ids, indent=2))
         print(f"seeded {', '.join(ids)} -> {args.ids}", flush=True)
+        import skip_clock
+
         from learningto_api.main import app
+
+        skip_clock.install(app)
 
         @app.post("/test/seed/{name}")
         def fresh(name: str) -> dict[str, str]:

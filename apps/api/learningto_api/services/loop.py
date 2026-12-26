@@ -101,8 +101,7 @@ def scheduler() -> Scheduler:
 
 
 def learner_now(learner: Learner, real_now: datetime) -> datetime:
-    if get_settings().allow_time_travel and learner.clock_offset_days:
-        return real_now + timedelta(days=learner.clock_offset_days)
+    """The time a learner's memory is judged at: the real time. The test servers replace this to skip days."""
     return real_now
 
 
@@ -472,7 +471,6 @@ def garden(session: Session, learner: Learner, now: datetime) -> dict[str, Any]:
             if s.available
         ],
         "desired_retention": get_settings().desired_retention,
-        "time_travel": get_settings().allow_time_travel,
     }
 
 

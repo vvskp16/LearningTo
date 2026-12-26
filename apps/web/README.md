@@ -12,7 +12,7 @@ from unaided recall and shows fading recall as the FSRS curve falls.
 
 | Route | Screen |
 | --- | --- |
-| `/` | Skill tree: browse areas, subareas, topics and skills; search; recents; due checks; plant a skill; demo clock. `?at=<node>` keeps the selection |
+| `/` | Skill tree: browse areas, subareas, topics and skills; search; recents; due checks; plant a skill. `?at=<node>` keeps the selection |
 | `/learn` | The conversation: problems, help, talk and checks. `?concept=<id>` starts on one concept; practice links lead here |
 | `/orchard` | Retired. Redirects to `/` |
 | `/skills/[skillId]` | A skill's bed: plants laid out along prerequisites, with a detail panel |

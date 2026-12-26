@@ -56,8 +56,7 @@ const garden = (beds: ApiPlot[]): ApiGarden => ({
   due: [],
   catalog: DEMO_CATALOG,
   desired_retention: 0.9,
-  time_travel: false,
-});
+  });
 
 describe("todayMission", () => {
   it("explains the product to a first visit and jumps to the skill chooser", () => {

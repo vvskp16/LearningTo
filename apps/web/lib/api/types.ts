@@ -136,7 +136,6 @@ export interface ApiGarden {
   away?: ApiAway[];
   catalog: ApiCatalogSkill[];
   desired_retention: number;
-  time_travel: boolean;
 }
 
 // ---- problems

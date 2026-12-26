@@ -68,6 +68,4 @@ export const api = {
   /** Keep the learner's own links for one block of a skill's map (guided building). */
   saveMap: (lid: string, skillId: string, block: string, links: { concept: string; builds_on: string }[]) =>
     call<ApiPlot>(`/learners/${lid}/skills/${skillId}/map`, { method: "PUT", body: { block, links } }),
-  advanceClock: (lid: string, days: number) =>
-    call<{ offset_days: number; now: string }>(`/learners/${lid}/clock`, { method: "POST", body: { days } }),
 };

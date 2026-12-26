@@ -101,7 +101,6 @@ if __name__ == "__main__":
     ):
         os.environ.update({
             "LEARNINGTO_DATABASE_URL": f"sqlite:///{Path(directory) / 'workbench.sqlite'}",
-            "LEARNINGTO_ALLOW_TIME_TRAVEL": "true",
             "LEARNINGTO_AUTO_CREATE_SCHEMA": "true",
             "LEARNINGTO_PRACTICE_MODEL": "browser-test",
             "LEARNINGTO_PRACTICE_MODEL_API_KEY": "browser-test",
@@ -126,6 +125,9 @@ if __name__ == "__main__":
             finally:
                 session.close()
 
+        import skip_clock
+
+        skip_clock.install(app)
         app.add_api_route("/test/answer/{item_id}", answer_key, methods=["GET"])
         try:
             uvicorn.run(app, host="127.0.0.1", port=3301)
