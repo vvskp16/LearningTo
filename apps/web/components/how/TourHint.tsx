@@ -14,7 +14,7 @@ export function markTourSeen(): void {
   window.dispatchEvent(new Event(SEEN_EVENT));
 }
 
-/** Shown to someone with no work yet who has neither closed the note nor seen the tour. */
+/** Shown to someone who has not picked a skill yet who has neither closed the note nor seen the tour. */
 export function useTourHint(path: string, loaded: boolean, garden: ApiGarden | null): boolean {
   const [seen, setSeen] = useState(true);
   useEffect(() => {
@@ -34,8 +34,8 @@ export function useTourHint(path: string, loaded: boolean, garden: ApiGarden | n
       window.removeEventListener("storage", read);
     };
   }, []);
-  const worked = garden?.beds.some((b) => b.concepts.some((c) => c.attempts.length > 0)) ?? false;
-  return !seen && loaded && !worked && path !== "/how";
+  const started = garden?.beds.some((b) => b.planted) ?? false;
+  return !seen && loaded && !started && path !== "/how";
 }
 
 export function TourHint({ where }: { where: "bar" | "side" }) {

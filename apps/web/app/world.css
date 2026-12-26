@@ -161,7 +161,9 @@
 }
 .tour-hint::before { content: ""; position: absolute; top: -5px; left: 1.25rem; width: 10px; height: 10px; background: var(--color-ink); transform: rotate(45deg); }
 .tour-hint-close { position: relative; min-width: 2.75rem; min-height: 2.75rem; border-radius: 10px; font-size: 1.25rem; }
-.tour-hint-bar { margin: 0 var(--page-gutter) 0.25rem; max-width: 20rem; }
+.tour-hint-bar { margin: 0 var(--page-gutter) 0.5rem; max-width: 20rem; }
+/* On a phone the note is part of the top bar, so it stays in view; Learn is sized to the screen under both. */
+@media (max-width: 1023.98px) { .app-shell:has(.tour-hint-bar) .world { --bar-h: 7rem; } }
 .tour-hint-side { display: none; margin-top: 0.375rem; }
 @media (min-width: 1024px) {
   .tour-hint-bar { display: none; }

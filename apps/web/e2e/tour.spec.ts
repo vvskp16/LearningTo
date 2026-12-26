@@ -12,6 +12,13 @@ for (const [name, size] of [["phone", { width: 390, height: 844 }], ["small phon
     await page.setViewportSize(size);
     await page.goto("/learn");
     await expect(note(page)).toHaveCount(1);
+    // The whole note is on screen even once Learn has settled, and it covers neither the input nor a skill.
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(500);
+    await expect(note(page)).toBeInViewport({ ratio: 1 });
+    const bottom = await note(page).evaluate((el) => el.closest(".tour-hint")!.getBoundingClientRect().bottom);
+    const input = (await page.getByRole("textbox", { name: "Write to the coach" }).boundingBox())!;
+    if (size.width < 1024 && input.y + input.height > 0) expect(input.y >= bottom || input.y + input.height <= bottom - 60).toBe(true);
     await page.getByRole("button", { name: "Close the tour note" }).locator("visible=true").dblclick();
     await expect(note(page)).toHaveCount(0);
     await page.reload();
@@ -52,6 +59,15 @@ test("the note opens the tour once, and one Back leaves it", async ({ page }) =>
   await expect(page).toHaveURL(/\/how$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/learn$/);
+  await expect(note(page)).toHaveCount(0);
+});
+
+test("picking a skill takes the note away, so it never sits beside a problem", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/learn");
+  await expect(note(page)).toHaveCount(1);
+  await page.getByRole("button", { name: /^Mental addition/ }).click();
+  await page.locator("#coach-now h2").first().waitFor();
   await expect(note(page)).toHaveCount(0);
 });
 

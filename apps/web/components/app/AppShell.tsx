@@ -130,12 +130,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             Learn
           </Link>
         </div>
+        {hint && <TourHint where="bar" />}
       </header>
-      {hint && (
-        <div className="app-tour" inert={open || undefined}>
-          <TourHint where="bar" />
-        </div>
-      )}
       <aside
         id="app-side"
         ref={side}
