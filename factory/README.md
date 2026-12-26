@@ -1,13 +1,15 @@
 # Agent factory
 
-2026-12-25. Status: first version. The design and its reasons are in [agent-factory.md](../docs/architecture/agent-factory.md).
+2026-12-25. Status: stopped on 2026-12-26. The first role turned out not to need an agent. The design and its reasons are in [agent-factory.md](../docs/architecture/agent-factory.md).
 
 ## At a glance
 
 - Builds an agent for one role, tests the exam before trusting it, then scores the agent against the same model without help.
 - `core.py` and `run.py` serve every role. A role supplies its order, exam and marking in `roles/<role>/`.
 - Models are settings, so the same exam can be sat again when a new model appears.
-- No role has finished yet. Results will be recorded in `registry.json`.
+- **Result for the security reviewer: not needed.** The plain strong model, with no guide, got 23 of 24 practice reviews right for about $2 in all. Its one "false alarm" was a real hole that the exam's writer and auditor had both missed. The bar for not building was 90%.
+- **Limits.** 12 small apps, written by the same model that sat the test. The cheap model and the sealed exam were not run. Rerunning the planted-fault test of the auditor was stopped, so the audit never met its own bar.
+- **Lesson.** Try the plain model on a few jobs first. Build an exam, and an agent, only where it visibly fails.
 - It is independent of LearningTo's product and of its development agents.
 
 ## Run it

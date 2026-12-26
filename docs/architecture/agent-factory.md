@@ -1,9 +1,10 @@
 # Agent factory
 
-2026-12-25. Status: proposed by the founder and drafted for his review. Independent of LearningTo's own agents.
+2026-12-25. Status: paused on 2026-12-26. Independent of LearningTo's own agents.
 
 ## At a glance
 
+- **Paused.** The first role needed no agent: the plain strong model got 23 of 24 practice reviews right ([result and limits](../../factory/README.md)). Try the plain model on a few jobs before anything else here.
 - **Goal.** One repeatable line that builds an agent for any role, proves what it can do, and re-proves it when a new model or method appears.
 - **The exam comes before the agent.** Without one, "better" has no meaning and an agent maker stops at something that looks finished.
 - **AI can write and mark the exam, under conditions.** The exam itself must be tested first, by an agent that did not write it. Untested exams failed badly here.
