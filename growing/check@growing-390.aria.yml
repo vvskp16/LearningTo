@@ -1,0 +1,18 @@
+- link "Skip to the check":
+  - /url: "#task-h"
+- banner:
+  - button "Open the menu"
+  - link "LearningTo":
+    - /url: /
+  - link "Learn":
+    - /url: /learn
+- status
+- main:
+  - heading "Nothing to check yet" [level=1]
+  - paragraph: No concept is due for a check yet.
+  - paragraph: The next check opens now.
+  - link "Practise Intervals":
+    - /url: /learn?concept=intervals
+  - link "Back to your garden":
+    - /url: /
+- alert
