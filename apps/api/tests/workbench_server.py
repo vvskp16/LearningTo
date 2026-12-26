@@ -54,7 +54,9 @@ class ModelDouble(BaseHTTPRequestHandler):
             token = self.headers.get("Authorization", "").removeprefix("Bearer ")
             if not token.startswith("tok-"):
                 return self.send_error(401)
-            return self.send_json({"id": token.removeprefix("tok-")})
+            user = token.removeprefix("tok-")
+            providers = ["email"] if user.startswith("email-") else ["google"]
+            return self.send_json({"id": user, "app_metadata": {"providers": providers}})
         if self.path != "/selections":
             return self.send_error(404)
         self.send_json(selections)

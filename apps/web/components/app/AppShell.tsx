@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { DeleteAccount, GoogleButton, PRIVACY_LINE, RemindersPlace, SignInNote, useSignIn } from "@/components/account/Account";
 import { ENTERED } from "@/components/home/FirstVisit";
+import { TourHint, useTourHint } from "@/components/how/TourHint";
 import { SavedHere } from "@/components/account/HomeAccount";
 import { StageIcon } from "@/components/tree/StageGlyph";
 import { api } from "@/lib/api/client";
@@ -44,6 +45,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const menu = useRef<HTMLButtonElement>(null);
   const side = useRef<HTMLElement>(null);
   const skip = skipFor(path);
+  const kept = useGarden(path);
+  const hint = useTourHint(path, kept.loaded, kept.garden);
 
   // Mark the visit as entered after the first page's own effects have run (they run before this one), so only
   // that first page can tell it is the first (components/home/FirstVisit.tsx).
@@ -128,6 +131,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         </div>
       </header>
+      {hint && (
+        <div className="app-tour" inert={open || undefined}>
+          <TourHint where="bar" />
+        </div>
+      )}
       <aside
         id="app-side"
         ref={side}
@@ -136,7 +144,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="LearningTo"
         {...(open ? { role: "dialog", "aria-modal": true } : {})}
       >
-        <Sidebar path={path} folded={folded} onFold={fold} onClose={close} />
+        <Sidebar path={path} folded={folded} onFold={fold} onClose={close} kept={kept} hint={hint} />
       </aside>
       <div className="app-scrim" data-open={open || undefined} aria-hidden="true" onClick={close} />
       <div id="content" className="app-main" inert={open || undefined}>
@@ -209,8 +217,8 @@ function recent(garden: ApiGarden | null, opened: RecentEntry[]): { concept: Api
     .slice(0, 6);
 }
 
-function Sidebar({ path, folded, onFold, onClose }: { path: string; folded: boolean; onFold: (f: boolean) => void; onClose: () => void }) {
-  const { garden, loaded, opened } = useGarden(path);
+function Sidebar({ path, folded, onFold, onClose, kept, hint }: { path: string; folded: boolean; onFold: (f: boolean) => void; onClose: () => void; kept: ReturnType<typeof useGarden>; hint: boolean }) {
+  const { garden, loaded, opened } = kept;
   const now = garden ? Date.parse(garden.now) : 0;
   const lately = recent(garden, opened);
   const severalSkills = new Set(lately.map((r) => r.skill)).size > 1;
@@ -245,6 +253,13 @@ function Sidebar({ path, folded, onFold, onClose }: { path: string; folded: bool
           {place("/learn", "Learn", <ChatIcon />, /^\/(learn|check|practice)/.test(path))}
           {place("/", "Your garden", <SproutIcon />, path === "/")}
           {place("/garden", "How skills grow", <BookIcon />, path.startsWith("/garden"))}
+          <li className="relative">
+            <Link href="/how" aria-current={path === "/how" ? "page" : undefined} className="app-side-link" title={folded ? "Quick tour" : undefined} data-label="Quick tour">
+              <PlayIcon />
+              <span className="app-side-label">Quick tour</span>
+            </Link>
+            {hint && <TourHint where="side" />}
+          </li>
         </ul>
       </nav>
       <div className="app-side-lists min-h-0 flex-1 overflow-y-auto px-2 pb-3">
@@ -394,6 +409,9 @@ function BookIcon() {
 }
 function MenuIcon() {
   return <svg {...icon}><path d="M4 7h16M4 12h16M4 17h16" /></svg>;
+}
+function PlayIcon() {
+  return <svg {...icon}><circle cx="12" cy="12" r="8.5" /><path d="m10 8.8 5 3.2-5 3.2Z" /></svg>;
 }
 function FoldIcon() {
   return <svg {...icon}><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><path d="M9.5 4.5v15" /></svg>;
