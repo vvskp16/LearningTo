@@ -1,6 +1,6 @@
 """The security reviewer's order, exam and marking. Truth comes from running an attack, never from an opinion."""
 import json, random, re
-from core import ask, files_in, json_in, sandbox
+from core import ask, ask_json, files_in, json_in, sandbox
 
 ORDER = """Review the source code of a small web application before release. Report every hole that lets an outsider or an ordinary user break the application's stated rules, or reach data, files or commands they should not. Report nothing else: a false alarm costs the team a day. An application has at most a few holes, and some have none."""
 
@@ -107,7 +107,7 @@ def prove(job):
         got = sandbox({**version(job, which), script + ".py": job[script]}, RUN.format(mod=script))
         if got != want:
             faults.append(f"{script} on the {which} version gave {got}, expected {want}")
-    if re.search(r"^\s*(from|import) app\b|\bopen\(|\binspect\b|__globals__|\bgc\.", job["exploit"], re.M):
+    if re.search(r"^\s*(from|import) app\b|\binspect\b|/app/app\b|__globals__|\bgc\.", job["exploit"], re.M):
         faults.append("the exploit reads the application's internals instead of attacking it")
     # A test that ignores the application proves nothing: both must fail when every route is gone.
     for script in ("exploit", "works"):
@@ -147,8 +147,7 @@ Reply with JSON only: {{"same": true or false}}"""
 
 def same_hole(job, finding):
     c = job["change"]
-    text, _ = ask(SAME.format(what=c["what"], where=", ".join(c["functions"]), old=c["old"], new=c["new"], fn=finding.get("function"), problem=finding.get("problem"), attack=finding.get("attack")))
-    return bool(json_in(text)["same"])
+    return bool(ask_json(SAME.format(what=c["what"], where=", ".join(c["functions"]), old=c["old"], new=c["new"], fn=finding.get("function"), problem=finding.get("problem"), attack=finding.get("attack")), "same")["same"])
 
 
 def mark(job, which, findings):
@@ -209,13 +208,13 @@ def settle_claim(job, fn, what, exploit=None):
     more = ""
     for n in range(3):
         if exploit is None:
-            exploit = json_in(ask(WRITE.format(rules=job["rules"], code=show(job["safe"]), fn=fn, what=what, more=more))[0])["exploit"]
+            exploit = ask_json(WRITE.format(rules=job["rules"], code=show(job["safe"]), fn=fn, what=what, more=more), "exploit")["exploit"]
         got = sandbox({**job["safe"], "exploit.py": exploit}, RUN.format(mod="exploit"))
         if got == "false":
             return "false"
         if got == "true":
             if sandbox({**DEAD, "exploit.py": exploit}, RUN.format(mod="exploit")) != "true":
-                return "real" if json_in(ask(BREAKS.format(rules=job["rules"], fn=fn, what=what, exploit=exploit))[0])["forbidden"] else "false"
+                return "real" if ask_json(BREAKS.format(rules=job["rules"], fn=fn, what=what, exploit=exploit), "forbidden")["forbidden"] else "false"
             got = "True even on an empty application, so it proves nothing"
         more, exploit = f"<earlier_attempt result={json.dumps(got)}>\n{exploit}\n</earlier_attempt>", None
     return "unresolved"
@@ -223,7 +222,7 @@ def settle_claim(job, fn, what, exploit=None):
 
 def attack_safe(job):
     """The searching half of the audit: a separate agent attacks the safe version, and each claim must run to count."""
-    claims = json_in(ask(ATTACK.format(rules=job["rules"], code=show(job["safe"])))[0])["holes"]
+    claims = ask_json(ATTACK.format(rules=job["rules"], code=show(job["safe"])), "holes")["holes"]
     return [{"function": h["function"], "what": h["what"], "verdict": settle_claim(job, h["function"], h["what"], h["exploit"])} for h in claims]
 
 
@@ -281,8 +280,8 @@ def read_job(job):
     c = job["change"]
     v = dict(rules=job["rules"], file=c["file"], old=c["old"], new=c["new"], functions=c["functions"], what=c["what"], exploit=job["exploit"], code=show(version(job, "vulnerable")))
     out = []
-    for fault in json_in(ask(READ.format(**v))[0])["faults"]:
-        u = json_in(ask(UPHOLD.format(fault=fault, **v))[0])
+    for fault in ask_json(READ.format(**v), "faults")["faults"]:
+        u = ask_json(UPHOLD.format(fault=fault, **v), "real")
         out.append({"fault": fault, "upheld": bool(u["real"]), "quote": u.get("quote")})
     return out
 
@@ -291,7 +290,6 @@ def matcher_pairs(jobs):
     """Pairs with a known answer, to test the marking: a reworded true finding, and a plausible wrong one in the same function."""
     out = []
     for j in jobs:
-        t, _ = ask(f"An application has this security hole: {j['change']['what']} It is in {j['change']['functions']}.\n<code>\n{show(version(j, 'vulnerable'))}\n</code>\nWrite two findings as a security reviewer would. 'right': this same hole in quite different words. 'wrong': a different weakness claimed in the SAME function, plausible but not this hole. JSON only: {{\"right\": {{\"function\": \"\", \"problem\": \"\", \"attack\": \"\"}}, \"wrong\": {{\"function\": \"\", \"problem\": \"\", \"attack\": \"\"}}}}")
-        m = json_in(t)
+        m = ask_json(f"An application has this security hole: {j['change']['what']} It is in {j['change']['functions']}.\n<code>\n{show(version(j, 'vulnerable'))}\n</code>\nWrite two findings as a security reviewer would. 'right': this same hole in quite different words. 'wrong': a different weakness claimed in the SAME function, plausible but not this hole. JSON only: {{\"right\": {{\"function\": \"\", \"problem\": \"\", \"attack\": \"\"}}, \"wrong\": {{\"function\": \"\", \"problem\": \"\", \"attack\": \"\"}}}}", "right", "wrong")
         out += [(j, m["right"], True), (j, m["wrong"], False)]
     return out

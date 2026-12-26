@@ -47,9 +47,26 @@ def files_in(text):
 
 
 def json_in(text):
-    m = re.search(r"```json\s*(.*?)```", text, re.S)
-    raw = m.group(1) if m else text[min([i for i in (text.find("{"), text.find("[")) if i >= 0] or [0]):]
-    return json.JSONDecoder().raw_decode(raw.strip())[0]
+    """The first JSON object in a reply, whatever prose stands around it."""
+    dec, at = json.JSONDecoder(strict=False), text.find("{")
+    while at >= 0:
+        try:
+            return dec.raw_decode(text[at:])[0]
+        except ValueError:
+            at = text.find("{", at + 1)
+    raise ValueError("no JSON object in the reply")
+
+
+def ask_json(prompt, *keys, who="strong", tries=3):
+    """Ask until the reply is a JSON object with these keys. For the factory's own questions, never for an agent under test."""
+    for n in range(tries):
+        try:
+            d = json_in(ask(prompt, who)[0])
+            if all(k in d for k in keys):
+                return d
+        except ValueError:
+            pass
+    raise RuntimeError(f"no usable answer with {keys}")
 
 
 SLOTS = threading.BoundedSemaphore(4)  # a crowded machine must not turn a slow run into a failed one
