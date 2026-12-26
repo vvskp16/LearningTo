@@ -1,0 +1,118 @@
+{
+  "author": { "id": "acceptance-1", "role": "acceptance-writer" },
+  "goal": "yes, fix those four in a new pull request",
+  "scenarios": [
+    {
+      "id": "A1",
+      "given": "A new learner on /learn at 390 px on a test copy where the app's daily model ceiling is already spent, with the paid model otherwise set up",
+      "when": "They ask the coach something, start practice, answer a problem and ask for the next one",
+      "then": "The coach replies in the app's own words, a checked problem from the app's own set appears and can be answered, and no error, limit notice or endless spinner shows. A second new learner in another browser gets the same, because the ceiling is for the whole app",
+      "stress": {
+        "twice": "Sending the same request again is answered as it would be with the model available: no error, and no line or problem added twice",
+        "toggle-back": "n/a: asking and answering have no on/off state",
+        "back": "Leaving for Home and pressing Back shows the same conversation and problem, with nothing added",
+        "reload": "A reload shows the same conversation and problem, with nothing added",
+        "double-click": "A double-click on send, an answer or the next problem counts once",
+        "slow-network": "With a 2 s delay the control shows it is busy and a second press adds nothing"
+      }
+    },
+    {
+      "id": "A2",
+      "given": "A guest who started their garden in this browser, has solved problems and ended a sitting; one guest has no account yet, another signs in to an account that already has a garden",
+      "when": "They press Continue with Google and finish signing in",
+      "then": "The garden is saved, or added to the account's garden, with their progress intact, and the saved card says so, as it does today",
+      "stress": {
+        "twice": "Signing in again from the same browser adds no progress twice and shows no second saved card",
+        "toggle-back": "Signing out and in again several times opens the same account garden each time, with nothing doubled",
+        "back": "Pressing Back after the sign-in returns does not save again or show an error",
+        "reload": "A reload keeps the account garden and repeats no notice beyond today's unanswered reminders question",
+        "double-click": "A double-click on Continue with Google starts one sign-in",
+        "slow-network": "With a 2 s delay the app does not say saved before it is, and a second press does nothing extra"
+      }
+    },
+    {
+      "id": "A3",
+      "given": "A guest garden with progress started in browser one, and browser two, which opened it through its garden link and agreed to open it",
+      "when": "Browser two signs in with Google to save it, both where the Google account is new and where it already has a garden",
+      "then": "Browser two is told plainly to sign in from the browser where the garden was started. It is not shown as saved, nothing is moved into or out of the account, the garden and its link still work in both browsers, and browser one can then sign in and save it",
+      "stress": {
+        "twice": "Trying again gives the same message once, not a stack of messages, and still moves nothing",
+        "toggle-back": "n/a: a refused sign-in leaves no state to switch back",
+        "back": "Pressing Back after the refusal does not retry by itself, and the garden is still there",
+        "reload": "A reload keeps the same garden, and the refusal is not said again",
+        "double-click": "A double-click on Continue with Google gives one attempt and one message",
+        "slow-network": "With a 2 s delay nothing shows as saved while waiting, and the refusal appears once"
+      }
+    },
+    {
+      "id": "A4",
+      "given": "A garden made before this change, with no proof of where it started, already held by browser one; browser two has never held it",
+      "when": "After the change ships, browser one opens the app normally, then browser two opens the garden link and agrees, and each tries to sign in",
+      "then": "Browser one can save the garden with no extra step or message. Browser two is told to sign in from where the garden was started and nothing moves. This also holds if browser two follows the link before browser one has returned: opening by link never makes it the starting browser",
+      "stress": {
+        "twice": "Opening the app repeatedly in browser one changes nothing and it can still save",
+        "toggle-back": "Using the two browsers in turn never passes the right to save from browser one to browser two",
+        "back": "Leaving and pressing Back in browser one leaves it able to save",
+        "reload": "Reloads in either browser change neither outcome",
+        "double-click": "n/a: claiming happens on opening the app, with no control to press",
+        "slow-network": "With a 2 s delay, pressing sign-in in browser one as soon as the page shows still saves, with no false refusal"
+      }
+    },
+    {
+      "id": "A5",
+      "given": "A browser that already has its own garden with progress",
+      "when": "The learner follows a link to a different garden that exists and presses Cancel on the browser's confirm",
+      "then": "The app asked before changing anything, and after Cancel their own garden is still there with all its progress; the link's garden was never shown in its place",
+      "stress": {
+        "twice": "Following the link again asks again, once, and Cancel again changes nothing",
+        "toggle-back": "Cancel, then follow again and accept, then follow their own garden's link and accept, ends on their own garden unchanged",
+        "back": "After Cancel, leaving and pressing Back shows their own garden and does not ask again",
+        "reload": "A reload after Cancel does not ask again and keeps their own garden",
+        "double-click": "A double-click on a link to the other garden leads to one question",
+        "slow-network": "With a 2 s delay nothing is replaced or newly created while waiting, and the question comes once"
+      }
+    },
+    {
+      "id": "A6",
+      "given": "A browser that already has its own garden",
+      "when": "The learner follows a link to a different existing garden and presses OK",
+      "then": "The linked garden opens with its progress. The question had made clear that this replaces the garden currently in this browser",
+      "stress": {
+        "twice": "Following the same link again asks nothing, because that garden is now the current one",
+        "toggle-back": "Switching between the two gardens by their links asks each time and shows only the chosen one, with each garden's progress intact",
+        "back": "Pressing Back after accepting does not ask again or silently switch gardens",
+        "reload": "A reload keeps the linked garden and does not ask again",
+        "double-click": "n/a: the confirm is the browser's own dialog and closes on the first press",
+        "slow-network": "With a 2 s delay the linked garden opens once after OK, with no new empty garden in between"
+      }
+    },
+    {
+      "id": "A7",
+      "given": "Three cases: a browser following the link of the garden it already has, a browser following a dead link, and a brand-new browser with no garden following a good link",
+      "when": "The page opens",
+      "then": "No question is asked in any of them. The same garden opens as usual; the dead link leaves the current garden in place and says once that the linked garden isn't there; the new browser opens the linked garden",
+      "stress": {
+        "twice": "Following each link again still asks nothing and replaces nothing; a dead link says its notice once per visit, never two at once",
+        "toggle-back": "n/a: nothing is chosen, so there is no setting to switch",
+        "back": "Leaving and pressing Back asks nothing and does not repeat the dead-link notice",
+        "reload": "A reload asks nothing, shows the same garden and drops the dead-link notice",
+        "double-click": "A double-click on any of the links opens the page with no question and one notice at most",
+        "slow-network": "With a 2 s delay no question or notice flashes before the app knows whether the link works"
+      }
+    },
+    {
+      "id": "A8",
+      "given": "A guest who has drawn and checked their own links in a skill map, some the skill's map has and some it does not, signing in to an account that has no garden, one with the same skill and no drawn links, or one with its own drawn links in that skill, including one identical to a guest link",
+      "when": "They sign in and open that skill's map builder",
+      "then": "Every link the guest drew is still selected, beside every link the account already had; the identical one appears once; no link nobody drew appears",
+      "stress": {
+        "twice": "Signing in again from the same browser adds no duplicate links",
+        "toggle-back": "After signing in, removing a link, checking, adding it back and checking again shows only the latest choice, and it stays that way after signing out and in",
+        "back": "Leaving the map and pressing Back shows the same links",
+        "reload": "A reload, and signing in on another device, show the same combined links",
+        "double-click": "A double-click on Check my links after signing in saves once and shows one result line",
+        "slow-network": "With a 2 s delay on sign-in the map never ends up showing only one side's links"
+      }
+    }
+  ]
+}
