@@ -51,7 +51,7 @@ export function QuickTour() {
       <div className="card mx-auto grid max-w-md justify-items-center gap-3 text-center">
         <h1 className="font-display text-xl font-semibold">Quick tour</h1>
         <p className="text-caption text-ink-3">A sample plant, not yours · {now.day}</p>
-        <Plant state={now.state} name="Sample plant" seed="tour" size={160} />
+        <Plant state={now.state} name="Sample plant" seed="tour" size={140} />
         <h2 key={step} ref={line} tabIndex={-1} className="reveal font-medium">{now.line}</h2>
         {"ask" in now ? (
           <div className="grid justify-items-center gap-2">
@@ -76,11 +76,11 @@ export function QuickTour() {
             Skip a week
           </button>
         ) : (
-          <button type="button" className={btn.quiet} onClick={(e) => e.detail < 2 && go(0)}>
+          <button type="button" className={btn.quiet + " min-h-11"} onClick={(e) => e.detail < 2 && go(0)}>
             See it again
           </button>
         )}
-        <Link href="/learn" className={step === 3 ? btn.primary + " min-h-11" : btn.quiet} onClick={(e) => e.detail > 1 && e.preventDefault()}>
+        <Link href="/learn" className={(step === 3 ? btn.primary : btn.quiet) + " min-h-11"} onClick={(e) => e.detail > 1 && e.preventDefault()}>
           Start learning
         </Link>
       </div>

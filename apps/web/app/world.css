@@ -169,6 +169,6 @@
 @media (min-width: 1024px) {
   .tour-hint-bar { display: none; }
   .tour-hint-side { display: flex; }
-  .app-shell[data-folded] .tour-hint-side { position: absolute; left: calc(100% + 0.5rem); top: 0; margin: 0; width: 6.5rem; flex-direction: column; z-index: 30; }
-  .app-shell[data-folded] .tour-hint-side::before { top: calc(50% - 5px); left: -5px; }
+  .app-shell[data-folded] .tour-hint-side { position: absolute; left: calc(100% + 0.5rem); top: 0; margin: 0; width: 6.5rem; flex-direction: column; padding-top: 0.5rem; z-index: 30; }
+  .app-shell[data-folded] .tour-hint-side::before { top: calc(1.375rem - 5px); left: -5px; }
 }
