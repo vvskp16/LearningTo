@@ -28,7 +28,8 @@
   "function": {
    "score": 4,
    "why": "Three actions, plain lines."
-  }
+  },
+  "calibration": "The reviewer reported reading CAL-1 to CAL-7 (design/calibration/) before scoring."
  },
  "findings": [
   {
