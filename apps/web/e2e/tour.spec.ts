@@ -38,11 +38,11 @@ test("the tour takes three presses, survives double-clicks, and writes nothing",
   await expect(line).toBeFocused();
   await expect(line).toHaveText(/^Planted\. It comes back for a check in \d+ days\.$/);
   await page.getByRole("button", { name: "Skip a week" }).dblclick();
-  await expect(line).toHaveText("It has wilted: a check is due.");
-  await page.getByRole("button", { name: "15" }).dblclick();
+  await expect(line).toHaveText("It's wilting, so we ask again. One check revives it.");
+  await page.getByRole("button", { name: "14" }).dblclick();
   await expect(line).toHaveText(/the next check can wait \d+ days\.$/);
   await page.getByRole("button", { name: "See it again" }).click();
-  await expect(line).toHaveText("Solve one, and it gets planted.");
+  await expect(line).toHaveText("We bring each skill back before you forget it. Solve one to plant it.");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   // The tour itself made no garden and changed nothing.
   expect(sent).toEqual([]);
@@ -84,4 +84,20 @@ test("a learner with work is not prompted", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   await expect(note(page)).toHaveCount(0);
+});
+
+test("on the folded rail the note stays clear of the headline and the input", async ({ page }) => {
+  for (const [width, height] of [[1024, 600], [1100, 760]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/learn");
+    await expect(note(page)).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Write to the coach" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    const box = (await page.locator(".tour-hint").locator("visible=true").boundingBox())!;
+    for (const other of [page.getByRole("heading", { level: 1 }), page.getByRole("textbox", { name: "Write to the coach" })]) {
+      const o = (await other.boundingBox())!;
+      expect(box.x + box.width <= o.x || box.y + box.height <= o.y || o.y + o.height <= box.y, `${width}x${height}`).toBe(true);
+    }
+  }
 });

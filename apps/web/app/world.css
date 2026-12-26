@@ -161,6 +161,7 @@
 }
 .tour-hint::before { content: ""; position: absolute; top: -5px; left: 1.25rem; width: 10px; height: 10px; background: var(--color-ink); transform: rotate(45deg); }
 .tour-hint-close { position: relative; min-width: 2.75rem; min-height: 2.75rem; border-radius: 10px; font-size: 1.25rem; }
+.tour-hint :focus-visible { outline-color: var(--color-surface); }
 .tour-hint-bar { margin: 0 var(--page-gutter) 0.5rem; max-width: 20rem; }
 /* On a phone the note is part of the top bar, so it stays in view; Learn is sized to the screen under both. */
 @media (max-width: 1023.98px) { .app-shell:has(.tour-hint-bar) .world { --bar-h: 7rem; } }
@@ -168,6 +169,6 @@
 @media (min-width: 1024px) {
   .tour-hint-bar { display: none; }
   .tour-hint-side { display: flex; }
-  .app-shell[data-folded] .tour-hint-side { position: absolute; left: calc(100% + 0.75rem); top: 0; margin: 0; width: max-content; z-index: 30; }
+  .app-shell[data-folded] .tour-hint-side { position: absolute; left: calc(100% + 0.5rem); top: 0; margin: 0; width: 6.5rem; flex-direction: column; z-index: 30; }
   .app-shell[data-folded] .tour-hint-side::before { top: calc(50% - 5px); left: -5px; }
 }

@@ -1,7 +1,7 @@
 "use client";
 /** The one-time note that points a new visitor to the quick tour. It is not a dialog and never takes focus. */
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ApiGarden } from "@/lib/api/types";
 
 const SEEN = "learningto.tour-seen";
@@ -39,11 +39,15 @@ export function useTourHint(path: string, loaded: boolean, garden: ApiGarden | n
 }
 
 export function TourHint({ where }: { where: "bar" | "side" }) {
-  const close = useCallback(() => markTourSeen(), []);
+  // Focus goes to the way back to the tour, not to nowhere.
+  const close = () => {
+    document.querySelector<HTMLElement>(where === "bar" ? ".app-bar button" : '.app-side a[href="/how"]')?.focus();
+    markTourSeen();
+  };
   return (
     <div className={`tour-hint reveal ${where === "bar" ? "tour-hint-bar" : "tour-hint-side"}`}>
       <Link href="/how" className="flex min-h-11 flex-1 items-center px-3 font-medium">
-        New here? Take a quick tour
+        New here? Take a quick tour<span aria-hidden="true">&nbsp;›</span>
       </Link>
       <button type="button" className="tour-hint-close" onClick={(e) => e.detail < 2 && close()}>
         <span aria-hidden="true">×</span>
